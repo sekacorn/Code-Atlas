@@ -8,9 +8,6 @@ atlas-onboarding-report/
 .atlas-run/
 .cifuzz-corpus/
 
-# Local assistant/tool state
-.claude/
-
 # Release packaging output
 dist/
 release/
