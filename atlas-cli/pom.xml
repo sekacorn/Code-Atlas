@@ -78,4 +78,18 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Adds the optional tree-sitter parsers to atlas.jar: mvn -Ptreesitter clean verify -->
+        <profile>
+            <id>treesitter</id>
+            <dependencies>
+                <dependency>
+                    <groupId>com.codeatlas</groupId>
+                    <artifactId>atlas-parser-treesitter</artifactId>
+                    <version>${project.version}</version>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 </project>

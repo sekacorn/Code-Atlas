@@ -333,4 +333,14 @@
             </plugins>
         </pluginManagement>
     </build>
+
+    <profiles>
+        <!-- Optional parsers that load native code. The default build does not contain them. -->
+        <profile>
+            <id>treesitter</id>
+            <modules>
+                <module>atlas-parser-treesitter</module>
+            </modules>
+        </profile>
+    </profiles>
 </project>
