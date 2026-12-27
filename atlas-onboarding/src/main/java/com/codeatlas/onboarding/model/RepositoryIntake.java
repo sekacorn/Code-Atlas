@@ -18,6 +18,7 @@ import java.util.List;
  * @param languages        languages detected, sorted
  * @param buildSystems     build systems detected from build files, sorted
  * @param totalFiles       total files in the scan
+ * @param project          what the project file says; {@link ProjectDescription#NONE} for Java and Ada
  */
 public record RepositoryIntake(String repositoryKey,
                                String displayName,
@@ -29,7 +30,8 @@ public record RepositoryIntake(String repositoryKey,
                                String schemaVersion,
                                List<String> languages,
                                List<String> buildSystems,
-                               int totalFiles) {
+                               int totalFiles,
+                               ProjectDescription project) {
     public RepositoryIntake {
         languages = List.copyOf(languages);
         buildSystems = List.copyOf(buildSystems);

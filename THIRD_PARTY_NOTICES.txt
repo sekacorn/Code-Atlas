@@ -17,8 +17,15 @@ Apache License 2.0
   (distributed under the Apache License 2.0 option)
 - JSR-305 annotations
 - picocli, Remko Popma and contributors
+- tomlj 2.2.0, Chris Leishman, Tobias Schmidt and contributors
 
 The complete Apache License 2.0 text is included in the root LICENSE file.
+
+BSD 3-Clause License
+--------------------
+- ANTLR 4 runtime 4.13.2, The ANTLR Project (a copy is embedded in tomlj)
+
+The complete license is included at third-party-licenses/ANTLR-LICENSE.txt.
 
 Mozilla Public License 2.0
 --------------------------

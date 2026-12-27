@@ -4,6 +4,7 @@ import com.codeatlas.onboarding.model.ArchitectureOrientation;
 import com.codeatlas.onboarding.model.CentralComponentSummary;
 import com.codeatlas.onboarding.model.EntryPointSummary;
 import com.codeatlas.onboarding.model.ExpertQuestion;
+import com.codeatlas.onboarding.model.ProjectDescription;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
@@ -37,6 +38,12 @@ interface LanguageProfile {
     boolean separatesFileRoles();
 
     LanguageHealth health(AtlasToolApi api);
+
+    /**
+     * What the project file says about the project. Java and Ada give {@link ProjectDescription#NONE}:
+     * the scan already reads their build files as modules, and their reports must not change.
+     */
+    ProjectDescription project(AtlasToolApi api);
 
     /** The inventory lines for this language, in report order. */
     List<SystemInventory.Category> inventory(AtlasToolApi api);

@@ -26,7 +26,10 @@ final class PythonCode {
     /** For each file, every import with the full name that the parser recorded. */
     private final Map<String, List<Views.ImportView>> imports = new HashMap<>();
 
+    private final boolean parsed;
+
     PythonCode(AtlasToolApi api) {
+        parsed = !search(api, EntityKind.NAMESPACE).isEmpty();
         search(api, EntityKind.FILE).forEach(f -> files.add(f.qualifiedName()));
         for (Views.ImportView i : api.getImports(null, Integer.MAX_VALUE).value()) {
             String file = i.fromId().substring("file:".length());
@@ -38,6 +41,11 @@ final class PythonCode {
 
     static List<Views.EntityView> search(AtlasToolApi api, EntityKind kind) {
         return api.searchEntities("", kind.name(), "python", Integer.MAX_VALUE).value();
+    }
+
+    /** False when this build of Code Atlas has no Python parser. */
+    boolean parsed() {
+        return parsed;
     }
 
     List<String> files(Predicate<FileRole> role) {
@@ -73,7 +81,19 @@ final class PythonCode {
 
     /** The name that an import uses: {@code src/shop/db.py} is {@code shop.db}. */
     static String importName(String file) {
-        String name = "." + moduleName(file);
+        return withoutSourceRoot(moduleName(file));
+    }
+
+    /** The name that an import uses for a class, function or method: {@code shop.db.connect}. */
+    static String importName(String qualifiedName, String file) {
+        String module = file.endsWith(".py") ? moduleName(file) : "";
+        return !module.isEmpty() && qualifiedName.startsWith(module + ".")
+                ? importName(file) + qualifiedName.substring(module.length()) : qualifiedName;
+    }
+
+    /** {@code src.shop.db} is {@code shop.db}: a {@code src} folder is not part of the name. */
+    static String withoutSourceRoot(String dottedName) {
+        String name = "." + dottedName;
         int src = name.lastIndexOf(".src.");
         return name.substring(src < 0 ? 1 : src + ".src.".length());
     }

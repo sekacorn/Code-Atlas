@@ -6,6 +6,7 @@ import com.codeatlas.onboarding.model.CentralComponentSummary;
 import com.codeatlas.onboarding.model.EntryPointSummary;
 import com.codeatlas.onboarding.model.EvidenceRef;
 import com.codeatlas.onboarding.model.ExpertQuestion;
+import com.codeatlas.onboarding.model.ProjectDescription;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
@@ -46,6 +47,11 @@ final class PythonProfile implements LanguageProfile {
     @Override
     public boolean separatesFileRoles() {
         return true;
+    }
+
+    @Override
+    public ProjectDescription project(AtlasToolApi api) {
+        return new PythonProject(api).describe();
     }
 
     @Override
@@ -165,8 +171,9 @@ final class PythonProfile implements LanguageProfile {
     @Override
     public List<String> limitations() {
         return List.of(
-                "Console scripts were not read: commands that pyproject.toml, setup.cfg or setup.py declare are "
-                        + "not listed as entry points.",
+                "Project facts and console scripts come only from the pyproject.toml file in the root folder. "
+                        + "setup.py and setup.cfg are not read. Optional dependencies and dependency groups are "
+                        + "not listed.",
                 "The role of a Python file (source, test, docs, example or tooling) comes from its path. A source "
                         + "folder with a name such as 'tests' or 'tools' gets the wrong role.",
                 "Python files, classes and functions have no scanning cap; the cap below applies to other entities.");

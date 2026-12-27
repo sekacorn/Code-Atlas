@@ -10,6 +10,7 @@ import com.codeatlas.onboarding.model.FinalSummary;
 import com.codeatlas.onboarding.model.OnboardingResult;
 import com.codeatlas.onboarding.model.OnboardingRisk;
 import com.codeatlas.onboarding.model.OnboardingStageResult;
+import com.codeatlas.onboarding.model.ProjectDescription;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.RepositoryIntake;
 import com.codeatlas.onboarding.model.RepresentativeLineagePath;
@@ -20,6 +21,7 @@ import com.codeatlas.reporting.Json;
 import java.util.List;
 import java.util.StringJoiner;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Renders an {@link OnboardingResult} to plain text, deterministic JSON and a
@@ -57,6 +59,11 @@ public final class OnboardingReport {
                 : String.join(", ", in.buildSystems()));
         line(sb, "Files", String.valueOf(in.totalFiles()));
         line(sb, "Tool / schema", in.toolVersion() + " / schema v" + in.schemaVersion());
+
+        if (in.project().isPresent()) {
+            sb.append("\nProject file:\n");
+            in.project().facts().forEach(f -> line(sb, f.label(), f.value()));
+        }
 
         ScanHealthSummary h = r.scanHealth();
         sb.append("\nScan health: ").append(h.status()).append('\n');
@@ -173,7 +180,14 @@ public final class OnboardingReport {
                 + ", \"languages\": " + strArr(i.languages())
                 + ", \"buildSystems\": " + strArr(i.buildSystems())
                 + ", \"totalFiles\": " + i.totalFiles()
+                + (i.project().isPresent() ? ", \"projectFile\": " + factsJson(i.project()) : "")
                 + "}";
+    }
+
+    private static String factsJson(ProjectDescription p) {
+        StringJoiner j = new StringJoiner(", ", "{", "}");
+        p.facts().forEach(f -> j.add(q(f.label()) + ": " + q(f.value())));
+        return j.toString();
     }
 
     private static String healthJson(ScanHealthSummary h) {
@@ -348,7 +362,8 @@ public final class OnboardingReport {
                         : String.join(", ", in.buildSystems())))
                 + row("Files", String.valueOf(in.totalFiles()))
                 + row("Tool / schema", esc(in.toolVersion()) + " / schema v" + esc(in.schemaVersion()))
-                + "</table>"));
+                + in.project().facts().stream().map(f -> row("Project file: " + f.label(), esc(f.value())))
+                .collect(Collectors.joining()) + "</table>"));
 
         ScanHealthSummary h = r.scanHealth();
         sb.append(section("2 · Scan health",

@@ -86,6 +86,8 @@ class PythonOnboardingTest {
         Path repo = Files.createDirectories(work.resolve("repo/shop"));
         Files.writeString(repo.resolve("__init__.py"), "from .db import connect\n");
         Files.writeString(repo.resolve("db.py"), "def connect():\n    pass\n");
+        Files.writeString(work.resolve("repo/pyproject.toml"),
+                "[project]\ndependencies = [\"click>=8\"]\n[project.scripts]\nshop = \"shop.db:connect\"\n");
         Files.writeString(repo.resolve("schema.sql"), "CREATE TABLE item (id INTEGER);\n");
         var scan = OnboardingTestSupport.scan(work.resolve("repo"), work.resolve("index").resolve("atlas"));
         try (AtlasToolApi api = scan.api()) {
@@ -96,6 +98,10 @@ class PythonOnboardingTest {
                 assertTrue(text.contains("Python was not analyzed: none of the 2 Python file(s) was parsed."), text);
                 assertTrue(text.contains("Build it with -Ptreesitter"), text);
                 assertFalse(text.contains("defines no public"), "nothing is known about the content");
+                // The project file needs no Python parser.
+                assertTrue(text.contains("Dependencies: 1 declared: click (>=8)"), text);
+                assertTrue(text.contains("shop -> shop.db:connect; Python was not analyzed, so the function was "
+                        + "not checked [Console script (pyproject.toml)]"), text);
                 assertFalse(OnboardingReport.toHtml(r, "TIME").contains("% of references resolved"));
                 assertNoJavaOrAda(r);
             }
@@ -108,7 +114,7 @@ class PythonOnboardingTest {
         assertNoJavaOrAda(r);
         assertEquals(12, r.stages().size());
         assertEquals("NOT_APPLICABLE", r.stages().get(5).completeness().name());
-        assertTrue(r.knownLimitations().stream().anyMatch(l -> l.startsWith("Console scripts were not read")));
+        assertTrue(r.knownLimitations().stream().anyMatch(l -> l.contains("setup.py and setup.cfg are not read")));
     }
 
     @Test
@@ -233,6 +239,148 @@ class PythonOnboardingTest {
         assertEquals("shop/cli.py", list.get(list.size() - 2));
         assertEquals("tests/test_cli.py", list.get(list.size() - 1));
         assertFalse(list.contains("docs/Makefile"));
+    }
+
+    // ---- pyproject.toml ----
+
+    private static final String FLASK_PROJECT = "project\tpyproject.toml\tprojectTable=true\tprojectName=Flask"
+            + "\tprojectDescription=A simple framework.\tbuildBackend=flit_core.buildapi"
+            + "\tdependencyCount=2\tdependencies=click>=8.1.3|tzdata; sys_platform == 'win32'"
+            + "\tscripts=75~flask~flask.cli:main";
+
+    private static List<String> with(List<String> facts, String... more) {
+        List<String> all = new ArrayList<>(facts);
+        all.addAll(List.of(more));
+        return all;
+    }
+
+    private static String answer(OnboardingResult r, String question) {
+        return r.summary().answers().stream().filter(a -> a.question().equals(question)).findFirst().orElseThrow()
+                .answer();
+    }
+
+    private static List<String> project(OnboardingResult r) {
+        return r.intake().project().facts().stream().map(f -> f.label() + ": " + f.value()).toList();
+    }
+
+    @Test
+    void theProjectFileDescribesTheProject() throws IOException {
+        OnboardingResult r = onboard(with(PythonFacts.flask(), FLASK_PROJECT), flaskCoverage(0));
+        assertEquals(List.of("Name: Flask",
+                "Description: \"A simple framework.\" (the project's own words, not checked by Code Atlas)",
+                "Build backend: flit_core.buildapi",
+                "Dependencies: 2 declared: click (>=8.1.3), tzdata (sys_platform == 'win32')",
+                "Console scripts: flask = flask.cli:main"), project(r));
+        assertTrue(answer(r, "What is this system?").startsWith("repo - \"A simple framework.\" (the project's own "
+                + "description, not checked by Code Atlas). Languages: "), answer(r, "What is this system?"));
+        assertEquals("2291 unresolved reference(s); 2 declared dependency(ies) whose code was not scanned: "
+                + "click, tzdata.", answer(r, "What remains unresolved?"));
+        assertEquals(List.of("Python project (build backend: flit_core.buildapi)"), r.intake().buildSystems(),
+                "docs/Makefile does not build the project");
+        assertNoJavaOrAda(r);
+    }
+
+    @Test
+    void aConsoleScriptIsLinkedToItsFunctionAndReplacesTheInferredMain() throws IOException {
+        OnboardingResult r = onboard(with(PythonFacts.flask(), FLASK_PROJECT), flaskCoverage(0));
+        assertEquals(List.of("Console script (pyproject.toml): flask -> flask.cli.main",
+                "Python command (__main__.py): python -m flask", "Python package API: import flask"),
+                entryPoints(r).subList(0, 3));
+        EntryPointSummary script = r.entryPoints().get(0);
+        assertEquals("python:function:src.flask.cli.main", script.stableId());
+        assertEquals("DISCOVERED", script.resolutionStatus());
+        assertEquals("pyproject.toml:75", script.evidence().get(0).location());
+    }
+
+    @Test
+    void aConsoleScriptFollowsImportsAndNeverGuesses() throws IOException {
+        List<String> facts = new ArrayList<>(file("src/shop/__init__.py", "src.shop.cli.main"));
+        facts.addAll(file("src/shop/cli.py"));
+        facts.addAll(file("src/shop/other.py", "src.shop.loop.run"));
+        facts.addAll(file("src/shop/loop.py", "src.shop.other.run"));
+        facts.add("function\tsrc.shop.cli.main\tsrc/shop/cli.py:4\t2\t1\ttrue");
+        facts.add("project\tpyproject.toml\tprojectTable=true\tscripts=3~a~shop:main|4~b~shop.missing:main"
+                + "|5~c~shop.cli:main [extra]|6~d~shop.other:run|7~e~shop");
+        assertEquals(List.of("a -> shop.cli.main", "b -> shop.missing:main; that function was not found",
+                "c -> shop.cli.main", "d -> shop.other:run; that function was not found",
+                "e -> shop; that function was not found"),
+                onboard(facts, null).entryPoints().stream().filter(e -> e.type().startsWith("Console"))
+                        .map(EntryPointSummary::displayName).sorted().toList());
+    }
+
+    @Test
+    void anUnreadFieldIsUnknownWithTheReasonAndNeverZero() throws IOException {
+        List<String> code = file("shop/__init__.py");
+        String file = "file\tpyproject.toml\ttoml";
+        String all = "name, description, build backend, dependencies and console scripts, because ";
+        assertUnknown(code, "Unknown: " + all + "there is no pyproject.toml in the root folder",
+                "there is no pyproject.toml in the root folder");
+        assertUnknown(with(code, file), null, "the saved scan did not read pyproject.toml; run 'atlas onboard' with --scan");
+        assertUnknown(with(code, file, "project\tpyproject.toml\tinvalidFile=true"), null,
+                "pyproject.toml is not valid TOML");
+        assertUnknown(with(code, file, "project\tpyproject.toml"), null, "pyproject.toml has no [project] table");
+        assertUnknown(with(code, file, "project\tpyproject.toml\tprojectTable=true"), null,
+                "pyproject.toml does not declare this field");
+        assertUnknown(with(code, file, "project\tpyproject.toml\tprojectTable=true"
+                        + "\tdynamicFields=description,dependencies,scripts,name"), null,
+                "pyproject.toml marks it as dynamic: the build sets it");
+        assertUnknown(with(code, file, "project\tpyproject.toml\tprojectTable=true"
+                        + "\tinvalidFields=dependencies,projectDescription"), null,
+                "its value in pyproject.toml has the wrong type");
+    }
+
+    private void assertUnknown(List<String> facts, String onlyFact, String reason) throws IOException {
+        try (AtlasToolApi api = PythonFacts.index(Files.createTempDirectory(work, "i"), facts)) {
+            OnboardingResult r = run(api, null);
+            if (onlyFact != null) {
+                assertEquals(List.of(onlyFact), project(r));
+            } else {
+                assertTrue(project(r).contains("Dependencies: unknown, because " + reason), project(r).toString());
+            }
+            assertTrue(answer(r, "What is this system?").startsWith("repo - purpose unknown, because " + reason + ". "));
+            assertTrue(answer(r, "What remains unresolved?").endsWith("; dependencies unknown, because " + reason + "."));
+            String text = OnboardingReport.toText(r);
+            assertFalse(text.contains("0 external"), text);
+        }
+    }
+
+    @Test
+    void anEmptyDependencyListIsNoneBecauseItWasRead() throws IOException {
+        OnboardingResult r = onboard(with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
+                "project\tpyproject.toml\tprojectTable=true\tdependencyCount=0\tdependencies="), null);
+        assertTrue(project(r).contains("Dependencies: none (the declared list is empty)"), project(r).toString());
+    }
+
+    @Test
+    void setupFilesAreNamedAsNotRead() throws IOException {
+        OnboardingResult r = onboard(with(file("shop/__init__.py"), "file\tsetup.py\tpython",
+                "file\tsetup.cfg\tunknown", "file\ttools/setup.py\tpython"), null);
+        assertTrue(project(r).get(1).startsWith("Not read: setup.py and setup.cfg (Code Atlas does not read this type"));
+    }
+
+    @Test
+    void projectTextIsEscapedInHtml() throws IOException {
+        OnboardingResult r = onboard(with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
+                "project\tpyproject.toml\tprojectTable=true\tprojectName=<b>x</b>"
+                        + "\tprojectDescription=<script>alert(1)</script>\tbuildBackend=<i>"
+                        + "\tdependencyCount=1\tdependencies=<img src=x>\tscripts=3~<u>~<a>:<b>"), null);
+        String html = OnboardingReport.toHtml(r, "TIME");
+        for (String tag : List.of("<script", "<b>x", "<i>&quot;", "<img", "<u>", "<a>", "backend: <i>")) {
+            assertFalse(html.contains(tag), tag);
+        }
+        assertTrue(html.contains("&lt;script&gt;alert(1)&lt;/script&gt;"));
+    }
+
+    @Test
+    void aProjectFileInAJavaRepositoryChangesNothing() throws IOException {
+        List<String> facts = List.of("file\tA.java\tjava", "file\tpyproject.toml\ttoml");
+        String expected;
+        try (AtlasToolApi api = PythonFacts.index(work.resolve("without"), facts)) {
+            expected = OnboardingReport.toJson(run(api, null));
+        }
+        try (AtlasToolApi api = PythonFacts.index(work.resolve("with"), with(facts, FLASK_PROJECT))) {
+            assertEquals(expected, OnboardingReport.toJson(run(api, null)));
+        }
     }
 
     @Test

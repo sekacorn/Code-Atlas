@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -26,6 +27,8 @@ final class PythonEntryPoints {
             "Flask", "flask", "Quart", "quart", "Bottle", "bottle",
             "FastAPI", "fastapi", "Starlette", "starlette", "Sanic", "sanic",
             "get_wsgi_application", "django", "get_asgi_application", "django");
+
+    private static final String CONSOLE_SCRIPT = "Console script (pyproject.toml)";
 
     private final AtlasToolApi api;
     private final PythonCode code;
@@ -49,11 +52,70 @@ final class PythonEntryPoints {
 
     List<EntryPointSummary> find() {
         List<EntryPointSummary> out = new ArrayList<>();
+        Set<String> declared = consoleScripts(out);
         commands(out);
-        mainFunctions(out);
+        mainFunctions(out, declared);
         webApps(out);
         packageApis(out);
         return out;
+    }
+
+    /** The commands that pyproject.toml installs. Returns the ids of the functions that they run. */
+    private Set<String> consoleScripts(List<EntryPointSummary> out) {
+        Set<String> linked = new TreeSet<>();
+        for (PythonProject.Script script : new PythonProject(api).scripts()) {
+            EvidenceRef declaration = new EvidenceRef(PythonProject.ID, PythonProject.FILE + ":" + script.line());
+            List<Views.EntityView> targets = functionsNamed(script.target());
+            if (targets.size() == 1) {
+                Views.EntityView target = targets.get(0);
+                linked.add(target.stableId());
+                out.add(new EntryPointSummary(target.stableId(), script.command() + " -> "
+                        + PythonCode.importName(target.qualifiedName(), OnboardingText.fileOf(target)), "python",
+                        EntryPointCategory.MAIN, CONSOLE_SCRIPT, target.location(),
+                        List.of(declaration, OnboardingText.ref(target)),
+                        "High - pyproject.toml declares it, and the function is in the scan", "DISCOVERED"));
+            } else {
+                String problem = code.parsed() ? targets.isEmpty() ? "that function was not found"
+                        : targets.size() + " functions match" : "Python was not analyzed, so the function was not checked";
+                out.add(new EntryPointSummary(PythonProject.ID, script.command() + " -> " + script.target() + "; "
+                        + problem, "python", EntryPointCategory.MAIN, CONSOLE_SCRIPT, declaration.location(),
+                        List.of(declaration), "Medium - pyproject.toml declares it, but " + problem, "UNRESOLVED"));
+            }
+        }
+        return linked;
+    }
+
+    /** The source function that {@code package.module:name} means, also when the module only imports it. */
+    private List<Views.EntityView> functionsNamed(String target) {
+        int colon = target.indexOf(':');
+        if (colon < 0) {
+            return List.of();
+        }
+        String attribute = target.substring(colon + 1).replaceFirst("\\[.*", "").trim(); // drops "[extra]"
+        String name = target.substring(0, colon).trim() + "." + attribute;
+        Map<String, List<Views.EntityView>> byName = new TreeMap<>();
+        for (EntityKind kind : List.of(EntityKind.FUNCTION, EntityKind.CLASS, EntityKind.METHOD)) {
+            for (Views.EntityView e : PythonCode.search(api, kind)) {
+                String file = OnboardingText.fileOf(e);
+                if (FileRole.of(file) == FileRole.SOURCE) {
+                    byName.computeIfAbsent(PythonCode.importName(e.qualifiedName(), file), k -> new ArrayList<>()).add(e);
+                }
+            }
+        }
+        Set<String> seen = new TreeSet<>(); // two modules can import each other
+        while (!byName.containsKey(name) && seen.add(name)) {
+            String module = name.substring(0, name.length() - attribute.length() - 1);
+            List<String> next = code.files(role -> role == FileRole.SOURCE).stream()
+                    .filter(f -> PythonCode.importName(f).equals(module))
+                    .flatMap(f -> code.imports(f).stream())
+                    .map(i -> PythonCode.withoutSourceRoot(i.importedName()))
+                    .filter(i -> i.endsWith("." + attribute)).distinct().toList();
+            if (next.size() != 1) {
+                return List.of();
+            }
+            name = next.get(0);
+        }
+        return byName.getOrDefault(name, List.of());
     }
 
     private void commands(List<EntryPointSummary> out) {
@@ -68,12 +130,13 @@ final class PythonEntryPoints {
         }
     }
 
-    private void mainFunctions(List<EntryPointSummary> out) {
+    private void mainFunctions(List<EntryPointSummary> out, Set<String> declared) {
         for (Views.EntityView main : PythonCode.search(api, EntityKind.FUNCTION)) {
             String file = OnboardingText.fileOf(main);
             String module = main.qualifiedName().substring(0,
                     Math.max(0, main.qualifiedName().length() - ".main".length()));
-            if (!main.name().equals("main") || FileRole.of(file) != FileRole.SOURCE) {
+            if (!main.name().equals("main") || FileRole.of(file) != FileRole.SOURCE
+                    || declared.contains(main.stableId())) {
                 continue;
             }
             Optional<Call> call = calls.stream().filter(c -> c.name().equals("main")

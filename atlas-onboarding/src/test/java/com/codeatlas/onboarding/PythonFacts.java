@@ -62,6 +62,16 @@ final class PythonFacts {
                 model.addRelationship(Relationship.builder(
                         RelationshipKind.CONTAINS, "file:" + f[2], module.id()).build());
             }
+            case "project" -> {
+                // Attributes in the form key=value. "|" separates lines and "~" separates columns.
+                Entity.Builder project = Entity.builder(EntityKind.PROJECT, f[1]).qualifiedName(f[1])
+                        .language("python").location(at(f[1]));
+                for (int i = 2; i < f.length; i++) {
+                    String[] pair = f[i].split("=", 2);
+                    project.attribute(pair[0], pair[1].replace('|', '\n').replace('~', '\t'));
+                }
+                model.addEntity(project.build());
+            }
             case "table" -> model.addEntity(Entity.builder(EntityKind.DATABASE_OBJECT, f[1])
                     .language("sql").location(at(f[2])).build());
             case "class", "function", "method" -> model.addEntity(

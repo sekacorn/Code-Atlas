@@ -45,7 +45,15 @@ class PythonOnboardingContractTest {
 
     @BeforeAll
     static void scanAndOnboard() throws IOException {
-        write("pyproject.toml", "[project]\nname = \"shop\"\n");
+        write("pyproject.toml", """
+                [project]
+                name = "shop"
+                description = "Sells things."
+                dependencies = ["click>=8"]
+
+                [project.scripts]
+                shop = "shop.cli:main"
+                """);
         write("src/shop/__init__.py", "from .app import Shop as Shop\nfrom .cart import total as total\n");
         write("src/shop/__main__.py", "from .cli import main\n\nmain()\n");
         write("src/shop/app.py", """
@@ -160,8 +168,8 @@ class PythonOnboardingContractTest {
     void entryPointsAreFoundAndExamplesAreMarked() {
         List<String> found = report.entryPoints().stream()
                 .map((EntryPointSummary e) -> e.type() + ": " + e.displayName()).toList();
-        assertEquals(List.of("Python command (__main__.py): python -m shop",
-                "Python main function (inferred): shop.cli.main", "Python package API: import shop",
+        assertEquals(List.of("Console script (pyproject.toml): shop -> shop.cli.main",
+                "Python command (__main__.py): python -m shop", "Python package API: import shop",
                 "Python web app in an example (inferred): examples/web/site.py"), found);
     }
 
@@ -176,6 +184,8 @@ class PythonOnboardingContractTest {
         assertTrue(text.contains("src/shop/cart.py  - defines total  (score"), text);
         assertFalse(text.matches("(?s).*\\b(Java|Ada|JNI)\\b.*"), text);
         assertFalse(text.contains("was not analyzed"), text);
+        assertTrue(text.contains("Description: \"Sells things.\""), text);
+        assertTrue(text.contains("Dependencies: 1 declared: click (>=8)"), text);
     }
 
     private static SystemInventory.Category category(String name) {

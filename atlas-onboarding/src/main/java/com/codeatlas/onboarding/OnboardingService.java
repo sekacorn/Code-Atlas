@@ -14,6 +14,7 @@ import com.codeatlas.onboarding.model.OnboardingOptions;
 import com.codeatlas.onboarding.model.OnboardingResult;
 import com.codeatlas.onboarding.model.OnboardingRisk;
 import com.codeatlas.onboarding.model.OnboardingStageResult;
+import com.codeatlas.onboarding.model.ProjectDescription;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.RepositoryIntake;
 import com.codeatlas.onboarding.model.RepresentativeLineagePath;
@@ -72,7 +73,7 @@ public final class OnboardingService {
         List<String> scanInput = List.of("scan " + scan);
 
         RepositoryIntake intake = stage(stages, "Repository Intake", scanInput, fallbackIntake(scan), () -> {
-            RepositoryIntake i = new RepositoryIntakeBuilder(api, options).build();
+            RepositoryIntake i = new RepositoryIntakeBuilder(api, options, active).build();
             return produced(i, Completeness.COMPLETE,
                     i.displayName() + " - " + String.join(", ", i.languages()) + "; "
                             + i.totalFiles() + " files; schema v" + i.schemaVersion(),
@@ -274,7 +275,8 @@ public final class OnboardingService {
     private RepositoryIntake fallbackIntake(String scan) {
         return new RepositoryIntake(options.repositoryKey(), options.repositoryDisplayName(),
                 options.sanitizedLocation(), options.branch(), scan, options.storageMode(),
-                options.toolVersion(), api.schemaVersion(), List.of(), List.of(), 0);
+                options.toolVersion(), api.schemaVersion(), List.of(), List.of(), 0,
+                ProjectDescription.NONE);
     }
 
     private static ScanHealthSummary fallbackHealth() {

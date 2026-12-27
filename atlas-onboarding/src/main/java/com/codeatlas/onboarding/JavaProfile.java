@@ -8,6 +8,7 @@ import com.codeatlas.onboarding.model.EntryPointCategory;
 import com.codeatlas.onboarding.model.EntryPointSummary;
 import com.codeatlas.onboarding.model.EvidenceRef;
 import com.codeatlas.onboarding.model.ExpertQuestion;
+import com.codeatlas.onboarding.model.ProjectDescription;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
@@ -47,6 +48,11 @@ final class JavaProfile implements LanguageProfile {
     @Override
     public boolean separatesFileRoles() {
         return false;
+    }
+
+    @Override
+    public ProjectDescription project(AtlasToolApi api) {
+        return ProjectDescription.NONE;
     }
 
     @Override

@@ -37,8 +37,9 @@ final class FinalSummarizer {
                            List<ExpertQuestion> questions) {
         List<FinalSummary.QA> qa = new ArrayList<>();
         qa.add(new FinalSummary.QA("What is this system?",
-                intake.displayName() + " - " + String.join(", ", intake.languages()) + "; "
-                        + intake.totalFiles() + " files; scan health " + health.status() + "."));
+                intake.displayName() + " - " + (intake.project().isPresent()
+                        ? intake.project().purpose() + ". Languages: " : "")
+                        + String.join(", ", intake.languages()) + "; " + intake.totalFiles() + " files; scan health " + health.status() + "."));
         qa.add(new FinalSummary.QA("Where does it start?", entryPointsPhrase(entryPoints)));
         for (LanguageProfile profile : active) {
             qa.add(new FinalSummary.QA("What are the main " + profile.displayName() + " components?",
@@ -55,7 +56,8 @@ final class FinalSummarizer {
                         .map(CentralComponentSummary::displayName).toList())));
         qa.add(new FinalSummary.QA("What remains unresolved?",
                 health.referencesUnresolved() + " unresolved reference(s); "
-                        + count(risks, RiskCategory.EXTERNAL_DEPENDENCY) + " external dependency(ies)."));
+                        + (intake.project().isPresent() ? intake.project().dependencies() + "."
+                        : count(risks, RiskCategory.EXTERNAL_DEPENDENCY) + " external dependency(ies).")));
         qa.add(new FinalSummary.QA("What should I ask the team?",
                 questions.isEmpty() ? "no evidence-backed question was generated"
                         : questions.get(0).question()));
