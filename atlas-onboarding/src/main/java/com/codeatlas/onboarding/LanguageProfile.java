@@ -7,7 +7,6 @@ import com.codeatlas.onboarding.model.ExpertQuestion;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
-import com.codeatlas.tools.Views;
 
 import java.util.List;
 import java.util.Map;
@@ -52,8 +51,12 @@ interface LanguageProfile {
     /** Modules, layers and stores. When several languages are active, the first one answers for all. */
     ArchitectureOrientation architecture(AtlasToolApi api);
 
-    /** The components that may enter the central-component ranking. The stage scores them. */
-    List<Views.EntityView> rankingCandidates(AtlasToolApi api);
+    /**
+     * The components to study first, with their scores. The stage merges the languages.
+     *
+     * @param scorer the shared score for types and packages; Python scores files by their imports instead
+     */
+    List<CentralComponentSummary> centralComponents(AtlasToolApi api, CentralComponentRanker.Scorer scorer);
 
     /** The reading steps for this language in one phase. The planner numbers them and drops repeats. */
     List<ReadingRecommendation> readingSteps(AtlasToolApi api, ReadingPhase phase);

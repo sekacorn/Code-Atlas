@@ -94,7 +94,7 @@ final class PythonEntryPoints {
             String framework = WEB_APPS.get(c.name());
             if (framework != null && code.imports(file).stream().anyMatch(i ->
                     i.importedName().equals(framework) || i.importedName().startsWith(framework + "."))) {
-                first.merge(file + " " + c.name(), c, (a, b) -> a.line() <= b.line() ? a : b);
+                first.merge(file + " " + c.name(), c, (a, b) -> OnboardingText.lineOf(a.location()) <= OnboardingText.lineOf(b.location()) ? a : b);
             }
         }
         for (Call c : first.values()) {
@@ -128,9 +128,5 @@ final class PythonEntryPoints {
     }
 
     private record Call(String fromId, String name, String location) {
-        int line() {
-            int colon = location.lastIndexOf(':');
-            return colon < 0 ? 0 : Integer.parseInt(location.substring(colon + 1));
-        }
     }
 }

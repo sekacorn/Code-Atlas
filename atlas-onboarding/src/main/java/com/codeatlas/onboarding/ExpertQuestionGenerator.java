@@ -80,7 +80,9 @@ final class ExpertQuestionGenerator {
     }
 
     private java.util.Optional<ExpertQuestion> databaseQuestion() {
-        List<Views.EntityView> tables = api.searchEntities("", "DATABASE_OBJECT", null, CANDIDATE_CAP).value();
+        List<Views.EntityView> tables = api.searchEntities("", "DATABASE_OBJECT", null, CANDIDATE_CAP).value().stream()
+                .filter(t -> !LanguageProfiles.separateFileRoles(active)
+                        || FileRole.of(OnboardingText.fileOf(t)) == FileRole.SOURCE).toList();
         if (tables.isEmpty()) {
             return java.util.Optional.empty();
         }

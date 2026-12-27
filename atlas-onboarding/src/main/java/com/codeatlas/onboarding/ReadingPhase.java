@@ -7,5 +7,7 @@ enum ReadingPhase {
     /** Core code on the far side of a language boundary. */
     AFTER_BOUNDARY,
     /** After the database tables: state that the code itself holds. */
-    STATE
+    STATE,
+    /** Last: tests that show how the code is expected to behave. */
+    TESTS
 }

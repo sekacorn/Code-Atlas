@@ -40,8 +40,13 @@ final class ReadingOrderPlanner {
         List<ReadingRecommendation> out = new ArrayList<>();
         Set<String> seen = new TreeSet<>();
 
+        // Python chooses its own project file, start and tests, because it knows the role of each file.
+        boolean sourceOnly = LanguageProfiles.separateFileRoles(active);
+        List<String> ownStart = active.stream().filter(LanguageProfile::separatesFileRoles)
+                .map(LanguageProfile::language).toList();
+
         // 1. Build / project definitions.
-        for (Views.EntityView f : buildFiles()) {
+        for (Views.EntityView f : sourceOnly ? List.<Views.EntityView>of() : buildFiles()) {
             add(out, seen, f.stableId(), f.qualifiedName(),
                     "Build/project definition - shows modules, dependencies and how the system is assembled.",
                     "How is the system built and what are its dependencies?", List.of(),
@@ -49,6 +54,9 @@ final class ReadingOrderPlanner {
         }
         // 2. Application entry points.
         for (EntryPointSummary e : entryPoints) {
+            if (ownStart.contains(e.language())) {
+                continue;
+            }
             add(out, seen, e.stableId(), e.displayName(),
                     "Application entry point (" + e.type() + ") - where execution begins.",
                     "How is the system started / invoked?", buildFilePrereq(),
@@ -72,7 +80,7 @@ final class ReadingOrderPlanner {
         // 5. Core code on the far side of the boundary.
         addLanguageSteps(out, seen, ReadingPhase.AFTER_BOUNDARY);
         // 6. State & persistence.
-        for (Views.EntityView t : firstById(api.searchEntities("", "DATABASE_OBJECT", null, CANDIDATE_CAP).value())) {
+        for (Views.EntityView t : firstById(inSource(sourceOnly, "DATABASE_OBJECT"))) {
             add(out, seen, t.stableId(), t.name(),
                     "Data store - a table the system reads/writes.",
                     "Where is state persisted?", List.of("the service/repository layer"),
@@ -80,14 +88,15 @@ final class ReadingOrderPlanner {
         }
         addLanguageSteps(out, seen, ReadingPhase.STATE);
         // 7. Output / reporting.
-        for (Views.EntityView s : firstById(api.searchEntities("", "DATA_SINK", null, CANDIDATE_CAP).value())) {
+        for (Views.EntityView s : firstById(inSource(sourceOnly, "DATA_SINK"))) {
             add(out, seen, s.stableId(), s.name(),
                     "Output sink - where results leave the system.",
                     "Where do results go?", List.of("the processing layer"),
                     List.of(OnboardingText.ref(s)), "Medium - a detected output sink");
         }
         // 8. Tests for the primary flow.
-        for (Views.EntityView f : testFiles()) {
+        addLanguageSteps(out, seen, ReadingPhase.TESTS);
+        for (Views.EntityView f : sourceOnly ? List.<Views.EntityView>of() : testFiles()) {
             add(out, seen, f.stableId(), f.qualifiedName(),
                     "Test for the primary flow - an executable specification of expected behavior.",
                     "How is the primary flow expected to behave?", List.of("the primary flow components"),
@@ -115,6 +124,11 @@ final class ReadingOrderPlanner {
                         r.prerequisites(), r.evidence(), r.confidence());
             }
         }
+    }
+
+    private List<Views.EntityView> inSource(boolean sourceOnly, String kind) {
+        return api.searchEntities("", kind, null, CANDIDATE_CAP).value().stream()
+                .filter(e -> !sourceOnly || FileRole.of(OnboardingText.fileOf(e)) == FileRole.SOURCE).toList();
     }
 
     private List<Views.EntityView> buildFiles() {

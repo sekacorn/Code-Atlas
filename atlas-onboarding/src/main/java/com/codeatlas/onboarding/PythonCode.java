@@ -64,16 +64,18 @@ final class PythonCode {
                 .filter(f -> f.startsWith(folder(packageFile))).count();
     }
 
+    /** The dotted form of the whole path, as the parser writes it: {@code src/shop/db.py} is {@code src.shop.db}. */
+    static String moduleName(String file) {
+        String path = file.endsWith(PACKAGE_FILE) ? file.substring(0, file.length() - PACKAGE_FILE.length())
+                : file.substring(0, file.length() - ".py".length());
+        return path.replace('/', '.');
+    }
+
     /** The name that an import uses: {@code src/shop/db.py} is {@code shop.db}. */
     static String importName(String file) {
-        String name = file.endsWith(PACKAGE_FILE)
-                ? file.substring(0, file.length() - PACKAGE_FILE.length())
-                : file.substring(0, file.length() - ".py".length());
-        if (name.startsWith("src/")) {
-            name = name.substring("src/".length());
-        }
-        int src = name.lastIndexOf("/src/");
-        return name.substring(src < 0 ? 0 : src + "/src/".length()).replace('/', '.');
+        String name = "." + moduleName(file);
+        int src = name.lastIndexOf(".src.");
+        return name.substring(src < 0 ? 1 : src + ".src.".length());
     }
 
     private static String folder(String packageFile) {

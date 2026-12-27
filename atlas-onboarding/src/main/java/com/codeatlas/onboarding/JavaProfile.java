@@ -76,12 +76,12 @@ final class JavaProfile implements LanguageProfile {
     }
 
     @Override
-    public List<Views.EntityView> rankingCandidates(AtlasToolApi api) {
+    public List<CentralComponentSummary> centralComponents(AtlasToolApi api, CentralComponentRanker.Scorer scorer) {
         List<Views.EntityView> out = new ArrayList<>();
         for (String kind : List.of("CLASS", "INTERFACE", "RECORD", "ENUM")) {
             out.addAll(api.searchEntities("", kind, "java", CANDIDATE_CAP).value());
         }
-        return out;
+        return scorer.score(out);
     }
 
     @Override

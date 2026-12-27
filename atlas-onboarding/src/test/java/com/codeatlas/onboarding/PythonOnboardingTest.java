@@ -4,6 +4,7 @@ import com.codeatlas.analysis.AnalysisCoverage;
 import com.codeatlas.onboarding.model.EntryPointSummary;
 import com.codeatlas.onboarding.model.OnboardingOptions;
 import com.codeatlas.onboarding.model.OnboardingResult;
+import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.ScanHealthSummary;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
@@ -15,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -93,6 +95,7 @@ class PythonOnboardingTest {
                 String text = OnboardingReport.toText(r);
                 assertTrue(text.contains("Python was not analyzed: none of the 2 Python file(s) was parsed."), text);
                 assertTrue(text.contains("Build it with -Ptreesitter"), text);
+                assertFalse(text.contains("defines no public"), "nothing is known about the content");
                 assertFalse(OnboardingReport.toHtml(r, "TIME").contains("% of references resolved"));
                 assertNoJavaOrAda(r);
             }
@@ -159,6 +162,77 @@ class PythonOnboardingTest {
                 "file\tpkg/__init__.py\tpython", "module\tpkg\tpkg/__init__.py",
                 "import\tpkg/__init__.py\tos.path\tpkg/__init__.py:1");
         assertEquals(List.of("Python web app (inferred): web.py"), entryPoints(onboard(facts, null)));
+    }
+
+    private static List<String> reading(OnboardingResult r) {
+        return r.readingOrder().stream().map(ReadingRecommendation::displayName).toList();
+    }
+
+    /** The list was chosen by hand from the Flask source. The order of the last five may differ. */
+    @Test
+    void flaskReadingListMatchesTheAgreedFiles() throws IOException {
+        List<String> agreed = List.of("pyproject.toml", "src/flask/__init__.py", "src/flask/app.py",
+                "src/flask/sansio/app.py", "src/flask/sansio/scaffold.py", "src/flask/ctx.py",
+                "src/flask/globals.py", "src/flask/wrappers.py", "src/flask/helpers.py", "src/flask/cli.py");
+        List<String> first = reading(onboard(PythonFacts.flask(), flaskCoverage(0))).subList(0, 10);
+        assertEquals(agreed.subList(0, 5), first.subList(0, 5));
+        assertEquals(new TreeSet<>(agreed), new TreeSet<>(first));
+    }
+
+    /** Facts for a small file; every file gets the same code, so only imports change its rank. */
+    private static List<String> file(String path, String... imports) {
+        String module = PythonCode.moduleName(path);
+        List<String> facts = new ArrayList<>(List.of("file\t" + path + "\tpython", "module\t" + module + "\t" + path));
+        for (String i : imports) {
+            facts.add("import\t" + path + "\t" + i + "\t" + path + ":1");
+        }
+        return facts;
+    }
+
+    @Test
+    void onlyImportsFromSourceFilesByFullNameLiftAFile() throws IOException {
+        List<String> facts = new ArrayList<>(file("shop/__init__.py"));
+        facts.addAll(file("shop/used.py"));
+        facts.addAll(file("shop/a.py", "shop.used.run", "elsewhere.db.connect"));
+        facts.addAll(file("shop/db.py"));
+        facts.addAll(file("tests/test_db.py", "shop.db.connect"));
+        facts.addAll(file("examples/demo.py", "shop.db.connect"));
+        // Nothing in the source imports db.py: one import has another full name, two come from other roles.
+        assertEquals(List.of("shop/__init__.py", "shop/used.py", "shop/a.py"), reading(onboard(facts, null)));
+    }
+
+    @Test
+    void aBaseClassFileFollowsOnlyWhenTheFileImportsIt() throws IOException {
+        List<String> facts = new ArrayList<>(file("shop/__init__.py"));
+        facts.addAll(file("shop/app.py", "shop.base.Base", "shop.x", "shop.y"));
+        facts.addAll(file("shop/base.py"));
+        facts.addAll(file("shop/other.py"));
+        facts.addAll(file("shop/x.py", "shop.y"));
+        facts.addAll(file("shop/y.py", "shop.x"));
+        facts.addAll(List.of("class\tshop.app.App\tshop/app.py:3\t5\t0\ttrue",
+                "class\tshop.base.Base\tshop/base.py:1\t5\t0\ttrue",
+                "class\tshop.other.Base\tshop/other.py:1\t5\t0\ttrue",
+                "inherits\tpython:type:shop.app.App\tpython:type:shop.base.Base\tshop/app.py:3",
+                "class\tshop.x.X\tshop/x.py:3\t5\t0\ttrue",
+                // x.py has no trusted base class, so other.py must not follow it.
+                "inherits\tpython:type:shop.x.X\tpython:type:shop.other.Base\tshop/x.py:3"));
+        List<String> list = reading(onboard(facts, null));
+        assertEquals(list.indexOf("shop/app.py") + 1, list.indexOf("shop/base.py"), list.toString());
+        assertFalse(list.contains("shop/other.py"), "a link to a class that is not imported is not trusted");
+    }
+
+    @Test
+    void theCommandLineFileIsWhatMainImports() throws IOException {
+        List<String> facts = new ArrayList<>(file("shop/__init__.py"));
+        facts.addAll(file("shop/__main__.py", "shop.cli.main"));
+        facts.addAll(file("shop/cli.py"));
+        facts.addAll(file("tests/test_cli.py"));
+        facts.addAll(file("tests/test_other.py"));
+        facts.add("file\tdocs/Makefile\tmake");
+        List<String> list = reading(onboard(facts, null));
+        assertEquals("shop/cli.py", list.get(list.size() - 2));
+        assertEquals("tests/test_cli.py", list.get(list.size() - 1));
+        assertFalse(list.contains("docs/Makefile"));
     }
 
     @Test

@@ -76,8 +76,8 @@ final class AdaProfile implements LanguageProfile {
     }
 
     @Override
-    public List<Views.EntityView> rankingCandidates(AtlasToolApi api) {
-        return api.searchEntities("", "PACKAGE", "ada", CANDIDATE_CAP).value();
+    public List<CentralComponentSummary> centralComponents(AtlasToolApi api, CentralComponentRanker.Scorer scorer) {
+        return scorer.score(api.searchEntities("", "PACKAGE", "ada", CANDIDATE_CAP).value());
     }
 
     @Override

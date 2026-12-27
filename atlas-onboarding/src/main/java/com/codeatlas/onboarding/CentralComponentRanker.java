@@ -29,6 +29,11 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
  */
 final class CentralComponentRanker {
 
+    /** Scores types and packages by the signals above and describes the best ones. */
+    interface Scorer {
+        List<CentralComponentSummary> score(List<Views.EntityView> candidates);
+    }
+
     private static final Set<String> DATA_EDGE_KINDS =
             Set.of("WRITES_TO", "PERSISTS_TO", "MAPS_TO", "READS_FROM");
 
@@ -62,22 +67,17 @@ final class CentralComponentRanker {
         Set<String> unresolvedFrom = new TreeSet<>();
         api.getUnresolvedReferences(CANDIDATE_CAP).value().forEach(u -> unresolvedFrom.add(u.fromId()));
 
-        List<Views.EntityView> candidates = new ArrayList<>();
-        for (LanguageProfile profile : active) {
-            candidates.addAll(profile.rankingCandidates(api));
-        }
-
-        List<Scored> scored = new ArrayList<>();
-        for (Views.EntityView c : candidates) {
-            scored.add(score(c, entryIds, boundaryNodes, lineageNodes, unresolvedFrom));
-        }
-        scored.sort(Comparator.comparingInt((Scored s) -> s.score).reversed()
-                .thenComparing(s -> s.entity.stableId()));
-
-        List<CentralComponentSummary> out = new ArrayList<>();
-        scored.stream().filter(s -> s.score > 0).limit(options.maxComponentsOrDefault())
-                .forEach(s -> out.add(summarize(s)));
-        return List.copyOf(out);
+        Scorer scorer = candidates -> candidates.stream()
+                .map(c -> score(c, entryIds, boundaryNodes, lineageNodes, unresolvedFrom))
+                .filter(s -> s.score > 0)
+                .sorted(Comparator.comparingInt((Scored s) -> s.score).reversed()
+                        .thenComparing(s -> s.entity.stableId()))
+                .limit(options.maxComponentsOrDefault())
+                .map(this::summarize).toList();
+        return active.stream().flatMap(profile -> profile.centralComponents(api, scorer).stream())
+                .sorted(Comparator.comparingInt(CentralComponentSummary::score).reversed()
+                        .thenComparing(CentralComponentSummary::stableId))
+                .limit(options.maxComponentsOrDefault()).toList();
     }
 
     private Scored score(Views.EntityView c, Set<String> entryIds, Set<String> boundaryNodes,

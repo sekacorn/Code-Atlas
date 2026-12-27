@@ -44,6 +44,12 @@ final class OnboardingText {
         return location.replaceFirst(":\\d+$", "");
     }
 
+    /** The line of a {@code path:line} location, or 0 when there is none. */
+    static int lineOf(String location) {
+        String file = fileOf(location);
+        return file.equals(location) ? 0 : Integer.parseInt(location.substring(file.length() + 1));
+    }
+
     static EvidenceRef ref(Views.EntityView e) {
         return new EvidenceRef(e.stableId(), e.location());
     }

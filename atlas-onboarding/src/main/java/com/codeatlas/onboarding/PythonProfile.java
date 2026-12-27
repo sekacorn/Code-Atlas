@@ -4,20 +4,27 @@ import com.codeatlas.model.EntityKind;
 import com.codeatlas.onboarding.model.ArchitectureOrientation;
 import com.codeatlas.onboarding.model.CentralComponentSummary;
 import com.codeatlas.onboarding.model.EntryPointSummary;
+import com.codeatlas.onboarding.model.EvidenceRef;
 import com.codeatlas.onboarding.model.ExpertQuestion;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
 import com.codeatlas.tools.Views;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Predicate;
 
 /** Python: files and packages. Only builds with the optional Python parser fill in their content. */
 final class PythonProfile implements LanguageProfile {
+
+    /** The first one in the root folder is the project file. */
+    private static final List<String> PROJECT_FILES =
+            List.of("pyproject.toml", "setup.py", "setup.cfg", "requirements.txt");
 
     @Override
     public String language() {
@@ -48,7 +55,8 @@ final class PythonProfile implements LanguageProfile {
         String note;
         if (analyzed == 0) {
             note = "Python was not analyzed: none of the " + found + " Python file(s) was parsed. The default "
-                    + "build of Code Atlas has no Python parser. Build it with -Ptreesitter, then scan again.";
+                    + "build of Code Atlas has no Python parser. Build it with -Ptreesitter, then run "
+                    + "'atlas onboard' with --scan.";
         } else {
             note = "Python code usually does not name the type of an object, so many calls cannot be linked. "
                     + "A low rate is normal and does not make the scan poor.";
@@ -84,22 +92,74 @@ final class PythonProfile implements LanguageProfile {
         List<String> modules = code.packages().stream().limit(8)
                 .map(p -> PythonCode.importName(p) + " contains " + code.sourceFilesIn(p) + " source file(s)")
                 .toList();
-        return new ArchitectureOrientation(modules, List.of(), List.of(), List.of(), List.of(), List.of());
+        PythonRanking ranking = new PythonRanking(api);
+        List<String> connected = ranking.ranked().stream().limit(5)
+                .map(f -> f + " - " + ranking.basis(f)).toList();
+        return new ArchitectureOrientation(modules, List.of(), connected, List.of(), List.of(), List.of());
     }
 
     @Override
-    public List<Views.EntityView> rankingCandidates(AtlasToolApi api) {
-        return List.of();
+    public List<CentralComponentSummary> centralComponents(AtlasToolApi api, CentralComponentRanker.Scorer scorer) {
+        PythonRanking ranking = new PythonRanking(api);
+        return ranking.ranked().stream().map(f -> new CentralComponentSummary("file:" + f, f, "python",
+                ranking.defines(f), List.of(), List.of(), firstEight(ranking.importersOf(f)),
+                firstEight(ranking.importsOf(f)), firstEight(ranking.importsOf(f)),
+                firstEight(ranking.importersOf(f)), List.of(), List.of(), List.of(), ranking.complexity(f),
+                (int) Math.round(ranking.score(f)), ranking.basis(f), List.of(new EvidenceRef("file:" + f, f)),
+                List.of("Only imports between source files count. Imports that code builds at run time are not seen.")))
+                .toList();
     }
 
+    /** The project file, the package file, the core files, then the command-line file. */
     @Override
     public List<ReadingRecommendation> readingSteps(AtlasToolApi api, ReadingPhase phase) {
-        return List.of();
+        if (phase != ReadingPhase.BEFORE_BOUNDARY && phase != ReadingPhase.TESTS) {
+            return List.of();
+        }
+        PythonRanking ranking = new PythonRanking(api);
+        List<ReadingRecommendation> out = new ArrayList<>();
+        Set<String> rootFiles = new TreeSet<>();
+        api.searchEntities("", "FILE", null, Integer.MAX_VALUE).value().forEach(f -> rootFiles.add(f.qualifiedName()));
+        PROJECT_FILES.stream().filter(rootFiles::contains).findFirst().ifPresent(f -> out.add(step(f,
+                "Project file - shows the dependencies and how the project is built.",
+                "What does the project depend on?", "High - the project file in the root folder")));
+        ranking.packageFile().ifPresent(f -> out.add(step(f,
+                "Package file of " + PythonCode.importName(f) + " - shows the public names and the files that define them.",
+                "What does the package offer?", "High - the largest source package")));
+        for (PythonRanking.Step s : ranking.core()) {
+            String why = s.extendedBy() == null ? "Core source file - " + ranking.defines(s.file())
+                    : "Base of " + s.extendedBy() + " - " + ranking.defines(s.file());
+            out.add(step(s.file(), why + "; imported by " + ranking.importers(s.file()) + " source file(s).",
+                    s.extendedBy() == null ? "Where is the main logic?" : "What does " + s.extendedBy() + " inherit?",
+                    "Medium - ranked by imports, complexity and use in the package API"));
+        }
+        ranking.commandFile().ifPresent(f -> out.add(step(f,
+                "Command-line file - the code that 'python -m' starts; " + ranking.defines(f) + ".",
+                "What happens when the package runs as a command?", "High - __main__.py starts it")));
+        if (phase == ReadingPhase.BEFORE_BOUNDARY) {
+            return out;
+        }
+        return ranking.testsFor(out.stream().map(ReadingRecommendation::displayName).toList()).stream().limit(4)
+                .map(f -> step(f, "Test - shows the expected behavior of a file above.",
+                        "How is this code expected to behave?", "Medium - its name matches that file")).toList();
     }
 
     @Override
     public Optional<ExpertQuestion> specialistQuestion(AtlasToolApi api, List<CentralComponentSummary> central) {
-        return Optional.empty();
+        return central.stream().filter(c -> c.language().equals("python")).findFirst().map(c ->
+                new ExpertQuestion("Python specialist", "Code Atlas ranks " + c.displayName() + " first ("
+                        + c.scoreBasis() + "). Which of its names may other projects use, and what must stay "
+                        + "the same when it changes?", List.of(c.stableId()),
+                        List.of(EvidenceRef.of(c.stableId())), ExpertQuestion.BASIS_CONFIRMED));
+    }
+
+    private static ReadingRecommendation step(String file, String reason, String question, String confidence) {
+        return new ReadingRecommendation(0, "file:" + file, file, reason, question, List.of(),
+                List.of(new EvidenceRef("file:" + file, file)), confidence);
+    }
+
+    private static List<String> firstEight(Set<String> files) {
+        return files.stream().sorted().limit(8).toList();
     }
 
     @Override
@@ -108,7 +168,8 @@ final class PythonProfile implements LanguageProfile {
                 "Console scripts were not read: commands that pyproject.toml, setup.cfg or setup.py declare are "
                         + "not listed as entry points.",
                 "The role of a Python file (source, test, docs, example or tooling) comes from its path. A source "
-                        + "folder with a name such as 'tests' or 'tools' gets the wrong role.");
+                        + "folder with a name such as 'tests' or 'tools' gets the wrong role.",
+                "Python files, classes and functions have no scanning cap; the cap below applies to other entities.");
     }
 
     private static List<String> names(AtlasToolApi api, EntityKind... kinds) {
