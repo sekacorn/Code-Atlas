@@ -18,12 +18,18 @@ mvn -Ptreesitter clean verify
 ## Limits
 
 - Call links use names only. Two functions with the same name can get the same link.
-- The linker connects an import to a class. It does not connect an import to a module or a function.
+- The linker connects an import to a class or a function. It does not connect an import to a module.
+- The linker finds an imported function by its full name, at the root of the repository or below a
+  directory named `src`. It does not find it below a source root with another name.
+- The linker drops a call that has more than 8 possible targets. A private method can then appear as
+  dead code when only a base class in another file calls it. Example: `_resolve_output_field` in
+  Django. Such a finding has a lower confidence and the text "an unresolved call shares this name".
 - The parser does not make an entity for a function inside a function.
 - The parser reads `.py` files only. It does not read `.pyi` files.
 - `atlas onboard` supports Java and Ada only. It reports `FAILED` for a Python repository.
-- At startup, the library copies its native files to the temporary directory. To prevent this,
-  set the `tree-sitter-lib` system property to a directory that contains the files.
+- The parser copies the native files to `~/.code-atlas/native`. Only the current user can access
+  this directory. The parser compares the files with the ones in the jar before it loads them.
+  If the home directory is not usable, the parser uses a private temporary directory.
 
 ## Before a release
 

@@ -4,6 +4,7 @@ import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.Relationship;
 import com.codeatlas.model.RelationshipKind;
+import com.codeatlas.model.ResolutionStatus;
 import com.codeatlas.parser.api.ParseIssue;
 import com.codeatlas.parser.api.ParseRequest;
 import com.codeatlas.parser.api.ParseResult;
@@ -54,14 +55,14 @@ class PythonParserTest {
                 async def main():
                     Service().run()
                 """);
-        Entity type = entity(r, "python:type:app.service.Service");
+        Entity type = entity(r, "python:type:src.app.service.Service");
         assertEquals(1, type.location().orElseThrow().startLine());
-        Entity run = entity(r, "python:method:app.service.Service.run");
+        Entity run = entity(r, "python:method:src.app.service.Service.run");
         assertEquals(EntityKind.METHOD, run.kind());
         assertEquals(2, run.location().orElseThrow().startLine());
         assertEquals(4, run.location().orElseThrow().endLine());
         assertEquals("3", run.attributes().get(Entity.Attributes.CYCLOMATIC_COMPLEXITY));
-        entity(r, "python:function:app.service.main");
+        entity(r, "python:function:src.app.service.main");
         assertEquals(List.of("Base"), targets(r, RelationshipKind.INHERITS));
         assertEquals(List.of("_go", "run", "Service"), targets(r, RelationshipKind.CALLS));
         assertTrue(r.issues().isEmpty());
@@ -84,6 +85,8 @@ class PythonParserTest {
     void relativeImportInPackageInitStaysInThePackage() {
         assertEquals(List.of("app.core.Engine"),
                 targets(parse("app/__init__.py", "from .core import Engine\n"), RelationshipKind.IMPORTS));
+        assertEquals(List.of("app.core.Engine"),
+                targets(parse("app/web/__init__.py", "from ..core import Engine\n"), RelationshipKind.IMPORTS));
     }
 
     @Test
@@ -122,11 +125,10 @@ class PythonParserTest {
     }
 
     @Test
-    void syntaxErrorIsAWarningAndGoodCodeSurvives() {
+    void syntaxErrorMarksTheFileAsFailedAndGoodCodeSurvives() {
         ParseResult r = parse("m.py", "def good():\n    pass\n\ndef broken(:\n");
         entity(r, "python:function:m.good");
-        assertFalse(r.hasErrors());
-        assertEquals(ParseIssue.Severity.WARNING, r.issues().get(0).severity());
+        assertEquals(ParseIssue.Severity.ERROR, r.issues().get(0).severity());
         assertEquals(4, r.issues().get(0).line());
     }
 
@@ -134,18 +136,243 @@ class PythonParserTest {
     @Test
     @Timeout(20)
     void hostileInputNeverThrowsOrStalls() {
-        parse("m.py", "");
-        parse("m.py", "x = " + "(".repeat(50_000));
-        parse("m.py", "x = " + "[".repeat(20_000) + "]".repeat(20_000));
-        parse("m.py", "x = [" + "1, ".repeat(100_000) + "]\n");
-        parse("m.py", "bad = '\uD800'\n");
+        assertFalse(parse("m.py", "").hasErrors());
+        assertTrue(parse("m.py", "x = " + "(".repeat(50_000)).hasErrors());
+        assertKeepsDeclarations("x = " + "[".repeat(20_000) + "]".repeat(20_000));
+        assertKeepsDeclarations("x = [" + "1, ".repeat(100_000) + "]");
+        ParseResult invalid = parse("m.py", "bad = '\uD800'\n");
+        assertTrue(invalid.hasErrors());
+        entity(invalid, "file:m.py");
+    }
+
+    /** Recursion would overflow the stack here and lose every declaration in the file. */
+    @Test
+    @Timeout(20)
+    void deepExpressionDoesNotLoseTheFile() {
+        assertKeepsDeclarations("x = " + "'a' + ".repeat(20_000) + "'a'");
+        ParseResult r = assertKeepsDeclarations("q = q" + ".filter(1)".repeat(20_000));
+        assertEquals(20_000, targets(r, RelationshipKind.CALLS).size());
+    }
+
+    private ParseResult assertKeepsDeclarations(String statement) {
+        ParseResult r = parse("m.py", "def before(): pass\n" + statement + "\nclass After: pass\n");
+        assertFalse(r.hasErrors(), () -> r.issues().toString());
+        entity(r, "python:function:m.before");
+        entity(r, "python:type:m.After");
+        return r;
     }
 
     @Test
     void parallelParsesGiveIdenticalResults() {
         String source = "class A:\n    def f(self): g()\n".repeat(50);
-        List<Integer> sizes = IntStream.range(0, 400).parallel()
-                .mapToObj(i -> parse("m.py", source).relationships().size()).distinct().toList();
-        assertEquals(1, sizes.size());
+        String expected = describe(parse("m.py", source));
+        List<String> results = IntStream.range(0, 400).parallel()
+                .mapToObj(i -> describe(parse("m.py", source))).distinct().toList();
+        assertEquals(List.of(expected), results);
+    }
+
+    private static String describe(ParseResult r) {
+        return r.entities().stream().map(e -> e + " " + e.attributes()).toList()
+                + r.relationships().stream().map(x -> x + " " + x.location()).toList().toString();
+    }
+
+    @Test
+    void byteOrderMarkDoesNotShiftNames() {
+        ParseResult r = parse("m.py", "\uFEFFimport os\ndef first(): pass\nclass Service:\n    def run(self): first()\n");
+        assertEquals(List.of("file:m.py", "python:namespace:m", "python:function:m.first", "python:type:m.Service",
+                "python:method:m.Service.run"), r.entities().stream().map(Entity::id).toList());
+        assertEquals(List.of("os"), targets(r, RelationshipKind.IMPORTS));
+        assertEquals(List.of("first"), targets(r, RelationshipKind.CALLS));
+    }
+
+    @Test
+    void namesThatPythonCallsItselfArePublic() {
+        ParseResult r = parse("m.py", """
+                def _generate_next_value_(): pass
+                def _a_(): pass
+                def __call__(): pass
+                def _plain(): pass
+                def _half__(): pass
+                def __mangled(): pass
+                def __mangled_(): pass
+                def _(): pass
+                """);
+        assertEquals(List.of("_generate_next_value_", "_a_", "__call__"), r.entities().stream()
+                .filter(e -> e.boolAttribute("externallyExposed", false)).map(Entity::name).toList());
+    }
+
+    /** Python ignores a form feed, also in front of code; the grammar alone reports an error. */
+    @Test
+    void formFeedChangesNeitherStructureNorPositions() {
+        String source = """
+                \"\"\"Doc\"\"\"
+                @
+                import os
+                @def first():
+                    return '@é'
+                @class A:
+                    def f(self): pass
+                @
+                    def g(self): first()
+                """;
+        ParseResult r = parse("m.py", source.replace('@', '\f'));
+        assertFalse(r.hasErrors(), () -> r.issues().toString());
+        assertEquals(describe(parse("m.py", source.replace("@", ""))), describe(r));
+        assertEquals(9, entity(r, "python:method:m.A.g").location().orElseThrow().startLine());
+    }
+
+    @Test
+    void sourceRootStaysInTheModuleName() {
+        assertEquals("app", PythonParser.moduleName("app.py"));
+        assertEquals("src.app", PythonParser.moduleName("src/app.py"));
+        assertEquals("src.app", PythonParser.moduleName("src/app/__init__.py"));
+    }
+
+    @Test
+    void containmentFollowsTheSource() {
+        ParseResult r = parse("m.py", "class A:\n    def f(self): pass\n");
+        assertEquals(List.of("file:m.py>python:namespace:m", "python:namespace:m>python:type:m.A",
+                "python:type:m.A>python:method:m.A.f"), r.relationships().stream()
+                .filter(x -> x.kind() == RelationshipKind.CONTAINS).map(x -> x.fromId() + ">" + x.toId()).toList());
+    }
+
+    @Test
+    void functionBodiesContributeImportsAndEveryKindOfDecision() {
+        ParseResult r = parse("m.py", """
+                def f(x):
+                    import json
+                    from os import path
+                    if x: pass
+                    elif not x: pass
+                    for i in x: pass
+                    while x: pass
+                    try: pass
+                    except E: pass
+                    match x:
+                        case 1: pass
+                    y = 1 if x and i else 2
+                    return [a for a in x if a]
+                """);
+        assertEquals(List.of("json", "os.path"), targets(r, RelationshipKind.IMPORTS));
+        assertEquals("11", entity(r, "python:function:m.f").attributes()
+                .get(Entity.Attributes.CYCLOMATIC_COMPLEXITY));
+    }
+
+    @Test
+    void overloadStubsGiveWayToTheImplementation() {
+        ParseResult r = parse("m.py", """
+                @overload
+                def f(a: int): ...
+                @typing.overload
+                def f(a: str): ...
+                def f(a):
+                    if a: return 1
+                    if not a: return 2
+                """);
+        Entity f = entity(r, "python:function:m.f");
+        assertEquals("3", f.attributes().get(Entity.Attributes.CYCLOMATIC_COMPLEXITY));
+        assertEquals(5, f.location().orElseThrow().startLine());
+        assertEquals(1, r.entities().stream().filter(e -> e.name().equals("f")).count());
+        entity(parse("m.py", "@overload\ndef g(): ...\n"), "python:function:m.g");
+    }
+
+    @Test
+    void redefinitionKeepsTheMostComplexOneAndAnyExposure() {
+        ParseResult r = parse("m.py", """
+                @app.get('/')
+                def _h(): pass
+                def _h():
+                    if x: pass
+                """);
+        Entity h = entity(r, "python:function:m._h");
+        assertEquals("2", h.attributes().get(Entity.Attributes.CYCLOMATIC_COMPLEXITY));
+        assertTrue(h.boolAttribute("externallyExposed", false));
+    }
+
+    @Test
+    void decoratorsWithUnseenUsersExpose() {
+        ParseResult r = parse("m.py", """
+                @registry.add
+                class _Plugin: pass
+                class A:
+                    @staticmethod
+                    def _s(): pass
+                    @classmethod
+                    def _c(cls): pass
+                    @property
+                    def _p(self): pass
+                    @_p.setter
+                    def _p(self, v): pass
+                    @property
+                    def _r(self): pass
+                    def _q(self): pass
+                    @_q.setter
+                    def _q(self, v): pass
+                """);
+        assertTrue(entity(r, "python:type:m._Plugin").boolAttribute("externallyExposed", false));
+        for (String name : List.of("_s", "_c")) {
+            assertFalse(entity(r, "python:method:m.A." + name).boolAttribute("externallyExposed", true), name);
+        }
+        for (String name : List.of("_p", "_q", "_r")) {
+            assertTrue(entity(r, "python:method:m.A." + name).boolAttribute("externallyExposed", false), name);
+        }
+    }
+
+    @Test
+    void unrelatedUsesOfTheSameNameAreNotReferences() {
+        ParseResult r = parse("m.py", """
+                class A:
+                    def _run(self): pass
+                class B:
+                    def _run(self): pass
+                def _total(): pass
+                def _key(): pass
+                def _param(): pass
+                def _field(): pass
+                def _item(): pass
+                def calc(_param):
+                    _total = 0
+                    other._field = _total
+                    f(_key=_param)
+                    return [_item for _item in _total]
+                """);
+        assertEquals(List.of(), targets(r, RelationshipKind.REFERENCES));
+    }
+
+    @Test
+    void realUsesOfPrivateNamesAreInferredReferences() {
+        ParseResult r = parse("m.py", """
+                class _Base: pass
+                class A(_Base):
+                    def _run(self): pass
+                    def _hook(self): pass
+                    table = {'h': _hook}
+                    def go(self): submit(self._run)
+                def _default(): pass
+                def _g(): pass
+                def f(x=_default):
+                    global _g
+                    _g = trace(_g)
+                """);
+        assertEquals(List.of("python:type:m._Base", "python:method:m.A._hook", "python:method:m.A._run",
+                "python:function:m._default", "python:function:m._g"), targets(r, RelationshipKind.REFERENCES));
+        assertTrue(r.relationships().stream().filter(x -> x.kind() == RelationshipKind.REFERENCES)
+                .allMatch(x -> x.status() == ResolutionStatus.INFERRED
+                        && "true".equals(x.attributes().get("inferred"))));
+    }
+
+    @Test
+    void privateAttributeOfAnImportedModuleIsLeftToTheLinker() {
+        ParseResult r = parse("app/b.py", """
+                import jobs.api as j
+                from . import a
+                register(a._hook, j.x._cb, self._own)
+                a._called()
+                """);
+        List<Relationship> references = r.relationships().stream()
+                .filter(x -> x.kind() == RelationshipKind.REFERENCES).toList();
+        assertEquals(List.of("app.a._hook", "jobs.api.x._cb"),
+                references.stream().map(Relationship::toId).toList());
+        assertTrue(references.stream().noneMatch(Relationship::resolved));
     }
 }
