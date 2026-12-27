@@ -41,6 +41,11 @@
             <artifactId>atlas-core</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.codeatlas</groupId>
+            <artifactId>atlas-onboarding</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
