@@ -85,6 +85,11 @@ public final class ToolJsonWriter {
                     + ", \"kind\": " + Json.quote(u.kind())
                     + ", \"location\": " + Json.quote(u.location()) + "}";
         }
+        if (v instanceof Views.ImportView i) {
+            return "{\"from\": " + Json.quote(i.fromId())
+                    + ", \"importedName\": " + Json.quote(i.importedName())
+                    + ", \"location\": " + Json.quote(i.location()) + "}";
+        }
         if (v instanceof Views.ImpactView i) {
             return "{\"target\": " + Json.quote(i.targetId())
                     + ",\n    \"directDependents\": " + value(i.directDependents())

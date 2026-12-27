@@ -64,6 +64,7 @@ confidence, resolution status, inferred/ambiguous flags and file:line evidence.
 | `get_unresolved_references`, `get_diagnostics` | honest gaps and scan-time diagnostics | Implemented |
 | `get_build_membership` | the build module that owns an entity, resolved through the file it lives in (Maven / Gradle / GNAT) | Implemented |
 | `get_configuration_references` | config -> code references (CONFIGURES edges) with the config key and location | Implemented |
+| `get_imports` | the imports of one file, or of all files, with the name that the parser recorded before linking | Implemented |
 
 Dead-code and complexity views are computed over the persisted model with the
 default thresholds (complexity 10, dead-code confidence 60); a scan run with
@@ -77,6 +78,7 @@ atlas tool get_callers --id "java:method:com.example.CustomerService#createCusto
 atlas tool calculate_change_impact --id sql:table:customer
 atlas tool trace_data_lineage --id java:endpoint:POST:/customers --direction downstream
 atlas tool get_build_membership --id java:type:com.example.app.App
+atlas tool get_imports --id file:src/com/example/app/App.java
 ```
 
 ## The contract every agent obeys

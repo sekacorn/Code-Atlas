@@ -356,6 +356,27 @@ public final class AtlasToolApi implements AutoCloseable {
         return limited(all, limit);
     }
 
+    /**
+     * Imports with the name the parser recorded, before linking. A linked edge shows only
+     * the target, and the linker may reach that by simple name alone; the recorded name
+     * shows what the file really asked for. With a {@code stableId}, only the imports of
+     * that file; otherwise all of them.
+     */
+    public ToolResult<List<Views.ImportView>> getImports(String stableId, int limit) {
+        List<Views.ImportView> all = model.relationships().stream()
+                .filter(r -> r.kind() == RelationshipKind.IMPORTS && !r.resolved())
+                .filter(r -> stableId == null || r.fromId().equals(stableId))
+                .map(r -> new Views.ImportView(r.fromId(),
+                        r.attributes().getOrDefault(EvidenceKeys.TYPE_NAME, r.toId()),
+                        r.location().map(Object::toString).orElse("")))
+                .distinct()
+                .sorted(Comparator.comparing(Views.ImportView::fromId)
+                        .thenComparing(Views.ImportView::importedName)
+                        .thenComparing(Views.ImportView::location))
+                .toList();
+        return limited(all, limit);
+    }
+
     public ToolResult<List<Diagnostic>> getDiagnostics() {
         return ToolResult.of(scanId(), diagnostics);
     }

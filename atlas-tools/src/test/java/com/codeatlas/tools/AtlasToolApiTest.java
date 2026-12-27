@@ -11,7 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -64,6 +66,7 @@ class AtlasToolApiTest {
             api.getComplexity(10);
             api.getUnresolvedReferences(10);
             api.getDiagnostics();
+            api.getImports(null, 10);
             api.getSourceEvidence(SERVICE_CREATE);
         }
 
@@ -165,6 +168,31 @@ class AtlasToolApiTest {
                             u.targetName().contains("AnalyticsClient") || u.fromId().contains("AnalyticsClient")
                                     || u.targetName().equals("push")),
                     "the external client must appear among unresolved references");
+        }
+    }
+
+    @Test
+    void importsKeepTheRecordedNameEvenWhenTheLinkedTargetDiffers(@TempDir Path repo, @TempDir Path indexDir)
+            throws IOException {
+        Files.writeString(repo.resolve("Counter.java"), "package app;\npublic class Counter { }\n");
+        Files.writeString(repo.resolve("Use.java"),
+                "package app;\nimport lib.Counter;\nimport java.util.List;\nclass Use { }\n");
+        Files.writeString(repo.resolve("Other.java"), "package app;\nimport java.util.Map;\nclass Other { }\n");
+        Path index = indexDir.resolve("atlas");
+        CodeAtlasPipeline.withDiscoveredParsers().run(repo, PipelineConfig.builder().indexPath(index).build());
+
+        try (AtlasToolApi api = AtlasToolApi.open(index)) {
+            // The linker matched the import of lib.Counter to app.Counter by simple name.
+            assertTrue(api.getDependencies("file:Use.java", 10).value().stream()
+                    .anyMatch(n -> n.entity().stableId().equals("java:type:app.Counter")));
+            assertEquals(List.of(new Views.ImportView("file:Use.java", "java.util.List", ""),
+                            new Views.ImportView("file:Use.java", "lib.Counter", "")),
+                    api.getImports("file:Use.java", 10).value());
+            assertEquals(3, api.getImports(null, 10).value().size());
+            var cut = api.getImports(null, 1);
+            assertTrue(cut.truncated());
+            assertEquals(3, cut.totalMatches());
+            assertTrue(new ToolJsonWriter().render("get_imports", cut).contains("\"importedName\": \"java.util.Map\""));
         }
     }
 
