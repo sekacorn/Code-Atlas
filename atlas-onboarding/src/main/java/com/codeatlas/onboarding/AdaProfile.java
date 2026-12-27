@@ -1,18 +1,25 @@
 package com.codeatlas.onboarding;
 
 import com.codeatlas.model.Entity;
+import com.codeatlas.onboarding.model.CentralComponentSummary;
 import com.codeatlas.onboarding.model.EntryPointCategory;
 import com.codeatlas.onboarding.model.EntryPointSummary;
+import com.codeatlas.onboarding.model.ExpertQuestion;
+import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
 import static com.codeatlas.onboarding.OnboardingText.ref;
+import static com.codeatlas.onboarding.ReadingOrderPlanner.firstById;
+import static com.codeatlas.onboarding.ReadingOrderPlanner.step;
 import static com.codeatlas.onboarding.SystemInventoryBuilder.category;
 
 /** Ada: packages and their state, library-level main procedures and tasks. */
@@ -43,6 +50,57 @@ final class AdaProfile implements LanguageProfile {
         mains(api, out, buildDeclared);
         tasks(api, out);
         return out;
+    }
+
+    @Override
+    public List<Views.EntityView> rankingCandidates(AtlasToolApi api) {
+        return api.searchEntities("", "PACKAGE", "ada", CANDIDATE_CAP).value();
+    }
+
+    @Override
+    public List<ReadingRecommendation> readingSteps(AtlasToolApi api, ReadingPhase phase) {
+        List<ReadingRecommendation> out = new ArrayList<>();
+        if (phase == ReadingPhase.AFTER_BOUNDARY) {
+            for (Views.EntityView p : largestPackages(api)) {
+                out.add(step(p, "Core Ada package - a primary unit of the Ada side.",
+                        "How is the Ada side structured?", List.of("the Java/Ada boundary"),
+                        "Medium - a top Ada package by size"));
+            }
+        } else if (phase == ReadingPhase.STATE) {
+            for (Views.EntityView v : firstById(api.searchEntities("", "VARIABLE", "ada", CANDIDATE_CAP).value())) {
+                out.add(step(v, "Ada package state - shared mutable state on the Ada side.",
+                        "Where does the Ada side keep its state?", List.of("the core Ada packages"),
+                        "Medium - package-level state"));
+            }
+        }
+        return out;
+    }
+
+    /** Prefers an Ada package that holds state; otherwise the first Ada package by id. */
+    @Override
+    public Optional<ExpertQuestion> specialistQuestion(AtlasToolApi api, List<CentralComponentSummary> central) {
+        Comparator<Views.EntityView> byId = Comparator.comparing(Views.EntityView::stableId);
+        Optional<ExpertQuestion> aboutState = api.searchEntities("", "VARIABLE", "ada", CANDIDATE_CAP).value()
+                .stream().min(byId).map(v -> question(v,
+                        "The Ada side keeps package state " + v.qualifiedName() + ". Is this the intended "
+                                + "system-of-record for that data, or is it a cache in front of a database?"));
+        return aboutState.or(() -> api.searchEntities("", "PACKAGE", "ada", CANDIDATE_CAP).value()
+                .stream().min(byId).map(p -> question(p,
+                        "What is the responsibility of the Ada package " + p.qualifiedName()
+                                + ", and which of its subprograms are the intended external entry points?")));
+    }
+
+    private static ExpertQuestion question(Views.EntityView about, String text) {
+        return new ExpertQuestion("Ada specialist", text, List.of(about.stableId()), List.of(ref(about)),
+                ExpertQuestion.BASIS_UNRESOLVED);
+    }
+
+    private static List<Views.EntityView> largestPackages(AtlasToolApi api) {
+        return api.searchEntities("", "PACKAGE", "ada", CANDIDATE_CAP).value().stream()
+                .sorted(Comparator.comparingInt((Views.EntityView p) ->
+                                api.getMembers(p.stableId(), 1).totalMatches()).reversed()
+                        .thenComparing(Views.EntityView::stableId))
+                .limit(4).toList();
     }
 
     private static void mains(AtlasToolApi api, List<EntryPointSummary> out, Set<String> buildDeclared) {

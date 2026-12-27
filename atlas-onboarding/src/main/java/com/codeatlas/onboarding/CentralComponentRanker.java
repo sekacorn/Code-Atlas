@@ -47,7 +47,7 @@ final class CentralComponentRanker {
     List<CentralComponentSummary> rank(List<EntryPointSummary> entryPoints,
                                        List<BoundarySummary> boundaries,
                                        List<RepresentativeLineagePath> lineagePaths) {
-        Set<String> entryOwners = entryOwnerIds(entryPoints);
+        Set<String> entryIds = entryIds(entryPoints);
         Set<String> boundaryNodes = new TreeSet<>();
         boundaries.forEach(b -> {
             boundaryNodes.add(b.javaSideId());
@@ -61,14 +61,13 @@ final class CentralComponentRanker {
         api.getUnresolvedReferences(CANDIDATE_CAP).value().forEach(u -> unresolvedFrom.add(u.fromId()));
 
         List<Views.EntityView> candidates = new ArrayList<>();
-        for (String kind : List.of("CLASS", "INTERFACE", "RECORD", "ENUM")) {
-            candidates.addAll(api.searchEntities("", kind, "java", CANDIDATE_CAP).value());
+        for (LanguageProfile profile : LanguageProfiles.ALL) {
+            candidates.addAll(profile.rankingCandidates(api));
         }
-        candidates.addAll(api.searchEntities("", "PACKAGE", "ada", CANDIDATE_CAP).value());
 
         List<Scored> scored = new ArrayList<>();
         for (Views.EntityView c : candidates) {
-            scored.add(score(c, entryOwners, boundaryNodes, lineageNodes, unresolvedFrom));
+            scored.add(score(c, entryIds, boundaryNodes, lineageNodes, unresolvedFrom));
         }
         scored.sort(Comparator.comparingInt((Scored s) -> s.score).reversed()
                 .thenComparing(s -> s.entity.stableId()));
@@ -79,7 +78,7 @@ final class CentralComponentRanker {
         return List.copyOf(out);
     }
 
-    private Scored score(Views.EntityView c, Set<String> entryOwners, Set<String> boundaryNodes,
+    private Scored score(Views.EntityView c, Set<String> entryIds, Set<String> boundaryNodes,
                          Set<String> lineageNodes, Set<String> unresolvedFrom) {
         int fanIn = api.getDependents(c.stableId(), 1).totalMatches();
         int fanOut = api.getDependencies(c.stableId(), 1).totalMatches();
@@ -90,8 +89,8 @@ final class CentralComponentRanker {
                 .mapToInt(m -> parseInt(m.entity().attributes().get(Entity.Attributes.CYCLOMATIC_COMPLEXITY)))
                 .max().orElse(0);
 
-        boolean entryProximate = entryOwners.contains(c.stableId())
-                || memberIds.stream().anyMatch(entryOwners::contains);
+        boolean entryProximate = entryIds.contains(c.stableId())
+                || memberIds.stream().anyMatch(entryIds::contains);
         boolean boundaryParticipant = boundaryNodes.contains(c.stableId())
                 || memberIds.stream().anyMatch(boundaryNodes::contains);
         boolean onLineage = lineageNodes.contains(c.stableId())
@@ -183,33 +182,17 @@ final class CentralComponentRanker {
 
     // ---- helpers ----
 
-    /** The owner-entity ids that "host" an entry point (a main's class, an endpoint's handler class). */
-    private Set<String> entryOwnerIds(List<EntryPointSummary> entryPoints) {
-        Set<String> owners = new TreeSet<>();
+    /** The entry points and the handlers of endpoints; the component that contains one hosts it. */
+    private static Set<String> entryIds(List<EntryPointSummary> entryPoints) {
+        Set<String> ids = new TreeSet<>();
         for (EntryPointSummary e : entryPoints) {
-            owners.add(e.stableId());
-            if (e.stableId().startsWith("java:method:") || e.stableId().startsWith("java:constructor:")) {
-                owners.add(typeIdOf(e.stableId()));
-            }
-            // An endpoint's handler is its second evidence ref; its owner class hosts it.
+            ids.add(e.stableId());
+            // An endpoint's handler is its second evidence ref.
             if (e.category() == EntryPointCategory.ENDPOINT && e.evidence().size() > 1) {
-                String handler = e.evidence().get(1).stableId();
-                if (handler.startsWith("java:method:")) {
-                    owners.add(typeIdOf(handler));
-                }
+                ids.add(e.evidence().get(1).stableId());
             }
         }
-        return owners;
-    }
-
-    private static String typeIdOf(String methodOrCtorId) {
-        int firstColon = methodOrCtorId.indexOf(':', methodOrCtorId.indexOf(':') + 1);
-        String qn = firstColon >= 0 ? methodOrCtorId.substring(firstColon + 1) : methodOrCtorId;
-        int hash = qn.indexOf('#');
-        if (hash >= 0) {
-            qn = qn.substring(0, hash);
-        }
-        return "java:type:" + qn;
+        return ids;
     }
 
     private static List<String> cap(List<String> list) {

@@ -1,6 +1,5 @@
 package com.codeatlas.onboarding;
 
-import com.codeatlas.model.Entity;
 import com.codeatlas.onboarding.model.BoundarySummary;
 import com.codeatlas.onboarding.model.EntryPointSummary;
 import com.codeatlas.onboarding.model.EvidenceRef;
@@ -53,28 +52,9 @@ final class ReadingOrderPlanner {
                     "How is the system started / invoked?", buildFilePrereq(),
                     e.evidence(), e.confidence());
         }
-        // 3. Public interfaces (contracts).
-        for (Views.EntityView i : sorted(api.searchEntities("", "INTERFACE", "java", CANDIDATE_CAP).value())) {
-            add(out, seen, i.stableId(), i.qualifiedName(),
-                    "Public interface - a contract that decouples callers from implementations.",
-                    "What contracts do components depend on?", List.of(),
-                    List.of(OnboardingText.ref(i)), "Medium - a declared interface");
-        }
-        // 4. Controllers / input handlers.
-        for (Views.EntityView c : byRole("controller")) {
-            add(out, seen, c.stableId(), c.qualifiedName(),
-                    "Controller / input handler - receives external requests and starts the primary flow.",
-                    "How does an external request enter the system?", entryPrereq(),
-                    List.of(OnboardingText.ref(c)), "High - role=controller");
-        }
-        // 5. Services / orchestration.
-        for (Views.EntityView s : byRole("service")) {
-            add(out, seen, s.stableId(), s.qualifiedName(),
-                    "Service / orchestration - the business logic the controller drives.",
-                    "Where is the core processing performed?", List.of("the controller/entry point"),
-                    List.of(OnboardingText.ref(s)), "High - role=service");
-        }
-        // 6. Java/Ada boundary components.
+        // 3. Contracts and core code of each language.
+        addLanguageSteps(out, seen, ReadingPhase.BEFORE_BOUNDARY);
+        // 4. Java/Ada boundary components.
         for (BoundarySummary b : boundaries) {
             add(out, seen, b.javaSideId(), b.javaSideLabel(),
                     "Java/Ada boundary (" + b.type() + ") - where control/data crosses to the Ada side.",
@@ -87,34 +67,24 @@ final class ReadingOrderPlanner {
                         List.of("the Java boundary adapter"), b.evidence(), b.confidence());
             }
         }
-        // 7. Core Ada packages.
-        for (Views.EntityView p : topAdaPackages()) {
-            add(out, seen, p.stableId(), p.qualifiedName(),
-                    "Core Ada package - a primary unit of the Ada side.",
-                    "How is the Ada side structured?", List.of("the Java/Ada boundary"),
-                    List.of(OnboardingText.ref(p)), "Medium - a top Ada package by size");
-        }
-        // 8. State & persistence.
-        for (Views.EntityView t : sorted(api.searchEntities("", "DATABASE_OBJECT", null, CANDIDATE_CAP).value())) {
+        // 5. Core code on the far side of the boundary.
+        addLanguageSteps(out, seen, ReadingPhase.AFTER_BOUNDARY);
+        // 6. State & persistence.
+        for (Views.EntityView t : firstById(api.searchEntities("", "DATABASE_OBJECT", null, CANDIDATE_CAP).value())) {
             add(out, seen, t.stableId(), t.name(),
                     "Data store - a table the system reads/writes.",
                     "Where is state persisted?", List.of("the service/repository layer"),
                     List.of(OnboardingText.ref(t)), "High - a mapped table");
         }
-        for (Views.EntityView v : sorted(api.searchEntities("", "VARIABLE", "ada", CANDIDATE_CAP).value())) {
-            add(out, seen, v.stableId(), v.qualifiedName(),
-                    "Ada package state - shared mutable state on the Ada side.",
-                    "Where does the Ada side keep its state?", List.of("the core Ada packages"),
-                    List.of(OnboardingText.ref(v)), "Medium - package-level state");
-        }
-        // 9. Output / reporting.
-        for (Views.EntityView s : sorted(api.searchEntities("", "DATA_SINK", null, CANDIDATE_CAP).value())) {
+        addLanguageSteps(out, seen, ReadingPhase.STATE);
+        // 7. Output / reporting.
+        for (Views.EntityView s : firstById(api.searchEntities("", "DATA_SINK", null, CANDIDATE_CAP).value())) {
             add(out, seen, s.stableId(), s.name(),
                     "Output sink - where results leave the system.",
                     "Where do results go?", List.of("the processing layer"),
                     List.of(OnboardingText.ref(s)), "Medium - a detected output sink");
         }
-        // 10. Tests for the primary flow.
+        // 8. Tests for the primary flow.
         for (Views.EntityView f : testFiles()) {
             add(out, seen, f.stableId(), f.qualifiedName(),
                     "Test for the primary flow - an executable specification of expected behavior.",
@@ -126,14 +96,23 @@ final class ReadingOrderPlanner {
 
     // ---- helpers ----
 
-    private void add(List<ReadingRecommendation> out, Set<String> seen, String id, String name,
-                     String reason, String question, List<String> prereqs, List<EvidenceRef> evidence,
-                     String confidence) {
+    private static void add(List<ReadingRecommendation> out, Set<String> seen, String id, String name,
+                            String reason, String question, List<String> prereqs,
+                            List<EvidenceRef> evidence, String confidence) {
         if (id == null || id.isEmpty() || !seen.add(id)) {
             return;
         }
         out.add(new ReadingRecommendation(out.size() + 1, id, name, reason, question,
                 prereqs, evidence, confidence));
+    }
+
+    private void addLanguageSteps(List<ReadingRecommendation> out, Set<String> seen, ReadingPhase phase) {
+        for (LanguageProfile profile : LanguageProfiles.ALL) {
+            for (ReadingRecommendation r : profile.readingSteps(api, phase)) {
+                add(out, seen, r.targetId(), r.displayName(), r.reason(), r.questionAnswered(),
+                        r.prerequisites(), r.evidence(), r.confidence());
+            }
+        }
     }
 
     private List<Views.EntityView> buildFiles() {
@@ -154,34 +133,19 @@ final class ReadingOrderPlanner {
                 .sorted(Comparator.comparing(Views.EntityView::qualifiedName)).limit(4).toList();
     }
 
-    private List<Views.EntityView> byRole(String role) {
-        List<Views.EntityView> out = new ArrayList<>();
-        for (Views.EntityView c : api.searchEntities("", "CLASS", "java", CANDIDATE_CAP).value()) {
-            if (role.equals(c.attributes().get(Entity.Attributes.ROLE))) {
-                out.add(c);
-            }
-        }
-        out.sort(Comparator.comparing(Views.EntityView::stableId));
-        return out;
+    /** One step about one entity, which is also its evidence. The planner sets the number. */
+    static ReadingRecommendation step(Views.EntityView e, String reason, String question,
+                                      List<String> prereqs, String confidence) {
+        return new ReadingRecommendation(0, e.stableId(), e.qualifiedName(), reason, question, prereqs,
+                List.of(OnboardingText.ref(e)), confidence);
     }
 
-    private List<Views.EntityView> topAdaPackages() {
-        return api.searchEntities("", "PACKAGE", "ada", CANDIDATE_CAP).value().stream()
-                .sorted(Comparator.comparingInt((Views.EntityView p) ->
-                                api.getMembers(p.stableId(), 1).totalMatches()).reversed()
-                        .thenComparing(Views.EntityView::stableId))
-                .limit(4).toList();
-    }
-
-    private static List<Views.EntityView> sorted(List<Views.EntityView> in) {
+    /** At most six entities, in stable-id order. */
+    static List<Views.EntityView> firstById(List<Views.EntityView> in) {
         return in.stream().sorted(Comparator.comparing(Views.EntityView::stableId)).limit(6).toList();
     }
 
     private static List<String> buildFilePrereq() {
         return List.of("the build/project files");
-    }
-
-    private static List<String> entryPrereq() {
-        return List.of("the application entry points");
     }
 }

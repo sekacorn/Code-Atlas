@@ -34,10 +34,10 @@ final class FinalSummarizer {
                 intake.displayName() + " - " + String.join(", ", intake.languages()) + "; "
                         + intake.totalFiles() + " files; scan health " + health.status() + "."));
         qa.add(new FinalSummary.QA("Where does it start?", entryPointsPhrase(entryPoints)));
-        qa.add(new FinalSummary.QA("What are the main Java components?",
-                names(central, "java", "no central Java component ranked")));
-        qa.add(new FinalSummary.QA("What are the main Ada components?",
-                names(central, "ada", "no central Ada component ranked")));
+        for (LanguageProfile profile : LanguageProfiles.ALL) {
+            qa.add(new FinalSummary.QA("What are the main " + profile.displayName() + " components?",
+                    names(central, profile)));
+        }
         qa.add(new FinalSummary.QA("How do Java and Ada interact?", boundaryPhrase(boundaries)));
         qa.add(new FinalSummary.QA("What are the important data flows?", pathPhrase(paths)));
         qa.add(new FinalSummary.QA("Where is data stored?", storagePhrase(inventory)));
@@ -90,10 +90,11 @@ final class FinalSummarizer {
                 .map(e -> e.displayName() + " (" + e.type() + ")").toList());
     }
 
-    private static String names(List<CentralComponentSummary> central, String language, String empty) {
-        List<String> ns = central.stream().filter(c -> c.language().equals(language))
+    private static String names(List<CentralComponentSummary> central, LanguageProfile profile) {
+        List<String> ns = central.stream().filter(c -> c.language().equals(profile.language()))
                 .map(CentralComponentSummary::displayName).limit(5).toList();
-        return ns.isEmpty() ? empty : String.join(", ", ns);
+        return ns.isEmpty() ? "no central " + profile.displayName() + " component ranked"
+                : String.join(", ", ns);
     }
 
     private static String boundaryPhrase(List<BoundarySummary> boundaries) {
