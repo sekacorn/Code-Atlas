@@ -4,8 +4,11 @@ import com.codeatlas.model.EntityKind;
 import com.codeatlas.tools.AtlasToolApi;
 import com.codeatlas.tools.Views;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 
@@ -20,9 +23,17 @@ final class PythonCode {
 
     /** Paths relative to the repository root, sorted. */
     private final TreeSet<String> files = new TreeSet<>();
+    /** For each file, every import with the full name that the parser recorded. */
+    private final Map<String, List<Views.ImportView>> imports = new HashMap<>();
 
     PythonCode(AtlasToolApi api) {
         search(api, EntityKind.FILE).forEach(f -> files.add(f.qualifiedName()));
+        for (Views.ImportView i : api.getImports(null, Integer.MAX_VALUE).value()) {
+            String file = i.fromId().substring("file:".length());
+            if (files.contains(file)) {
+                imports.computeIfAbsent(file, k -> new ArrayList<>()).add(i);
+            }
+        }
     }
 
     static List<Views.EntityView> search(AtlasToolApi api, EntityKind kind) {
@@ -31,6 +42,10 @@ final class PythonCode {
 
     List<String> files(Predicate<FileRole> role) {
         return files.stream().filter(f -> role.test(FileRole.of(f))).toList();
+    }
+
+    List<Views.ImportView> imports(String file) {
+        return imports.getOrDefault(file, List.of());
     }
 
     /** The {@code __init__.py} of each outermost source package, the largest package first. */

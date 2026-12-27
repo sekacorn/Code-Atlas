@@ -124,6 +124,43 @@ class PythonOnboardingTest {
         assertTrue(r.summary().answers().stream().anyMatch(a -> a.answer().equals("no modeled data store")));
     }
 
+    private static List<String> entryPoints(OnboardingResult r) {
+        return r.entryPoints().stream().map(e -> e.type() + ": " + e.displayName()).toList();
+    }
+
+    @Test
+    void flaskEntryPointsHaveNoTestsAndMarkExamples() throws IOException {
+        assertEquals(List.of(
+                "Python command (__main__.py): python -m flask",
+                "Python main function (inferred): flask.cli.main",
+                "Python package API: import flask",
+                "Python web app in an example (inferred): examples/celery/src/task_app/__init__.py",
+                "Python web app in an example (inferred): examples/tutorial/flaskr/__init__.py",
+                "Python web app in an example (inferred): examples/javascript/js_example/__init__.py"),
+                entryPoints(onboard(PythonFacts.flask(), flaskCoverage(0))));
+    }
+
+    @Test
+    void entryPointsNeedStructuralEvidence() throws IOException {
+        List<String> facts = List.of(
+                "file\tweb.py\tpython", "module\tweb\tweb.py",
+                "import\tweb.py\tfastapi.FastAPI\tweb.py:1", "call\tpython:namespace:web\tFastAPI\tweb.py:3",
+                // The same call name, but not from the framework.
+                "file\tother.py\tpython", "module\tother\tother.py",
+                "import\tother.py\tfastapi_tools.FastAPI\tother.py:1",
+                "call\tpython:namespace:other\tFastAPI\tother.py:3",
+                // A main function that only another function calls.
+                "file\tjob.py\tpython", "module\tjob\tjob.py", "function\tjob.main\tjob.py:1\t2\t1\ttrue",
+                "function\tjob.run\tjob.py:5\t2\t1\ttrue", "call\tpython:function:job.run\tmain\tjob.py:6",
+                // A module that calls the main function of another module.
+                "file\tstart.py\tpython", "module\tstart\tstart.py", "import\tstart.py\tjob.main\tstart.py:1",
+                "call\tpython:namespace:start\tmain\tstart.py:2",
+                // A package file that offers nothing from its own modules.
+                "file\tpkg/__init__.py\tpython", "module\tpkg\tpkg/__init__.py",
+                "import\tpkg/__init__.py\tos.path\tpkg/__init__.py:1");
+        assertEquals(List.of("Python web app (inferred): web.py"), entryPoints(onboard(facts, null)));
+    }
+
     @Test
     void pythonIsShownOnlyWhenItHasTheMostFiles() throws IOException {
         List<String> facts = List.of("file\ta.py\tpython", "module\ta\ta.py", "file\tA.java\tjava");

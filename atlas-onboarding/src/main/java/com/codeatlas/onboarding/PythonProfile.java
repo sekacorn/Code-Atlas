@@ -75,7 +75,7 @@ final class PythonProfile implements LanguageProfile {
 
     @Override
     public List<EntryPointSummary> entryPoints(AtlasToolApi api, Set<String> buildDeclared) {
-        return List.of();
+        return new PythonEntryPoints(api).find();
     }
 
     @Override
