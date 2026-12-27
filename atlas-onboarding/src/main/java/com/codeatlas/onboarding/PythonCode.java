@@ -1,0 +1,67 @@
+package com.codeatlas.onboarding;
+
+import com.codeatlas.model.EntityKind;
+import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.Views;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.TreeSet;
+import java.util.function.Predicate;
+
+/**
+ * The Python files of one repository, by role and package. A repository can have several
+ * thousand Python files, so this class reads all of them instead of the first
+ * {@link OnboardingText#CANDIDATE_CAP}.
+ */
+final class PythonCode {
+
+    private static final String PACKAGE_FILE = "/__init__.py";
+
+    /** Paths relative to the repository root, sorted. */
+    private final TreeSet<String> files = new TreeSet<>();
+
+    PythonCode(AtlasToolApi api) {
+        search(api, EntityKind.FILE).forEach(f -> files.add(f.qualifiedName()));
+    }
+
+    static List<Views.EntityView> search(AtlasToolApi api, EntityKind kind) {
+        return api.searchEntities("", kind.name(), "python", Integer.MAX_VALUE).value();
+    }
+
+    List<String> files(Predicate<FileRole> role) {
+        return files.stream().filter(f -> role.test(FileRole.of(f))).toList();
+    }
+
+    /** The {@code __init__.py} of each outermost source package, the largest package first. */
+    List<String> packages() {
+        List<String> all = files(role -> role == FileRole.SOURCE).stream()
+                .filter(f -> f.endsWith(PACKAGE_FILE)).toList();
+        return all.stream()
+                .filter(f -> all.stream().noneMatch(outer -> !outer.equals(f) && f.startsWith(folder(outer))))
+                .sorted(Comparator.comparingInt(this::sourceFilesIn).reversed()
+                        .thenComparing(Comparator.naturalOrder()))
+                .toList();
+    }
+
+    int sourceFilesIn(String packageFile) {
+        return (int) files(role -> role == FileRole.SOURCE).stream()
+                .filter(f -> f.startsWith(folder(packageFile))).count();
+    }
+
+    /** The name that an import uses: {@code src/shop/db.py} is {@code shop.db}. */
+    static String importName(String file) {
+        String name = file.endsWith(PACKAGE_FILE)
+                ? file.substring(0, file.length() - PACKAGE_FILE.length())
+                : file.substring(0, file.length() - ".py".length());
+        if (name.startsWith("src/")) {
+            name = name.substring("src/".length());
+        }
+        int src = name.lastIndexOf("/src/");
+        return name.substring(src < 0 ? 0 : src + "/src/".length()).replace('/', '.');
+    }
+
+    private static String folder(String packageFile) {
+        return packageFile.substring(0, packageFile.lastIndexOf('/') + 1);
+    }
+}

@@ -133,6 +133,7 @@ public final class OnboardCommand implements Callable<Integer> {
                 System.out.println(OnboardingReport.toText(result));
             }
             System.out.println();
+            OnboardingService.languagesNotShown(api).forEach(line -> System.out.println("Note: " + line));
             System.out.println("Onboarding reports written to " + reportDir.toAbsolutePath() + ":");
             written.forEach(p -> System.out.println("  " + p.getFileName()));
             return 0;

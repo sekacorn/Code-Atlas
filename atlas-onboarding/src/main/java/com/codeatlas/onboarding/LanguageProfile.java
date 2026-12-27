@@ -1,5 +1,6 @@
 package com.codeatlas.onboarding;
 
+import com.codeatlas.onboarding.model.ArchitectureOrientation;
 import com.codeatlas.onboarding.model.CentralComponentSummary;
 import com.codeatlas.onboarding.model.EntryPointSummary;
 import com.codeatlas.onboarding.model.ExpertQuestion;
@@ -9,14 +10,15 @@ import com.codeatlas.tools.AtlasToolApi;
 import com.codeatlas.tools.Views;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
 /**
  * What onboarding must know about one language. The stages keep the order, the scoring
- * and the evidence rules, and ask each profile in {@link LanguageProfiles#ALL} for the
+ * and the evidence rules, and ask each active profile for the
  * parts that depend on the language. To add a language, write one class and add it to
- * that list.
+ * {@link LanguageProfiles#ALL}.
  */
 interface LanguageProfile {
 
@@ -25,6 +27,17 @@ interface LanguageProfile {
 
     /** The language name as the report shows it, for example "Java". */
     String displayName();
+
+    /** Whether the report describes this language, given the number of files of each language. */
+    boolean describes(Map<String, Integer> filesByLanguage);
+
+    /**
+     * Whether tests, docs, examples and tooling stay out of the main results. False for Java
+     * and Ada, whose reports were made before {@link FileRole} and must not change.
+     */
+    boolean separatesFileRoles();
+
+    LanguageHealth health(AtlasToolApi api);
 
     /** The inventory lines for this language, in report order. */
     List<SystemInventory.Category> inventory(AtlasToolApi api);
@@ -36,6 +49,9 @@ interface LanguageProfile {
      */
     List<EntryPointSummary> entryPoints(AtlasToolApi api, Set<String> buildDeclared);
 
+    /** Modules, layers and stores. When several languages are active, the first one answers for all. */
+    ArchitectureOrientation architecture(AtlasToolApi api);
+
     /** The components that may enter the central-component ranking. The stage scores them. */
     List<Views.EntityView> rankingCandidates(AtlasToolApi api);
 
@@ -44,4 +60,7 @@ interface LanguageProfile {
 
     /** One question for a specialist in this language, or empty when the evidence supports none. */
     Optional<ExpertQuestion> specialistQuestion(AtlasToolApi api, List<CentralComponentSummary> central);
+
+    /** What the report cannot show for this language. Languages may share an entry. */
+    List<String> limitations();
 }

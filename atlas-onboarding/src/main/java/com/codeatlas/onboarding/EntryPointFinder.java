@@ -24,9 +24,11 @@ import static com.codeatlas.onboarding.OnboardingText.ref;
 final class EntryPointFinder {
 
     private final AtlasToolApi api;
+    private final List<LanguageProfile> active;
 
-    EntryPointFinder(AtlasToolApi api) {
+    EntryPointFinder(AtlasToolApi api, List<LanguageProfile> active) {
         this.api = api;
+        this.active = active;
     }
 
     List<EntryPointSummary> find() {
@@ -34,7 +36,7 @@ final class EntryPointFinder {
         // Build-declared mains come first: a build file declaring an entry point is
         // direct evidence, so those units must not also be reported as inferred.
         Set<String> declared = buildDeclaredMains(out);
-        for (LanguageProfile profile : LanguageProfiles.ALL) {
+        for (LanguageProfile profile : active) {
             out.addAll(profile.entryPoints(api, declared));
         }
         out.sort(Comparator.comparing(EntryPointSummary::language)
@@ -58,7 +60,7 @@ final class EntryPointFinder {
                     continue;
                 }
                 out.add(new EntryPointSummary(n.entity().stableId(), n.entity().qualifiedName(),
-                        OnboardingText.languageOf(n.entity().stableId()), EntryPointCategory.MAIN,
+                        OnboardingText.languageOf(n.entity().stableId(), active), EntryPointCategory.MAIN,
                         "Build-declared main (" + system + ")", n.entity().location(),
                         List.of(new EvidenceRef(module.stableId(), n.edge().evidence()),
                                 ref(n.entity())),

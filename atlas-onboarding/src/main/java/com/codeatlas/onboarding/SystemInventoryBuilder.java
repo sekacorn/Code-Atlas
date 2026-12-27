@@ -17,18 +17,25 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
 final class SystemInventoryBuilder {
 
     private final AtlasToolApi api;
+    private final List<LanguageProfile> active;
 
-    SystemInventoryBuilder(AtlasToolApi api) {
+    SystemInventoryBuilder(AtlasToolApi api, List<LanguageProfile> active) {
         this.api = api;
+        this.active = active;
     }
 
     SystemInventory build() {
         List<SystemInventory.Category> categories = new ArrayList<>();
         categories.add(category(api, "Build modules", null, "MODULE"));
-        for (LanguageProfile profile : LanguageProfiles.ALL) {
+        for (LanguageProfile profile : active) {
             categories.addAll(profile.inventory(api));
         }
-        categories.add(category(api, "Database tables", null, "DATABASE_OBJECT"));
+        if (LanguageProfiles.separateFileRoles(active)) {
+            categories.add(tables("Database tables", true));
+            categories.add(tables("Tables in tests, docs, examples and tooling", false));
+        } else {
+            categories.add(category(api, "Database tables", null, "DATABASE_OBJECT"));
+        }
         categories.add(category(api, "Data sources & sinks", null, "DATA_SOURCE", "DATA_SINK"));
         categories.add(category(api, "Configuration files", null, "CONFIGURATION"));
         categories.add(new SystemInventory.Category("Unresolved references",
@@ -36,6 +43,13 @@ final class SystemInventoryBuilder {
                 api.getUnresolvedReferences(5).value().stream()
                         .map(u -> u.fromId() + " -> " + u.targetName()).sorted().limit(5).toList()));
         return new SystemInventory(List.copyOf(categories));
+    }
+
+    private SystemInventory.Category tables(String label, boolean inSource) {
+        List<String> names = api.searchEntities("", "DATABASE_OBJECT", null, CANDIDATE_CAP).value().stream()
+                .filter(t -> (FileRole.of(OnboardingText.fileOf(t)) == FileRole.SOURCE) == inSource)
+                .map(Views.EntityView::qualifiedName).sorted().toList();
+        return new SystemInventory.Category(label, names.size(), names.stream().limit(5).toList());
     }
 
     /** One inventory line over one or more entity kinds; a null language means every language. */

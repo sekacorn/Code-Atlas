@@ -24,6 +24,12 @@ import java.util.List;
  */
 final class FinalSummarizer {
 
+    private final List<LanguageProfile> active;
+
+    FinalSummarizer(List<LanguageProfile> active) {
+        this.active = active;
+    }
+
     FinalSummary summarize(RepositoryIntake intake, ScanHealthSummary health, SystemInventory inventory,
                            List<EntryPointSummary> entryPoints, ArchitectureOrientation orientation,
                            List<BoundarySummary> boundaries, List<RepresentativeLineagePath> paths,
@@ -34,11 +40,13 @@ final class FinalSummarizer {
                 intake.displayName() + " - " + String.join(", ", intake.languages()) + "; "
                         + intake.totalFiles() + " files; scan health " + health.status() + "."));
         qa.add(new FinalSummary.QA("Where does it start?", entryPointsPhrase(entryPoints)));
-        for (LanguageProfile profile : LanguageProfiles.ALL) {
+        for (LanguageProfile profile : active) {
             qa.add(new FinalSummary.QA("What are the main " + profile.displayName() + " components?",
                     names(central, profile)));
         }
-        qa.add(new FinalSummary.QA("How do Java and Ada interact?", boundaryPhrase(boundaries)));
+        if (LanguageProfiles.includesJavaAndAda(active)) {
+            qa.add(new FinalSummary.QA("How do Java and Ada interact?", boundaryPhrase(boundaries)));
+        }
         qa.add(new FinalSummary.QA("What are the important data flows?", pathPhrase(paths)));
         qa.add(new FinalSummary.QA("Where is data stored?", storagePhrase(inventory)));
         qa.add(new FinalSummary.QA("What components should I understand first?",

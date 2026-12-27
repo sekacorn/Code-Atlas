@@ -25,9 +25,11 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
 final class ExpertQuestionGenerator {
 
     private final AtlasToolApi api;
+    private final List<LanguageProfile> active;
 
-    ExpertQuestionGenerator(AtlasToolApi api) {
+    ExpertQuestionGenerator(AtlasToolApi api, List<LanguageProfile> active) {
         this.api = api;
+        this.active = active;
     }
 
     List<ExpertQuestion> generate(List<BoundarySummary> boundaries,
@@ -54,7 +56,7 @@ final class ExpertQuestionGenerator {
         }
 
         // One question for each language that the evidence supports.
-        for (LanguageProfile profile : LanguageProfiles.ALL) {
+        for (LanguageProfile profile : active) {
             profile.specialistQuestion(api, central).ifPresent(out::add);
         }
 

@@ -1,0 +1,1538 @@
+call	python:function:examples.celery.src.task_app.celery_init_app	Celery	examples/celery/src/task_app/__init__.py:35
+call	python:function:examples.celery.src.task_app.create_app	Flask	examples/celery/src/task_app/__init__.py:8
+call	python:function:examples.tutorial.flaskr.create_app	Flask	examples/tutorial/flaskr/__init__.py:8
+call	python:function:src.flask.cli.main	main	src/flask/cli.py:1122
+call	python:function:tests.conftest.app	Flask	tests/conftest.py:29
+call	python:function:tests.test_apps.cliapp.factory.create_app	Flask	tests/test_apps/cliapp/factory.py:5
+call	python:function:tests.test_apps.cliapp.factory.create_app2	Flask	tests/test_apps/cliapp/factory.py:9
+call	python:function:tests.test_async._async_app	Flask	tests/test_async.py:42
+call	python:function:tests.test_async.test_async_before_after_request	Flask	tests/test_async.py:103
+call	python:function:tests.test_basic.test_app_freed_on_zero_refcount	Flask	tests/test_basic.py:1967
+call	python:function:tests.test_basic.test_response_type_errors	Flask	tests/test_basic.py:1239
+call	python:function:tests.test_basic.test_server_name_matching	Flask	tests/test_basic.py:1535
+call	python:function:tests.test_basic.test_server_name_subdomain	Flask	tests/test_basic.py:1566
+call	python:function:tests.test_basic.test_static_folder_with_ending_slash	Flask	tests/test_basic.py:1481
+call	python:function:tests.test_basic.test_static_folder_with_pathlib_path	Flask	tests/test_basic.py:1474
+call	python:function:tests.test_basic.test_static_route_with_host_matching	Flask	tests/test_basic.py:1492
+call	python:function:tests.test_basic.test_static_route_with_host_matching	Flask	tests/test_basic.py:1503
+call	python:function:tests.test_basic.test_static_route_with_host_matching	Flask	tests/test_basic.py:1507
+call	python:function:tests.test_basic.test_static_route_with_host_matching	Flask	tests/test_basic.py:1510
+call	python:function:tests.test_basic.test_static_url_empty_path	Flask	tests/test_basic.py:1458
+call	python:function:tests.test_basic.test_static_url_empty_path_default	Flask	tests/test_basic.py:1465
+call	python:function:tests.test_basic.test_static_url_path	Flask	tests/test_basic.py:1436
+call	python:function:tests.test_basic.test_static_url_path_with_ending_slash	Flask	tests/test_basic.py:1447
+call	python:function:tests.test_basic.test_subdomain_basic_support	Flask	tests/test_basic.py:1784
+call	python:function:tests.test_basic.test_subdomain_matching	Flask	tests/test_basic.py:1804
+call	python:function:tests.test_basic.test_subdomain_matching_other_name	Flask	tests/test_basic.py:1831
+call	python:function:tests.test_basic.test_subdomain_matching_with_ports	Flask	tests/test_basic.py:1817
+call	python:function:tests.test_blueprints.test_templates_and_static	Flask	tests/test_blueprints.py:217
+call	python:function:tests.test_cli.test_appgroup_app_context	Flask	tests/test_cli.py:336
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:100
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:104
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:114
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:115
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:122
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:49
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:54
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:59
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:66
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:75
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:84
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:91
+call	python:function:tests.test_cli.test_find_best_app	Flask	tests/test_cli.py:95
+call	python:function:tests.test_cli.test_flaskgroup_app_context	Flask	tests/test_cli.py:349
+call	python:function:tests.test_cli.test_flaskgroup_debug	Flask	tests/test_cli.py:367
+call	python:function:tests.test_cli.test_scriptinfo	Flask	tests/test_cli.py:265
+call	python:function:tests.test_cli.test_with_appcontext	Flask	tests/test_cli.py:312
+call	python:function:tests.test_config.test_config_from_class	Flask	tests/test_config.py:139
+call	python:function:tests.test_config.test_config_from_envvar	Flask	tests/test_config.py:146
+call	python:function:tests.test_config.test_config_from_envvar_missing	Flask	tests/test_config.py:163
+call	python:function:tests.test_config.test_config_from_file_json	Flask	tests/test_config.py:33
+call	python:function:tests.test_config.test_config_from_file_toml	Flask	tests/test_config.py:40
+call	python:function:tests.test_config.test_config_from_mapping	Flask	tests/test_config.py:111
+call	python:function:tests.test_config.test_config_from_mapping	Flask	tests/test_config.py:115
+call	python:function:tests.test_config.test_config_from_mapping	Flask	tests/test_config.py:119
+call	python:function:tests.test_config.test_config_from_mapping	Flask	tests/test_config.py:123
+call	python:function:tests.test_config.test_config_from_mapping	Flask	tests/test_config.py:127
+call	python:function:tests.test_config.test_config_from_object	Flask	tests/test_config.py:27
+call	python:function:tests.test_config.test_config_from_pyfile	Flask	tests/test_config.py:21
+call	python:function:tests.test_config.test_config_missing	Flask	tests/test_config.py:175
+call	python:function:tests.test_config.test_config_missing_file	Flask	tests/test_config.py:187
+call	python:function:tests.test_config.test_custom_config_class	Flask	tests/test_config.py:205
+call	python:function:tests.test_config.test_from_prefixed_env	Flask	tests/test_config.py:57
+call	python:function:tests.test_config.test_from_prefixed_env_custom_prefix	Flask	tests/test_config.py:73
+call	python:function:tests.test_config.test_from_prefixed_env_nested	Flask	tests/test_config.py:85
+call	python:function:tests.test_config.test_from_pyfile_weird_encoding	Flask	tests/test_config.py:247
+call	python:function:tests.test_config.test_get_namespace	Flask	tests/test_config.py:218
+call	python:function:tests.test_config.test_session_lifetime	Flask	tests/test_config.py:212
+call	python:function:tests.test_helpers.test_open_resource	Flask	tests/test_helpers.py:357
+call	python:function:tests.test_helpers.test_open_resource_exceptions	Flask	tests/test_helpers.py:365
+call	python:function:tests.test_helpers.test_open_resource_with_encoding	Flask	tests/test_helpers.py:373
+call	python:function:tests.test_instance_config.test_explicit_instance_paths	Flask	tests/test_instance_config.py:10
+call	python:function:tests.test_instance_config.test_explicit_instance_paths	Flask	tests/test_instance_config.py:12
+call	python:function:tests.test_session_interface.test_open_session_with_endpoint	Flask	tests/test_session_interface.py:20
+call	python:function:tests.test_signals.test_before_render_template	Flask	tests/test_signals.py:26
+call	python:function:tests.test_signals.test_request_exception_signal	Flask	tests/test_signals.py:96
+call	python:function:tests.test_signals.test_request_signals	Flask	tests/test_signals.py:51
+call	python:function:tests.test_templating.test_templates_auto_reload	Flask	tests/test_templating.py:449
+call	python:function:tests.test_templating.test_templates_auto_reload	Flask	tests/test_templating.py:454
+call	python:function:tests.test_templating.test_templates_auto_reload	Flask	tests/test_templating.py:459
+call	python:function:tests.test_templating.test_templates_auto_reload	Flask	tests/test_templating.py:464
+call	python:function:tests.test_templating.test_templates_auto_reload	Flask	tests/test_templating.py:469
+call	python:function:tests.test_testing.test_blueprint_with_subdomain	Flask	tests/test_testing.py:117
+call	python:function:tests.test_testing.test_session_transactions_no_null_sessions	Flask	tests/test_testing.py:189
+call	python:function:tests.test_testing.test_subdomain	Flask	tests/test_testing.py:305
+call	python:function:tests.test_user_error_handler.test_default_error_handler	Flask	tests/test_user_error_handler.py:185
+call	python:method:tests.test_cli.TestRoutes.app	Flask	tests/test_cli.py:448
+call	python:method:tests.test_cli.TestRoutes.test_host	Flask	tests/test_cli.py:512
+call	python:method:tests.test_cli.TestRoutes.test_no_routes	Flask	tests/test_cli.py:496
+call	python:method:tests.test_cli.TestRoutes.test_subdomain	Flask	tests/test_cli.py:503
+call	python:method:tests.test_helpers.TestHelpers.test_make_response	Flask	tests/test_helpers.py:343
+call	python:method:tests.test_helpers.TestNoImports.test_name_with_import_error	Flask	tests/test_helpers.py:223
+call	python:namespace:examples.javascript.js_example	Flask	examples/javascript/js_example/__init__.py:3
+call	python:namespace:src.flask.__main__	main	src/flask/__main__.py:3
+call	python:namespace:src.flask.cli	main	src/flask/cli.py:1126
+call	python:namespace:tests.test_apps.blueprintapp	Flask	tests/test_apps/blueprintapp/__init__.py:3
+call	python:namespace:tests.test_apps.cliapp.app	Flask	tests/test_apps/cliapp/app.py:3
+call	python:namespace:tests.test_apps.cliapp.importerrorapp	Flask	tests/test_apps/cliapp/importerrorapp.py:5
+call	python:namespace:tests.test_apps.cliapp.inner1	Flask	tests/test_apps/cliapp/inner1/__init__.py:3
+call	python:namespace:tests.test_apps.cliapp.inner1.inner2.flask	Flask	tests/test_apps/cliapp/inner1/inner2/flask.py:3
+call	python:namespace:tests.test_apps.cliapp.multiapp	Flask	tests/test_apps/cliapp/multiapp.py:3
+call	python:namespace:tests.test_apps.cliapp.multiapp	Flask	tests/test_apps/cliapp/multiapp.py:4
+call	python:namespace:tests.test_apps.helloworld.hello	Flask	tests/test_apps/helloworld/hello.py:3
+call	python:namespace:tests.type_check.typing_app_decorators	Flask	tests/type_check/typing_app_decorators.py:6
+call	python:namespace:tests.type_check.typing_error_handler	Flask	tests/type_check/typing_error_handler.py:10
+call	python:namespace:tests.type_check.typing_route	Flask	tests/type_check/typing_route.py:13
+class	examples.tutorial.tests.conftest.AuthActions	examples/tutorial/tests/conftest.py:47	11	0	true
+class	src.flask.app.Flask	src/flask/app.py:108	1579	0	true
+class	src.flask.blueprints.Blueprint	src/flask/blueprints.py:18	111	0	true
+class	src.flask.cli.AppGroup	src/flask/cli.py:405	33	0	true
+class	src.flask.cli.CertParamType	src/flask/cli.py:780	46	0	true
+class	src.flask.cli.FlaskGroup	src/flask/cli.py:531	158	0	true
+class	src.flask.cli.NoAppException	src/flask/cli.py:37	2	0	true
+class	src.flask.cli.ScriptInfo	src/flask/cli.py:293	80	0	true
+class	src.flask.cli.SeparatedPathType	src/flask/cli.py:867	12	0	true
+class	src.flask.config.Config	src/flask/config.py:50	318	0	true
+class	src.flask.config.ConfigAttribute	src/flask/config.py:20	28	0	true
+class	src.flask.ctx.AppContext	src/flask/ctx.py:260	266	0	true
+class	src.flask.ctx._AppCtxGlobals	src/flask/ctx.py:30	86	0	false
+class	src.flask.debughelpers.DebugFilesKeyError	src/flask/debughelpers.py:23	25	0	true
+class	src.flask.debughelpers.FormDataRoutingRedirect	src/flask/debughelpers.py:50	29	0	true
+class	src.flask.debughelpers.UnexpectedUnicodeError	src/flask/debughelpers.py:17	4	0	true
+class	src.flask.globals.AppContextProxy	src/flask/globals.py:24	1	0	true
+class	src.flask.globals.FlaskProxy	src/flask/globals.py:22	1	0	true
+class	src.flask.globals.ProxyMixin	src/flask/globals.py:17	2	0	true
+class	src.flask.globals.RequestProxy	src/flask/globals.py:28	1	0	true
+class	src.flask.globals.SessionMixinProxy	src/flask/globals.py:30	1	0	true
+class	src.flask.globals._AppCtxGlobalsProxy	src/flask/globals.py:26	1	0	false
+class	src.flask.helpers._CollectErrors	src/flask/helpers.py:654	26	0	false
+class	src.flask.json.provider.DefaultJSONProvider	src/flask/json/provider.py:124	92	0	true
+class	src.flask.json.provider.JSONProvider	src/flask/json/provider.py:19	87	0	true
+class	src.flask.json.tag.JSONTag	src/flask/json/tag.py:60	31	0	true
+class	src.flask.json.tag.PassDict	src/flask/json/tag.py:119	12	0	true
+class	src.flask.json.tag.PassList	src/flask/json/tag.py:147	10	0	true
+class	src.flask.json.tag.TagBytes	src/flask/json/tag.py:159	12	0	true
+class	src.flask.json.tag.TagDateTime	src/flask/json/tag.py:205	12	0	true
+class	src.flask.json.tag.TagDict	src/flask/json/tag.py:93	24	0	true
+class	src.flask.json.tag.TagMarkup	src/flask/json/tag.py:173	16	0	true
+class	src.flask.json.tag.TagTuple	src/flask/json/tag.py:133	12	0	true
+class	src.flask.json.tag.TagUUID	src/flask/json/tag.py:191	12	0	true
+class	src.flask.json.tag.TaggedJSONSerializer	src/flask/json/tag.py:219	109	0	true
+class	src.flask.sansio.app.App	src/flask/sansio/app.py:60	955	0	true
+class	src.flask.sansio.blueprints.Blueprint	src/flask/sansio/blueprints.py:119	574	0	true
+class	src.flask.sansio.blueprints.BlueprintSetupState	src/flask/sansio/blueprints.py:34	83	0	true
+class	src.flask.sansio.scaffold.Scaffold	src/flask/sansio/scaffold.py:52	655	0	true
+class	src.flask.sessions.NullSession	src/flask/sessions.py:83	15	0	true
+class	src.flask.sessions.SecureCookieSession	src/flask/sessions.py:57	24	0	true
+class	src.flask.sessions.SecureCookieSessionInterface	src/flask/sessions.py:284	102	0	true
+class	src.flask.sessions.SessionInterface	src/flask/sessions.py:100	171	0	true
+class	src.flask.sessions.SessionMixin	src/flask/sessions.py:24	31	0	true
+class	src.flask.templating.DispatchingJinjaLoader	src/flask/templating.py:49	72	0	true
+class	src.flask.templating.Environment	src/flask/templating.py:36	11	0	true
+class	src.flask.testing.EnvironBuilder	src/flask/testing.py:27	68	0	true
+class	src.flask.testing.FlaskCliRunner	src/flask/testing.py:265	34	0	true
+class	src.flask.testing.FlaskClient	src/flask/testing.py:109	154	0	true
+class	src.flask.views.MethodView	src/flask/views.py:138	54	0	true
+class	src.flask.views.View	src/flask/views.py:16	120	0	true
+class	src.flask.wrappers.Request	src/flask/wrappers.py:18	202	0	true
+class	src.flask.wrappers.Response	src/flask/wrappers.py:222	34	0	true
+file	.devcontainer/devcontainer.json	json
+file	.devcontainer/on-create-command.sh	unknown
+file	.editorconfig	unknown
+file	.github/ISSUE_TEMPLATE/bug-report.md	markdown
+file	.github/ISSUE_TEMPLATE/config.yml	yaml
+file	.github/ISSUE_TEMPLATE/feature-request.md	markdown
+file	.github/pull_request_template.md	markdown
+file	.github/workflows/lock.yaml	yaml
+file	.github/workflows/pre-commit.yaml	yaml
+file	.github/workflows/publish.yaml	yaml
+file	.github/workflows/tests.yaml	yaml
+file	.github/workflows/zizmor.yaml	yaml
+file	.gitignore	unknown
+file	.pre-commit-config.yaml	yaml
+file	.readthedocs.yaml	yaml
+file	CHANGES.rst	unknown
+file	LICENSE.txt	text
+file	README.md	markdown
+file	docs/Makefile	make
+file	docs/_static/debugger.png	unknown
+file	docs/_static/flask-icon.svg	unknown
+file	docs/_static/flask-logo.svg	unknown
+file	docs/_static/flask-name.svg	unknown
+file	docs/_static/pycharm-run-config.png	unknown
+file	docs/api.rst	unknown
+file	docs/appcontext.rst	unknown
+file	docs/async-await.rst	unknown
+file	docs/blueprints.rst	unknown
+file	docs/changes.rst	unknown
+file	docs/cli.rst	unknown
+file	docs/conf.py	python
+file	docs/config.rst	unknown
+file	docs/contributing.rst	unknown
+file	docs/debugging.rst	unknown
+file	docs/deploying/apache-httpd.rst	unknown
+file	docs/deploying/asgi.rst	unknown
+file	docs/deploying/eventlet.rst	unknown
+file	docs/deploying/gevent.rst	unknown
+file	docs/deploying/gunicorn.rst	unknown
+file	docs/deploying/index.rst	unknown
+file	docs/deploying/mod_wsgi.rst	unknown
+file	docs/deploying/nginx.rst	unknown
+file	docs/deploying/proxy_fix.rst	unknown
+file	docs/deploying/uwsgi.rst	unknown
+file	docs/deploying/waitress.rst	unknown
+file	docs/design.rst	unknown
+file	docs/errorhandling.rst	unknown
+file	docs/extensiondev.rst	unknown
+file	docs/extensions.rst	unknown
+file	docs/gevent.rst	unknown
+file	docs/index.rst	unknown
+file	docs/installation.rst	unknown
+file	docs/license.rst	unknown
+file	docs/lifecycle.rst	unknown
+file	docs/logging.rst	unknown
+file	docs/make.bat	unknown
+file	docs/patterns/appdispatch.rst	unknown
+file	docs/patterns/appfactories.rst	unknown
+file	docs/patterns/caching.rst	unknown
+file	docs/patterns/celery.rst	unknown
+file	docs/patterns/deferredcallbacks.rst	unknown
+file	docs/patterns/favicon.rst	unknown
+file	docs/patterns/fileuploads.rst	unknown
+file	docs/patterns/flashing.rst	unknown
+file	docs/patterns/index.rst	unknown
+file	docs/patterns/javascript.rst	unknown
+file	docs/patterns/jquery.rst	unknown
+file	docs/patterns/lazyloading.rst	unknown
+file	docs/patterns/methodoverrides.rst	unknown
+file	docs/patterns/mongoengine.rst	unknown
+file	docs/patterns/packages.rst	unknown
+file	docs/patterns/requestchecksum.rst	unknown
+file	docs/patterns/singlepageapplications.rst	unknown
+file	docs/patterns/sqlalchemy.rst	unknown
+file	docs/patterns/sqlite3.rst	unknown
+file	docs/patterns/streaming.rst	unknown
+file	docs/patterns/subclassing.rst	unknown
+file	docs/patterns/templateinheritance.rst	unknown
+file	docs/patterns/urlprocessors.rst	unknown
+file	docs/patterns/viewdecorators.rst	unknown
+file	docs/patterns/wtforms.rst	unknown
+file	docs/quickstart.rst	unknown
+file	docs/reqcontext.rst	unknown
+file	docs/server.rst	unknown
+file	docs/shell.rst	unknown
+file	docs/signals.rst	unknown
+file	docs/templating.rst	unknown
+file	docs/testing.rst	unknown
+file	docs/tutorial/blog.rst	unknown
+file	docs/tutorial/database.rst	unknown
+file	docs/tutorial/deploy.rst	unknown
+file	docs/tutorial/factory.rst	unknown
+file	docs/tutorial/flaskr_edit.png	unknown
+file	docs/tutorial/flaskr_index.png	unknown
+file	docs/tutorial/flaskr_login.png	unknown
+file	docs/tutorial/index.rst	unknown
+file	docs/tutorial/install.rst	unknown
+file	docs/tutorial/layout.rst	unknown
+file	docs/tutorial/next.rst	unknown
+file	docs/tutorial/static.rst	unknown
+file	docs/tutorial/templates.rst	unknown
+file	docs/tutorial/tests.rst	unknown
+file	docs/tutorial/views.rst	unknown
+file	docs/views.rst	unknown
+file	docs/web-security.rst	unknown
+file	examples/celery/README.md	markdown
+file	examples/celery/make_celery.py	python
+file	examples/celery/pyproject.toml	toml
+file	examples/celery/requirements.txt	text
+file	examples/celery/src/task_app/__init__.py	python
+file	examples/celery/src/task_app/tasks.py	python
+file	examples/celery/src/task_app/templates/index.html	unknown
+file	examples/celery/src/task_app/views.py	python
+file	examples/javascript/.gitignore	unknown
+file	examples/javascript/LICENSE.txt	text
+file	examples/javascript/README.rst	unknown
+file	examples/javascript/js_example/__init__.py	python
+file	examples/javascript/js_example/templates/base.html	unknown
+file	examples/javascript/js_example/templates/fetch.html	unknown
+file	examples/javascript/js_example/templates/jquery.html	unknown
+file	examples/javascript/js_example/templates/xhr.html	unknown
+file	examples/javascript/js_example/views.py	python
+file	examples/javascript/pyproject.toml	toml
+file	examples/javascript/tests/conftest.py	python
+file	examples/javascript/tests/test_js_example.py	python
+file	examples/tutorial/.gitignore	unknown
+file	examples/tutorial/LICENSE.txt	text
+file	examples/tutorial/README.rst	unknown
+file	examples/tutorial/flaskr/__init__.py	python
+file	examples/tutorial/flaskr/auth.py	python
+file	examples/tutorial/flaskr/blog.py	python
+file	examples/tutorial/flaskr/db.py	python
+file	examples/tutorial/flaskr/schema.sql	sql
+file	examples/tutorial/flaskr/static/style.css	unknown
+file	examples/tutorial/flaskr/templates/auth/login.html	unknown
+file	examples/tutorial/flaskr/templates/auth/register.html	unknown
+file	examples/tutorial/flaskr/templates/base.html	unknown
+file	examples/tutorial/flaskr/templates/blog/create.html	unknown
+file	examples/tutorial/flaskr/templates/blog/index.html	unknown
+file	examples/tutorial/flaskr/templates/blog/update.html	unknown
+file	examples/tutorial/pyproject.toml	toml
+file	examples/tutorial/tests/conftest.py	python
+file	examples/tutorial/tests/data.sql	sql
+file	examples/tutorial/tests/test_auth.py	python
+file	examples/tutorial/tests/test_blog.py	python
+file	examples/tutorial/tests/test_db.py	python
+file	examples/tutorial/tests/test_factory.py	python
+file	pyproject.toml	toml
+file	src/flask/__init__.py	python
+file	src/flask/__main__.py	python
+file	src/flask/app.py	python
+file	src/flask/blueprints.py	python
+file	src/flask/cli.py	python
+file	src/flask/config.py	python
+file	src/flask/ctx.py	python
+file	src/flask/debughelpers.py	python
+file	src/flask/globals.py	python
+file	src/flask/helpers.py	python
+file	src/flask/json/__init__.py	python
+file	src/flask/json/provider.py	python
+file	src/flask/json/tag.py	python
+file	src/flask/logging.py	python
+file	src/flask/py.typed	unknown
+file	src/flask/sansio/README.md	markdown
+file	src/flask/sansio/app.py	python
+file	src/flask/sansio/blueprints.py	python
+file	src/flask/sansio/scaffold.py	python
+file	src/flask/sessions.py	python
+file	src/flask/signals.py	python
+file	src/flask/templating.py	python
+file	src/flask/testing.py	python
+file	src/flask/typing.py	python
+file	src/flask/views.py	python
+file	src/flask/wrappers.py	python
+file	tests/conftest.py	python
+file	tests/static/config.json	json
+file	tests/static/config.toml	toml
+file	tests/static/index.html	unknown
+file	tests/templates/_macro.html	unknown
+file	tests/templates/context_template.html	unknown
+file	tests/templates/escaping_template.html	unknown
+file	tests/templates/mail.txt	text
+file	tests/templates/nested/nested.txt	text
+file	tests/templates/non_escaping_template.txt	text
+file	tests/templates/simple_template.html	unknown
+file	tests/templates/template_filter.html	unknown
+file	tests/templates/template_test.html	unknown
+file	tests/test_appctx.py	python
+file	tests/test_apps/.env	unknown
+file	tests/test_apps/.flaskenv	unknown
+file	tests/test_apps/blueprintapp/__init__.py	python
+file	tests/test_apps/blueprintapp/apps/__init__.py	python
+file	tests/test_apps/blueprintapp/apps/admin/__init__.py	python
+file	tests/test_apps/blueprintapp/apps/admin/static/css/test.css	unknown
+file	tests/test_apps/blueprintapp/apps/admin/static/test.txt	text
+file	tests/test_apps/blueprintapp/apps/admin/templates/admin/index.html	unknown
+file	tests/test_apps/blueprintapp/apps/frontend/__init__.py	python
+file	tests/test_apps/blueprintapp/apps/frontend/templates/frontend/index.html	unknown
+file	tests/test_apps/cliapp/__init__.py	python
+file	tests/test_apps/cliapp/app.py	python
+file	tests/test_apps/cliapp/factory.py	python
+file	tests/test_apps/cliapp/importerrorapp.py	python
+file	tests/test_apps/cliapp/inner1/__init__.py	python
+file	tests/test_apps/cliapp/inner1/inner2/__init__.py	python
+file	tests/test_apps/cliapp/inner1/inner2/flask.py	python
+file	tests/test_apps/cliapp/message.txt	text
+file	tests/test_apps/cliapp/multiapp.py	python
+file	tests/test_apps/helloworld/hello.py	python
+file	tests/test_apps/helloworld/wsgi.py	python
+file	tests/test_apps/subdomaintestmodule/__init__.py	python
+file	tests/test_apps/subdomaintestmodule/static/hello.txt	text
+file	tests/test_async.py	python
+file	tests/test_basic.py	python
+file	tests/test_blueprints.py	python
+file	tests/test_cli.py	python
+file	tests/test_config.py	python
+file	tests/test_converters.py	python
+file	tests/test_helpers.py	python
+file	tests/test_instance_config.py	python
+file	tests/test_json.py	python
+file	tests/test_json_tag.py	python
+file	tests/test_logging.py	python
+file	tests/test_regression.py	python
+file	tests/test_reqctx.py	python
+file	tests/test_request.py	python
+file	tests/test_session_interface.py	python
+file	tests/test_signals.py	python
+file	tests/test_subclassing.py	python
+file	tests/test_templating.py	python
+file	tests/test_testing.py	python
+file	tests/test_user_error_handler.py	python
+file	tests/test_views.py	python
+file	tests/type_check/typing_app_decorators.py	python
+file	tests/type_check/typing_error_handler.py	python
+file	tests/type_check/typing_route.py	python
+file	uv.lock	unknown
+function	examples.celery.src.task_app.celery_init_app	examples/celery/src/task_app/__init__.py:29	11	1	true
+function	examples.celery.src.task_app.create_app	examples/celery/src/task_app/__init__.py:7	20	1	true
+function	examples.celery.src.task_app.tasks.add	examples/celery/src/task_app/tasks.py:8	2	1	true
+function	examples.celery.src.task_app.tasks.block	examples/celery/src/task_app/tasks.py:13	2	1	true
+function	examples.celery.src.task_app.tasks.process	examples/celery/src/task_app/tasks.py:18	6	2	true
+function	examples.celery.src.task_app.views.add	examples/celery/src/task_app/views.py:22	5	1	true
+function	examples.celery.src.task_app.views.block	examples/celery/src/task_app/views.py:30	3	1	true
+function	examples.celery.src.task_app.views.process	examples/celery/src/task_app/views.py:36	3	1	true
+function	examples.celery.src.task_app.views.result	examples/celery/src/task_app/views.py:11	8	3	true
+function	examples.javascript.js_example.views.add	examples/javascript/js_example/views.py:15	4	1	true
+function	examples.javascript.js_example.views.index	examples/javascript/js_example/views.py:10	2	1	true
+function	examples.javascript.tests.conftest.client	examples/javascript/tests/conftest.py:14	2	1	true
+function	examples.javascript.tests.conftest.fixture_app	examples/javascript/tests/conftest.py:7	4	1	true
+function	examples.javascript.tests.test_js_example.test_add	examples/javascript/tests/test_js_example.py:25	3	1	true
+function	examples.javascript.tests.test_js_example.test_index	examples/javascript/tests/test_js_example.py:14	6	1	true
+function	examples.tutorial.flaskr.auth.load_logged_in_user	examples/tutorial/flaskr/auth.py:33	11	2	true
+function	examples.tutorial.flaskr.auth.login	examples/tutorial/flaskr/auth.py:85	25	5	true
+function	examples.tutorial.flaskr.auth.login_required	examples/tutorial/flaskr/auth.py:19	11	2	true
+function	examples.tutorial.flaskr.auth.logout	examples/tutorial/flaskr/auth.py:113	4	1	true
+function	examples.tutorial.flaskr.auth.register	examples/tutorial/flaskr/auth.py:47	35	6	true
+function	examples.tutorial.flaskr.blog.create	examples/tutorial/flaskr/blog.py:62	22	4	true
+function	examples.tutorial.flaskr.blog.delete	examples/tutorial/flaskr/blog.py:115	11	1	true
+function	examples.tutorial.flaskr.blog.get_post	examples/tutorial/flaskr/blog.py:28	30	4	true
+function	examples.tutorial.flaskr.blog.index	examples/tutorial/flaskr/blog.py:17	9	1	true
+function	examples.tutorial.flaskr.blog.update	examples/tutorial/flaskr/blog.py:88	23	4	true
+function	examples.tutorial.flaskr.create_app	examples/tutorial/flaskr/__init__.py:6	43	2	true
+function	examples.tutorial.flaskr.db.close_db	examples/tutorial/flaskr/db.py:23	8	2	true
+function	examples.tutorial.flaskr.db.get_db	examples/tutorial/flaskr/db.py:9	12	2	true
+function	examples.tutorial.flaskr.db.init_app	examples/tutorial/flaskr/db.py:51	6	1	true
+function	examples.tutorial.flaskr.db.init_db	examples/tutorial/flaskr/db.py:33	6	1	true
+function	examples.tutorial.flaskr.db.init_db_command	examples/tutorial/flaskr/db.py:42	4	1	true
+function	examples.tutorial.tests.conftest.app	examples/tutorial/tests/conftest.py:16	17	1	true
+function	examples.tutorial.tests.conftest.auth	examples/tutorial/tests/conftest.py:61	2	1	true
+function	examples.tutorial.tests.conftest.client	examples/tutorial/tests/conftest.py:36	3	1	true
+function	examples.tutorial.tests.conftest.runner	examples/tutorial/tests/conftest.py:42	3	1	true
+function	examples.tutorial.tests.test_auth.test_login	examples/tutorial/tests/test_auth.py:39	14	1	true
+function	examples.tutorial.tests.test_auth.test_login_validate_input	examples/tutorial/tests/test_auth.py:59	3	1	true
+function	examples.tutorial.tests.test_auth.test_logout	examples/tutorial/tests/test_auth.py:64	6	1	true
+function	examples.tutorial.tests.test_auth.test_register	examples/tutorial/tests/test_auth.py:8	14	1	true
+function	examples.tutorial.tests.test_auth.test_register_validate_input	examples/tutorial/tests/test_auth.py:32	5	1	true
+function	examples.tutorial.tests.test_blog.test_author_required	examples/tutorial/tests/test_blog.py:25	13	1	true
+function	examples.tutorial.tests.test_blog.test_create	examples/tutorial/tests/test_blog.py:46	9	1	true
+function	examples.tutorial.tests.test_blog.test_create_update_validate	examples/tutorial/tests/test_blog.py:69	4	1	true
+function	examples.tutorial.tests.test_blog.test_delete	examples/tutorial/tests/test_blog.py:75	9	1	true
+function	examples.tutorial.tests.test_blog.test_exists_required	examples/tutorial/tests/test_blog.py:41	3	1	true
+function	examples.tutorial.tests.test_blog.test_index	examples/tutorial/tests/test_blog.py:6	11	1	true
+function	examples.tutorial.tests.test_blog.test_login_required	examples/tutorial/tests/test_blog.py:20	3	1	true
+function	examples.tutorial.tests.test_blog.test_update	examples/tutorial/tests/test_blog.py:57	9	1	true
+function	examples.tutorial.tests.test_db.test_get_close_db	examples/tutorial/tests/test_db.py:8	9	1	true
+function	examples.tutorial.tests.test_db.test_init_db_command	examples/tutorial/tests/test_db.py:19	11	1	true
+function	examples.tutorial.tests.test_factory.test_config	examples/tutorial/tests/test_factory.py:4	4	1	true
+function	examples.tutorial.tests.test_factory.test_hello	examples/tutorial/tests/test_factory.py:10	3	1	true
+function	src.flask.app._make_timedelta	src/flask/app.py:72	5	3	false
+function	src.flask.app.add_ctx	src/flask/app.py:96	10	3	true
+function	src.flask.app.remove_ctx	src/flask/app.py:84	8	3	true
+function	src.flask.cli._called_with_wrong_args	src/flask/cli.py:94	24	3	false
+function	src.flask.cli._env_file_callback	src/flask/cli.py:493	20	5	false
+function	src.flask.cli._path_is_ancestor	src/flask/cli.py:691	5	1	false
+function	src.flask.cli._set_app	src/flask/cli.py:440	7	2	false
+function	src.flask.cli._set_debug	src/flask/cli.py:468	15	4	false
+function	src.flask.cli._validate_key	src/flask/cli.py:828	37	9	false
+function	src.flask.cli.find_app_by_string	src/flask/cli.py:120	78	14	true
+function	src.flask.cli.find_best_app	src/flask/cli.py:41	51	12	true
+function	src.flask.cli.get_version	src/flask/cli.py:267	14	3	true
+function	src.flask.cli.load_dotenv	src/flask/cli.py:698	66	13	true
+function	src.flask.cli.locate_app	src/flask/cli.py:241	24	5	true
+function	src.flask.cli.main	src/flask/cli.py:1121	2	1	true
+function	src.flask.cli.prepare_import	src/flask/cli.py:200	27	6	true
+function	src.flask.cli.routes_command	src/flask/cli.py:1060	47	18	true
+function	src.flask.cli.run_command	src/flask/cli.py:934	59	5	true
+function	src.flask.cli.shell_command	src/flask/cli.py:1000	45	5	true
+function	src.flask.cli.show_server_banner	src/flask/cli.py:766	12	5	true
+function	src.flask.cli.with_appcontext	src/flask/cli.py:380	23	2	true
+function	src.flask.ctx.__getattr__	src/flask/ctx.py:528	13	2	true
+function	src.flask.ctx.after_this_request	src/flask/ctx.py:118	31	3	true
+function	src.flask.ctx.copy_current_request_context	src/flask/ctx.py:154	53	2	true
+function	src.flask.ctx.has_app_context	src/flask/ctx.py:235	23	1	true
+function	src.flask.ctx.has_request_context	src/flask/ctx.py:209	24	2	true
+function	src.flask.debughelpers._dump_loader_info	src/flask/debughelpers.py:107	15	8	false
+function	src.flask.debughelpers.attach_enctype_error_multidict	src/flask/debughelpers.py:81	24	3	true
+function	src.flask.debughelpers.explain_template_loading_attempts	src/flask/debughelpers.py:124	56	13	true
+function	src.flask.globals.__getattr__	src/flask/globals.py:65	13	2	true
+function	src.flask.helpers._prepare_send_file_kwargs	src/flask/helpers.py:402	13	2	false
+function	src.flask.helpers._split_blueprint_path	src/flask/helpers.py:645	7	2	true
+function	src.flask.helpers.abort	src/flask/helpers.py:281	21	2	true
+function	src.flask.helpers.flash	src/flask/helpers.py:326	32	1	true
+function	src.flask.helpers.get_debug_flag	src/flask/helpers.py:28	6	2	true
+function	src.flask.helpers.get_flashed_messages	src/flask/helpers.py:360	40	6	true
+function	src.flask.helpers.get_load_dotenv	src/flask/helpers.py:36	13	2	true
+function	src.flask.helpers.get_root_path	src/flask/helpers.py:587	55	9	true
+function	src.flask.helpers.get_template_attribute	src/flask/helpers.py:304	20	1	true
+function	src.flask.helpers.make_response	src/flask/helpers.py:151	47	3	true
+function	src.flask.helpers.redirect	src/flask/helpers.py:254	25	2	true
+function	src.flask.helpers.send_file	src/flask/helpers.py:417	124	1	true
+function	src.flask.helpers.send_from_directory	src/flask/helpers.py:543	42	1	true
+function	src.flask.helpers.stream_with_context	src/flask/helpers.py:63	86	4	true
+function	src.flask.helpers.url_for	src/flask/helpers.py:200	52	1	true
+function	src.flask.json.dump	src/flask/json/__init__.py:47	28	2	true
+function	src.flask.json.dumps	src/flask/json/__init__.py:13	32	2	true
+function	src.flask.json.jsonify	src/flask/json/__init__.py:138	33	1	true
+function	src.flask.json.load	src/flask/json/__init__.py:108	28	2	true
+function	src.flask.json.loads	src/flask/json/__init__.py:77	29	2	true
+function	src.flask.json.provider._default	src/flask/json/provider.py:108	14	6	false
+function	src.flask.logging.create_logger	src/flask/logging.py:58	22	4	true
+function	src.flask.logging.has_level_handler	src/flask/logging.py:31	17	5	true
+function	src.flask.logging.wsgi_errors_stream	src/flask/logging.py:16	13	2	true
+function	src.flask.sansio.app._make_timedelta	src/flask/sansio/app.py:53	5	3	false
+function	src.flask.sansio.scaffold._endpoint_from_view_func	src/flask/sansio/scaffold.py:709	6	1	false
+function	src.flask.sansio.scaffold._find_package_path	src/flask/sansio/scaffold.py:717	43	10	false
+function	src.flask.sansio.scaffold.find_package	src/flask/sansio/scaffold.py:762	39	5	true
+function	src.flask.sansio.scaffold.setupmethod	src/flask/sansio/scaffold.py:42	8	1	true
+function	src.flask.sessions._lazy_sha1	src/flask/sessions.py:276	6	1	false
+function	src.flask.templating._default_template_ctx_processor	src/flask/templating.py:21	13	2	false
+function	src.flask.templating._render	src/flask/templating.py:123	11	1	false
+function	src.flask.templating._stream	src/flask/templating.py:163	16	1	false
+function	src.flask.templating.render_template	src/flask/templating.py:136	13	1	true
+function	src.flask.templating.render_template_string	src/flask/templating.py:151	10	1	true
+function	src.flask.templating.stream_template	src/flask/templating.py:181	17	1	true
+function	src.flask.templating.stream_template_string	src/flask/templating.py:200	13	1	true
+function	src.flask.testing._get_werkzeug_version	src/flask/testing.py:100	7	2	false
+import	docs/conf.py	docutils.nodes.reference	docs/conf.py:91
+import	docs/conf.py	docutils.parsers.rst.roles.set_classes	docs/conf.py:92
+import	docs/conf.py	packaging.version	docs/conf.py:1
+import	docs/conf.py	pallets_sphinx_themes.ProjectLink	docs/conf.py:3
+import	docs/conf.py	pallets_sphinx_themes.get_version	docs/conf.py:2
+import	examples/celery/make_celery.py	task_app.create_app	examples/celery/make_celery.py:1
+import	examples/celery/src/task_app/__init__.py	celery.Celery	examples/celery/src/task_app/__init__.py:1
+import	examples/celery/src/task_app/__init__.py	celery.Task	examples/celery/src/task_app/__init__.py:2
+import	examples/celery/src/task_app/__init__.py	examples.celery.src.task_app.views	examples/celery/src/task_app/__init__.py:23
+import	examples/celery/src/task_app/__init__.py	flask.Flask	examples/celery/src/task_app/__init__.py:3
+import	examples/celery/src/task_app/__init__.py	flask.render_template	examples/celery/src/task_app/__init__.py:4
+import	examples/celery/src/task_app/tasks.py	celery.Task	examples/celery/src/task_app/tasks.py:4
+import	examples/celery/src/task_app/tasks.py	celery.shared_task	examples/celery/src/task_app/tasks.py:3
+import	examples/celery/src/task_app/tasks.py	time	examples/celery/src/task_app/tasks.py:1
+import	examples/celery/src/task_app/views.py	celery.result.AsyncResult	examples/celery/src/task_app/views.py:1
+import	examples/celery/src/task_app/views.py	examples.celery.src.task_app.tasks	examples/celery/src/task_app/views.py:5
+import	examples/celery/src/task_app/views.py	flask.Blueprint	examples/celery/src/task_app/views.py:2
+import	examples/celery/src/task_app/views.py	flask.request	examples/celery/src/task_app/views.py:3
+import	examples/javascript/js_example/__init__.py	flask.Flask	examples/javascript/js_example/__init__.py:1
+import	examples/javascript/js_example/__init__.py	js_example.views	examples/javascript/js_example/__init__.py:5
+import	examples/javascript/js_example/views.py	examples.javascript.js_example.app	examples/javascript/js_example/views.py:5
+import	examples/javascript/js_example/views.py	flask.jsonify	examples/javascript/js_example/views.py:1
+import	examples/javascript/js_example/views.py	flask.render_template	examples/javascript/js_example/views.py:2
+import	examples/javascript/js_example/views.py	flask.request	examples/javascript/js_example/views.py:3
+import	examples/javascript/tests/conftest.py	js_example.app	examples/javascript/tests/conftest.py:3
+import	examples/javascript/tests/conftest.py	pytest	examples/javascript/tests/conftest.py:1
+import	examples/javascript/tests/test_js_example.py	flask.template_rendered	examples/javascript/tests/test_js_example.py:2
+import	examples/javascript/tests/test_js_example.py	pytest	examples/javascript/tests/test_js_example.py:1
+import	examples/tutorial/flaskr/__init__.py	examples.tutorial.flaskr.auth	examples/tutorial/flaskr/__init__.py:36
+import	examples/tutorial/flaskr/__init__.py	examples.tutorial.flaskr.blog	examples/tutorial/flaskr/__init__.py:37
+import	examples/tutorial/flaskr/__init__.py	examples.tutorial.flaskr.db	examples/tutorial/flaskr/__init__.py:31
+import	examples/tutorial/flaskr/__init__.py	flask.Flask	examples/tutorial/flaskr/__init__.py:3
+import	examples/tutorial/flaskr/__init__.py	os	examples/tutorial/flaskr/__init__.py:1
+import	examples/tutorial/flaskr/auth.py	examples.tutorial.flaskr.db.get_db	examples/tutorial/flaskr/auth.py:14
+import	examples/tutorial/flaskr/auth.py	flask.Blueprint	examples/tutorial/flaskr/auth.py:3
+import	examples/tutorial/flaskr/auth.py	flask.flash	examples/tutorial/flaskr/auth.py:4
+import	examples/tutorial/flaskr/auth.py	flask.g	examples/tutorial/flaskr/auth.py:5
+import	examples/tutorial/flaskr/auth.py	flask.redirect	examples/tutorial/flaskr/auth.py:6
+import	examples/tutorial/flaskr/auth.py	flask.render_template	examples/tutorial/flaskr/auth.py:7
+import	examples/tutorial/flaskr/auth.py	flask.request	examples/tutorial/flaskr/auth.py:8
+import	examples/tutorial/flaskr/auth.py	flask.session	examples/tutorial/flaskr/auth.py:9
+import	examples/tutorial/flaskr/auth.py	flask.url_for	examples/tutorial/flaskr/auth.py:10
+import	examples/tutorial/flaskr/auth.py	functools	examples/tutorial/flaskr/auth.py:1
+import	examples/tutorial/flaskr/auth.py	werkzeug.security.check_password_hash	examples/tutorial/flaskr/auth.py:11
+import	examples/tutorial/flaskr/auth.py	werkzeug.security.generate_password_hash	examples/tutorial/flaskr/auth.py:12
+import	examples/tutorial/flaskr/blog.py	examples.tutorial.flaskr.auth.login_required	examples/tutorial/flaskr/blog.py:10
+import	examples/tutorial/flaskr/blog.py	examples.tutorial.flaskr.db.get_db	examples/tutorial/flaskr/blog.py:11
+import	examples/tutorial/flaskr/blog.py	flask.Blueprint	examples/tutorial/flaskr/blog.py:1
+import	examples/tutorial/flaskr/blog.py	flask.flash	examples/tutorial/flaskr/blog.py:2
+import	examples/tutorial/flaskr/blog.py	flask.g	examples/tutorial/flaskr/blog.py:3
+import	examples/tutorial/flaskr/blog.py	flask.redirect	examples/tutorial/flaskr/blog.py:4
+import	examples/tutorial/flaskr/blog.py	flask.render_template	examples/tutorial/flaskr/blog.py:5
+import	examples/tutorial/flaskr/blog.py	flask.request	examples/tutorial/flaskr/blog.py:6
+import	examples/tutorial/flaskr/blog.py	flask.url_for	examples/tutorial/flaskr/blog.py:7
+import	examples/tutorial/flaskr/blog.py	werkzeug.exceptions.abort	examples/tutorial/flaskr/blog.py:8
+import	examples/tutorial/flaskr/db.py	click	examples/tutorial/flaskr/db.py:4
+import	examples/tutorial/flaskr/db.py	datetime.datetime	examples/tutorial/flaskr/db.py:2
+import	examples/tutorial/flaskr/db.py	flask.current_app	examples/tutorial/flaskr/db.py:5
+import	examples/tutorial/flaskr/db.py	flask.g	examples/tutorial/flaskr/db.py:6
+import	examples/tutorial/flaskr/db.py	sqlite3	examples/tutorial/flaskr/db.py:1
+import	examples/tutorial/tests/conftest.py	flaskr.create_app	examples/tutorial/tests/conftest.py:6
+import	examples/tutorial/tests/conftest.py	flaskr.db.get_db	examples/tutorial/tests/conftest.py:7
+import	examples/tutorial/tests/conftest.py	flaskr.db.init_db	examples/tutorial/tests/conftest.py:8
+import	examples/tutorial/tests/conftest.py	os	examples/tutorial/tests/conftest.py:1
+import	examples/tutorial/tests/conftest.py	pytest	examples/tutorial/tests/conftest.py:4
+import	examples/tutorial/tests/conftest.py	tempfile	examples/tutorial/tests/conftest.py:2
+import	examples/tutorial/tests/test_auth.py	flask.g	examples/tutorial/tests/test_auth.py:2
+import	examples/tutorial/tests/test_auth.py	flask.session	examples/tutorial/tests/test_auth.py:3
+import	examples/tutorial/tests/test_auth.py	flaskr.db.get_db	examples/tutorial/tests/test_auth.py:5
+import	examples/tutorial/tests/test_auth.py	pytest	examples/tutorial/tests/test_auth.py:1
+import	examples/tutorial/tests/test_blog.py	flaskr.db.get_db	examples/tutorial/tests/test_blog.py:3
+import	examples/tutorial/tests/test_blog.py	pytest	examples/tutorial/tests/test_blog.py:1
+import	examples/tutorial/tests/test_db.py	flaskr.db.get_db	examples/tutorial/tests/test_db.py:5
+import	examples/tutorial/tests/test_db.py	pytest	examples/tutorial/tests/test_db.py:3
+import	examples/tutorial/tests/test_db.py	sqlite3	examples/tutorial/tests/test_db.py:1
+import	examples/tutorial/tests/test_factory.py	flaskr.create_app	examples/tutorial/tests/test_factory.py:1
+import	src/flask/__init__.py	src.flask.app.Flask	src/flask/__init__.py:2
+import	src/flask/__init__.py	src.flask.blueprints.Blueprint	src/flask/__init__.py:3
+import	src/flask/__init__.py	src.flask.config.Config	src/flask/__init__.py:4
+import	src/flask/__init__.py	src.flask.ctx.after_this_request	src/flask/__init__.py:5
+import	src/flask/__init__.py	src.flask.ctx.copy_current_request_context	src/flask/__init__.py:6
+import	src/flask/__init__.py	src.flask.ctx.has_app_context	src/flask/__init__.py:7
+import	src/flask/__init__.py	src.flask.ctx.has_request_context	src/flask/__init__.py:8
+import	src/flask/__init__.py	src.flask.globals.current_app	src/flask/__init__.py:9
+import	src/flask/__init__.py	src.flask.globals.g	src/flask/__init__.py:10
+import	src/flask/__init__.py	src.flask.globals.request	src/flask/__init__.py:11
+import	src/flask/__init__.py	src.flask.globals.session	src/flask/__init__.py:12
+import	src/flask/__init__.py	src.flask.helpers.abort	src/flask/__init__.py:13
+import	src/flask/__init__.py	src.flask.helpers.flash	src/flask/__init__.py:14
+import	src/flask/__init__.py	src.flask.helpers.get_flashed_messages	src/flask/__init__.py:15
+import	src/flask/__init__.py	src.flask.helpers.get_template_attribute	src/flask/__init__.py:16
+import	src/flask/__init__.py	src.flask.helpers.make_response	src/flask/__init__.py:17
+import	src/flask/__init__.py	src.flask.helpers.redirect	src/flask/__init__.py:18
+import	src/flask/__init__.py	src.flask.helpers.send_file	src/flask/__init__.py:19
+import	src/flask/__init__.py	src.flask.helpers.send_from_directory	src/flask/__init__.py:20
+import	src/flask/__init__.py	src.flask.helpers.stream_with_context	src/flask/__init__.py:21
+import	src/flask/__init__.py	src.flask.helpers.url_for	src/flask/__init__.py:22
+import	src/flask/__init__.py	src.flask.json	src/flask/__init__.py:1
+import	src/flask/__init__.py	src.flask.json.jsonify	src/flask/__init__.py:23
+import	src/flask/__init__.py	src.flask.signals.appcontext_popped	src/flask/__init__.py:24
+import	src/flask/__init__.py	src.flask.signals.appcontext_pushed	src/flask/__init__.py:25
+import	src/flask/__init__.py	src.flask.signals.appcontext_tearing_down	src/flask/__init__.py:26
+import	src/flask/__init__.py	src.flask.signals.before_render_template	src/flask/__init__.py:27
+import	src/flask/__init__.py	src.flask.signals.got_request_exception	src/flask/__init__.py:28
+import	src/flask/__init__.py	src.flask.signals.message_flashed	src/flask/__init__.py:29
+import	src/flask/__init__.py	src.flask.signals.request_finished	src/flask/__init__.py:30
+import	src/flask/__init__.py	src.flask.signals.request_started	src/flask/__init__.py:31
+import	src/flask/__init__.py	src.flask.signals.request_tearing_down	src/flask/__init__.py:32
+import	src/flask/__init__.py	src.flask.signals.template_rendered	src/flask/__init__.py:33
+import	src/flask/__init__.py	src.flask.templating.render_template	src/flask/__init__.py:34
+import	src/flask/__init__.py	src.flask.templating.render_template_string	src/flask/__init__.py:35
+import	src/flask/__init__.py	src.flask.templating.stream_template	src/flask/__init__.py:36
+import	src/flask/__init__.py	src.flask.templating.stream_template_string	src/flask/__init__.py:37
+import	src/flask/__init__.py	src.flask.wrappers.Request	src/flask/__init__.py:38
+import	src/flask/__init__.py	src.flask.wrappers.Response	src/flask/__init__.py:39
+import	src/flask/__main__.py	src.flask.cli.main	src/flask/__main__.py:1
+import	src/flask/app.py	_typeshed.wsgi.StartResponse	src/flask/app.py:56
+import	src/flask/app.py	_typeshed.wsgi.WSGIEnvironment	src/flask/app.py:57
+import	src/flask/app.py	asgiref.sync.async_to_sync	src/flask/app.py:1137
+import	src/flask/app.py	click	src/flask/app.py:17
+import	src/flask/app.py	collections.abc	src/flask/app.py:3
+import	src/flask/app.py	datetime.timedelta	src/flask/app.py:9
+import	src/flask/app.py	functools.update_wrapper	src/flask/app.py:10
+import	src/flask/app.py	inspect	src/flask/app.py:4
+import	src/flask/app.py	inspect.iscoroutinefunction	src/flask/app.py:11
+import	src/flask/app.py	itertools.chain	src/flask/app.py:12
+import	src/flask/app.py	os	src/flask/app.py:5
+import	src/flask/app.py	src.flask.cli	src/flask/app.py:30
+import	src/flask/app.py	src.flask.ctx.AppContext	src/flask/app.py:32
+import	src/flask/app.py	src.flask.debughelpers.FormDataRoutingRedirect	src/flask/app.py:590
+import	src/flask/app.py	src.flask.globals._cv_app	src/flask/app.py:33
+import	src/flask/app.py	src.flask.globals.app_ctx	src/flask/app.py:34
+import	src/flask/app.py	src.flask.globals.g	src/flask/app.py:35
+import	src/flask/app.py	src.flask.globals.request	src/flask/app.py:36
+import	src/flask/app.py	src.flask.globals.session	src/flask/app.py:37
+import	src/flask/app.py	src.flask.helpers._CollectErrors	src/flask/app.py:38
+import	src/flask/app.py	src.flask.helpers.get_debug_flag	src/flask/app.py:39
+import	src/flask/app.py	src.flask.helpers.get_flashed_messages	src/flask/app.py:40
+import	src/flask/app.py	src.flask.helpers.get_load_dotenv	src/flask/app.py:41
+import	src/flask/app.py	src.flask.helpers.send_from_directory	src/flask/app.py:42
+import	src/flask/app.py	src.flask.sansio.app.App	src/flask/app.py:43
+import	src/flask/app.py	src.flask.sessions.SecureCookieSessionInterface	src/flask/app.py:44
+import	src/flask/app.py	src.flask.sessions.SessionInterface	src/flask/app.py:45
+import	src/flask/app.py	src.flask.signals.appcontext_tearing_down	src/flask/app.py:46
+import	src/flask/app.py	src.flask.signals.got_request_exception	src/flask/app.py:47
+import	src/flask/app.py	src.flask.signals.request_finished	src/flask/app.py:48
+import	src/flask/app.py	src.flask.signals.request_started	src/flask/app.py:49
+import	src/flask/app.py	src.flask.signals.request_tearing_down	src/flask/app.py:50
+import	src/flask/app.py	src.flask.templating.Environment	src/flask/app.py:51
+import	src/flask/app.py	src.flask.testing.EnvironBuilder	src/flask/app.py:1616
+import	src/flask/app.py	src.flask.testing.FlaskCliRunner	src/flask/app.py:60
+import	src/flask/app.py	src.flask.testing.FlaskCliRunner	src/flask/app.py:837
+import	src/flask/app.py	src.flask.testing.FlaskClient	src/flask/app.py:59
+import	src/flask/app.py	src.flask.testing.FlaskClient	src/flask/app.py:819
+import	src/flask/app.py	src.flask.typing	src/flask/app.py:31
+import	src/flask/app.py	src.flask.typing.HeadersValue	src/flask/app.py:61
+import	src/flask/app.py	src.flask.wrappers.Request	src/flask/app.py:52
+import	src/flask/app.py	src.flask.wrappers.Response	src/flask/app.py:53
+import	src/flask/app.py	sys	src/flask/app.py:6
+import	src/flask/app.py	types.TracebackType	src/flask/app.py:13
+import	src/flask/app.py	typing	src/flask/app.py:7
+import	src/flask/app.py	urllib.parse.quote	src/flask/app.py:14
+import	src/flask/app.py	urllib.parse.urlsplit	src/flask/app.py:15
+import	src/flask/app.py	warnings	src/flask/app.py:1035
+import	src/flask/app.py	warnings	src/flask/app.py:252
+import	src/flask/app.py	weakref	src/flask/app.py:8
+import	src/flask/app.py	werkzeug.datastructures.Headers	src/flask/app.py:18
+import	src/flask/app.py	werkzeug.exceptions.BadRequestKeyError	src/flask/app.py:19
+import	src/flask/app.py	werkzeug.exceptions.HTTPException	src/flask/app.py:20
+import	src/flask/app.py	werkzeug.exceptions.InternalServerError	src/flask/app.py:21
+import	src/flask/app.py	werkzeug.routing.BuildError	src/flask/app.py:22
+import	src/flask/app.py	werkzeug.routing.MapAdapter	src/flask/app.py:23
+import	src/flask/app.py	werkzeug.routing.RequestRedirect	src/flask/app.py:24
+import	src/flask/app.py	werkzeug.routing.RoutingException	src/flask/app.py:25
+import	src/flask/app.py	werkzeug.routing.Rule	src/flask/app.py:26
+import	src/flask/app.py	werkzeug.serving.is_running_from_reloader	src/flask/app.py:27
+import	src/flask/app.py	werkzeug.serving.run_simple	src/flask/app.py:756
+import	src/flask/app.py	werkzeug.wrappers.Response	src/flask/app.py:28
+import	src/flask/blueprints.py	datetime.timedelta	src/flask/blueprints.py:5
+import	src/flask/blueprints.py	os	src/flask/blueprints.py:3
+import	src/flask/blueprints.py	src.flask.cli.AppGroup	src/flask/blueprints.py:7
+import	src/flask/blueprints.py	src.flask.globals.current_app	src/flask/blueprints.py:8
+import	src/flask/blueprints.py	src.flask.helpers.send_from_directory	src/flask/blueprints.py:9
+import	src/flask/blueprints.py	src.flask.sansio.blueprints.Blueprint	src/flask/blueprints.py:10
+import	src/flask/blueprints.py	src.flask.sansio.blueprints.BlueprintSetupState	src/flask/blueprints.py:11
+import	src/flask/blueprints.py	src.flask.sansio.scaffold._sentinel	src/flask/blueprints.py:12
+import	src/flask/blueprints.py	src.flask.wrappers.Response	src/flask/blueprints.py:15
+import	src/flask/blueprints.py	typing	src/flask/blueprints.py:4
+import	src/flask/cli.py	_typeshed.wsgi.StartResponse	src/flask/cli.py:30
+import	src/flask/cli.py	_typeshed.wsgi.WSGIApplication	src/flask/cli.py:31
+import	src/flask/cli.py	_typeshed.wsgi.WSGIEnvironment	src/flask/cli.py:32
+import	src/flask/cli.py	ast	src/flask/cli.py:3
+import	src/flask/cli.py	click	src/flask/cli.py:17
+import	src/flask/cli.py	click.core.ParameterSource	src/flask/cli.py:18
+import	src/flask/cli.py	code	src/flask/cli.py:1008
+import	src/flask/cli.py	collections.abc	src/flask/cli.py:4
+import	src/flask/cli.py	cryptography	src/flask/cli.py:810
+import	src/flask/cli.py	dotenv	src/flask/cli.py:497
+import	src/flask/cli.py	dotenv	src/flask/cli.py:733
+import	src/flask/cli.py	functools.update_wrapper	src/flask/cli.py:13
+import	src/flask/cli.py	importlib.metadata	src/flask/cli.py:5
+import	src/flask/cli.py	inspect	src/flask/cli.py:6
+import	src/flask/cli.py	operator.itemgetter	src/flask/cli.py:14
+import	src/flask/cli.py	os	src/flask/cli.py:7
+import	src/flask/cli.py	platform	src/flask/cli.py:8
+import	src/flask/cli.py	re	src/flask/cli.py:9
+import	src/flask/cli.py	readline	src/flask/cli.py:1033
+import	src/flask/cli.py	rlcompleter.Completer	src/flask/cli.py:1034
+import	src/flask/cli.py	src.flask.Flask	src/flask/cli.py:124
+import	src/flask/cli.py	src.flask.Flask	src/flask/cli.py:45
+import	src/flask/cli.py	src.flask.app.Flask	src/flask/cli.py:34
+import	src/flask/cli.py	src.flask.globals.current_app	src/flask/cli.py:23
+import	src/flask/cli.py	src.flask.helpers.get_debug_flag	src/flask/cli.py:24
+import	src/flask/cli.py	src.flask.helpers.get_load_dotenv	src/flask/cli.py:25
+import	src/flask/cli.py	ssl	src/flask/cli.py:28
+import	src/flask/cli.py	ssl	src/flask/cli.py:795
+import	src/flask/cli.py	ssl	src/flask/cli.py:836
+import	src/flask/cli.py	sys	src/flask/cli.py:10
+import	src/flask/cli.py	traceback	src/flask/cli.py:11
+import	src/flask/cli.py	types.ModuleType	src/flask/cli.py:15
+import	src/flask/cli.py	typing	src/flask/cli.py:12
+import	src/flask/cli.py	werkzeug.run_simple	src/flask/cli.py:19
+import	src/flask/cli.py	werkzeug.serving.is_running_from_reloader	src/flask/cli.py:20
+import	src/flask/cli.py	werkzeug.utils.import_string	src/flask/cli.py:21
+import	src/flask/config.py	errno	src/flask/config.py:3
+import	src/flask/config.py	json	src/flask/config.py:4
+import	src/flask/config.py	os	src/flask/config.py:5
+import	src/flask/config.py	src.flask.sansio.app.App	src/flask/config.py:14
+import	src/flask/config.py	types	src/flask/config.py:6
+import	src/flask/config.py	typing	src/flask/config.py:7
+import	src/flask/config.py	typing_extensions	src/flask/config.py:12
+import	src/flask/config.py	werkzeug.utils.import_string	src/flask/config.py:9
+import	src/flask/ctx.py	_typeshed.wsgi.WSGIEnvironment	src/flask/ctx.py:19
+import	src/flask/ctx.py	contextvars	src/flask/ctx.py:3
+import	src/flask/ctx.py	functools.update_wrapper	src/flask/ctx.py:5
+import	src/flask/ctx.py	src.flask.app.Flask	src/flask/ctx.py:21
+import	src/flask/ctx.py	src.flask.globals._cv_app	src/flask/ctx.py:12
+import	src/flask/ctx.py	src.flask.helpers._CollectErrors	src/flask/ctx.py:13
+import	src/flask/ctx.py	src.flask.sessions.SessionMixin	src/flask/ctx.py:22
+import	src/flask/ctx.py	src.flask.signals.appcontext_popped	src/flask/ctx.py:14
+import	src/flask/ctx.py	src.flask.signals.appcontext_pushed	src/flask/ctx.py:15
+import	src/flask/ctx.py	src.flask.typing	src/flask/ctx.py:11
+import	src/flask/ctx.py	src.flask.wrappers.Request	src/flask/ctx.py:23
+import	src/flask/ctx.py	types.TracebackType	src/flask/ctx.py:6
+import	src/flask/ctx.py	typing	src/flask/ctx.py:4
+import	src/flask/ctx.py	typing_extensions	src/flask/ctx.py:18
+import	src/flask/ctx.py	warnings	src/flask/ctx.py:529
+import	src/flask/ctx.py	werkzeug.exceptions.HTTPException	src/flask/ctx.py:8
+import	src/flask/ctx.py	werkzeug.routing.MapAdapter	src/flask/ctx.py:9
+import	src/flask/debughelpers.py	jinja2.loaders.BaseLoader	src/flask/debughelpers.py:5
+import	src/flask/debughelpers.py	src.flask.blueprints.Blueprint	src/flask/debughelpers.py:8
+import	src/flask/debughelpers.py	src.flask.globals._cv_app	src/flask/debughelpers.py:9
+import	src/flask/debughelpers.py	src.flask.sansio.app.App	src/flask/debughelpers.py:10
+import	src/flask/debughelpers.py	src.flask.sansio.scaffold.Scaffold	src/flask/debughelpers.py:13
+import	src/flask/debughelpers.py	src.flask.wrappers.Request	src/flask/debughelpers.py:14
+import	src/flask/debughelpers.py	typing	src/flask/debughelpers.py:3
+import	src/flask/debughelpers.py	werkzeug.routing.RequestRedirect	src/flask/debughelpers.py:6
+import	src/flask/globals.py	contextvars.ContextVar	src/flask/globals.py:4
+import	src/flask/globals.py	src.flask.app.Flask	src/flask/globals.py:9
+import	src/flask/globals.py	src.flask.ctx.AppContext	src/flask/globals.py:11
+import	src/flask/globals.py	src.flask.ctx._AppCtxGlobals	src/flask/globals.py:10
+import	src/flask/globals.py	src.flask.sessions.SessionMixin	src/flask/globals.py:12
+import	src/flask/globals.py	src.flask.wrappers.Request	src/flask/globals.py:13
+import	src/flask/globals.py	typing	src/flask/globals.py:3
+import	src/flask/globals.py	warnings	src/flask/globals.py:66
+import	src/flask/globals.py	werkzeug.local.LocalProxy	src/flask/globals.py:6
+import	src/flask/helpers.py	datetime.datetime	src/flask/helpers.py:7
+import	src/flask/helpers.py	functools.cache	src/flask/helpers.py:8
+import	src/flask/helpers.py	functools.update_wrapper	src/flask/helpers.py:9
+import	src/flask/helpers.py	importlib.util	src/flask/helpers.py:3
+import	src/flask/helpers.py	os	src/flask/helpers.py:4
+import	src/flask/helpers.py	src.flask.globals._cv_app	src/flask/helpers.py:17
+import	src/flask/helpers.py	src.flask.globals.app_ctx	src/flask/helpers.py:18
+import	src/flask/helpers.py	src.flask.globals.current_app	src/flask/helpers.py:19
+import	src/flask/helpers.py	src.flask.globals.request	src/flask/helpers.py:20
+import	src/flask/helpers.py	src.flask.globals.session	src/flask/helpers.py:21
+import	src/flask/helpers.py	src.flask.signals.message_flashed	src/flask/helpers.py:22
+import	src/flask/helpers.py	src.flask.wrappers.Response	src/flask/helpers.py:25
+import	src/flask/helpers.py	sys	src/flask/helpers.py:5
+import	src/flask/helpers.py	types.TracebackType	src/flask/helpers.py:10
+import	src/flask/helpers.py	typing	src/flask/helpers.py:6
+import	src/flask/helpers.py	werkzeug.exceptions.abort	src/flask/helpers.py:13
+import	src/flask/helpers.py	werkzeug.utils	src/flask/helpers.py:12
+import	src/flask/helpers.py	werkzeug.utils.redirect	src/flask/helpers.py:14
+import	src/flask/helpers.py	werkzeug.wrappers.Response	src/flask/helpers.py:15
+import	src/flask/json/__init__.py	json	src/flask/json/__init__.py:3
+import	src/flask/json/__init__.py	src.flask.globals.current_app	src/flask/json/__init__.py:6
+import	src/flask/json/__init__.py	src.flask.json.provider._default	src/flask/json/__init__.py:7
+import	src/flask/json/__init__.py	src.flask.wrappers.Response	src/flask/json/__init__.py:10
+import	src/flask/json/__init__.py	typing	src/flask/json/__init__.py:4
+import	src/flask/json/provider.py	dataclasses	src/flask/json/provider.py:3
+import	src/flask/json/provider.py	datetime.date	src/flask/json/provider.py:9
+import	src/flask/json/provider.py	decimal	src/flask/json/provider.py:4
+import	src/flask/json/provider.py	json	src/flask/json/provider.py:5
+import	src/flask/json/provider.py	src.flask.sansio.app.App	src/flask/json/provider.py:16
+import	src/flask/json/provider.py	typing	src/flask/json/provider.py:6
+import	src/flask/json/provider.py	uuid	src/flask/json/provider.py:7
+import	src/flask/json/provider.py	weakref	src/flask/json/provider.py:8
+import	src/flask/json/provider.py	werkzeug.http.http_date	src/flask/json/provider.py:11
+import	src/flask/json/provider.py	werkzeug.sansio.response.Response	src/flask/json/provider.py:14
+import	src/flask/json/tag.py	base64.b64decode	src/flask/json/tag.py:47
+import	src/flask/json/tag.py	base64.b64encode	src/flask/json/tag.py:48
+import	src/flask/json/tag.py	datetime.datetime	src/flask/json/tag.py:49
+import	src/flask/json/tag.py	markupsafe.Markup	src/flask/json/tag.py:52
+import	src/flask/json/tag.py	src.flask.json.dumps	src/flask/json/tag.py:56
+import	src/flask/json/tag.py	src.flask.json.loads	src/flask/json/tag.py:57
+import	src/flask/json/tag.py	typing	src/flask/json/tag.py:46
+import	src/flask/json/tag.py	uuid.UUID	src/flask/json/tag.py:50
+import	src/flask/json/tag.py	werkzeug.http.http_date	src/flask/json/tag.py:53
+import	src/flask/json/tag.py	werkzeug.http.parse_date	src/flask/json/tag.py:54
+import	src/flask/logging.py	logging	src/flask/logging.py:3
+import	src/flask/logging.py	src.flask.globals.request	src/flask/logging.py:9
+import	src/flask/logging.py	src.flask.sansio.app.App	src/flask/logging.py:12
+import	src/flask/logging.py	sys	src/flask/logging.py:4
+import	src/flask/logging.py	typing	src/flask/logging.py:5
+import	src/flask/logging.py	werkzeug.local.LocalProxy	src/flask/logging.py:7
+import	src/flask/sansio/app.py	collections.abc	src/flask/sansio/app.py:3
+import	src/flask/sansio/app.py	datetime.timedelta	src/flask/sansio/app.py:8
+import	src/flask/sansio/app.py	itertools.chain	src/flask/sansio/app.py:9
+import	src/flask/sansio/app.py	logging	src/flask/sansio/app.py:4
+import	src/flask/sansio/app.py	os	src/flask/sansio/app.py:5
+import	src/flask/sansio/app.py	src.flask.config.Config	src/flask/sansio/app.py:22
+import	src/flask/sansio/app.py	src.flask.config.ConfigAttribute	src/flask/sansio/app.py:23
+import	src/flask/sansio/app.py	src.flask.ctx._AppCtxGlobals	src/flask/sansio/app.py:24
+import	src/flask/sansio/app.py	src.flask.helpers._split_blueprint_path	src/flask/sansio/app.py:25
+import	src/flask/sansio/app.py	src.flask.helpers.get_debug_flag	src/flask/sansio/app.py:26
+import	src/flask/sansio/app.py	src.flask.json.provider.DefaultJSONProvider	src/flask/sansio/app.py:27
+import	src/flask/sansio/app.py	src.flask.json.provider.JSONProvider	src/flask/sansio/app.py:28
+import	src/flask/sansio/app.py	src.flask.logging.create_logger	src/flask/sansio/app.py:29
+import	src/flask/sansio/app.py	src.flask.sansio.blueprints.Blueprint	src/flask/sansio/app.py:42
+import	src/flask/sansio/app.py	src.flask.sansio.scaffold.Scaffold	src/flask/sansio/app.py:34
+import	src/flask/sansio/app.py	src.flask.sansio.scaffold._endpoint_from_view_func	src/flask/sansio/app.py:32
+import	src/flask/sansio/app.py	src.flask.sansio.scaffold.find_package	src/flask/sansio/app.py:33
+import	src/flask/sansio/app.py	src.flask.sansio.scaffold.setupmethod	src/flask/sansio/app.py:35
+import	src/flask/sansio/app.py	src.flask.templating.DispatchingJinjaLoader	src/flask/sansio/app.py:30
+import	src/flask/sansio/app.py	src.flask.templating.Environment	src/flask/sansio/app.py:31
+import	src/flask/sansio/app.py	src.flask.testing.FlaskCliRunner	src/flask/sansio/app.py:41
+import	src/flask/sansio/app.py	src.flask.testing.FlaskClient	src/flask/sansio/app.py:40
+import	src/flask/sansio/app.py	src.flask.typing	src/flask/sansio/app.py:21
+import	src/flask/sansio/app.py	sys	src/flask/sansio/app.py:6
+import	src/flask/sansio/app.py	typing	src/flask/sansio/app.py:7
+import	src/flask/sansio/app.py	werkzeug.exceptions.Aborter	src/flask/sansio/app.py:11
+import	src/flask/sansio/app.py	werkzeug.exceptions.BadRequest	src/flask/sansio/app.py:12
+import	src/flask/sansio/app.py	werkzeug.exceptions.BadRequestKeyError	src/flask/sansio/app.py:13
+import	src/flask/sansio/app.py	werkzeug.routing.BuildError	src/flask/sansio/app.py:14
+import	src/flask/sansio/app.py	werkzeug.routing.Map	src/flask/sansio/app.py:15
+import	src/flask/sansio/app.py	werkzeug.routing.Rule	src/flask/sansio/app.py:16
+import	src/flask/sansio/app.py	werkzeug.sansio.response.Response	src/flask/sansio/app.py:17
+import	src/flask/sansio/app.py	werkzeug.utils.cached_property	src/flask/sansio/app.py:18
+import	src/flask/sansio/app.py	werkzeug.utils.redirect	src/flask/sansio/app.py:19
+import	src/flask/sansio/app.py	werkzeug.wrappers.Response	src/flask/sansio/app.py:38
+import	src/flask/sansio/blueprints.py	collections.defaultdict	src/flask/sansio/blueprints.py:5
+import	src/flask/sansio/blueprints.py	functools.update_wrapper	src/flask/sansio/blueprints.py:6
+import	src/flask/sansio/blueprints.py	os	src/flask/sansio/blueprints.py:3
+import	src/flask/sansio/blueprints.py	src.flask.sansio.app.App	src/flask/sansio/blueprints.py:15
+import	src/flask/sansio/blueprints.py	src.flask.sansio.scaffold.Scaffold	src/flask/sansio/blueprints.py:11
+import	src/flask/sansio/blueprints.py	src.flask.sansio.scaffold._endpoint_from_view_func	src/flask/sansio/blueprints.py:9
+import	src/flask/sansio/blueprints.py	src.flask.sansio.scaffold._sentinel	src/flask/sansio/blueprints.py:10
+import	src/flask/sansio/blueprints.py	src.flask.sansio.scaffold.setupmethod	src/flask/sansio/blueprints.py:12
+import	src/flask/sansio/blueprints.py	src.flask.typing	src/flask/sansio/blueprints.py:8
+import	src/flask/sansio/blueprints.py	typing	src/flask/sansio/blueprints.py:4
+import	src/flask/sansio/scaffold.py	click.Group	src/flask/sansio/scaffold.py:22
+import	src/flask/sansio/scaffold.py	collections.defaultdict	src/flask/sansio/scaffold.py:8
+import	src/flask/sansio/scaffold.py	functools.update_wrapper	src/flask/sansio/scaffold.py:9
+import	src/flask/sansio/scaffold.py	importlib.util	src/flask/sansio/scaffold.py:3
+import	src/flask/sansio/scaffold.py	jinja2.BaseLoader	src/flask/sansio/scaffold.py:11
+import	src/flask/sansio/scaffold.py	jinja2.FileSystemLoader	src/flask/sansio/scaffold.py:12
+import	src/flask/sansio/scaffold.py	os	src/flask/sansio/scaffold.py:4
+import	src/flask/sansio/scaffold.py	pathlib	src/flask/sansio/scaffold.py:5
+import	src/flask/sansio/scaffold.py	src.flask.helpers.get_root_path	src/flask/sansio/scaffold.py:18
+import	src/flask/sansio/scaffold.py	src.flask.templating._default_template_ctx_processor	src/flask/sansio/scaffold.py:19
+import	src/flask/sansio/scaffold.py	src.flask.typing	src/flask/sansio/scaffold.py:17
+import	src/flask/sansio/scaffold.py	sys	src/flask/sansio/scaffold.py:6
+import	src/flask/sansio/scaffold.py	typing	src/flask/sansio/scaffold.py:7
+import	src/flask/sansio/scaffold.py	werkzeug.exceptions.HTTPException	src/flask/sansio/scaffold.py:14
+import	src/flask/sansio/scaffold.py	werkzeug.exceptions.default_exceptions	src/flask/sansio/scaffold.py:13
+import	src/flask/sansio/scaffold.py	werkzeug.utils.cached_property	src/flask/sansio/scaffold.py:15
+import	src/flask/sessions.py	collections.abc	src/flask/sessions.py:3
+import	src/flask/sessions.py	collections.abc.MutableMapping	src/flask/sessions.py:6
+import	src/flask/sessions.py	datetime.UTC	src/flask/sessions.py:8
+import	src/flask/sessions.py	datetime.datetime	src/flask/sessions.py:7
+import	src/flask/sessions.py	hashlib	src/flask/sessions.py:4
+import	src/flask/sessions.py	itsdangerous.BadSignature	src/flask/sessions.py:10
+import	src/flask/sessions.py	itsdangerous.URLSafeTimedSerializer	src/flask/sessions.py:11
+import	src/flask/sessions.py	src.flask.app.Flask	src/flask/sessions.py:19
+import	src/flask/sessions.py	src.flask.json.tag.TaggedJSONSerializer	src/flask/sessions.py:14
+import	src/flask/sessions.py	src.flask.wrappers.Request	src/flask/sessions.py:20
+import	src/flask/sessions.py	src.flask.wrappers.Response	src/flask/sessions.py:21
+import	src/flask/sessions.py	typing	src/flask/sessions.py:5
+import	src/flask/sessions.py	typing_extensions	src/flask/sessions.py:17
+import	src/flask/sessions.py	werkzeug.datastructures.CallbackDict	src/flask/sessions.py:12
+import	src/flask/signals.py	blinker.Namespace	src/flask/signals.py:3
+import	src/flask/templating.py	jinja2.BaseLoader	src/flask/templating.py:5
+import	src/flask/templating.py	jinja2.Environment	src/flask/templating.py:6
+import	src/flask/templating.py	jinja2.Template	src/flask/templating.py:7
+import	src/flask/templating.py	jinja2.TemplateNotFound	src/flask/templating.py:8
+import	src/flask/templating.py	src.flask.ctx.AppContext	src/flask/templating.py:10
+import	src/flask/templating.py	src.flask.debughelpers.explain_template_loading_attempts	src/flask/templating.py:80
+import	src/flask/templating.py	src.flask.globals.app_ctx	src/flask/templating.py:11
+import	src/flask/templating.py	src.flask.helpers.stream_with_context	src/flask/templating.py:12
+import	src/flask/templating.py	src.flask.sansio.app.App	src/flask/templating.py:17
+import	src/flask/templating.py	src.flask.sansio.scaffold.Scaffold	src/flask/templating.py:18
+import	src/flask/templating.py	src.flask.signals.before_render_template	src/flask/templating.py:13
+import	src/flask/templating.py	src.flask.signals.template_rendered	src/flask/templating.py:14
+import	src/flask/templating.py	typing	src/flask/templating.py:3
+import	src/flask/testing.py	_typeshed.wsgi.WSGIEnvironment	src/flask/testing.py:21
+import	src/flask/testing.py	click.testing.CliRunner	src/flask/testing.py:12
+import	src/flask/testing.py	click.testing.Result	src/flask/testing.py:13
+import	src/flask/testing.py	contextlib.ExitStack	src/flask/testing.py:6
+import	src/flask/testing.py	contextlib.contextmanager	src/flask/testing.py:5
+import	src/flask/testing.py	copy.copy	src/flask/testing.py:7
+import	src/flask/testing.py	importlib.metadata	src/flask/testing.py:3
+import	src/flask/testing.py	src.flask.app.Flask	src/flask/testing.py:24
+import	src/flask/testing.py	src.flask.cli.ScriptInfo	src/flask/testing.py:17
+import	src/flask/testing.py	src.flask.sessions.SessionMixin	src/flask/testing.py:18
+import	src/flask/testing.py	types.TracebackType	src/flask/testing.py:8
+import	src/flask/testing.py	typing	src/flask/testing.py:4
+import	src/flask/testing.py	urllib.parse.urlsplit	src/flask/testing.py:9
+import	src/flask/testing.py	werkzeug.test	src/flask/testing.py:11
+import	src/flask/testing.py	werkzeug.test.Client	src/flask/testing.py:14
+import	src/flask/testing.py	werkzeug.test.TestResponse	src/flask/testing.py:22
+import	src/flask/testing.py	werkzeug.wrappers.Request	src/flask/testing.py:15
+import	src/flask/typing.py	_typeshed.wsgi.WSGIApplication	src/flask/typing.py:7
+import	src/flask/typing.py	collections.abc	src/flask/typing.py:3
+import	src/flask/typing.py	typing	src/flask/typing.py:4
+import	src/flask/typing.py	werkzeug.datastructures.Headers	src/flask/typing.py:8
+import	src/flask/typing.py	werkzeug.sansio.response.Response	src/flask/typing.py:9
+import	src/flask/views.py	src.flask.globals.current_app	src/flask/views.py:6
+import	src/flask/views.py	src.flask.globals.request	src/flask/views.py:7
+import	src/flask/views.py	src.flask.typing	src/flask/views.py:5
+import	src/flask/views.py	typing	src/flask/views.py:3
+import	src/flask/wrappers.py	src.flask.debughelpers.attach_enctype_error_multidict	src/flask/wrappers.py:208
+import	src/flask/wrappers.py	src.flask.globals.current_app	src/flask/wrappers.py:11
+import	src/flask/wrappers.py	src.flask.helpers._split_blueprint_path	src/flask/wrappers.py:12
+import	src/flask/wrappers.py	src.flask.json	src/flask/wrappers.py:10
+import	src/flask/wrappers.py	typing	src/flask/wrappers.py:3
+import	src/flask/wrappers.py	werkzeug.exceptions.BadRequest	src/flask/wrappers.py:5
+import	src/flask/wrappers.py	werkzeug.exceptions.HTTPException	src/flask/wrappers.py:6
+import	src/flask/wrappers.py	werkzeug.routing.Rule	src/flask/wrappers.py:15
+import	src/flask/wrappers.py	werkzeug.wrappers.Request	src/flask/wrappers.py:7
+import	src/flask/wrappers.py	werkzeug.wrappers.Response	src/flask/wrappers.py:8
+import	tests/conftest.py	flask.Flask	tests/conftest.py:6
+import	tests/conftest.py	flask.globals.app_ctx	tests/conftest.py:7
+import	tests/conftest.py	os	tests/conftest.py:1
+import	tests/conftest.py	pytest	tests/conftest.py:4
+import	tests/conftest.py	sys	tests/conftest.py:2
+import	tests/test_appctx.py	flask	tests/test_appctx.py:3
+import	tests/test_appctx.py	flask.globals.app_ctx	tests/test_appctx.py:4
+import	tests/test_appctx.py	flask.testing.FlaskClient	tests/test_appctx.py:5
+import	tests/test_appctx.py	pytest	tests/test_appctx.py:1
+import	tests/test_apps/blueprintapp/__init__.py	blueprintapp.apps.admin.admin	tests/test_apps/blueprintapp/__init__.py:5
+import	tests/test_apps/blueprintapp/__init__.py	blueprintapp.apps.frontend.frontend	tests/test_apps/blueprintapp/__init__.py:6
+import	tests/test_apps/blueprintapp/__init__.py	flask.Flask	tests/test_apps/blueprintapp/__init__.py:1
+import	tests/test_apps/blueprintapp/apps/admin/__init__.py	flask.Blueprint	tests/test_apps/blueprintapp/apps/admin/__init__.py:1
+import	tests/test_apps/blueprintapp/apps/admin/__init__.py	flask.render_template	tests/test_apps/blueprintapp/apps/admin/__init__.py:2
+import	tests/test_apps/blueprintapp/apps/frontend/__init__.py	flask.Blueprint	tests/test_apps/blueprintapp/apps/frontend/__init__.py:1
+import	tests/test_apps/blueprintapp/apps/frontend/__init__.py	flask.render_template	tests/test_apps/blueprintapp/apps/frontend/__init__.py:2
+import	tests/test_apps/cliapp/app.py	flask.Flask	tests/test_apps/cliapp/app.py:1
+import	tests/test_apps/cliapp/factory.py	flask.Flask	tests/test_apps/cliapp/factory.py:1
+import	tests/test_apps/cliapp/importerrorapp.py	flask.Flask	tests/test_apps/cliapp/importerrorapp.py:1
+import	tests/test_apps/cliapp/inner1/__init__.py	flask.Flask	tests/test_apps/cliapp/inner1/__init__.py:1
+import	tests/test_apps/cliapp/inner1/inner2/flask.py	flask.Flask	tests/test_apps/cliapp/inner1/inner2/flask.py:1
+import	tests/test_apps/cliapp/multiapp.py	flask.Flask	tests/test_apps/cliapp/multiapp.py:1
+import	tests/test_apps/helloworld/hello.py	flask.Flask	tests/test_apps/helloworld/hello.py:1
+import	tests/test_apps/helloworld/wsgi.py	hello.app	tests/test_apps/helloworld/wsgi.py:1
+import	tests/test_apps/subdomaintestmodule/__init__.py	flask.Module	tests/test_apps/subdomaintestmodule/__init__.py:1
+import	tests/test_async.py	asyncio	tests/test_async.py:1
+import	tests/test_async.py	flask.Blueprint	tests/test_async.py:5
+import	tests/test_async.py	flask.Flask	tests/test_async.py:6
+import	tests/test_async.py	flask.request	tests/test_async.py:7
+import	tests/test_async.py	flask.views.MethodView	tests/test_async.py:8
+import	tests/test_async.py	flask.views.View	tests/test_async.py:9
+import	tests/test_async.py	pytest	tests/test_async.py:3
+import	tests/test_basic.py	contextlib.nullcontext	tests/test_basic.py:7
+import	tests/test_basic.py	dataclasses.make_dataclass	tests/test_basic.py:1347
+import	tests/test_basic.py	datetime.UTC	tests/test_basic.py:9
+import	tests/test_basic.py	datetime.datetime	tests/test_basic.py:8
+import	tests/test_basic.py	flask	tests/test_basic.py:24
+import	tests/test_basic.py	flask.debughelpers.DebugFilesKeyError	tests/test_basic.py:1130
+import	tests/test_basic.py	flask.globals.app_ctx	tests/test_basic.py:25
+import	tests/test_basic.py	flask.testing.FlaskClient	tests/test_basic.py:26
+import	tests/test_basic.py	functools.partial	tests/test_basic.py:10
+import	tests/test_basic.py	gc	tests/test_basic.py:1
+import	tests/test_basic.py	importlib.metadata	tests/test_basic.py:2
+import	tests/test_basic.py	markupsafe.Markup	tests/test_basic.py:15
+import	tests/test_basic.py	pathlib.Path	tests/test_basic.py:1472
+import	tests/test_basic.py	platform.python_implementation	tests/test_basic.py:11
+import	tests/test_basic.py	pytest	tests/test_basic.py:13
+import	tests/test_basic.py	re	tests/test_basic.py:3
+import	tests/test_basic.py	typing	tests/test_basic.py:4
+import	tests/test_basic.py	uuid	tests/test_basic.py:5
+import	tests/test_basic.py	weakref	tests/test_basic.py:6
+import	tests/test_basic.py	werkzeug.exceptions.BadRequest	tests/test_basic.py:16
+import	tests/test_basic.py	werkzeug.exceptions.BadRequestKeyError	tests/test_basic.py:17
+import	tests/test_basic.py	werkzeug.exceptions.Forbidden	tests/test_basic.py:18
+import	tests/test_basic.py	werkzeug.exceptions.NotFound	tests/test_basic.py:19
+import	tests/test_basic.py	werkzeug.http.parse_date	tests/test_basic.py:20
+import	tests/test_basic.py	werkzeug.routing.BuildError	tests/test_basic.py:21
+import	tests/test_basic.py	werkzeug.routing.RequestRedirect	tests/test_basic.py:22
+import	tests/test_basic.py	werkzeug.routing.Rule	tests/test_basic.py:198
+import	tests/test_basic.py	werkzeug.routing.Rule	tests/test_basic.py:219
+import	tests/test_basic.py	werkzeug.routing.Submount	tests/test_basic.py:199
+import	tests/test_basic.py	werkzeug.routing.Submount	tests/test_basic.py:220
+import	tests/test_basic.py	werkzeug.serving	tests/test_basic.py:14
+import	tests/test_blueprints.py	blueprintapp.app	tests/test_blueprints.py:176
+import	tests/test_blueprints.py	blueprintapp.app	tests/test_blueprints.py:236
+import	tests/test_blueprints.py	flask	tests/test_blueprints.py:4
+import	tests/test_blueprints.py	jinja2.TemplateNotFound	tests/test_blueprints.py:2
+import	tests/test_blueprints.py	pytest	tests/test_blueprints.py:1
+import	tests/test_blueprints.py	werkzeug.routing.Rule	tests/test_blueprints.py:334
+import	tests/test_cli.py	cliapp.app.testapp	tests/test_cli.py:42
+import	tests/test_cli.py	click	tests/test_cli.py:12
+import	tests/test_cli.py	click.testing.CliRunner	tests/test_cli.py:14
+import	tests/test_cli.py	dotenv	tests/test_cli.py:523
+import	tests/test_cli.py	flask.Blueprint	tests/test_cli.py:16
+import	tests/test_cli.py	flask.Flask	tests/test_cli.py:18
+import	tests/test_cli.py	flask.cli.AppGroup	tests/test_cli.py:19
+import	tests/test_cli.py	flask.cli.FlaskGroup	tests/test_cli.py:21
+import	tests/test_cli.py	flask.cli.NoAppException	tests/test_cli.py:25
+import	tests/test_cli.py	flask.cli.ScriptInfo	tests/test_cli.py:28
+import	tests/test_cli.py	flask.cli.cli	tests/test_cli.py:398
+import	tests/test_cli.py	flask.cli.cli	tests/test_cli.py:413
+import	tests/test_cli.py	flask.cli.find_best_app	tests/test_cli.py:20
+import	tests/test_cli.py	flask.cli.get_version	tests/test_cli.py:22
+import	tests/test_cli.py	flask.cli.load_dotenv	tests/test_cli.py:23
+import	tests/test_cli.py	flask.cli.locate_app	tests/test_cli.py:24
+import	tests/test_cli.py	flask.cli.prepare_import	tests/test_cli.py:26
+import	tests/test_cli.py	flask.cli.run_command	tests/test_cli.py:27
+import	tests/test_cli.py	flask.cli.with_appcontext	tests/test_cli.py:29
+import	tests/test_cli.py	flask.current_app	tests/test_cli.py:17
+import	tests/test_cli.py	functools.partial	tests/test_cli.py:9
+import	tests/test_cli.py	importlib.metadata	tests/test_cli.py:3
+import	tests/test_cli.py	os	tests/test_cli.py:4
+import	tests/test_cli.py	pathlib.Path	tests/test_cli.py:10
+import	tests/test_cli.py	platform	tests/test_cli.py:5
+import	tests/test_cli.py	pytest	tests/test_cli.py:13
+import	tests/test_cli.py	ssl	tests/test_cli.py:6
+import	tests/test_cli.py	sys	tests/test_cli.py:7
+import	tests/test_cli.py	types	tests/test_cli.py:8
+import	tests/test_config.py	flask	tests/test_config.py:7
+import	tests/test_config.py	json	tests/test_config.py:1
+import	tests/test_config.py	os	tests/test_config.py:2
+import	tests/test_config.py	pytest	tests/test_config.py:5
+import	tests/test_config.py	tomllib	tests/test_config.py:3
+import	tests/test_converters.py	flask.request	tests/test_converters.py:3
+import	tests/test_converters.py	flask.session	tests/test_converters.py:4
+import	tests/test_converters.py	flask.url_for	tests/test_converters.py:5
+import	tests/test_converters.py	werkzeug.routing.BaseConverter	tests/test_converters.py:1
+import	tests/test_helpers.py	flask	tests/test_helpers.py:7
+import	tests/test_helpers.py	flask.helpers.get_debug_flag	tests/test_helpers.py:8
+import	tests/test_helpers.py	flask.views.MethodView	tests/test_helpers.py:136
+import	tests/test_helpers.py	io	tests/test_helpers.py:1
+import	tests/test_helpers.py	os	tests/test_helpers.py:2
+import	tests/test_helpers.py	pytest	tests/test_helpers.py:4
+import	tests/test_helpers.py	werkzeug.exceptions	tests/test_helpers.py:5
+import	tests/test_instance_config.py	config_module_app.app	tests/test_instance_config.py:25
+import	tests/test_instance_config.py	config_package_app.app	tests/test_instance_config.py:41
+import	tests/test_instance_config.py	flask	tests/test_instance_config.py:5
+import	tests/test_instance_config.py	installed_package.app	tests/test_instance_config.py:92
+import	tests/test_instance_config.py	namespace.package2.app	tests/test_instance_config.py:60
+import	tests/test_instance_config.py	os	tests/test_instance_config.py:1
+import	tests/test_instance_config.py	pytest	tests/test_instance_config.py:3
+import	tests/test_instance_config.py	site_app.app	tests/test_instance_config.py:73
+import	tests/test_instance_config.py	site_package	tests/test_instance_config.py:107
+import	tests/test_json.py	codecs	tests/test_json.py:262
+import	tests/test_json.py	datetime	tests/test_json.py:1
+import	tests/test_json.py	decimal	tests/test_json.py:2
+import	tests/test_json.py	flask	tests/test_json.py:9
+import	tests/test_json.py	flask.json	tests/test_json.py:10
+import	tests/test_json.py	flask.json.provider.DefaultJSONProvider	tests/test_json.py:11
+import	tests/test_json.py	io	tests/test_json.py:3
+import	tests/test_json.py	pytest	tests/test_json.py:6
+import	tests/test_json.py	uuid	tests/test_json.py:4
+import	tests/test_json.py	werkzeug.http.http_date	tests/test_json.py:7
+import	tests/test_json_tag.py	datetime.UTC	tests/test_json_tag.py:2
+import	tests/test_json_tag.py	datetime.datetime	tests/test_json_tag.py:1
+import	tests/test_json_tag.py	flask.json.tag.JSONTag	tests/test_json_tag.py:8
+import	tests/test_json_tag.py	flask.json.tag.TaggedJSONSerializer	tests/test_json_tag.py:9
+import	tests/test_json_tag.py	markupsafe.Markup	tests/test_json_tag.py:6
+import	tests/test_json_tag.py	pytest	tests/test_json_tag.py:5
+import	tests/test_json_tag.py	uuid.uuid4	tests/test_json_tag.py:3
+import	tests/test_logging.py	flask.logging.default_handler	tests/test_logging.py:7
+import	tests/test_logging.py	flask.logging.has_level_handler	tests/test_logging.py:8
+import	tests/test_logging.py	flask.logging.wsgi_errors_stream	tests/test_logging.py:9
+import	tests/test_logging.py	io.StringIO	tests/test_logging.py:3
+import	tests/test_logging.py	logging	tests/test_logging.py:1
+import	tests/test_logging.py	pytest	tests/test_logging.py:5
+import	tests/test_logging.py	sys	tests/test_logging.py:2
+import	tests/test_regression.py	flask	tests/test_regression.py:1
+import	tests/test_reqctx.py	collections.abc	tests/test_reqctx.py:3
+import	tests/test_reqctx.py	concurrent.futures	tests/test_reqctx.py:5
+import	tests/test_reqctx.py	flask	tests/test_reqctx.py:9
+import	tests/test_reqctx.py	flask.sessions.SecureCookieSessionInterface	tests/test_reqctx.py:10
+import	tests/test_reqctx.py	flask.sessions.SessionInterface	tests/test_reqctx.py:11
+import	tests/test_reqctx.py	flask.testing.FlaskClient	tests/test_reqctx.py:12
+import	tests/test_reqctx.py	pytest	tests/test_reqctx.py:7
+import	tests/test_reqctx.py	warnings	tests/test_reqctx.py:4
+import	tests/test_request.py	flask.Flask	tests/test_request.py:3
+import	tests/test_request.py	flask.Request	tests/test_request.py:4
+import	tests/test_request.py	flask.request	tests/test_request.py:5
+import	tests/test_request.py	flask.testing.FlaskClient	tests/test_request.py:6
+import	tests/test_session_interface.py	flask	tests/test_session_interface.py:1
+import	tests/test_session_interface.py	flask.globals.app_ctx	tests/test_session_interface.py:2
+import	tests/test_session_interface.py	flask.sessions.SessionInterface	tests/test_session_interface.py:3
+import	tests/test_signals.py	flask	tests/test_signals.py:1
+import	tests/test_subclassing.py	flask	tests/test_subclassing.py:3
+import	tests/test_subclassing.py	io.StringIO	tests/test_subclassing.py:1
+import	tests/test_templating.py	blueprintapp.app	tests/test_templating.py:489
+import	tests/test_templating.py	flask	tests/test_templating.py:8
+import	tests/test_templating.py	jinja2.DictLoader	tests/test_templating.py:408
+import	tests/test_templating.py	jinja2.TemplateNotFound	tests/test_templating.py:5
+import	tests/test_templating.py	logging	tests/test_templating.py:1
+import	tests/test_templating.py	markupsafe.Markup	tests/test_templating.py:6
+import	tests/test_templating.py	pytest	tests/test_templating.py:3
+import	tests/test_templating.py	werkzeug.serving	tests/test_templating.py:4
+import	tests/test_testing.py	click	tests/test_testing.py:3
+import	tests/test_testing.py	flask	tests/test_testing.py:6
+import	tests/test_testing.py	flask.appcontext_popped	tests/test_testing.py:7
+import	tests/test_testing.py	flask.cli.ScriptInfo	tests/test_testing.py:8
+import	tests/test_testing.py	flask.globals._cv_app	tests/test_testing.py:9
+import	tests/test_testing.py	flask.json.jsonify	tests/test_testing.py:10
+import	tests/test_testing.py	flask.testing.EnvironBuilder	tests/test_testing.py:11
+import	tests/test_testing.py	flask.testing.FlaskCliRunner	tests/test_testing.py:12
+import	tests/test_testing.py	importlib.metadata	tests/test_testing.py:1
+import	tests/test_testing.py	pytest	tests/test_testing.py:4
+import	tests/test_user_error_handler.py	flask	tests/test_user_error_handler.py:7
+import	tests/test_user_error_handler.py	pytest	tests/test_user_error_handler.py:1
+import	tests/test_user_error_handler.py	werkzeug.exceptions.Forbidden	tests/test_user_error_handler.py:2
+import	tests/test_user_error_handler.py	werkzeug.exceptions.HTTPException	tests/test_user_error_handler.py:3
+import	tests/test_user_error_handler.py	werkzeug.exceptions.InternalServerError	tests/test_user_error_handler.py:4
+import	tests/test_user_error_handler.py	werkzeug.exceptions.NotFound	tests/test_user_error_handler.py:5
+import	tests/test_views.py	flask.testing.FlaskClient	tests/test_views.py:4
+import	tests/test_views.py	flask.views	tests/test_views.py:3
+import	tests/test_views.py	pytest	tests/test_views.py:1
+import	tests/type_check/typing_app_decorators.py	flask.Flask	tests/type_check/typing_app_decorators.py:3
+import	tests/type_check/typing_app_decorators.py	flask.Response	tests/type_check/typing_app_decorators.py:4
+import	tests/type_check/typing_error_handler.py	flask.Flask	tests/type_check/typing_error_handler.py:8
+import	tests/type_check/typing_error_handler.py	http.HTTPStatus	tests/type_check/typing_error_handler.py:3
+import	tests/type_check/typing_error_handler.py	werkzeug.exceptions.BadRequest	tests/type_check/typing_error_handler.py:5
+import	tests/type_check/typing_error_handler.py	werkzeug.exceptions.NotFound	tests/type_check/typing_error_handler.py:6
+import	tests/type_check/typing_route.py	flask.Flask	tests/type_check/typing_route.py:6
+import	tests/type_check/typing_route.py	flask.jsonify	tests/type_check/typing_route.py:7
+import	tests/type_check/typing_route.py	flask.stream_template	tests/type_check/typing_route.py:8
+import	tests/type_check/typing_route.py	flask.templating.render_template	tests/type_check/typing_route.py:9
+import	tests/type_check/typing_route.py	flask.views.View	tests/type_check/typing_route.py:10
+import	tests/type_check/typing_route.py	flask.wrappers.Response	tests/type_check/typing_route.py:11
+import	tests/type_check/typing_route.py	http.HTTPStatus	tests/type_check/typing_route.py:4
+import	tests/type_check/typing_route.py	typing	tests/type_check/typing_route.py:3
+inherits	python:type:src.flask.app.Flask	python:type:src.flask.sansio.app.App	src/flask/app.py:108
+inherits	python:type:src.flask.cli.FlaskGroup	python:type:src.flask.cli.AppGroup	src/flask/cli.py:531
+inherits	python:type:src.flask.globals.AppContextProxy	python:type:src.flask.ctx.AppContext	src/flask/globals.py:24
+inherits	python:type:src.flask.globals.FlaskProxy	python:type:src.flask.app.Flask	src/flask/globals.py:22
+inherits	python:type:src.flask.globals.RequestProxy	python:type:src.flask.wrappers.Request	src/flask/globals.py:28
+inherits	python:type:src.flask.globals.SessionMixinProxy	python:type:src.flask.sessions.SessionMixin	src/flask/globals.py:30
+inherits	python:type:src.flask.globals._AppCtxGlobalsProxy	python:type:src.flask.ctx._AppCtxGlobals	src/flask/globals.py:26
+inherits	python:type:src.flask.json.provider.DefaultJSONProvider	python:type:src.flask.json.provider.JSONProvider	src/flask/json/provider.py:124
+inherits	python:type:src.flask.json.tag.PassDict	python:type:src.flask.json.tag.JSONTag	src/flask/json/tag.py:119
+inherits	python:type:src.flask.json.tag.PassList	python:type:src.flask.json.tag.JSONTag	src/flask/json/tag.py:147
+inherits	python:type:src.flask.json.tag.TagBytes	python:type:src.flask.json.tag.JSONTag	src/flask/json/tag.py:159
+inherits	python:type:src.flask.json.tag.TagDateTime	python:type:src.flask.json.tag.JSONTag	src/flask/json/tag.py:205
+inherits	python:type:src.flask.json.tag.TagDict	python:type:src.flask.json.tag.JSONTag	src/flask/json/tag.py:93
+inherits	python:type:src.flask.json.tag.TagMarkup	python:type:src.flask.json.tag.JSONTag	src/flask/json/tag.py:173
+inherits	python:type:src.flask.json.tag.TagTuple	python:type:src.flask.json.tag.JSONTag	src/flask/json/tag.py:133
+inherits	python:type:src.flask.json.tag.TagUUID	python:type:src.flask.json.tag.JSONTag	src/flask/json/tag.py:191
+inherits	python:type:src.flask.sansio.app.App	python:type:src.flask.sansio.scaffold.Scaffold	src/flask/sansio/app.py:60
+inherits	python:type:src.flask.sansio.blueprints.Blueprint	python:type:src.flask.sansio.scaffold.Scaffold	src/flask/sansio/blueprints.py:119
+inherits	python:type:src.flask.sessions.NullSession	python:type:src.flask.sessions.SecureCookieSession	src/flask/sessions.py:83
+inherits	python:type:src.flask.sessions.SecureCookieSession	python:type:src.flask.sessions.SessionMixin	src/flask/sessions.py:57
+inherits	python:type:src.flask.sessions.SecureCookieSessionInterface	python:type:src.flask.sessions.SessionInterface	src/flask/sessions.py:284
+inherits	python:type:src.flask.views.MethodView	python:type:src.flask.views.View	src/flask/views.py:138
+method	examples.tutorial.tests.conftest.AuthActions.__init__	examples/tutorial/tests/conftest.py:48	2	1	true
+method	examples.tutorial.tests.conftest.AuthActions.login	examples/tutorial/tests/conftest.py:51	4	1	true
+method	examples.tutorial.tests.conftest.AuthActions.logout	examples/tutorial/tests/conftest.py:56	2	1	true
+method	src.flask.app.Flask.__call__	src/flask/app.py:1679	8	1	true
+method	src.flask.app.Flask.__init__	src/flask/app.py:308	54	2	true
+method	src.flask.app.Flask.__init_subclass__	src/flask/app.py:251	56	10	true
+method	src.flask.app.Flask.app_context	src/flask/app.py:1542	19	1	true
+method	src.flask.app.Flask.async_to_sync	src/flask/app.py:1122	22	2	true
+method	src.flask.app.Flask.create_jinja_environment	src/flask/app.py:467	39	4	true
+method	src.flask.app.Flask.create_url_adapter	src/flask/app.py:507	58	8	true
+method	src.flask.app.Flask.dispatch_request	src/flask/app.py:993	29	4	true
+method	src.flask.app.Flask.do_teardown_appcontext	src/flask/app.py:1509	32	2	true
+method	src.flask.app.Flask.do_teardown_request	src/flask/app.py:1471	37	4	true
+method	src.flask.app.Flask.ensure_sync	src/flask/app.py:1108	13	2	true
+method	src.flask.app.Flask.finalize_request	src/flask/app.py:1056	35	3	true
+method	src.flask.app.Flask.full_dispatch_request	src/flask/app.py:1023	32	5	true
+method	src.flask.app.Flask.get_send_file_max_age	src/flask/app.py:363	26	3	true
+method	src.flask.app.Flask.handle_exception	src/flask/app.py:916	56	6	true
+method	src.flask.app.Flask.handle_http_exception	src/flask/app.py:841	38	4	true
+method	src.flask.app.Flask.handle_user_exception	src/flask/app.py:880	35	7	true
+method	src.flask.app.Flask.log_exception	src/flask/app.py:973	19	1	true
+method	src.flask.app.Flask.make_default_options_response	src/flask/app.py:1092	15	1	true
+method	src.flask.app.Flask.make_response	src/flask/app.py:1267	141	16	true
+method	src.flask.app.Flask.make_shell_context	src/flask/app.py:629	11	2	true
+method	src.flask.app.Flask.open_instance_resource	src/flask/app.py:445	21	2	true
+method	src.flask.app.Flask.open_resource	src/flask/app.py:412	32	3	true
+method	src.flask.app.Flask.preprocess_request	src/flask/app.py:1409	31	8	true
+method	src.flask.app.Flask.process_response	src/flask/app.py:1441	29	6	true
+method	src.flask.app.Flask.raise_routing_exception	src/flask/app.py:566	27	5	true
+method	src.flask.app.Flask.request_context	src/flask/app.py:1562	15	1	true
+method	src.flask.app.Flask.run	src/flask/app.py:641	124	12	true
+method	src.flask.app.Flask.send_static_file	src/flask/app.py:390	21	2	true
+method	src.flask.app.Flask.test_cli_runner	src/flask/app.py:824	16	2	true
+method	src.flask.app.Flask.test_client	src/flask/app.py:766	57	2	true
+method	src.flask.app.Flask.test_request_context	src/flask/app.py:1578	48	1	true
+method	src.flask.app.Flask.update_template_context	src/flask/app.py:594	34	5	true
+method	src.flask.app.Flask.url_for	src/flask/app.py:1145	121	13	true
+method	src.flask.app.Flask.wsgi_app	src/flask/app.py:1627	51	7	true
+method	src.flask.blueprints.Blueprint.__init__	src/flask/blueprints.py:19	35	1	true
+method	src.flask.blueprints.Blueprint.get_send_file_max_age	src/flask/blueprints.py:55	26	3	true
+method	src.flask.blueprints.Blueprint.open_resource	src/flask/blueprints.py:104	25	3	true
+method	src.flask.blueprints.Blueprint.send_static_file	src/flask/blueprints.py:82	21	2	true
+method	src.flask.cli.AppGroup.command	src/flask/cli.py:413	15	2	true
+method	src.flask.cli.AppGroup.group	src/flask/cli.py:429	9	1	true
+method	src.flask.cli.CertParamType.__init__	src/flask/cli.py:788	2	1	true
+method	src.flask.cli.CertParamType.convert	src/flask/cli.py:791	35	6	true
+method	src.flask.cli.FlaskGroup.__init__	src/flask/cli.py:563	36	5	true
+method	src.flask.cli.FlaskGroup._load_plugin_commands	src/flask/cli.py:600	8	3	false
+method	src.flask.cli.FlaskGroup.get_command	src/flask/cli.py:609	26	5	true
+method	src.flask.cli.FlaskGroup.list_commands	src/flask/cli.py:636	20	3	true
+method	src.flask.cli.FlaskGroup.make_context	src/flask/cli.py:657	20	3	true
+method	src.flask.cli.FlaskGroup.parse_args	src/flask/cli.py:678	11	5	true
+method	src.flask.cli.ScriptInfo.__init__	src/flask/cli.py:305	27	1	true
+method	src.flask.cli.ScriptInfo.load_app	src/flask/cli.py:333	40	8	true
+method	src.flask.cli.SeparatedPathType.convert	src/flask/cli.py:873	6	2	true
+method	src.flask.config.Config.__init__	src/flask/config.py:94	7	2	true
+method	src.flask.config.Config.__repr__	src/flask/config.py:366	2	1	true
+method	src.flask.config.Config.from_envvar	src/flask/config.py:102	23	3	true
+method	src.flask.config.Config.from_file	src/flask/config.py:256	47	5	true
+method	src.flask.config.Config.from_mapping	src/flask/config.py:304	18	4	true
+method	src.flask.config.Config.from_object	src/flask/config.py:218	37	4	true
+method	src.flask.config.Config.from_prefixed_env	src/flask/config.py:126	60	7	true
+method	src.flask.config.Config.from_pyfile	src/flask/config.py:187	30	4	true
+method	src.flask.config.Config.get_namespace	src/flask/config.py:323	42	5	true
+method	src.flask.config.ConfigAttribute.__get__	src/flask/config.py:35	10	3	true
+method	src.flask.config.ConfigAttribute.__init__	src/flask/config.py:23	5	1	true
+method	src.flask.config.ConfigAttribute.__set__	src/flask/config.py:46	2	1	true
+method	src.flask.ctx.AppContext.__enter__	src/flask/ctx.py:506	3	1	true
+method	src.flask.ctx.AppContext.__exit__	src/flask/ctx.py:510	7	1	true
+method	src.flask.ctx.AppContext.__init__	src/flask/ctx.py:300	38	3	true
+method	src.flask.ctx.AppContext.__repr__	src/flask/ctx.py:518	8	2	true
+method	src.flask.ctx.AppContext._get_session	src/flask/ctx.py:381	13	4	false
+method	src.flask.ctx.AppContext.copy	src/flask/ctx.py:355	14	1	true
+method	src.flask.ctx.AppContext.from_environ	src/flask/ctx.py:340	9	1	true
+method	src.flask.ctx.AppContext.has_request	src/flask/ctx.py:351	3	1	true
+method	src.flask.ctx.AppContext.match_request	src/flask/ctx.py:405	10	2	true
+method	src.flask.ctx.AppContext.pop	src/flask/ctx.py:446	59	7	true
+method	src.flask.ctx.AppContext.push	src/flask/ctx.py:416	29	4	true
+method	src.flask.ctx.AppContext.request	src/flask/ctx.py:371	9	2	true
+method	src.flask.ctx.AppContext.session	src/flask/ctx.py:396	8	1	true
+method	src.flask.ctx._AppCtxGlobals.__contains__	src/flask/ctx.py:105	2	1	true
+method	src.flask.ctx._AppCtxGlobals.__delattr__	src/flask/ctx.py:62	5	2	true
+method	src.flask.ctx._AppCtxGlobals.__getattr__	src/flask/ctx.py:53	5	2	true
+method	src.flask.ctx._AppCtxGlobals.__iter__	src/flask/ctx.py:108	2	1	true
+method	src.flask.ctx._AppCtxGlobals.__repr__	src/flask/ctx.py:111	5	2	true
+method	src.flask.ctx._AppCtxGlobals.__setattr__	src/flask/ctx.py:59	2	1	true
+method	src.flask.ctx._AppCtxGlobals.get	src/flask/ctx.py:68	10	1	true
+method	src.flask.ctx._AppCtxGlobals.pop	src/flask/ctx.py:79	13	2	true
+method	src.flask.ctx._AppCtxGlobals.setdefault	src/flask/ctx.py:93	11	1	true
+method	src.flask.debughelpers.DebugFilesKeyError.__init__	src/flask/debughelpers.py:28	17	3	true
+method	src.flask.debughelpers.DebugFilesKeyError.__str__	src/flask/debughelpers.py:46	2	1	true
+method	src.flask.debughelpers.FormDataRoutingRedirect.__init__	src/flask/debughelpers.py:57	22	2	true
+method	src.flask.globals.ProxyMixin._get_current_object	src/flask/globals.py:18	1	1	false
+method	src.flask.helpers._CollectErrors.__enter__	src/flask/helpers.py:662	2	1	true
+method	src.flask.helpers._CollectErrors.__exit__	src/flask/helpers.py:665	10	2	true
+method	src.flask.helpers._CollectErrors.__init__	src/flask/helpers.py:659	2	1	true
+method	src.flask.helpers._CollectErrors.raise_any	src/flask/helpers.py:676	4	2	true
+method	src.flask.json.provider.DefaultJSONProvider.dumps	src/flask/json/provider.py:166	14	1	true
+method	src.flask.json.provider.DefaultJSONProvider.loads	src/flask/json/provider.py:181	7	1	true
+method	src.flask.json.provider.DefaultJSONProvider.response	src/flask/json/provider.py:189	27	4	true
+method	src.flask.json.provider.JSONProvider.__init__	src/flask/json/provider.py:38	2	1	true
+method	src.flask.json.provider.JSONProvider._prepare_response_obj	src/flask/json/provider.py:75	13	7	false
+method	src.flask.json.provider.JSONProvider.dump	src/flask/json/provider.py:49	9	1	true
+method	src.flask.json.provider.JSONProvider.dumps	src/flask/json/provider.py:41	7	1	true
+method	src.flask.json.provider.JSONProvider.load	src/flask/json/provider.py:67	7	1	true
+method	src.flask.json.provider.JSONProvider.loads	src/flask/json/provider.py:59	7	1	true
+method	src.flask.json.provider.JSONProvider.response	src/flask/json/provider.py:89	17	1	true
+method	src.flask.json.tag.JSONTag.__init__	src/flask/json/tag.py:69	3	1	true
+method	src.flask.json.tag.JSONTag.check	src/flask/json/tag.py:73	3	1	true
+method	src.flask.json.tag.JSONTag.tag	src/flask/json/tag.py:87	4	1	true
+method	src.flask.json.tag.JSONTag.to_json	src/flask/json/tag.py:77	4	1	true
+method	src.flask.json.tag.JSONTag.to_python	src/flask/json/tag.py:82	4	1	true
+method	src.flask.json.tag.PassDict.check	src/flask/json/tag.py:122	2	1	true
+method	src.flask.json.tag.PassDict.to_json	src/flask/json/tag.py:125	4	2	true
+method	src.flask.json.tag.PassList.check	src/flask/json/tag.py:150	2	1	true
+method	src.flask.json.tag.PassList.to_json	src/flask/json/tag.py:153	2	2	true
+method	src.flask.json.tag.TagBytes.check	src/flask/json/tag.py:163	2	1	true
+method	src.flask.json.tag.TagBytes.to_json	src/flask/json/tag.py:166	2	1	true
+method	src.flask.json.tag.TagBytes.to_python	src/flask/json/tag.py:169	2	1	true
+method	src.flask.json.tag.TagDateTime.check	src/flask/json/tag.py:209	2	1	true
+method	src.flask.json.tag.TagDateTime.to_json	src/flask/json/tag.py:212	2	1	true
+method	src.flask.json.tag.TagDateTime.to_python	src/flask/json/tag.py:215	2	1	true
+method	src.flask.json.tag.TagDict.check	src/flask/json/tag.py:103	6	3	true
+method	src.flask.json.tag.TagDict.to_json	src/flask/json/tag.py:110	3	1	true
+method	src.flask.json.tag.TagDict.to_python	src/flask/json/tag.py:114	3	1	true
+method	src.flask.json.tag.TagMarkup.check	src/flask/json/tag.py:181	2	1	true
+method	src.flask.json.tag.TagMarkup.to_json	src/flask/json/tag.py:184	2	1	true
+method	src.flask.json.tag.TagMarkup.to_python	src/flask/json/tag.py:187	2	1	true
+method	src.flask.json.tag.TagTuple.check	src/flask/json/tag.py:137	2	1	true
+method	src.flask.json.tag.TagTuple.to_json	src/flask/json/tag.py:140	2	2	true
+method	src.flask.json.tag.TagTuple.to_python	src/flask/json/tag.py:143	2	1	true
+method	src.flask.json.tag.TagUUID.check	src/flask/json/tag.py:195	2	1	true
+method	src.flask.json.tag.TagUUID.to_json	src/flask/json/tag.py:198	2	1	true
+method	src.flask.json.tag.TagUUID.to_python	src/flask/json/tag.py:201	2	1	true
+method	src.flask.json.tag.TaggedJSONSerializer.__init__	src/flask/json/tag.py:249	6	2	true
+method	src.flask.json.tag.TaggedJSONSerializer._untag_scan	src/flask/json/tag.py:309	11	5	false
+method	src.flask.json.tag.TaggedJSONSerializer.dumps	src/flask/json/tag.py:321	3	1	true
+method	src.flask.json.tag.TaggedJSONSerializer.loads	src/flask/json/tag.py:325	3	1	true
+method	src.flask.json.tag.TaggedJSONSerializer.register	src/flask/json/tag.py:256	32	5	true
+method	src.flask.json.tag.TaggedJSONSerializer.tag	src/flask/json/tag.py:289	7	3	true
+method	src.flask.json.tag.TaggedJSONSerializer.untag	src/flask/json/tag.py:297	11	3	true
+method	src.flask.sansio.app.App.__init__	src/flask/sansio/app.py:280	130	3	true
+method	src.flask.sansio.app.App._check_setup_finished	src/flask/sansio/app.py:411	11	2	false
+method	src.flask.sansio.app.App._find_error_handler	src/flask/sansio/app.py:869	24	7	false
+method	src.flask.sansio.app.App.add_template_filter	src/flask/sansio/app.py:700	13	2	true
+method	src.flask.sansio.app.App.add_template_global	src/flask/sansio/app.py:811	15	2	true
+method	src.flask.sansio.app.App.add_template_test	src/flask/sansio/app.py:757	15	2	true
+method	src.flask.sansio.app.App.add_url_rule	src/flask/sansio/app.py:606	57	13	true
+method	src.flask.sansio.app.App.auto_find_instance_path	src/flask/sansio/app.py:508	12	2	true
+method	src.flask.sansio.app.App.create_global_jinja_loader	src/flask/sansio/app.py:521	12	1	true
+method	src.flask.sansio.app.App.create_jinja_environment	src/flask/sansio/app.py:477	2	1	true
+method	src.flask.sansio.app.App.debug	src/flask/sansio/app.py:564	5	2	true
+method	src.flask.sansio.app.App.handle_url_build_error	src/flask/sansio/app.py:982	33	5	true
+method	src.flask.sansio.app.App.inject_url_defaults	src/flask/sansio/app.py:961	20	5	true
+method	src.flask.sansio.app.App.iter_blueprints	src/flask/sansio/app.py:598	6	1	true
+method	src.flask.sansio.app.App.jinja_env	src/flask/sansio/app.py:468	8	1	true
+method	src.flask.sansio.app.App.logger	src/flask/sansio/app.py:441	25	1	true
+method	src.flask.sansio.app.App.make_aborter	src/flask/sansio/app.py:496	11	1	true
+method	src.flask.sansio.app.App.make_config	src/flask/sansio/app.py:480	15	2	true
+method	src.flask.sansio.app.App.name	src/flask/sansio/app.py:424	15	3	true
+method	src.flask.sansio.app.App.redirect	src/flask/sansio/app.py:940	20	1	true
+method	src.flask.sansio.app.App.register_blueprint	src/flask/sansio/app.py:571	26	1	true
+method	src.flask.sansio.app.App.select_jinja_autoescape	src/flask/sansio/app.py:534	15	2	true
+method	src.flask.sansio.app.App.shell_context_processor	src/flask/sansio/app.py:859	9	1	true
+method	src.flask.sansio.app.App.teardown_appcontext	src/flask/sansio/app.py:828	29	1	true
+method	src.flask.sansio.app.App.template_filter	src/flask/sansio/app.py:671	27	2	true
+method	src.flask.sansio.app.App.template_global	src/flask/sansio/app.py:780	29	2	true
+method	src.flask.sansio.app.App.template_test	src/flask/sansio/app.py:721	34	2	true
+method	src.flask.sansio.app.App.trap_http_exception	src/flask/sansio/app.py:894	34	6	true
+method	src.flask.sansio.blueprints.Blueprint.__init__	src/flask/sansio/blueprints.py:174	38	4	true
+method	src.flask.sansio.blueprints.Blueprint._check_setup_finished	src/flask/sansio/blueprints.py:213	9	2	false
+method	src.flask.sansio.blueprints.Blueprint._merge_blueprint_funcs	src/flask/sansio/blueprints.py:379	32	8	false
+method	src.flask.sansio.blueprints.Blueprint.add_app_template_filter	src/flask/sansio/blueprints.py:476	20	1	true
+method	src.flask.sansio.blueprints.Blueprint.add_app_template_global	src/flask/sansio/blueprints.py:590	22	1	true
+method	src.flask.sansio.blueprints.Blueprint.add_app_template_test	src/flask/sansio/blueprints.py:532	22	1	true
+method	src.flask.sansio.blueprints.Blueprint.add_url_rule	src/flask/sansio/blueprints.py:413	29	6	true
+method	src.flask.sansio.blueprints.Blueprint.after_app_request	src/flask/sansio/blueprints.py:624	8	1	true
+method	src.flask.sansio.blueprints.Blueprint.app_context_processor	src/flask/sansio/blueprints.py:644	10	1	true
+method	src.flask.sansio.blueprints.Blueprint.app_errorhandler	src/flask/sansio/blueprints.py:656	15	1	true
+method	src.flask.sansio.blueprints.Blueprint.app_template_filter	src/flask/sansio/blueprints.py:450	24	2	true
+method	src.flask.sansio.blueprints.Blueprint.app_template_global	src/flask/sansio/blueprints.py:562	26	2	true
+method	src.flask.sansio.blueprints.Blueprint.app_template_test	src/flask/sansio/blueprints.py:504	26	2	true
+method	src.flask.sansio.blueprints.Blueprint.app_url_defaults	src/flask/sansio/blueprints.py:685	8	1	true
+method	src.flask.sansio.blueprints.Blueprint.app_url_value_preprocessor	src/flask/sansio/blueprints.py:673	10	1	true
+method	src.flask.sansio.blueprints.Blueprint.before_app_request	src/flask/sansio/blueprints.py:614	8	1	true
+method	src.flask.sansio.blueprints.Blueprint.make_setup_state	src/flask/sansio/blueprints.py:246	8	1	true
+method	src.flask.sansio.blueprints.Blueprint.record	src/flask/sansio/blueprints.py:224	7	1	true
+method	src.flask.sansio.blueprints.Blueprint.record_once	src/flask/sansio/blueprints.py:233	12	2	true
+method	src.flask.sansio.blueprints.Blueprint.register	src/flask/sansio/blueprints.py:273	105	23	true
+method	src.flask.sansio.blueprints.Blueprint.register_blueprint	src/flask/sansio/blueprints.py:256	16	2	true
+method	src.flask.sansio.blueprints.Blueprint.teardown_app_request	src/flask/sansio/blueprints.py:634	8	1	true
+method	src.flask.sansio.blueprints.BlueprintSetupState.__init__	src/flask/sansio/blueprints.py:41	45	3	true
+method	src.flask.sansio.blueprints.BlueprintSetupState.add_url_rule	src/flask/sansio/blueprints.py:87	30	5	true
+method	src.flask.sansio.scaffold.Scaffold.__init__	src/flask/sansio/scaffold.py:75	141	2	true
+method	src.flask.sansio.scaffold.Scaffold.__repr__	src/flask/sansio/scaffold.py:217	2	1	true
+method	src.flask.sansio.scaffold.Scaffold._check_setup_finished	src/flask/sansio/scaffold.py:220	2	1	false
+method	src.flask.sansio.scaffold.Scaffold._get_exc_class_and_code	src/flask/sansio/scaffold.py:665	42	6	false
+method	src.flask.sansio.scaffold.Scaffold._method_route	src/flask/sansio/scaffold.py:284	10	2	false
+method	src.flask.sansio.scaffold.Scaffold.add_url_rule	src/flask/sansio/scaffold.py:376	66	1	true
+method	src.flask.sansio.scaffold.Scaffold.after_request	src/flask/sansio/scaffold.py:495	19	1	true
+method	src.flask.sansio.scaffold.Scaffold.before_request	src/flask/sansio/scaffold.py:468	25	1	true
+method	src.flask.sansio.scaffold.Scaffold.context_processor	src/flask/sansio/scaffold.py:550	15	1	true
+method	src.flask.sansio.scaffold.Scaffold.delete	src/flask/sansio/scaffold.py:328	6	1	true
+method	src.flask.sansio.scaffold.Scaffold.endpoint	src/flask/sansio/scaffold.py:444	22	1	true
+method	src.flask.sansio.scaffold.Scaffold.errorhandler	src/flask/sansio/scaffold.py:606	42	1	true
+method	src.flask.sansio.scaffold.Scaffold.get	src/flask/sansio/scaffold.py:296	6	1	true
+method	src.flask.sansio.scaffold.Scaffold.has_static_folder	src/flask/sansio/scaffold.py:241	6	1	true
+method	src.flask.sansio.scaffold.Scaffold.jinja_loader	src/flask/sansio/scaffold.py:272	11	2	true
+method	src.flask.sansio.scaffold.Scaffold.patch	src/flask/sansio/scaffold.py:336	6	1	true
+method	src.flask.sansio.scaffold.Scaffold.post	src/flask/sansio/scaffold.py:312	6	1	true
+method	src.flask.sansio.scaffold.Scaffold.put	src/flask/sansio/scaffold.py:320	6	1	true
+method	src.flask.sansio.scaffold.Scaffold.query	src/flask/sansio/scaffold.py:304	6	1	true
+method	src.flask.sansio.scaffold.Scaffold.register_error_handler	src/flask/sansio/scaffold.py:650	13	1	true
+method	src.flask.sansio.scaffold.Scaffold.route	src/flask/sansio/scaffold.py:344	30	1	true
+method	src.flask.sansio.scaffold.Scaffold.static_folder	src/flask/sansio/scaffold.py:224	8	2	true
+method	src.flask.sansio.scaffold.Scaffold.static_url_path	src/flask/sansio/scaffold.py:249	14	3	true
+method	src.flask.sansio.scaffold.Scaffold.teardown_request	src/flask/sansio/scaffold.py:516	32	1	true
+method	src.flask.sansio.scaffold.Scaffold.url_defaults	src/flask/sansio/scaffold.py:592	12	1	true
+method	src.flask.sansio.scaffold.Scaffold.url_value_preprocessor	src/flask/sansio/scaffold.py:567	23	1	true
+method	src.flask.sessions.NullSession._fail	src/flask/sessions.py:89	6	1	false
+method	src.flask.sessions.SecureCookieSession.__init__	src/flask/sessions.py:73	8	1	true
+method	src.flask.sessions.SecureCookieSessionInterface.get_signing_serializer	src/flask/sessions.py:303	19	3	true
+method	src.flask.sessions.SecureCookieSessionInterface.open_session	src/flask/sessions.py:323	13	4	true
+method	src.flask.sessions.SecureCookieSessionInterface.save_session	src/flask/sessions.py:337	49	5	true
+method	src.flask.sessions.SessionInterface.get_cookie_domain	src/flask/sessions.py:175	11	1	true
+method	src.flask.sessions.SessionInterface.get_cookie_httponly	src/flask/sessions.py:195	6	1	true
+method	src.flask.sessions.SessionInterface.get_cookie_name	src/flask/sessions.py:171	3	1	true
+method	src.flask.sessions.SessionInterface.get_cookie_partitioned	src/flask/sessions.py:215	7	1	true
+method	src.flask.sessions.SessionInterface.get_cookie_path	src/flask/sessions.py:187	7	2	true
+method	src.flask.sessions.SessionInterface.get_cookie_samesite	src/flask/sessions.py:208	6	1	true
+method	src.flask.sessions.SessionInterface.get_cookie_secure	src/flask/sessions.py:202	5	1	true
+method	src.flask.sessions.SessionInterface.get_expiration_time	src/flask/sessions.py:223	9	2	true
+method	src.flask.sessions.SessionInterface.is_null_session	src/flask/sessions.py:162	8	1	true
+method	src.flask.sessions.SessionInterface.make_null_session	src/flask/sessions.py:150	11	1	true
+method	src.flask.sessions.SessionInterface.open_session	src/flask/sessions.py:249	13	1	true
+method	src.flask.sessions.SessionInterface.save_session	src/flask/sessions.py:263	8	1	true
+method	src.flask.sessions.SessionInterface.should_set_cookie	src/flask/sessions.py:233	15	3	true
+method	src.flask.sessions.SessionMixin.permanent	src/flask/sessions.py:28	3	1	true
+method	src.flask.templating.DispatchingJinjaLoader.__init__	src/flask/templating.py:54	2	1	true
+method	src.flask.templating.DispatchingJinjaLoader._get_source_explained	src/flask/templating.py:64	23	5	false
+method	src.flask.templating.DispatchingJinjaLoader._get_source_fast	src/flask/templating.py:88	9	3	false
+method	src.flask.templating.DispatchingJinjaLoader._iter_loaders	src/flask/templating.py:98	9	4	false
+method	src.flask.templating.DispatchingJinjaLoader.get_source	src/flask/templating.py:57	6	2	true
+method	src.flask.templating.DispatchingJinjaLoader.list_templates	src/flask/templating.py:108	13	5	true
+method	src.flask.templating.Environment.__init__	src/flask/templating.py:42	5	2	true
+method	src.flask.testing.EnvironBuilder.__init__	src/flask/testing.py:49	38	12	true
+method	src.flask.testing.EnvironBuilder.json_dumps	src/flask/testing.py:88	7	1	true
+method	src.flask.testing.FlaskCliRunner.__init__	src/flask/testing.py:271	3	1	true
+method	src.flask.testing.FlaskCliRunner.invoke	src/flask/testing.py:275	24	3	true
+method	src.flask.testing.FlaskClient.__enter__	src/flask/testing.py:249	5	2	true
+method	src.flask.testing.FlaskClient.__exit__	src/flask/testing.py:255	8	1	true
+method	src.flask.testing.FlaskClient.__init__	src/flask/testing.py:125	9	1	true
+method	src.flask.testing.FlaskClient._copy_environ	src/flask/testing.py:185	7	2	false
+method	src.flask.testing.FlaskClient._request_from_builder_args	src/flask/testing.py:193	10	1	false
+method	src.flask.testing.FlaskClient.open	src/flask/testing.py:204	44	7	true
+method	src.flask.testing.FlaskClient.session_transaction	src/flask/testing.py:136	48	5	true
+method	src.flask.views.MethodView.__init_subclass__	src/flask/views.py:165	16	7	true
+method	src.flask.views.MethodView.dispatch_request	src/flask/views.py:182	10	3	true
+method	src.flask.views.View.as_view	src/flask/views.py:86	50	4	true
+method	src.flask.views.View.dispatch_request	src/flask/views.py:78	6	1	true
+method	src.flask.wrappers.Request._load_form_data	src/flask/wrappers.py:197	14	5	false
+method	src.flask.wrappers.Request.blueprint	src/flask/wrappers.py:162	17	3	true
+method	src.flask.wrappers.Request.blueprints	src/flask/wrappers.py:181	15	2	true
+method	src.flask.wrappers.Request.endpoint	src/flask/wrappers.py:147	13	2	true
+method	src.flask.wrappers.Request.max_content_length	src/flask/wrappers.py:60	27	3	true
+method	src.flask.wrappers.Request.max_form_memory_size	src/flask/wrappers.py:93	21	3	true
+method	src.flask.wrappers.Request.max_form_parts	src/flask/wrappers.py:120	21	3	true
+method	src.flask.wrappers.Request.on_json_loading_failed	src/flask/wrappers.py:212	8	4	true
+method	src.flask.wrappers.Response.max_cookie_size	src/flask/wrappers.py:245	11	2	true
+module	docs.conf	docs/conf.py
+module	examples.celery.make_celery	examples/celery/make_celery.py
+module	examples.celery.src.task_app	examples/celery/src/task_app/__init__.py
+module	examples.celery.src.task_app.tasks	examples/celery/src/task_app/tasks.py
+module	examples.celery.src.task_app.views	examples/celery/src/task_app/views.py
+module	examples.javascript.js_example	examples/javascript/js_example/__init__.py
+module	examples.javascript.js_example.views	examples/javascript/js_example/views.py
+module	examples.javascript.tests.conftest	examples/javascript/tests/conftest.py
+module	examples.javascript.tests.test_js_example	examples/javascript/tests/test_js_example.py
+module	examples.tutorial.flaskr	examples/tutorial/flaskr/__init__.py
+module	examples.tutorial.flaskr.auth	examples/tutorial/flaskr/auth.py
+module	examples.tutorial.flaskr.blog	examples/tutorial/flaskr/blog.py
+module	examples.tutorial.flaskr.db	examples/tutorial/flaskr/db.py
+module	examples.tutorial.tests.conftest	examples/tutorial/tests/conftest.py
+module	examples.tutorial.tests.test_auth	examples/tutorial/tests/test_auth.py
+module	examples.tutorial.tests.test_blog	examples/tutorial/tests/test_blog.py
+module	examples.tutorial.tests.test_db	examples/tutorial/tests/test_db.py
+module	examples.tutorial.tests.test_factory	examples/tutorial/tests/test_factory.py
+module	src.flask	src/flask/__init__.py
+module	src.flask.__main__	src/flask/__main__.py
+module	src.flask.app	src/flask/app.py
+module	src.flask.blueprints	src/flask/blueprints.py
+module	src.flask.cli	src/flask/cli.py
+module	src.flask.config	src/flask/config.py
+module	src.flask.ctx	src/flask/ctx.py
+module	src.flask.debughelpers	src/flask/debughelpers.py
+module	src.flask.globals	src/flask/globals.py
+module	src.flask.helpers	src/flask/helpers.py
+module	src.flask.json	src/flask/json/__init__.py
+module	src.flask.json.provider	src/flask/json/provider.py
+module	src.flask.json.tag	src/flask/json/tag.py
+module	src.flask.logging	src/flask/logging.py
+module	src.flask.sansio.app	src/flask/sansio/app.py
+module	src.flask.sansio.blueprints	src/flask/sansio/blueprints.py
+module	src.flask.sansio.scaffold	src/flask/sansio/scaffold.py
+module	src.flask.sessions	src/flask/sessions.py
+module	src.flask.signals	src/flask/signals.py
+module	src.flask.templating	src/flask/templating.py
+module	src.flask.testing	src/flask/testing.py
+module	src.flask.typing	src/flask/typing.py
+module	src.flask.views	src/flask/views.py
+module	src.flask.wrappers	src/flask/wrappers.py
+module	tests.conftest	tests/conftest.py
+module	tests.test_appctx	tests/test_appctx.py
+module	tests.test_apps.blueprintapp	tests/test_apps/blueprintapp/__init__.py
+module	tests.test_apps.blueprintapp.apps	tests/test_apps/blueprintapp/apps/__init__.py
+module	tests.test_apps.blueprintapp.apps.admin	tests/test_apps/blueprintapp/apps/admin/__init__.py
+module	tests.test_apps.blueprintapp.apps.frontend	tests/test_apps/blueprintapp/apps/frontend/__init__.py
+module	tests.test_apps.cliapp	tests/test_apps/cliapp/__init__.py
+module	tests.test_apps.cliapp.app	tests/test_apps/cliapp/app.py
+module	tests.test_apps.cliapp.factory	tests/test_apps/cliapp/factory.py
+module	tests.test_apps.cliapp.importerrorapp	tests/test_apps/cliapp/importerrorapp.py
+module	tests.test_apps.cliapp.inner1	tests/test_apps/cliapp/inner1/__init__.py
+module	tests.test_apps.cliapp.inner1.inner2	tests/test_apps/cliapp/inner1/inner2/__init__.py
+module	tests.test_apps.cliapp.inner1.inner2.flask	tests/test_apps/cliapp/inner1/inner2/flask.py
+module	tests.test_apps.cliapp.multiapp	tests/test_apps/cliapp/multiapp.py
+module	tests.test_apps.helloworld.hello	tests/test_apps/helloworld/hello.py
+module	tests.test_apps.helloworld.wsgi	tests/test_apps/helloworld/wsgi.py
+module	tests.test_apps.subdomaintestmodule	tests/test_apps/subdomaintestmodule/__init__.py
+module	tests.test_async	tests/test_async.py
+module	tests.test_basic	tests/test_basic.py
+module	tests.test_blueprints	tests/test_blueprints.py
+module	tests.test_cli	tests/test_cli.py
+module	tests.test_config	tests/test_config.py
+module	tests.test_converters	tests/test_converters.py
+module	tests.test_helpers	tests/test_helpers.py
+module	tests.test_instance_config	tests/test_instance_config.py
+module	tests.test_json	tests/test_json.py
+module	tests.test_json_tag	tests/test_json_tag.py
+module	tests.test_logging	tests/test_logging.py
+module	tests.test_regression	tests/test_regression.py
+module	tests.test_reqctx	tests/test_reqctx.py
+module	tests.test_request	tests/test_request.py
+module	tests.test_session_interface	tests/test_session_interface.py
+module	tests.test_signals	tests/test_signals.py
+module	tests.test_subclassing	tests/test_subclassing.py
+module	tests.test_templating	tests/test_templating.py
+module	tests.test_testing	tests/test_testing.py
+module	tests.test_user_error_handler	tests/test_user_error_handler.py
+module	tests.test_views	tests/test_views.py
+module	tests.type_check.typing_app_decorators	tests/type_check/typing_app_decorators.py
+module	tests.type_check.typing_error_handler	tests/type_check/typing_error_handler.py
+module	tests.type_check.typing_route	tests/type_check/typing_route.py
+table	post	examples/tutorial/flaskr/schema.sql:13
+table	user	examples/tutorial/flaskr/schema.sql:7

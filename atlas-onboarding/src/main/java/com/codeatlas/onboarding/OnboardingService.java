@@ -1,6 +1,5 @@
 package com.codeatlas.onboarding;
 
-import com.codeatlas.agents.AgentReport;
 import com.codeatlas.agents.OrientationAgent;
 import com.codeatlas.analysis.AnalysisCoverage;
 import com.codeatlas.onboarding.model.ArchitectureOrientation;
@@ -43,14 +42,14 @@ import java.util.stream.Collectors;
  */
 public final class OnboardingService {
 
+    static final String JAVA_ADA_BOUNDARIES = "Java/Ada Boundary Discovery";
     static final String WORKFLOW_VERSION = "onboarding-workflow/1.0.0";
 
+    /** The limitations of the described languages go after the first two. */
     private static final List<String> KNOWN_LIMITATIONS = List.of(
             "Onboarding provides evidence-backed software understanding, not operational authorization; "
                     + "it makes no certification, accreditation or completeness claim.",
             "Representative lineage paths are a small deterministic sample, not the whole system.",
-            "Java<->Ada counterparts reached by name match are inferred; Code Atlas does not resolve "
-                    + "symbols across languages.",
             "Entry points from schedulers, message listeners or build configuration are not detected.",
             "Reflection, dynamic dispatch, dynamic SQL, dependency-injection wiring and external "
                     + "configuration are blind spots that may add paths not shown.",
@@ -69,6 +68,7 @@ public final class OnboardingService {
     public OnboardingResult run() {
         List<OnboardingStageResult> stages = new ArrayList<>();
         String scan = api.scanId();
+        List<LanguageProfile> active = LanguageProfiles.active(api);
         List<String> scanInput = List.of("scan " + scan);
 
         RepositoryIntake intake = stage(stages, "Repository Intake", scanInput, fallbackIntake(scan), () -> {
@@ -80,16 +80,17 @@ public final class OnboardingService {
         });
 
         ScanHealthSummary health = stage(stages, "Scan Health", scanInput, fallbackHealth(), () -> {
-            ScanHealthSummary h = new ScanHealthAssessor(api).assess(exactCoverage);
+            ScanHealthSummary h = new ScanHealthAssessor(api, active).assess(exactCoverage);
             Completeness comp = h.status().equals(ScanHealthSummary.FAILED) ? Completeness.UNAVAILABLE
                     : h.exactFileCounts() ? Completeness.COMPLETE : Completeness.PARTIAL;
-            return produced(h, comp, "Scan health: " + h.status() + " (" + h.resolutionRatePercent()
-                    + "% references resolved)", List.of(EvidenceRef.of(scan)), h.reasons());
+            String rate = comp == Completeness.UNAVAILABLE && !LanguageProfiles.includesJavaAndAda(active) ? ""
+                    : " (" + h.resolutionRatePercent() + "% references resolved)";
+            return produced(h, comp, "Scan health: " + h.status() + rate, List.of(EvidenceRef.of(scan)), h.reasons());
         });
 
         SystemInventory inventory = stage(stages, "System Inventory", scanInput,
                 new SystemInventory(List.of()), () -> {
-                    SystemInventory inv = new SystemInventoryBuilder(api).build();
+                    SystemInventory inv = new SystemInventoryBuilder(api, active).build();
                     int total = inv.categories().stream().mapToInt(SystemInventory.Category::count).sum();
                     return produced(inv, Completeness.COMPLETE,
                             inv.categories().size() + " categories, " + total + " artifacts inventoried",
@@ -98,8 +99,8 @@ public final class OnboardingService {
 
         List<EntryPointSummary> entryPoints = stage(stages, "Entry-Point Discovery", scanInput,
                 List.of(), () -> {
-                    List<EntryPointSummary> eps = new EntryPointFinder(api).find();
-                    String perLanguage = LanguageProfiles.ALL.stream()
+                    List<EntryPointSummary> eps = new EntryPointFinder(api, active).find();
+                    String perLanguage = active.stream()
                             .map(p -> eps.stream().filter(e -> e.language().equals(p.language())).count()
                                     + " " + p.displayName())
                             .collect(Collectors.joining(", "));
@@ -111,17 +112,21 @@ public final class OnboardingService {
 
         ArchitectureOrientation orientation = stage(stages, "Architecture Orientation", scanInput,
                 emptyOrientation(), () -> {
-                    AgentReport report = new OrientationAgent(api).orient();
-                    ArchitectureOrientation o = new ArchitectureOrienter(api).orient(report);
+                    ArchitectureOrientation o = active.isEmpty()
+                            ? new ArchitectureOrienter(api).orient(new OrientationAgent(api).orient())
+                            : active.get(0).architecture(api);
                     return produced(o, Completeness.COMPLETE,
                             o.majorModules().size() + " major module(s); "
                                     + o.inferredLayers().size() + " inferred layer(s)",
                             List.of(EvidenceRef.of(scan)),
-                            List.of("Reused the Repository Orientation Agent; architectural groupings are inferred"));
+                            List.of(LanguageProfiles.separateFileRoles(active)
+                                    ? "Modules are the outermost source packages"
+                                    : "Reused the Repository Orientation Agent; architectural groupings are inferred"));
                 });
 
         List<EntryPointSummary> eps = entryPoints;
-        List<BoundarySummary> boundaries = stage(stages, "Java/Ada Boundary Discovery",
+        List<BoundarySummary> boundaries = !LanguageProfiles.includesJavaAndAda(active)
+                ? noBoundaries(stages, scan) : stage(stages, JAVA_ADA_BOUNDARIES,
                 List.of("scan " + scan, "entry points"), List.of(), () -> {
                     List<BoundarySummary> bs = new BoundaryDetector(api).detect(eps);
                     return produced(bs, Completeness.COMPLETE,
@@ -145,7 +150,7 @@ public final class OnboardingService {
         List<CentralComponentSummary> central = stage(stages, "Central Component Review",
                 List.of("scan " + scan, "entry points", "boundaries", "lineage"), List.of(), () -> {
                     List<CentralComponentSummary> cs =
-                            new CentralComponentRanker(api, options).rank(eps, bnd, paths);
+                            new CentralComponentRanker(api, options, active).rank(eps, bnd, paths);
                     return produced(cs, cs.isEmpty() ? Completeness.PARTIAL : Completeness.COMPLETE,
                             cs.size() + " central component(s) selected",
                             cs.stream().limit(6).flatMap(c -> c.evidence().stream()).toList(),
@@ -155,7 +160,7 @@ public final class OnboardingService {
         List<CentralComponentSummary> comps = central;
         List<OnboardingRisk> risks = stage(stages, "Risk and Gap Review",
                 List.of("scan " + scan, "scan health", "central components", "lineage"), List.of(), () -> {
-                    List<OnboardingRisk> rs = new RiskReviewer(api).review(health, comps, paths);
+                    List<OnboardingRisk> rs = new RiskReviewer(api, active).review(health, comps, paths);
                     return produced(rs, Completeness.COMPLETE, rs.size() + " risk(s)/gap(s) categorized",
                             List.of(EvidenceRef.of(scan)),
                             List.of("Unresolved references are analysis limitations, not defects"));
@@ -163,7 +168,7 @@ public final class OnboardingService {
 
         List<ReadingRecommendation> readingOrder = stage(stages, "Suggested Reading Order",
                 List.of("scan " + scan, "entry points", "boundaries"), List.of(), () -> {
-                    List<ReadingRecommendation> rr = new ReadingOrderPlanner(api).plan(eps, bnd);
+                    List<ReadingRecommendation> rr = new ReadingOrderPlanner(api, active).plan(eps, bnd);
                     return produced(rr, rr.isEmpty() ? Completeness.PARTIAL : Completeness.COMPLETE,
                             rr.size() + " reading step(s)",
                             rr.stream().limit(6).flatMap(r -> r.evidence().stream()).toList(),
@@ -173,7 +178,7 @@ public final class OnboardingService {
         List<ExpertQuestion> questions = stage(stages, "Questions for Subject-Matter Experts",
                 List.of("boundaries", "central components", "lineage", "entry points"), List.of(), () -> {
                     List<ExpertQuestion> qs =
-                            new ExpertQuestionGenerator(api).generate(bnd, comps, paths, eps);
+                            new ExpertQuestionGenerator(api, active).generate(bnd, comps, paths, eps);
                     return produced(qs, Completeness.COMPLETE, qs.size() + " evidence-backed question(s)",
                             qs.stream().limit(6).flatMap(q -> q.evidence().stream()).toList(),
                             List.of("Questions are generated only for roles the evidence supports"));
@@ -181,7 +186,7 @@ public final class OnboardingService {
 
         FinalSummary summary = stage(stages, "Final Onboarding Summary",
                 List.of("all prior stages"), emptySummary(), () -> {
-                    FinalSummary fs = new FinalSummarizer().summarize(intake, health, inventory, eps,
+                    FinalSummary fs = new FinalSummarizer(active).summarize(intake, health, inventory, eps,
                             orientation, bnd, paths, comps, risks, questions);
                     return produced(fs, Completeness.COMPLETE, fs.answers().size() + " summary answer(s)",
                             List.of(EvidenceRef.of(scan)), List.of());
@@ -190,7 +195,35 @@ public final class OnboardingService {
         String status = overallStatus(health, stages);
         return new OnboardingResult(scan, status, options, intake, health, inventory, entryPoints,
                 orientation, boundaries, lineagePaths, central, risks, readingOrder, questions, summary,
-                stages, options.toolVersion(), List.of(WORKFLOW_VERSION), KNOWN_LIMITATIONS);
+                stages, options.toolVersion(), List.of(WORKFLOW_VERSION), limitations(active));
+    }
+
+    private static List<String> limitations(List<LanguageProfile> active) {
+        List<String> out = new ArrayList<>(KNOWN_LIMITATIONS.subList(0, 2));
+        active.stream().flatMap(p -> p.limitations().stream()).distinct().forEach(out::add);
+        out.addAll(KNOWN_LIMITATIONS.subList(2, KNOWN_LIMITATIONS.size()));
+        return out;
+    }
+
+    /** Keeps the twelve stages, but runs no detection: it knows only Java and Ada. */
+    private List<BoundarySummary> noBoundaries(List<OnboardingStageResult> stages, String scan) {
+        return stage(stages, "Cross-Language Boundary Discovery", List.of("scan " + scan), List.of(),
+                () -> produced(List.of(), Completeness.NOT_APPLICABLE,
+                        "not applicable: this repository has no pair of languages that Code Atlas can connect",
+                        List.of(), List.of()));
+    }
+
+    /**
+     * One line for each analyzed language that has files here but no section in the report,
+     * because it is not the main language. Empty when nothing was left out.
+     */
+    public static List<String> languagesNotShown(AtlasToolApi api) {
+        List<LanguageProfile> active = LanguageProfiles.active(api);
+        return LanguageProfiles.ALL.stream().filter(p -> !active.contains(p))
+                .filter(p -> p.health(api).filesAnalyzed() > 0)
+                .map(p -> p.health(api).filesFound() + " " + p.displayName() + " file(s) were found and are not "
+                        + "shown in the report, because " + p.displayName() + " is not the main language.")
+                .toList();
     }
 
     // ---- staging helper ----

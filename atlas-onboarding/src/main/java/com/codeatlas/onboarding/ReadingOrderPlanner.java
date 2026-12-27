@@ -29,9 +29,11 @@ final class ReadingOrderPlanner {
             "settings.gradle", "build.xml", "makefile", "cmakelists.txt");
 
     private final AtlasToolApi api;
+    private final List<LanguageProfile> active;
 
-    ReadingOrderPlanner(AtlasToolApi api) {
+    ReadingOrderPlanner(AtlasToolApi api, List<LanguageProfile> active) {
         this.api = api;
+        this.active = active;
     }
 
     List<ReadingRecommendation> plan(List<EntryPointSummary> entryPoints, List<BoundarySummary> boundaries) {
@@ -107,7 +109,7 @@ final class ReadingOrderPlanner {
     }
 
     private void addLanguageSteps(List<ReadingRecommendation> out, Set<String> seen, ReadingPhase phase) {
-        for (LanguageProfile profile : LanguageProfiles.ALL) {
+        for (LanguageProfile profile : active) {
             for (ReadingRecommendation r : profile.readingSteps(api, phase)) {
                 add(out, seen, r.targetId(), r.displayName(), r.reason(), r.questionAnswered(),
                         r.prerequisites(), r.evidence(), r.confidence());

@@ -43,6 +43,9 @@ import static com.codeatlas.onboarding.OnboardingText.ref;
  */
 final class BoundaryDetector {
 
+    static final String LIMITATION = "Java<->Ada counterparts reached by name match are inferred; Code Atlas "
+            + "does not resolve symbols across languages.";
+
     private static final Set<String> PROCESS_TOKENS =
             Set.of("processbuilder", "runtime", "exec", "processimpl", "process");
     private static final Set<String> MESSAGE_TOKENS =

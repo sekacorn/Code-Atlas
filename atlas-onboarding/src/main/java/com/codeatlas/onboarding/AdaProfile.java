@@ -1,6 +1,8 @@
 package com.codeatlas.onboarding;
 
+import com.codeatlas.agents.OrientationAgent;
 import com.codeatlas.model.Entity;
+import com.codeatlas.onboarding.model.ArchitectureOrientation;
 import com.codeatlas.onboarding.model.CentralComponentSummary;
 import com.codeatlas.onboarding.model.EntryPointCategory;
 import com.codeatlas.onboarding.model.EntryPointSummary;
@@ -13,6 +15,7 @@ import com.codeatlas.tools.Views;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -36,6 +39,21 @@ final class AdaProfile implements LanguageProfile {
     }
 
     @Override
+    public boolean describes(Map<String, Integer> filesByLanguage) {
+        return LanguageProfiles.hasJavaOrAda(filesByLanguage);
+    }
+
+    @Override
+    public boolean separatesFileRoles() {
+        return false;
+    }
+
+    @Override
+    public LanguageHealth health(AtlasToolApi api) {
+        return ScanHealthAssessor.typedLanguage(api, "ada");
+    }
+
+    @Override
     public List<SystemInventory.Category> inventory(AtlasToolApi api) {
         return List.of(
                 category(api, "Ada packages", "ada", "PACKAGE"),
@@ -50,6 +68,11 @@ final class AdaProfile implements LanguageProfile {
         mains(api, out, buildDeclared);
         tasks(api, out);
         return out;
+    }
+
+    @Override
+    public ArchitectureOrientation architecture(AtlasToolApi api) {
+        return new ArchitectureOrienter(api).orient(new OrientationAgent(api).orient());
     }
 
     @Override
@@ -101,6 +124,11 @@ final class AdaProfile implements LanguageProfile {
                                 api.getMembers(p.stableId(), 1).totalMatches()).reversed()
                         .thenComparing(Views.EntityView::stableId))
                 .limit(4).toList();
+    }
+
+    @Override
+    public List<String> limitations() {
+        return List.of(BoundaryDetector.LIMITATION);
     }
 
     private static void mains(AtlasToolApi api, List<EntryPointSummary> out, Set<String> buildDeclared) {

@@ -69,13 +69,15 @@ public final class OnboardingReport {
         r.entryPoints().forEach(e -> sb.append("  - ").append(e.language().toUpperCase())
                 .append(": ").append(e.displayName()).append(" [").append(e.type()).append("]\n"));
 
-        sb.append("\nJava/Ada boundaries:\n");
-        if (r.boundaries().isEmpty()) {
-            sb.append("  (none detected from crossing evidence)\n");
+        if (hasJavaAdaSection(r)) {
+            sb.append("\nJava/Ada boundaries:\n");
+            if (r.boundaries().isEmpty()) {
+                sb.append("  (none detected from crossing evidence)\n");
+            }
+            r.boundaries().forEach(b -> sb.append("  - ").append(b.type()).append(": ")
+                    .append(b.javaSideLabel()).append(" -> ").append(b.adaSideLabel())
+                    .append("  via ").append(b.sharedArtifact()).append('\n'));
         }
-        r.boundaries().forEach(b -> sb.append("  - ").append(b.type()).append(": ")
-                .append(b.javaSideLabel()).append(" -> ").append(b.adaSideLabel())
-                .append("  via ").append(b.sharedArtifact()).append('\n'));
 
         sb.append("\nRepresentative data paths:\n");
         if (r.lineagePaths().isEmpty()) {
@@ -113,6 +115,10 @@ public final class OnboardingReport {
         sb.append("\nKnown limitations:\n");
         r.knownLimitations().forEach(x -> sb.append("  - ").append(x).append('\n'));
         return sb.toString();
+    }
+
+    private static boolean hasJavaAdaSection(OnboardingResult r) {
+        return r.stages().stream().anyMatch(s -> s.name().equals(OnboardingService.JAVA_ADA_BOUNDARIES));
     }
 
     static String performanceText(OnboardingResult r) {
@@ -347,8 +353,10 @@ public final class OnboardingReport {
         ScanHealthSummary h = r.scanHealth();
         sb.append(section("2 · Scan health",
                 "<p class=\"badge " + statusClass(h.status()) + "\">" + esc(h.status()) + "</p>"
-                        + "<p>" + h.resolutionRatePercent() + "% of references resolved; "
-                        + h.referencesUnresolved() + " unresolved, " + h.referencesAmbiguous() + " ambiguous.</p>"
+                        // Without analyzed code, a rate over the other files would look like a good result.
+                        + (h.status().equals(ScanHealthSummary.FAILED) && !hasJavaAdaSection(r) ? ""
+                        : "<p>" + h.resolutionRatePercent() + "% of references resolved; "
+                        + h.referencesUnresolved() + " unresolved, " + h.referencesAmbiguous() + " ambiguous.</p>")
                         + ul(h.reasons())));
 
         // Inventory
@@ -393,7 +401,8 @@ public final class OnboardingReport {
                     .append("</span></li>"));
             bd.append("</ul>");
         }
-        sb.append(section("6 · Java/Ada boundaries", bd.toString()));
+        sb.append(hasJavaAdaSection(r) ? section("6 · Java/Ada boundaries", bd.toString())
+                : section("6 · Cross-language boundaries", "<p>(not applicable to this repository)</p>"));
 
         // Lineage paths
         StringBuilder lp = new StringBuilder();

@@ -37,10 +37,12 @@ final class CentralComponentRanker {
             "Responsibility is inferred from roles/annotations, not documentation or runtime behavior");
 
     private final AtlasToolApi api;
+    private final List<LanguageProfile> active;
     private final OnboardingOptions options;
 
-    CentralComponentRanker(AtlasToolApi api, OnboardingOptions options) {
+    CentralComponentRanker(AtlasToolApi api, OnboardingOptions options, List<LanguageProfile> active) {
         this.api = api;
+        this.active = active;
         this.options = options;
     }
 
@@ -61,7 +63,7 @@ final class CentralComponentRanker {
         api.getUnresolvedReferences(CANDIDATE_CAP).value().forEach(u -> unresolvedFrom.add(u.fromId()));
 
         List<Views.EntityView> candidates = new ArrayList<>();
-        for (LanguageProfile profile : LanguageProfiles.ALL) {
+        for (LanguageProfile profile : active) {
             candidates.addAll(profile.rankingCandidates(api));
         }
 
@@ -173,7 +175,7 @@ final class CentralComponentRanker {
                 evidence.add(new EvidenceRef(m.entity().stableId(), m.entity().location())));
 
         return new CentralComponentSummary(c.stableId(), c.qualifiedName(),
-                OnboardingText.languageOf(c.stableId()), Responsibilities.of(c, s.members),
+                OnboardingText.languageOf(c.stableId(), active), Responsibilities.of(c, s.members),
                 dedupSorted(inputs), dedupSorted(outputs), cap(callers), cap(callees),
                 dedupSorted(dependencies), dedupSorted(dependents), dedupSorted(dataSources),
                 dedupSorted(dataSinks), dedupSorted(sideEffects), s.maxComplexity, s.score,
