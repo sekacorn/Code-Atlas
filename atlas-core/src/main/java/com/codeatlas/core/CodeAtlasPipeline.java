@@ -13,6 +13,7 @@ import com.codeatlas.model.Relationship;
 import com.codeatlas.model.RelationshipKind;
 import com.codeatlas.model.SoftwareModel;
 import com.codeatlas.model.SourceLocation;
+import com.codeatlas.parser.api.ParseIssue;
 import com.codeatlas.parser.api.ParseRequest;
 import com.codeatlas.parser.api.ParseResult;
 import com.codeatlas.parser.api.RepositoryParser;
@@ -141,7 +142,9 @@ public final class CodeAtlasPipeline {
             cov.reused++;
             cov.countStatus(meta.parseStatus(), meta.path());
         }
-        // Deterministic merge order for fresh results.
+        // Deterministic merge order for fresh results. A failed file is never reused
+        // (see isReusable), so every failure is among them.
+        List<FileFailure> failures = new ArrayList<>();
         for (var e : new TreeMap<>(parsed).entrySet()) {
             ParsedFile pf = e.getValue();
             if (pf.result != null) {
@@ -150,6 +153,10 @@ public final class CodeAtlasPipeline {
             }
             model.addEntity(fileEntityFrom(pf.meta, pf.file));
             cov.countStatus(pf.meta.parseStatus(), pf.meta.path());
+            if (pf.result != null) {
+                pf.result.issues().stream().filter(i -> i.severity() == ParseIssue.Severity.ERROR).findFirst()
+                        .ifPresent(i -> failures.add(new FileFailure(pf.meta.path(), i.message())));
+            }
             newCacheEntries.add(new CacheEntry(pf.meta,
                     pf.result != null ? pf.result.entities() : List.of(),
                     pf.result != null ? pf.result.relationships() : List.of()));
@@ -200,7 +207,8 @@ public final class CodeAtlasPipeline {
         log.info("Pipeline finished in {} ms: {} entities, {} relationships ({} parsed, {} reused, partial={})",
                 System.currentTimeMillis() - start, model.entityCount(), model.relationshipCount(),
                 parsed.size(), cov.reused, coverage.isPartial());
-        return new PipelineResult(model, analysis, coverage, scan, changes, scanId, reportData);
+        return new PipelineResult(model, analysis, coverage, scan, changes, scanId,
+                List.copyOf(failures), reportData);
     }
 
     /** Per-scan coverage tallies (single-threaded accumulation during merge). */
@@ -271,6 +279,15 @@ public final class CodeAtlasPipeline {
     }
 
     private ParsedFile parseFile(ScannedFile f) {
+        ParseRequest unread = new ParseRequest(f.relativePath(), f.absolutePath(),
+                "", f.contentHash(), f.languageId());
+        Optional<RepositoryParser> parser = parsers.parserFor(unread);
+        Optional<ParseResult> refused = parser.flatMap(p -> p.refuse(unread, f.sizeBytes()));
+        if (refused.isPresent()) {
+            return new ParsedFile(f, new CachedFileMeta(f.relativePath(), f.contentHash(),
+                    parser.get().languageId(), parser.get().parserVersion(), CachedFileMeta.FAILED,
+                    0, 0, 0), refused.get());
+        }
         String content = readContent(f);
         if (content == null) {
             return new ParsedFile(f, new CachedFileMeta(f.relativePath(), f.contentHash(),
@@ -279,7 +296,6 @@ public final class CodeAtlasPipeline {
         LineStats stats = LineStats.count(content, f.languageId());
         ParseRequest request = new ParseRequest(f.relativePath(), f.absolutePath(),
                 content, f.contentHash(), f.languageId());
-        Optional<RepositoryParser> parser = parsers.parserFor(request);
         if (parser.isEmpty()) {
             return new ParsedFile(f, new CachedFileMeta(f.relativePath(), f.contentHash(),
                     null, null, CachedFileMeta.SKIPPED,

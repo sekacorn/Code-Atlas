@@ -1,5 +1,7 @@
 package com.codeatlas.parser.api;
 
+import java.util.Optional;
+
 /**
  * The extension point of the whole platform. Every language, configuration format
  * and proprietary file type is supported by an implementation of this interface.
@@ -45,6 +47,18 @@ public interface RepositoryParser {
      * the file.
      */
     boolean supports(ParseRequest request);
+
+    /**
+     * Rejects a file from its path and size alone, before the pipeline reads it into
+     * memory. The returned result must contain an error that gives the reason. Files
+     * that this parser accepts give an empty result.
+     *
+     * @param request   the file, with empty content
+     * @param sizeBytes the size of the file
+     */
+    default Optional<ParseResult> refuse(ParseRequest request, long sizeBytes) {
+        return Optional.empty();
+    }
 
     /**
      * Parses one file into entities and relationships. Must be side-effect free and

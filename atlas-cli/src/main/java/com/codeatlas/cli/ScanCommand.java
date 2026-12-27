@@ -203,6 +203,7 @@ public final class ScanCommand implements Callable<Integer> {
                 cov.resolutionRatePercent(), cov.referencesResolved(),
                 cov.referencesUnresolved(), cov.referencesAmbiguous());
         System.out.printf("    Scan status ....... %s%n", cov.isPartial() ? "PARTIAL" : "COMPLETE");
+        FailedFiles.print(result.failures());
         var diagnostics = result.model().diagnostics();
         if (!diagnostics.isEmpty()) {
             System.out.printf("    Diagnostics ....... %,d (e.g. stable-id collisions)%n", diagnostics.size());

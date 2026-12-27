@@ -20,6 +20,7 @@ import org.tomlj.TomlVersion;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -35,7 +36,13 @@ import java.util.function.Consumer;
  */
 public final class PyprojectParser implements RepositoryParser {
 
-    static final String VERSION = "1.0.0";
+    static final String VERSION = "1.1.0"; // 1.1.0: size limit
+
+    /** 1 MB. Real files are much smaller, and the TOML parser needs many times the file size in memory. */
+    static final int MAX_BYTES = 1024 * 1024;
+
+    /** One file at a time: several files near the size limit could together fill the memory. */
+    private static final Object TOML_LOCK = new Object();
 
     private static final String FILE_NAME = "pyproject.toml";
     private static final int MAX_TEXT = 200;
@@ -66,22 +73,41 @@ public final class PyprojectParser implements RepositoryParser {
     public ParseResult parse(ParseRequest request) {
         String file = request.relativePath();
         ParseResult.Builder out = ParseResult.builder(languageId(), file);
-        Entity.Builder project = Entity.builder(EntityKind.PROJECT, FILE_NAME)
-                .qualifiedName(file).language("python").location(SourceLocation.ofFile(file));
+        Entity.Builder project = project(file);
         try {
-            TomlParseResult toml = Toml.parse(request.content(), TomlVersion.V1_0_0);
-            if (toml.hasErrors()) {
-                TomlParseError first = toml.errors().get(0);
-                throw new IllegalArgumentException("line " + first.position().line() + ": " + first.getMessage());
+            synchronized (TOML_LOCK) {
+                TomlParseResult toml = Toml.parse(request.content(), TomlVersion.V1_0_0);
+                if (toml.hasErrors()) {
+                    TomlParseError first = toml.errors().get(0);
+                    throw new IllegalArgumentException("line " + first.position().line() + ": " + first.getMessage());
+                }
+                new Fields(toml, project).read();
             }
-            new Fields(toml, project).read();
         } catch (RuntimeException e) {
             // A partial result could look complete, so an invalid file gives no fields.
             out.issue(ParseIssue.error("pyproject.toml could not be parsed: " + clean(e.getMessage()), 0));
-            project = Entity.builder(EntityKind.PROJECT, FILE_NAME).qualifiedName(file).language("python")
-                    .location(SourceLocation.ofFile(file)).attribute(PyprojectKeys.INVALID_FILE, "true");
+            project = project(file).attribute(PyprojectKeys.INVALID_FILE, "true");
         }
-        Entity entity = project.build();
+        return result(out, file, project.build());
+    }
+
+    @Override
+    public Optional<ParseResult> refuse(ParseRequest request, long sizeBytes) {
+        if (sizeBytes <= MAX_BYTES) {
+            return Optional.empty();
+        }
+        String file = request.relativePath();
+        ParseResult.Builder out = ParseResult.builder(languageId(), file).issue(ParseIssue.error(
+                "pyproject.toml was not read: it has " + sizeBytes + " bytes, and the limit is " + MAX_BYTES, 0));
+        return Optional.of(result(out, file, project(file).attribute(PyprojectKeys.TOO_LARGE, "true").build()));
+    }
+
+    private static Entity.Builder project(String file) {
+        return Entity.builder(EntityKind.PROJECT, FILE_NAME)
+                .qualifiedName(file).language("python").location(SourceLocation.ofFile(file));
+    }
+
+    private static ParseResult result(ParseResult.Builder out, String file, Entity entity) {
         out.entity(entity);
         out.relationship(Relationship.builder(RelationshipKind.CONTAINS, "file:" + file, entity.id()).build());
         return out.build();

@@ -9,6 +9,8 @@ public final class PyprojectKeys {
 
     /** "true" when the file is not valid TOML; then no other key is present. */
     public static final String INVALID_FILE = "invalidFile";
+    /** "true" when the file is too large, so it was not read; then no other key is present. */
+    public static final String TOO_LARGE = "tooLarge";
     /** "true" when the file has a {@code [project]} table. */
     public static final String PROJECT_TABLE = "projectTable";
     public static final String NAME = "projectName";

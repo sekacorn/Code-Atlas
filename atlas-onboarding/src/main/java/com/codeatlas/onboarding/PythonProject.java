@@ -44,6 +44,8 @@ final class PythonProject {
             unread = "the saved scan did not read pyproject.toml; run 'atlas onboard' with --scan";
         } else if (values.containsKey(PyprojectKeys.INVALID_FILE)) {
             unread = "pyproject.toml is not valid TOML";
+        } else if (values.containsKey(PyprojectKeys.TOO_LARGE)) {
+            unread = "pyproject.toml is larger than 1 MB, so it was not read";
         } else if (!values.containsKey(PyprojectKeys.PROJECT_TABLE)) {
             unread = "pyproject.toml has no [project] table";
         } else {

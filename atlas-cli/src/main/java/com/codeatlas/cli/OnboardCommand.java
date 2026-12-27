@@ -107,6 +107,7 @@ public final class OnboardCommand implements Callable<Integer> {
                 exactCoverage = result.coverage();
                 System.out.println("Scan " + result.scanId() + " complete; "
                         + result.coverage().filesAnalyzed() + " file(s) analyzed.");
+                FailedFiles.print(result.failures());
             } else {
                 System.out.println("Reusing the latest completed scan for " + repository.toAbsolutePath());
             }
