@@ -24,17 +24,13 @@ final class SystemInventoryBuilder {
 
     SystemInventory build() {
         List<SystemInventory.Category> categories = new ArrayList<>();
-        categories.add(category("Build modules", "MODULE", null));
-        categories.add(category("Java packages", "PACKAGE", "java"));
-        categories.add(union("Java classes & interfaces", "java", "CLASS", "INTERFACE", "RECORD", "ENUM"));
-        categories.add(category("REST endpoints", "ENDPOINT", null));
-        categories.add(category("Ada packages", "PACKAGE", "ada"));
-        categories.add(union("Ada procedures & functions", "ada", "PROCEDURE", "FUNCTION"));
-        categories.add(union("Ada tasks & protected types", "ada", "TASK", "PROTECTED_TYPE"));
-        categories.add(category("Ada package state (variables)", "VARIABLE", "ada"));
-        categories.add(category("Database tables", "DATABASE_OBJECT", null));
-        categories.add(union("Data sources & sinks", null, "DATA_SOURCE", "DATA_SINK"));
-        categories.add(category("Configuration files", "CONFIGURATION", null));
+        categories.add(category(api, "Build modules", null, "MODULE"));
+        for (LanguageProfile profile : LanguageProfiles.ALL) {
+            categories.addAll(profile.inventory(api));
+        }
+        categories.add(category(api, "Database tables", null, "DATABASE_OBJECT"));
+        categories.add(category(api, "Data sources & sinks", null, "DATA_SOURCE", "DATA_SINK"));
+        categories.add(category(api, "Configuration files", null, "CONFIGURATION"));
         categories.add(new SystemInventory.Category("Unresolved references",
                 api.getUnresolvedReferences(1).totalMatches(),
                 api.getUnresolvedReferences(5).value().stream()
@@ -42,14 +38,8 @@ final class SystemInventoryBuilder {
         return new SystemInventory(List.copyOf(categories));
     }
 
-    private SystemInventory.Category category(String label, String kind, String language) {
-        int count = api.searchEntities("", kind, language, CANDIDATE_CAP).totalMatches();
-        List<String> examples = api.searchEntities("", kind, language, CANDIDATE_CAP).value().stream()
-                .map(Views.EntityView::qualifiedName).distinct().sorted().limit(5).toList();
-        return new SystemInventory.Category(label, count, examples);
-    }
-
-    private SystemInventory.Category union(String label, String language, String... kinds) {
+    /** One inventory line over one or more entity kinds; a null language means every language. */
+    static SystemInventory.Category category(AtlasToolApi api, String label, String language, String... kinds) {
         int count = 0;
         List<String> names = new ArrayList<>();
         for (String kind : kinds) {

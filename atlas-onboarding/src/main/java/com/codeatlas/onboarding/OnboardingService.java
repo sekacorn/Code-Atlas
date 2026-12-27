@@ -25,6 +25,7 @@ import com.codeatlas.tools.AtlasToolApi;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * The Repository Onboarding Coordinator: it runs the twelve deterministic stages in
@@ -98,10 +99,12 @@ public final class OnboardingService {
         List<EntryPointSummary> entryPoints = stage(stages, "Entry-Point Discovery", scanInput,
                 List.of(), () -> {
                     List<EntryPointSummary> eps = new EntryPointFinder(api).find();
-                    long java = eps.stream().filter(e -> e.language().equals("java")).count();
-                    long ada = eps.stream().filter(e -> e.language().equals("ada")).count();
+                    String perLanguage = LanguageProfiles.ALL.stream()
+                            .map(p -> eps.stream().filter(e -> e.language().equals(p.language())).count()
+                                    + " " + p.displayName())
+                            .collect(Collectors.joining(", "));
                     return produced(eps, eps.isEmpty() ? Completeness.PARTIAL : Completeness.COMPLETE,
-                            eps.size() + " entry point(s): " + java + " Java, " + ada + " Ada",
+                            eps.size() + " entry point(s): " + perLanguage,
                             eps.stream().limit(6).flatMap(e -> e.evidence().stream()).toList(),
                             warn(eps.isEmpty(), "no entry points detected within analyzed evidence"));
                 });

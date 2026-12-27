@@ -28,13 +28,9 @@ final class OnboardingText {
     }
 
     static String languageOf(String stableId) {
-        if (isJava(stableId)) {
-            return "java";
-        }
-        if (isAda(stableId)) {
-            return "ada";
-        }
-        return "other";
+        return LanguageProfiles.ALL.stream().map(LanguageProfile::language)
+                .filter(l -> stableId != null && stableId.startsWith(l + ":"))
+                .findFirst().orElse("other");
     }
 
     static EvidenceRef ref(Views.EntityView e) {

@@ -56,7 +56,7 @@ final class ScanHealthAssessor {
         Views.ReferenceCounts refs = api.getReferenceCounts().value();
         int filesDiscovered = api.searchEntities("", "FILE", null, CANDIDATE_CAP).totalMatches();
         int filesAnalyzed = (int) api.searchEntities("", "FILE", null, CANDIDATE_CAP).value().stream()
-                .filter(f -> f.language().equals("java") || f.language().equals("ada"))
+                .filter(f -> LanguageProfiles.covers(f.language()))
                 .count();
         boolean partialish = refs.unresolved() > 0 || refs.ambiguous() > 0 || filesAnalyzed < filesDiscovered;
         List<String> reasons = new ArrayList<>();
