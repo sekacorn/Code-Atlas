@@ -27,9 +27,10 @@ public final class SoftwareModel {
     // Entity kinds that legitimately aggregate across files (packages span files;
     // FILE/PROJECT are re-added with enriched attributes; a database object is
     // declared by DDL, mapped from code and altered by later statements - all of
-    // which describe one table, not competing declarations).
+    // which describe one table, not competing declarations). A NAMESPACE is one
+    // module file, so two files that claim the same one are a collision.
     private static final Set<EntityKind> AGGREGATING =
-            EnumSet.of(EntityKind.FILE, EntityKind.PROJECT, EntityKind.PACKAGE, EntityKind.NAMESPACE,
+            EnumSet.of(EntityKind.FILE, EntityKind.PROJECT, EntityKind.PACKAGE,
                     EntityKind.DATABASE_OBJECT);
 
     private final Map<String, Entity> entities = new ConcurrentHashMap<>();

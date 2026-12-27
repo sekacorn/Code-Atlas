@@ -42,6 +42,19 @@ class RepositoryScannerTest {
     }
 
     @Test
+    void skipsPythonEnvironmentsAndCaches(@TempDir Path root) throws IOException {
+        Files.writeString(root.resolve("app.py"), "pass");
+        for (String dir : new String[]{".venv/Lib", "venv/lib", ".tox/py", "vendor/site-packages", "pkg/__pycache__"}) {
+            Files.createDirectories(root.resolve(dir));
+            Files.writeString(root.resolve(dir).resolve("dep.py"), "pass");
+        }
+
+        ScanResult result = new RepositoryScanner().scan(root, ScanOptions.defaults());
+
+        assertEquals(java.util.List.of("app.py"), result.files().stream().map(ScannedFile::relativePath).toList());
+    }
+
+    @Test
     void identicalContentProducesIdenticalHash(@TempDir Path root) throws IOException {
         Files.writeString(root.resolve("A.java"), "class A {}");
         Files.writeString(root.resolve("B.java"), "class A {}");

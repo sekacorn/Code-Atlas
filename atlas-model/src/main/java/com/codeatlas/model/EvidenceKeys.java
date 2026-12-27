@@ -30,6 +30,12 @@ public final class EvidenceKeys {
     public static final String ARG_COUNT = "argCount";
     public static final String RECEIVER_NAME = "receiverName";
     public static final String TYPE_NAME = "typeName";
+    /**
+     * Qualified name that may denote a function as well as a type, set by parsers for
+     * languages where both can be imported. The linker matches it by its full name,
+     * with or without a {@code src} source root in front.
+     */
+    public static final String SYMBOL_NAME = "symbolName";
     /** Full dotted call target as written, e.g. {@code Telemetry.Send} (Ada). */
     public static final String QUALIFIED_CALL_NAME = "qualifiedCallName";
 

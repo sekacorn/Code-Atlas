@@ -14,11 +14,12 @@ are reused **only when all of these match**:
 
 1. the file's **content hash** is unchanged,
 2. the **parser id** that would handle it today equals the one that produced the
-   cached facts, and
-3. that parser's **version** is unchanged.
+   cached facts,
+3. that parser's **version** is unchanged, and
+4. the cached parse **did not fail**: the cause may lie outside the file.
 
 Anything else - edited content, a newly installed parser claiming the file, a
-parser upgrade - forces a re-parse. Reuse is required to be indistinguishable from
+parser upgrade, an earlier failure - forces a re-parse. Reuse is required to be indistinguishable from
 re-parsing: the cache stores the parser output verbatim (including source
 locations with columns, attributes, and unresolved references), and tests assert
 that a fully-reused scan produces an identical model and identical scan id.

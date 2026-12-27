@@ -2,6 +2,7 @@ package com.codeatlas.core;
 
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
+import com.codeatlas.model.EvidenceKeys;
 import com.codeatlas.model.Relationship;
 import com.codeatlas.model.RelationshipKind;
 import com.codeatlas.model.SoftwareModel;
@@ -14,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Resolves the <em>unresolved</em> relationships that parsers emit (method calls,
@@ -85,9 +87,9 @@ public final class Linker {
                 // keeps ordinary code references from ever matching a table.
                 case REFERENCES -> r.fromId().startsWith("sql:")
                         ? resolveTable(r, tablesByName)
-                        : resolveType(r, typesByName, byQualifiedName);
+                        : resolveType(r, typesByName, byQualifiedName, callablesByName);
                 case INHERITS, IMPLEMENTS, INSTANTIATES, IMPORTS, RENAMES, CONFIGURES ->
-                        resolveType(r, typesByName, byQualifiedName);
+                        resolveType(r, typesByName, byQualifiedName, callablesByName);
                 default -> null;
             };
             if (targets == null) {
@@ -173,7 +175,15 @@ public final class Linker {
     }
 
     private List<Entity> resolveType(Relationship r, Map<String, List<Entity>> typesByName,
-                                     Map<String, List<Entity>> byQualifiedName) {
+                                     Map<String, List<Entity>> byQualifiedName,
+                                     Map<String, List<Entity>> callablesByName) {
+        String symbol = r.attributes().get(EvidenceKeys.SYMBOL_NAME);
+        if (symbol != null) {
+            List<Entity> named = resolveSymbol(symbol, r.kind(), byQualifiedName, typesByName, callablesByName);
+            if (!named.isEmpty()) {
+                return named;
+            }
+        }
         String typeName = r.attributes().getOrDefault("typeName", r.toId());
         String key = typeName.toLowerCase();
         List<Entity> byQn = byQualifiedName.get(key);
@@ -186,6 +196,40 @@ public final class Linker {
         String simple = key.contains(".") ? key.substring(key.lastIndexOf('.') + 1) : key;
         List<Entity> bySimple = typesByName.get(simple);
         return bySimple != null ? bySimple : List.of();
+    }
+
+    /**
+     * Types and callables whose qualified name is the symbol or, failing that, the symbol
+     * below a {@code src} directory: an import names {@code app.db}, but the file may live
+     * in {@code src/app/db.py}. Any other prefix is a different package, so {@code json.loads}
+     * is not {@code src.flask.json.loads}. Unlike the rest of the linker this respects case,
+     * and an import never reaches a method, because no language can import one.
+     */
+    private List<Entity> resolveSymbol(String symbol, RelationshipKind kind,
+                                       Map<String, List<Entity>> byQualifiedName,
+                                       Map<String, List<Entity>> typesByName,
+                                       Map<String, List<Entity>> callablesByName) {
+        int dot = symbol.lastIndexOf('.');
+        if (dot < 0) {
+            return List.of(); // a whole module, not something declared in one
+        }
+        List<Entity> exact = byQualifiedName.getOrDefault(symbol.toLowerCase(), List.of()).stream()
+                .filter(e -> e.qualifiedName().equals(symbol) && isSymbolTarget(e, kind)).toList();
+        if (!exact.isEmpty()) {
+            return exact;
+        }
+        String simple = symbol.substring(dot + 1).toLowerCase();
+        String underSrc = "src." + symbol;
+        return Stream.concat(typesByName.getOrDefault(simple, List.of()).stream(),
+                        callablesByName.getOrDefault(simple, List.of()).stream())
+                .filter(e -> e.qualifiedName().equals(underSrc) || e.qualifiedName().endsWith("." + underSrc))
+                .filter(e -> isSymbolTarget(e, kind)).toList();
+    }
+
+    private static boolean isSymbolTarget(Entity e, RelationshipKind kind) {
+        return TYPES.contains(e.kind())
+                || CALLABLES.contains(e.kind())
+                && !(kind == RelationshipKind.IMPORTS && e.kind() == EntityKind.METHOD);
     }
 
     /** Parameter count parsed from a callable's signature attribute, or -1 if unknown. */

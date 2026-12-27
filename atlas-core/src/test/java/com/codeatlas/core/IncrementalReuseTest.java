@@ -3,6 +3,10 @@ package com.codeatlas.core;
 import com.codeatlas.index.AtlasStore;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.SoftwareModel;
+import com.codeatlas.parser.api.ParseIssue;
+import com.codeatlas.parser.api.ParseRequest;
+import com.codeatlas.parser.api.ParseResult;
+import com.codeatlas.parser.api.RepositoryParser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -137,6 +141,53 @@ class IncrementalReuseTest {
                     "a failed scan must not replace the last completed scan");
             assertTrue(reopened.loadModel().entity("java:type:com.x.Service").isPresent());
         }
+    }
+
+    /** A parser that fails for a reason outside the file, such as a blocked native library. */
+    private static final class RecoveringParser implements RepositoryParser {
+        private boolean broken = true;
+        private int calls;
+
+        @Override
+        public String languageId() {
+            return "test";
+        }
+
+        @Override
+        public String displayName() {
+            return "Test";
+        }
+
+        @Override
+        public boolean supports(ParseRequest request) {
+            return true;
+        }
+
+        @Override
+        public ParseResult parse(ParseRequest request) {
+            calls++;
+            ParseResult.Builder out = ParseResult.builder("test", request.relativePath());
+            return broken ? out.issue(ParseIssue.error("unavailable", 0)).build() : out.build();
+        }
+    }
+
+    @Test
+    void failedFileIsParsedAgainAndSuccessfulFileIsReused(@TempDir Path repo, @TempDir Path indexDir)
+            throws IOException {
+        Files.writeString(repo.resolve("a.txt"), "a");
+        PipelineConfig config = configWith(indexDir.resolve("atlas"));
+        RecoveringParser parser = new RecoveringParser();
+        CodeAtlasPipeline pipeline = new CodeAtlasPipeline(ParserRegistry.of(parser));
+
+        assertEquals(1, pipeline.run(repo, config).coverage().filesFailed());
+
+        parser.broken = false;
+        PipelineResult recovered = pipeline.run(repo, config);
+        assertEquals(0, recovered.coverage().filesFailed(), "the failure must not come from the cache");
+        assertEquals(0, recovered.coverage().filesReused());
+
+        assertEquals(1, pipeline.run(repo, config).coverage().filesReused());
+        assertEquals(2, parser.calls);
     }
 
     private static List<String> ids(SoftwareModel model) {

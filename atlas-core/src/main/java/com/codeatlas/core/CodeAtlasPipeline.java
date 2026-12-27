@@ -296,10 +296,12 @@ public final class CodeAtlasPipeline {
      * A cached file may be reused only when nothing that could change the parse
      * has changed: same content hash, same parser, same parser version. A file
      * whose current parser differs from the cached one (new parser installed,
-     * parser upgraded) is re-parsed.
+     * parser upgraded) is re-parsed. So is a file that failed: the cause may lie
+     * outside the file, such as a native library that could not be loaded.
      */
     private boolean isReusable(CachedFileMeta cached, ScannedFile current) {
-        if (!cached.contentHash().equals(current.contentHash())) {
+        if (!cached.contentHash().equals(current.contentHash())
+                || CachedFileMeta.FAILED.equals(cached.parseStatus())) {
             return false;
         }
         ParseRequest probe = new ParseRequest(current.relativePath(), current.absolutePath(),
