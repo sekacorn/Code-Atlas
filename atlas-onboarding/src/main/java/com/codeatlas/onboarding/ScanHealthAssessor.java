@@ -7,6 +7,7 @@ import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
 
@@ -31,11 +32,14 @@ final class ScanHealthAssessor {
     static final int POOR_FAILED_FILES_RATIO = 4; // failed*4 > discovered  ==  >25% failed
 
     private final AtlasToolApi api;
+    private final Supplier<Views.ReferenceCounts> savedReferences;
     private final List<LanguageHealth> languages;
     private final int minResolutionPercent;
 
-    ScanHealthAssessor(AtlasToolApi api, List<LanguageProfile> active) {
+    ScanHealthAssessor(AtlasToolApi api, List<LanguageProfile> active,
+                       Supplier<Views.ReferenceCounts> savedReferences) {
         this.api = api;
+        this.savedReferences = savedReferences;
         this.languages = active.stream().map(p -> p.health(api)).toList();
         this.minResolutionPercent = languages.stream().mapToInt(LanguageHealth::minResolutionPercent)
                 .min().orElse(POOR_RESOLUTION_PERCENT);
@@ -66,7 +70,7 @@ final class ScanHealthAssessor {
     }
 
     private ScanHealthSummary derived() {
-        Views.ReferenceCounts refs = api.getReferenceCounts().value();
+        Views.ReferenceCounts refs = savedReferences.get();
         int filesDiscovered = api.searchEntities("", "FILE", null, CANDIDATE_CAP).totalMatches();
         int filesAnalyzed = languages.stream().mapToInt(LanguageHealth::filesAnalyzed).sum();
         boolean partialish = refs.unresolved() > 0 || refs.ambiguous() > 0 || filesAnalyzed < filesDiscovered;

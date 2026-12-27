@@ -2,8 +2,10 @@ package com.codeatlas.cli;
 
 import com.codeatlas.analysis.AnalysisCoverage;
 import com.codeatlas.core.CodeAtlasPipeline;
+import com.codeatlas.core.LinkStats;
 import com.codeatlas.core.PipelineConfig;
 import com.codeatlas.core.PipelineResult;
+import com.codeatlas.core.SavedScanReferences;
 import com.codeatlas.index.AtlasStore;
 import com.codeatlas.onboarding.OnboardingReport;
 import com.codeatlas.onboarding.OnboardingReportWriter;
@@ -12,6 +14,7 @@ import com.codeatlas.onboarding.model.OnboardingOptions;
 import com.codeatlas.onboarding.model.OnboardingResult;
 import com.codeatlas.scanner.ScanOptions;
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.Views;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -119,7 +122,7 @@ public final class OnboardCommand implements Callable<Integer> {
                     IndexLocations.repositoryKey(repository), branchOf(repository), "file-backed",
                     TOOL_VERSION, maxComponents, maxPaths, includeInferred,
                     Math.max(0, Math.min(100, minConfidence)) / 100.0);
-            OnboardingResult result = new OnboardingService(api, options, exactCoverage).run();
+            OnboardingResult result = new OnboardingService(api, options, exactCoverage, () -> savedReferences(index)).run();
 
             String generatedAt = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
             List<Path> written = new OnboardingReportWriter().writeAll(result, reportDir, generatedAt);
@@ -172,6 +175,11 @@ public final class OnboardCommand implements Callable<Integer> {
         } catch (RuntimeException e) {
             return false; // no index, unreadable, or schema mismatch -> a scan is needed
         }
+    }
+
+    private static Views.ReferenceCounts savedReferences(Path index) {
+        LinkStats stats = SavedScanReferences.count(index);
+        return new Views.ReferenceCounts(stats.resolved(), stats.unresolved(), stats.ambiguous());
     }
 
     private PipelineResult runScan(Path repository, Path index) throws IOException {

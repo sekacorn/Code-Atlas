@@ -182,7 +182,7 @@ final class PythonProfile implements LanguageProfile {
     private static List<String> names(AtlasToolApi api, EntityKind... kinds) {
         Predicate<Views.EntityView> inSource = e -> FileRole.of(OnboardingText.fileOf(e)) == FileRole.SOURCE;
         return List.of(kinds).stream().flatMap(k -> PythonCode.search(api, k).stream()).filter(inSource)
-                .map(Views.EntityView::qualifiedName).toList();
+                .map(e -> PythonCode.importName(e.qualifiedName(), OnboardingText.fileOf(e))).toList();
     }
 
     private static SystemInventory.Category line(String label, List<String> names) {

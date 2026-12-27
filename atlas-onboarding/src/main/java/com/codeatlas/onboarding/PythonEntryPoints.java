@@ -142,7 +142,7 @@ final class PythonEntryPoints {
             Optional<Call> call = calls.stream().filter(c -> c.name().equals("main")
                     && c.fromId().equals("python:namespace:" + module)).findFirst();
             call.ifPresent(c -> out.add(new EntryPointSummary(main.stableId(),
-                    PythonCode.importName(file) + ".main", "python", EntryPointCategory.MAIN,
+                    PythonCode.importName(main.qualifiedName(), file), "python", EntryPointCategory.MAIN,
                     "Python main function (inferred)", main.location(),
                     List.of(OnboardingText.ref(main), new EvidenceRef(c.fromId(), c.location())),
                     "Medium - the file calls its own main() outside any function", "INFERRED")));

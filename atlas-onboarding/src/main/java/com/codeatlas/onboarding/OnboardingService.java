@@ -21,6 +21,7 @@ import com.codeatlas.onboarding.model.RepresentativeLineagePath;
 import com.codeatlas.onboarding.model.ScanHealthSummary;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,8 +60,19 @@ public final class OnboardingService {
     private final AtlasToolApi api;
     private final OnboardingOptions options;
     private final AnalysisCoverage exactCoverage; // present only when onboarding ran the scan itself
+    private final Supplier<Views.ReferenceCounts> savedReferences;
 
     public OnboardingService(AtlasToolApi api, OnboardingOptions options, AnalysisCoverage exactCoverage) {
+        this(api, options, exactCoverage, () -> api.getReferenceCounts().value());
+    }
+
+    /**
+     * @param savedReferences counts the references of a saved scan one by one. Reports about Java or Ada
+     *                        do not use it: they keep the count of edges, so their numbers stay the same.
+     */
+    public OnboardingService(AtlasToolApi api, OnboardingOptions options, AnalysisCoverage exactCoverage,
+                             Supplier<Views.ReferenceCounts> savedReferences) {
+        this.savedReferences = savedReferences;
         this.api = api;
         this.options = options;
         this.exactCoverage = exactCoverage;
@@ -81,7 +93,9 @@ public final class OnboardingService {
         });
 
         ScanHealthSummary health = stage(stages, "Scan Health", scanInput, fallbackHealth(), () -> {
-            ScanHealthSummary h = new ScanHealthAssessor(api, active).assess(exactCoverage);
+            ScanHealthSummary h = new ScanHealthAssessor(api, active,
+                    LanguageProfiles.includesJavaAndAda(active) ? () -> api.getReferenceCounts().value()
+                            : savedReferences).assess(exactCoverage);
             Completeness comp = h.status().equals(ScanHealthSummary.FAILED) ? Completeness.UNAVAILABLE
                     : h.exactFileCounts() ? Completeness.COMPLETE : Completeness.PARTIAL;
             String rate = comp == Completeness.UNAVAILABLE && !LanguageProfiles.includesJavaAndAda(active) ? ""

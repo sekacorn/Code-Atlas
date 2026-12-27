@@ -92,11 +92,13 @@ final class FinalSummarizer {
         return new FinalSummary(qa, confirmed, resolved, inferred, unresolved, limitations);
     }
 
-    private static String entryPointsPhrase(List<EntryPointSummary> entryPoints) {
+    private String entryPointsPhrase(List<EntryPointSummary> entryPoints) {
         if (entryPoints.isEmpty()) {
             return "no entry point was detected within analyzed evidence";
         }
-        return String.join("; ", entryPoints.stream().limit(4)
+        List<EntryPointSummary> real = LanguageProfiles.separateFileRoles(active) ? entryPoints.stream()
+                .filter(e -> FileRole.of(OnboardingText.fileOf(e.location())) != FileRole.EXAMPLE).toList() : entryPoints;
+        return String.join("; ", (real.isEmpty() ? entryPoints : real).stream().limit(4)
                 .map(e -> e.displayName() + " (" + e.type() + ")").toList());
     }
 

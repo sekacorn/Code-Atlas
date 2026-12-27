@@ -100,7 +100,9 @@ final class RiskReviewer {
                 .limit(5).toList();
         for (ComplexityHotspot h : hotspots) {
             out.add(new OnboardingRisk(RiskCategory.POTENTIAL_ARCHITECTURAL_RISK,
-                    "High complexity: " + h.qualifiedName(),
+                    "High complexity: " + (sourceOnly
+                            ? PythonCode.importName(h.qualifiedName(), OnboardingText.fileOf(String.valueOf(h.location())))
+                            : h.qualifiedName()),
                     "Cyclomatic complexity " + h.complexity() + " - a hotspot worth careful review.",
                     List.of(new EvidenceRef(h.qualifiedName(), String.valueOf(h.location())))));
         }

@@ -37,6 +37,10 @@ import java.util.stream.Collectors;
  */
 public final class OnboardingReport {
 
+    private static final String ORDER_NOTE = "This list ranks source files by score only. The suggested reading "
+            + "order is a route: project and package files first, then the top files with their base classes, then "
+            + "the command-line file and tests.";
+
     private OnboardingReport() {
     }
 
@@ -96,6 +100,9 @@ public final class OnboardingReport {
         });
 
         sb.append("\nTop components to read:\n");
+        if (explainOrder(r)) {
+            sb.append("  (").append(ORDER_NOTE).append(")\n");
+        }
         int[] n = {1};
         r.centralComponents().forEach(c -> sb.append("  ").append(n[0]++).append(". ")
                 .append(c.displayName()).append("  - ").append(c.purpose())
@@ -122,6 +129,11 @@ public final class OnboardingReport {
         sb.append("\nKnown limitations:\n");
         r.knownLimitations().forEach(x -> sb.append("  - ").append(x).append('\n'));
         return sb.toString();
+    }
+
+    /** Python has a list of files in both sections. The Java and Ada text stays as it is. */
+    private static boolean explainOrder(OnboardingResult r) {
+        return !hasJavaAdaSection(r) && !r.centralComponents().isEmpty();
     }
 
     private static boolean hasJavaAdaSection(OnboardingResult r) {
@@ -436,7 +448,7 @@ public final class OnboardingReport {
         sb.append(section("7 · Representative data-lineage paths", lp.toString()));
 
         // Central components
-        StringBuilder cc = new StringBuilder();
+        StringBuilder cc = new StringBuilder(explainOrder(r) ? "<p>" + esc(ORDER_NOTE) + "</p>" : "");
         int[] i = {1};
         r.centralComponents().forEach(c -> cc.append("<div class=\"card\"><b>").append(i[0]++).append(". ")
                 .append(esc(c.displayName())).append("</b> <span class=\"muted\">score ").append(c.score())

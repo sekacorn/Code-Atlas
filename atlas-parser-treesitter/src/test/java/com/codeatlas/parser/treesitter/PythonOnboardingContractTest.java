@@ -1,8 +1,10 @@
 package com.codeatlas.parser.treesitter;
 
 import com.codeatlas.core.CodeAtlasPipeline;
+import com.codeatlas.core.LinkStats;
 import com.codeatlas.core.PipelineConfig;
 import com.codeatlas.core.PipelineResult;
+import com.codeatlas.core.SavedScanReferences;
 import com.codeatlas.model.Entity;
 import com.codeatlas.onboarding.OnboardingReport;
 import com.codeatlas.onboarding.OnboardingService;
@@ -186,6 +188,26 @@ class PythonOnboardingContractTest {
         assertFalse(text.contains("was not analyzed"), text);
         assertTrue(text.contains("Description: \"Sells things.\""), text);
         assertTrue(text.contains("Dependencies: 1 declared: click (>=8)"), text);
+    }
+
+    @Test
+    void aSavedScanGivesTheSameLinkRateAsTheScanThatMadeIt() throws IOException {
+        // One reference with several targets, one with too many, one without a target and one recursive call.
+        Path repo = work.resolve("links");
+        Files.createDirectories(repo);
+        StringBuilder code = new StringBuilder("def again():\n    again()\n\n\ndef use(x):\n    x.two()\n    x.many()\n    x.none()\n");
+        for (int i = 0; i < 9; i++) {
+            code.append("\n\nclass C").append(i).append(":\n    def many(self):\n        pass\n")
+                    .append(i < 2 ? "\n    def two(self):\n        pass\n" : "");
+        }
+        Files.writeString(repo.resolve("links.py"), code.toString());
+        Path index = Files.createDirectories(work.resolve("links-index")).resolve("atlas");
+        PipelineResult scan = CodeAtlasPipeline.withDiscoveredParsers()
+                .run(repo, PipelineConfig.builder().indexPath(index).build());
+        assertEquals(2, scan.coverage().referencesResolved());
+        assertEquals(1, scan.coverage().referencesUnresolved());
+        assertEquals(1, scan.coverage().referencesAmbiguous());
+        assertEquals(new LinkStats(2, 1, 1), SavedScanReferences.count(index));
     }
 
     private static SystemInventory.Category category(String name) {

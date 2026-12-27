@@ -8,6 +8,7 @@ import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.ScanHealthSummary;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.Views;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -61,6 +62,18 @@ class PythonOnboardingTest {
         assertEquals(ScanHealthSummary.PARTIAL, health.status());
         assertTrue(health.reasons().contains("50% of references resolved"));
         assertTrue(health.reasons().stream().anyMatch(r -> r.contains("many calls cannot be linked")));
+    }
+
+    @Test
+    void aSavedPythonScanUsesTheCountOfReferencesAndAJavaScanKeepsTheCountOfEdges() throws IOException {
+        for (String language : List.of("python", "java")) {
+            List<String> facts = List.of("file\ta.x\t" + language, "module\ta\ta.x");
+            try (AtlasToolApi api = PythonFacts.index(work.resolve(language), facts)) {
+                ScanHealthSummary health = new OnboardingService(api, OnboardingOptions.forRepository("repo", "test"),
+                        null, () -> new Views.ReferenceCounts(1, 2, 1)).run().scanHealth();
+                assertEquals(language.equals("python") ? 25 : 100, health.resolutionRatePercent(), language);
+            }
+        }
     }
 
     @Test
@@ -168,6 +181,40 @@ class PythonOnboardingTest {
                 "file\tpkg/__init__.py\tpython", "module\tpkg\tpkg/__init__.py",
                 "import\tpkg/__init__.py\tos.path\tpkg/__init__.py:1");
         assertEquals(List.of("Python web app (inferred): web.py"), entryPoints(onboard(facts, null)));
+    }
+
+    @Test
+    void exampleAppsAreAStartOnlyWhenNothingElseIs() throws IOException {
+        assertEquals("python -m flask (Python command (__main__.py)); flask.cli.main (Python main function "
+                        + "(inferred)); import flask (Python package API)",
+                answer(onboard(PythonFacts.flask(), flaskCoverage(0)), "Where does it start?"));
+        List<String> facts = with(file("examples/web.py", "flask.Flask"),
+                "call\tpython:namespace:examples.web\tFlask\texamples/web.py:3");
+        try (AtlasToolApi api = PythonFacts.index(work.resolve("example"), facts)) {
+            assertEquals("examples/web.py (Python web app in an example (inferred))",
+                    answer(run(api, null), "Where does it start?"));
+        }
+    }
+
+    @Test
+    void namesAreShownAsImportedAndIdsStayAsStored() throws IOException {
+        List<String> facts = with(file("src/shop/__init__.py"),
+                "function\tsrc.shop.run\tsrc/shop/__init__.py:1\t30\t20\ttrue");
+        OnboardingResult r = onboard(facts, null);
+        assertTrue(r.risks().stream().anyMatch(k -> k.title().equals("High complexity: shop.run")
+                && k.evidence().get(0).stableId().equals("src.shop.run")), r.risks().toString());
+        assertEquals(List.of("shop.run"), r.inventory().categories().stream()
+                .filter(c -> c.name().startsWith("Python functions")).findFirst().orElseThrow().examples());
+        assertFalse(OnboardingReport.toText(r).contains("src.shop"));
+        assertEquals("shop.app.App", PythonCode.importName("src.shop.app.App", "src/shop/app.py"));
+        assertEquals("lib.App", PythonCode.importName("lib.App", "lib.py"));
+    }
+
+    @Test
+    void theReportSaysHowTheTwoListsDiffer() throws IOException {
+        OnboardingResult r = onboard(PythonFacts.flask(), flaskCoverage(0));
+        assertTrue(OnboardingReport.toText(r).contains("Top components to read:\n  (This list ranks source files by score only. "));
+        assertTrue(OnboardingReport.toHtml(r, "TIME").contains("<p>This list ranks source files by score only. "));
     }
 
     private static List<String> reading(OnboardingResult r) {
