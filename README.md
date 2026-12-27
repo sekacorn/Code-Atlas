@@ -118,7 +118,7 @@ The static report can be opened directly from disk and remains fully self-contai
 - [DATA_LINEAGE.md](DATA_LINEAGE.md) - Java **and Ada** data lineage: rules, confidence, CLI queries, tracing recipes, JSON format, gaps.
 - [PERSISTENCE.md](PERSISTENCE.md) / [INCREMENTAL_ANALYSIS.md](INCREMENTAL_ANALYSIS.md) - file-backed index, scan versioning, parse reuse.
 - [AGENTS.md](AGENTS.md) - the read-only agent tool API and the deterministic agents (Orientation, Data-Lineage Investigator, summaries, onboarding coordinator).
-- [ONBOARDING.md](ONBOARDING.md) - the guided `atlas onboard` workflow: stages, entry points, Java/Ada boundaries, reading order, expert questions, report formats.
+- [ONBOARDING.md](ONBOARDING.md) - the guided `atlas onboard` workflow: stages, entry points, Java/Ada boundaries, Python repositories, reading order, expert questions, report formats.
 - [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) - what the tool does not (yet) do, and what it does not claim.
 
 ## Status
@@ -137,7 +137,7 @@ It directly answers the platform's core questions on a real repository:
 risky, how large the system is, where data comes from and who consumes it, and -
 for a developer arriving cold - where to start.**
 
-**18 Maven modules | 220 tests with 0 failures or errors | `mvn clean verify` green |
+**18 Maven modules | 298 tests with 0 failures or errors | `mvn clean verify` green |
 no AI, no network, no writes into the analyzed repository.**
 
 ### What works today
@@ -150,6 +150,8 @@ no AI, no network, no writes into the analyzed repository.**
 | **Build-file parser** | Maven `pom.xml` (XXE-safe), Gradle `build.gradle[.kts]`/`settings.gradle[.kts]` and GNAT `.gpr` -> **modules** with coordinates, declared **dependencies** (linked module->module inside the repo; third-party coordinates stay honestly unresolved, never fabricated as nodes) and **declared main units**. Every file is assigned to the module that owns it, so `get_build_membership` answers and a **GNAT-declared main is an entry point, not dead code**. Read literally - nothing is resolved, fetched or executed |
 | **SQL / DDL parser** | `.sql`/`.ddl` -> the schema the repository **declares**: `CREATE TABLE`/`VIEW` with columns, primary keys and foreign keys, plus `ALTER TABLE ... FOREIGN KEY`. A table's stable id is its name, so a **declared table and the table a JPA entity maps to are one entity** - the mapping is confirmed against a real schema, while a table with no declaration is visibly inferred from naming. Foreign keys to undeclared tables stay honestly unresolved |
 | **Ada / SPARK parser** | `.ads`/`.adb`: packages & child packages, procedures, functions, types (record/enum/access/derived), tasks, protected types, exceptions, `with` dependencies, renamings, generic instantiations, **SPARK Pre/Post contracts**, cyclomatic complexity - deterministic line-and-scope scanner, no native toolchain required |
+| **Python parser** (optional) | `.py` files: modules, classes, functions, methods, imports, base classes, call names, cyclomatic complexity. The parser uses tree-sitter, which is native code. The default build does not contain it. Build it with `-Ptreesitter`. Python **dead-code results are experimental** - see [the module README](atlas-parser-treesitter/README.md) |
+| **Python project file** | `pyproject.toml`: name, description, dependencies, console scripts and build backend. Both builds read this file. Code Atlas does not run the project or its build |
 | **Unified model** | Language-neutral entities & relationships with **deterministic, location-independent stable ids** (`java:type:...`, `ada:function:...(Integer)`), Ada spec/body merged into one identity, and source locations kept as evidence - see [STABLE_IDENTIFIERS.md](STABLE_IDENTIFIERS.md) |
 | **Cross-reference linker** | Resolves symbolic call/type targets across files; conservative on ambiguity so dead-code is never overstated |
 | **Analysis** | Repository metrics (files, LOC, comments, language distribution, entity counts), complexity hotspots with risk bands, **dead-code detection with an evidence + confidence model**, package coupling & circular-dependency detection |
@@ -162,7 +164,7 @@ no AI, no network, no writes into the analyzed repository.**
 | **Graph exports** | `atlas graph --type <dependency\|call\|dead-code\|architecture> --format <dot\|svg>` - deterministic Graphviz DOT and self-contained SVG views over the persisted model (risk-coloured coupling, call graph, active-vs-dead, role layers). Colour-vision-deficiency safe by default: an Okabe-Ito palette verified against simulated protanopia, deuteranopia and tritanopia in the build, with dead and high-risk nodes also marked by border treatment so the graphs read in greyscale ([limits](KNOWN_LIMITATIONS.md#graph-colour-and-colour-vision-deficiency)) |
 | **Agent tool API** | `atlas tool <operation>` / `AtlasToolApi`: a controlled, **database-level read-only** query boundary over the persisted index (callers, dependents, members, lineage, impact, dead code, complexity, build membership, configuration references, summary) with stable ids and evidence on every result. **Every operation is implemented**; a question this repository has no facts for returns supported-but-empty *with the reason*, never a silent empty list - see [AGENTS.md](AGENTS.md) |
 | **Deterministic agents** | `atlas orient` (where do I start / what's central / what couldn't be analyzed), `atlas summarize <id>` (method/component summaries) and `atlas investigate <id>` (where data originates, what transforms it, where it's stored, who consumes it, what's unresolved - with the numbered confirmed path) - **templates over the tool API, no LLM**, confirmed facts separated from labelled inferences, every statement citing stable ids and file:line evidence - see [AGENTS.md](AGENTS.md) |
-| **Guided onboarding** | `atlas onboard <repo>` - one command runs a twelve-stage, deterministic investigation and writes an evidence-backed onboarding package (JSON + self-contained HTML): scan health, inventory, **Java & Ada entry points**, architecture orientation, **Java<->Ada boundary discovery** (JNI/native, process, message, shared-data - never name-similarity alone), representative lineage paths, central components, risks & gaps, a suggested reading order, and grounded questions for subject-matter experts. Read-only; reuses the existing agents; no AI - see [ONBOARDING.md](ONBOARDING.md) |
+| **Guided onboarding** | `atlas onboard <repo>` - one command runs a twelve-stage, deterministic investigation and writes an evidence-backed onboarding package (JSON + self-contained HTML): scan health, inventory, **Java & Ada entry points**, architecture orientation, **Java<->Ada boundary discovery** (JNI/native, process, message, shared-data - never name-similarity alone), representative lineage paths, central components, risks & gaps, a suggested reading order, and grounded questions for subject-matter experts. A repository that is mainly **Python** gets Python entry points and a Python reading order. Read-only; reuses the existing agents; no AI - see [ONBOARDING.md](ONBOARDING.md) |
 | **Explorer UI** | `atlas serve` - a local **read-only** explorer: type in the search box, open any entity, click through its callers, dependencies, build module and data lineage, and inspect dependency/call/dead-code/architecture graphs with an interactive pan/zoom/reset viewer. Light/dark/auto **theme switcher**, live list filtering and `/` to focus search. Bound to **loopback only**, `GET`-only, single-user (no login, because there is no boundary to authenticate across). The CSS and script are **inline - nothing is fetched from any host**, so it runs fully offline; the script is **progressive enhancement**, so everything works with scripting disabled, and it is authorised by a per-response CSP **nonce** rather than `unsafe-inline` |
 | **CLI** | `atlas scan <repo>` - single runnable jar, no install |
 
@@ -172,6 +174,10 @@ Findings are **probable, never absolute**. Each candidate lists the evidence
 that produced it and a confidence score (capped below 100%), and always
 recommends review before removal - matching the spec's requirement to never make
 absolute claims.
+
+Python dead-code results are **experimental**. Python code usually does not name the
+type of an object, so Code Atlas cannot see all uses of a name. The evidence of each
+Python result says this. Check each result by hand before you remove code.
 
 ---
 
@@ -184,6 +190,15 @@ mvn clean install
 ```
 
 This produces a self-contained runnable jar at `atlas-cli/target/atlas.jar`.
+
+To add the optional Python parser, use the `treesitter` profile:
+
+```bash
+mvn -Ptreesitter clean verify
+```
+
+This jar contains native libraries for Windows x64, Linux x64 and ARM64, and macOS x64
+and ARM64. Without the profile, Code Atlas counts Python files but does not analyze them.
 
 ## Run
 
@@ -247,8 +262,9 @@ Repository -> Scanner -> Parser framework (plugins) -> Unified model
 | `atlas-parser-java` | Java extraction (JavaParser) |
 | `atlas-parser-ada` | Ada / SPARK extraction |
 | `atlas-parser-config` | Configuration extraction (XML/`.properties`/YAML) |
-| `atlas-parser-build` | Build-file extraction (Maven / Gradle / GNAT `.gpr`) |
+| `atlas-parser-build` | Build-file extraction (Maven / Gradle / GNAT `.gpr`) and `pyproject.toml` |
 | `atlas-parser-sql` | SQL/DDL schema extraction (tables, columns, foreign keys) |
+| `atlas-parser-treesitter` | Optional Python extraction with native code (built only with `-Ptreesitter`) |
 | `atlas-index` | H2-backed store + incremental change detection |
 | `atlas-analysis` | Metrics, complexity, dead-code, dependency, data-lineage analysis |
 | `atlas-reporting` | HTML / JSON / CSV generation |
@@ -275,7 +291,7 @@ Everything in the [What works today](#what-works-today) table is implemented. Wh
 remains - all of it drops into the existing, language-neutral core without changing it:
 
 - **Parsers:** JSON configuration, custom proprietary formats (`.workflow`, `.mapping`,
-  `.rules`, ...), and further languages (C/C++, Python, COBOL, Fortran). SQL/DDL schema
+  `.rules`, ...), and further languages (C/C++, COBOL, Fortran). SQL/DDL schema
   and literal in-code SQL (JDBC / `@Query`) have both landed; what remains on the data
   side is **Ada database bindings** - the last piece before a table shared by Java and
   Ada could register as a genuine cross-language boundary.

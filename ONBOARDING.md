@@ -1,8 +1,8 @@
 # Code Atlas - Guided Repository Onboarding
 
 `atlas onboard <repository>` runs a guided, deterministic investigation that helps
-a developer understand an unfamiliar mixed **Java + Ada** system, and produces an
-evidence-backed onboarding package. It combines the existing read-only tool API and
+a developer understand an unfamiliar mixed **Java + Ada** system, or a
+[Python repository](#python-repositories), and produces an evidence-backed onboarding package. It combines the existing read-only tool API and
 deterministic agents into one practical sequence - **no AI, no network, no changes
 to the analyzed repository.**
 
@@ -64,7 +64,7 @@ stage is recorded `FAILED` and the rest continue.
 3. **System Inventory** - counts and examples: Java packages/classes/endpoints, Ada
    packages/subprograms/tasks/state, tables, data sources/sinks, config files,
    unresolved artifacts.
-4. **Entry-Point Discovery** - build-declared mains (strongest), Java `main(String[])`
+4. **Entry-Point Discovery** - for Java and Ada: build-declared mains (strongest), Java `main(String[])`
    methods and REST endpoints, Ada library-level main procedures and tasks. Never
    classified on naming alone.
 5. **Architecture Orientation** - reuses the Repository Orientation Agent: major
@@ -149,6 +149,52 @@ interfaces -> controllers -> services -> the Java/Ada boundary -> core Ada packa
 persistence/state -> output -> tests. Each recommendation states why it matters, the
 question it answers, prerequisites and evidence; nothing is recommended twice.
 
+## Python repositories
+
+The report describes Python when the repository has more Python files than Java files and
+more Python files than Ada files. In all other cases, the report for Java and Ada stays
+the same. If Python files were analyzed but the report does not show them, `atlas onboard`
+prints a note.
+
+You need a build with the optional Python parser: `mvn -Ptreesitter clean verify`. The
+default build still shows the project file, but it does not analyze Python code. Its report
+then has the health `FAILED` and tells you to use `-Ptreesitter`.
+
+**Project file.** Code Atlas reads the `pyproject.toml` in the root folder. The report shows
+the name, description, build backend, dependencies and console scripts. The description is
+the text of the project. Code Atlas does not check it. When a field is missing, the report
+says why. Code Atlas does not read `setup.py` or `setup.cfg`. It never runs them.
+
+**File roles.** The path of a file gives its role: source, test, docs, example or tooling.
+The main lists use only source files.
+
+**Entry points.**
+
+| Entry point | Evidence | Status |
+|---|---|---|
+| Console script | `pyproject.toml` declares it, and the function is in the scan | `DISCOVERED` |
+| Console script without a target | `pyproject.toml` declares it, but there is no single matching function | `UNRESOLVED` |
+| `python -m <package>` | the package has a `__main__.py` file | `DISCOVERED` |
+| `import <package>` | the package file imports names from its own modules | `DISCOVERED` |
+| Main function | the file calls its own `main()` outside a function | `INFERRED` |
+| Web application | the file imports a known framework and creates its application | `INFERRED` |
+
+The known frameworks are Flask, Quart, Bottle, FastAPI, Starlette, Sanic and Django.
+
+**Component ranking.** A source file gets a higher score when more source files import it,
+when it imports more source files, when its code is more complex, and when the package file
+uses it. Imports from tests and examples do not count.
+
+**Reading order.** The order is: the project file, the package file, the top source files,
+the command-line file, and then the related tests. When a class in a file extends a class in
+another source file, the file of the base class comes next.
+
+**Scan health.** Python code usually does not name the type of an object, so many calls
+stay unresolved. A low resolution rate alone does not make the health `POOR` for Python.
+
+**Dead code.** Python dead-code results are experimental. See
+[KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md#python).
+
 ## Expert-question generation
 
 Grounded questions for a technical lead, Java and Ada specialists, a systems engineer,
@@ -192,7 +238,10 @@ underlying reporting, and reports cite source ranges rather than embedding whole
   points.
 - Reflection, dynamic dispatch, dynamic SQL, dependency-injection wiring and external
   configuration are blind spots that may add paths not shown.
-- Entity scanning caps at 1000 per kind.
+- Entity scanning caps at 1000 per kind. Python files, classes and functions have no cap.
+- Python project facts come only from `pyproject.toml`. Optional dependencies and dependency
+  groups are not listed.
+- A Python source folder with a name such as `tests` or `tools` gets the wrong file role.
 - No build-file (Maven/Gradle/`.gpr`) parsing yet, so build membership does not inform
   the workflow.
 

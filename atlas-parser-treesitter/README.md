@@ -1,7 +1,7 @@
 # Atlas Parser: Tree-sitter
 
-This module is a spike. It adds Python to Code Atlas with the tree-sitter grammar.
-The module contains native code, so the default build does not include it.
+This module adds Python to Code Atlas with the tree-sitter grammar. The module contains
+native code, so the default build does not include it.
 
 ## Build
 
@@ -9,11 +9,41 @@ The module contains native code, so the default build does not include it.
 mvn -Ptreesitter clean verify
 ```
 
+Then scan a Python repository, or make an onboarding report:
+
+```
+java -jar atlas-cli/target/atlas.jar scan /path/to/repo
+java -jar atlas-cli/target/atlas.jar onboard /path/to/repo --scan
+```
+
+Use `--scan` after a change from the default build to this build. Without it,
+`atlas onboard` can use a saved scan that has no Python facts.
+
+## Platforms
+
+The libraries tree-sitter 0.26.6 and tree-sitter-python 0.25.0 contain native files for:
+
+- Windows x64
+- Linux x64 and ARM64 (with glibc)
+- macOS x64 and ARM64
+
+On another platform, each Python file fails with the reason. The scan continues.
+
 ## What the parser extracts
 
 - Modules, classes, functions and methods, with line numbers
 - Imports, base classes and call names
+- Uses of private names without a call, such as `callback=_on_save`
 - Cyclomatic complexity
+
+`atlas onboard` uses these facts for entry points, the component ranking and the reading order.
+See [ONBOARDING.md](../ONBOARDING.md#python-repositories).
+
+## Dead-code results are experimental
+
+Python can use a name in ways that the parser cannot see. Examples are `getattr`, templates and
+plugin names in text. The evidence of each Python dead-code result has a line that starts with
+"Experimental". Check each result by hand before you remove code.
 
 ## Limits
 
@@ -26,12 +56,12 @@ mvn -Ptreesitter clean verify
   Django. Such a finding has a lower confidence and the text "an unresolved call shares this name".
 - The parser does not make an entity for a function inside a function.
 - The parser reads `.py` files only. It does not read `.pyi` files.
-- `atlas onboard` supports Java and Ada only. It reports `FAILED` for a Python repository.
+- A file fails when a name or a dotted reference in it is longer than 1,000 bytes. It also fails when
+  its facts need more than 32,000,000 characters. The scan continues and shows the reason.
 - The parser copies the native files to `~/.code-atlas/native`. Only the current user can access
   this directory. The parser compares the files with the ones in the jar before it loads them.
   If the home directory is not usable, the parser uses a private temporary directory.
 
-## Before a release
+## Licenses
 
-- Add the MIT notices for tree-sitter, tree-sitter-python and tree-sitter-ng to `THIRD_PARTY_NOTICES.txt`.
-- Run the full Maven build with this profile on Windows, macOS and Linux.
+[THIRD_PARTY_NOTICES.txt](../THIRD_PARTY_NOTICES.txt) lists the licenses of the native libraries.
