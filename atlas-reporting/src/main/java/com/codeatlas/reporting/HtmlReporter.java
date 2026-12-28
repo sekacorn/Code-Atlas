@@ -94,6 +94,10 @@ public final class HtmlReporter {
         if (!c.excludedFolders().isEmpty()) {
             fileList(sb, "Folders excluded by name:", c.excludedFolders());
         }
+        if (!c.linksToScannedFiles().isEmpty()) {
+            fileList(sb, "Links to files or folders that were scanned at their own place:",
+                    c.linksToScannedFiles());
+        }
         sb.append("</section>");
     }
 

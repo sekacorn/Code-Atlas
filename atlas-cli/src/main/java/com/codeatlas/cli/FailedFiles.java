@@ -19,9 +19,15 @@ final class FailedFiles {
                 result.coverage().notScanned());
     }
 
-    static void printExcluded(PipelineResult result) {
-        List<String> folders = result.coverage().excludedFolders();
-        print("Folders excluded by name:", folders.size(), folders.stream().limit(MAX_SHOWN).toList());
+    /** Prints what does not make a scan partial. */
+    static void printInformation(PipelineResult result) {
+        printFirst("Folders excluded by name:", result.coverage().excludedFolders());
+        printFirst("Links to files or folders that were scanned at their own place:",
+                result.coverage().linksToScannedFiles());
+    }
+
+    private static void printFirst(String title, List<String> all) {
+        print(title, all.size(), all.stream().limit(MAX_SHOWN).toList());
     }
 
     private static void print(String title, int count, List<String> first) {

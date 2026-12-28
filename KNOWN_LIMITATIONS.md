@@ -50,8 +50,12 @@ expectations. It is updated as limitations are addressed.
 - Code Atlas does not follow links in the repository: symbolic links, and on Windows also junctions
   and mounted folders. This keeps the scan inside the repository. The folder that you give to
   Code Atlas can be a link.
-- `atlas scan`, `atlas onboard`, `report.json`, `report.html` and the onboarding report count these
-  files and folders. They name at most 10 of them, with the reason. The scan is `PARTIAL`.
+- A link to a file or folder that the scan reads at its own place hides nothing. The scan lists it
+  as information. It does not make the scan `PARTIAL`, and nothing is read twice.
+- A link is not scanned, and the scan is `PARTIAL`, when it points outside the repository, is
+  broken, leads into a loop, or leads to something that was not scanned.
+- `atlas scan`, `atlas onboard`, `report.json`, `report.html` and the onboarding report count the
+  files and folders that were not scanned. They name at most 10 of them, with the reason. The scan is `PARTIAL`.
 - The index keeps this information. A later `atlas onboard` that reuses the scan shows it too.
 - Code Atlas does not enter folders that have the name of an output folder: `target`, `build`,
   `out`, `dist`, `bin` and `obj`. It does enter them below a folder named `src`, because source

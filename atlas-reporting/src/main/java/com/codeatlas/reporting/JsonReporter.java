@@ -67,6 +67,8 @@ public final class JsonReporter {
                 + (c.filesNotScanned() == 0 ? "" : ", \"filesNotScanned\": " + c.filesNotScanned()
                         + ", \"notScanned\": " + strings(c.notScanned()))
                 + (c.excludedFolders().isEmpty() ? "" : ", \"excludedFolders\": " + strings(c.excludedFolders()))
+                + (c.linksToScannedFiles().isEmpty() ? ""
+                        : ", \"linksToScannedFiles\": " + strings(c.linksToScannedFiles()))
                 + ", \"resolutionRatePercent\": " + c.resolutionRatePercent()
                 + ", \"partial\": " + c.isPartial()
                 + "}";

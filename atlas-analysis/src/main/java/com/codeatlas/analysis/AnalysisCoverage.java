@@ -28,6 +28,8 @@ import java.util.List;
  * @param notScanned           the first of them, each with its path and the reason
  * @param excludedFolders      folders that were left out because of their name, such as
  *                             {@code target}; they do not make a scan partial
+ * @param linksToScannedFiles  links in the repository to files or folders that the scan read at
+ *                             their own place; they do not make a scan partial
  */
 public record AnalysisCoverage(int filesDiscovered,
                                int filesAnalyzed,
@@ -41,11 +43,13 @@ public record AnalysisCoverage(int filesDiscovered,
                                int referencesAmbiguous,
                                int filesNotScanned,
                                List<String> notScanned,
-                               List<String> excludedFolders) {
+                               List<String> excludedFolders,
+                               List<String> linksToScannedFiles) {
 
     public AnalysisCoverage {
         notScanned = List.copyOf(notScanned);
         excludedFolders = List.copyOf(excludedFolders);
+        linksToScannedFiles = List.copyOf(linksToScannedFiles);
     }
 
     /** Coverage of a scan that read every file it found. */
@@ -54,7 +58,7 @@ public record AnalysisCoverage(int filesDiscovered,
                             int referencesResolved, int referencesUnresolved, int referencesAmbiguous) {
         this(filesDiscovered, filesAnalyzed, filesSkipped, filesFailed, filesUnreadable, filesReused,
                 unsupportedFileTypes, referencesResolved, referencesUnresolved, referencesAmbiguous,
-                0, List.of(), List.of());
+                0, List.of(), List.of(), List.of());
     }
 
     public int totalReferences() {

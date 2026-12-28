@@ -25,6 +25,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.Collectors;
 
 import static java.nio.file.FileVisitOption.FOLLOW_LINKS;
 
@@ -51,17 +52,24 @@ public final class RepositoryScanner {
 
         List<SkippedFile> skipped = new ArrayList<>();
         List<String> excluded = new ArrayList<>();
-        List<Candidate> candidates = walk(root, options, deadlineNanos, skipped, excluded);
+        // The folder that the user passes can be a link. From its real path on, each path
+        // is also a real path until the walk finds the next link.
+        Path realRoot = realPath(root);
+        Links links = new Links(realRoot, options.followSymlinks(), skipped);
+        List<Candidate> candidates = walk(realRoot, options, deadlineNanos, skipped, excluded, links);
         Collections.sort(excluded);
         log.info("Discovered {} candidate files under {}", candidates.size(), root);
 
         List<ScannedFile> files = hashInParallel(candidates, options, deadlineNanos, skipped);
+        List<String> linksToScannedFiles = links.toScannedFiles(
+                files.stream().map(ScannedFile::absolutePath).collect(Collectors.toSet()));
         skipped.sort(Comparator.comparing(SkippedFile::relativePath));
 
         long totalSize = files.stream().mapToLong(ScannedFile::sizeBytes).sum();
         long duration = System.currentTimeMillis() - start;
         log.info("Scan complete: {} files, {} bytes, {} ms", files.size(), totalSize, duration);
-        return new ScanResult(root, List.copyOf(files), totalSize, duration, skipped, excluded);
+        return new ScanResult(root, List.copyOf(files), totalSize, duration, skipped, excluded,
+                linksToScannedFiles);
     }
 
     // A file found during the walk, before its (expensive) content hash is computed.
@@ -69,14 +77,10 @@ public final class RepositoryScanner {
                              LanguageDetector.Detection detection) {
     }
 
-    private List<Candidate> walk(Path given, ScanOptions options, long deadlineNanos,
-                                 List<SkippedFile> skipped, List<String> excluded) {
+    private List<Candidate> walk(Path root, ScanOptions options, long deadlineNanos,
+                                 List<SkippedFile> skipped, List<String> excluded, Links links) {
         List<Candidate> candidates = new ArrayList<>();
         long[] acceptedBytes = {0L};
-        // The folder that the user passes can be a link. From its real path on, each path
-        // is also a real path until the walk finds the next link.
-        Path root = realPath(given);
-        Links links = new Links(root, options.followSymlinks());
         try {
             EnumSet<FileVisitOption> visitOptions = options.followSymlinks()
                     ? EnumSet.of(FOLLOW_LINKS) : EnumSet.noneOf(FileVisitOption.class);
@@ -85,6 +89,7 @@ public final class RepositoryScanner {
                 public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
                     checkDeadline(deadlineNanos, "walking the repository");
                     if (dir.equals(root)) {
+                        links.entered(dir);
                         return FileVisitResult.CONTINUE;
                     }
                     Path fileName = dir.getFileName();
@@ -98,20 +103,17 @@ public final class RepositoryScanner {
                         }
                         return FileVisitResult.SKIP_SUBTREE;
                     }
-                    String refused = links.refuse(dir, attrs);
-                    if (refused != null) {
-                        skipped.add(new SkippedFile(relative(root, dir), refused));
+                    if (!links.mayRead(dir, attrs)) {
                         return FileVisitResult.SKIP_SUBTREE;
                     }
+                    links.entered(dir);
                     return FileVisitResult.CONTINUE;
                 }
 
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
                     checkDeadline(deadlineNanos, "walking the repository");
-                    String refused = links.refuse(file, attrs);
-                    if (refused != null) {
-                        skipped.add(new SkippedFile(relative(root, file), refused));
+                    if (!links.mayRead(file, attrs)) {
                         return FileVisitResult.CONTINUE;
                     }
                     if (!attrs.isRegularFile()) {
@@ -152,13 +154,14 @@ public final class RepositoryScanner {
                 @Override
                 public FileVisitResult postVisitDirectory(Path dir, IOException exc) {
                     if (exc != null) {
+                        links.failed(dir);
                         skipped.add(unreadable(relative(root, dir), exc));
                     }
                     return FileVisitResult.CONTINUE;
                 }
             });
         } catch (IOException e) {
-            throw new ScanException("Failed to walk repository " + given, e);
+            throw new ScanException("Failed to walk repository " + root, e);
         }
         return candidates;
     }
@@ -195,7 +198,7 @@ public final class RepositoryScanner {
         return false;
     }
 
-    private static String relative(Path root, Path path) {
+    static String relative(Path root, Path path) {
         String relative = root.relativize(path).toString().replace('\\', '/');
         return relative.isEmpty() ? "." : relative;
     }

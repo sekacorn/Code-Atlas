@@ -29,7 +29,8 @@ flowchart TD
 - Excludes common build, dependency, version-control, and tool-output directories.
 - Does not follow symbolic links, Windows junctions, or mounted folders on Windows. The selected
   root itself can be a link.
-- Reports each link as not scanned.
+- Reports a link as not scanned, unless its target is in the repository and was scanned. It lists
+  such a link as information.
 - Skips files above the per-file limit.
 - Fails when file-count, accepted-byte, or elapsed-time limits are exceeded.
 - Uses SHA-256 content hashes for change detection and scan identity.
