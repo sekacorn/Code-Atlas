@@ -69,10 +69,14 @@ public final class RepositoryScanner {
                              LanguageDetector.Detection detection) {
     }
 
-    private List<Candidate> walk(Path root, ScanOptions options, long deadlineNanos,
+    private List<Candidate> walk(Path given, ScanOptions options, long deadlineNanos,
                                  List<SkippedFile> skipped, List<String> excluded) {
         List<Candidate> candidates = new ArrayList<>();
         long[] acceptedBytes = {0L};
+        // The folder that the user passes can be a link. From its real path on, each path
+        // is also a real path until the walk finds the next link.
+        Path root = realPath(given);
+        Links links = new Links(root, options.followSymlinks());
         try {
             EnumSet<FileVisitOption> visitOptions = options.followSymlinks()
                     ? EnumSet.of(FOLLOW_LINKS) : EnumSet.noneOf(FileVisitOption.class);
@@ -94,7 +98,9 @@ public final class RepositoryScanner {
                         }
                         return FileVisitResult.SKIP_SUBTREE;
                     }
-                    if (!options.followSymlinks() && Files.isSymbolicLink(dir)) {
+                    String refused = links.refuse(dir, attrs);
+                    if (refused != null) {
+                        skipped.add(new SkippedFile(relative(root, dir), refused));
                         return FileVisitResult.SKIP_SUBTREE;
                     }
                     return FileVisitResult.CONTINUE;
@@ -103,6 +109,11 @@ public final class RepositoryScanner {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
                     checkDeadline(deadlineNanos, "walking the repository");
+                    String refused = links.refuse(file, attrs);
+                    if (refused != null) {
+                        skipped.add(new SkippedFile(relative(root, file), refused));
+                        return FileVisitResult.CONTINUE;
+                    }
                     if (!attrs.isRegularFile()) {
                         skipped.add(new SkippedFile(relative(root, file), "it is not a regular file"));
                         return FileVisitResult.CONTINUE;
@@ -147,9 +158,17 @@ public final class RepositoryScanner {
                 }
             });
         } catch (IOException e) {
-            throw new ScanException("Failed to walk repository " + root, e);
+            throw new ScanException("Failed to walk repository " + given, e);
         }
         return candidates;
+    }
+
+    private static Path realPath(Path root) {
+        try {
+            return root.toRealPath();
+        } catch (IOException e) {
+            throw new ScanException("Cannot open the folder " + root, e);
+        }
     }
 
     /**
@@ -168,8 +187,7 @@ public final class RepositoryScanner {
             return false;
         }
         for (Path p = parent; p != null && p.startsWith(root); p = p.getParent()) {
-            // The real name, because the root can be given as "." or "..".
-            Path folder = p.equals(root) ? p.toAbsolutePath().normalize().getFileName() : p.getFileName();
+            Path folder = p.getFileName();
             if (folder != null && folder.toString().equalsIgnoreCase("src")) {
                 return true;
             }

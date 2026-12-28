@@ -1,12 +1,16 @@
 package com.codeatlas.scanner;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,6 +19,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RepositoryScannerTest {
+
+    private final List<Path> links = new ArrayList<>();
+
+    /** JUnit would walk through the links when it deletes the temporary folder. */
+    @AfterEach
+    void deleteLinks() throws IOException {
+        for (Path link : links) {
+            Files.deleteIfExists(link);
+        }
+    }
 
     @Test
     void detectsLanguagesAndAppliesExclusions(@TempDir Path root) throws IOException {
@@ -82,6 +96,41 @@ class RepositoryScannerTest {
         ScanResult followedScan = new RepositoryScanner().scan(root, following);
         assertTrue(followedScan.files().stream()
                 .anyMatch(f -> f.relativePath().equals("linked/Linked.java")));
+    }
+
+    /** Following links must not leave the repository, and must read each link target only once. */
+    @Test
+    @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void followedLinksStayInsideTheRepository(@TempDir Path temp) throws Exception {
+        Path root = Files.createDirectories(temp.resolve("repo"));
+        Path outside = Files.createDirectories(temp.resolve("outside"));
+        Files.writeString(outside.resolve("Private.java"), "class Private {}");
+        linkFolder(root.resolve("outside"), outside);
+        // Each folder links to every other folder, so the number of possible paths is very high.
+        int folders = 9;
+        for (int i = 0; i < folders; i++) {
+            Files.writeString(Files.createDirectories(root.resolve("d" + i)).resolve("A.java"), "class A {}");
+        }
+        for (int i = 0; i < folders; i++) {
+            for (int k = 0; k < folders; k++) {
+                linkFolder(root.resolve("d" + i + "/to" + k), root.resolve("d" + k));
+            }
+        }
+        ScanResult result = new RepositoryScanner().scan(root,
+                ScanOptions.builder().followSymlinks(true).build());
+        assertFalse(result.files().stream().anyMatch(f -> f.relativePath().contains("Private")));
+        assertTrue(result.fileCount() >= folders && result.fileCount() <= 2 * folders, "" + result.fileCount());
+    }
+
+    private void linkFolder(Path link, Path target) throws IOException, InterruptedException {
+        links.add(link);
+        if (System.getProperty("os.name").startsWith("Windows")) {
+            // A junction needs no special rights.
+            assertEquals(0, new ProcessBuilder("cmd", "/c", "mklink", "/J", link.toString(), target.toString())
+                    .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor());
+        } else {
+            Files.createSymbolicLink(link, target);
+        }
     }
 
     @Test

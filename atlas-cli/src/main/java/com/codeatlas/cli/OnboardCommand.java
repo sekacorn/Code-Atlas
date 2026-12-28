@@ -206,7 +206,7 @@ public final class OnboardCommand implements Callable<Integer> {
     private static String branchOf(Path repository) {
         try {
             Path head = repository.resolve(".git").resolve("HEAD");
-            if (!Files.isRegularFile(head)) {
+            if (!Files.isRegularFile(head) || !head.toRealPath().startsWith(repository.toRealPath())) {
                 return "";
             }
             String content = Files.readString(head, StandardCharsets.UTF_8).trim();

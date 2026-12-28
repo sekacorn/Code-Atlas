@@ -47,6 +47,9 @@ expectations. It is updated as limitations are addressed.
 
 - Code Atlas does not read a file that is larger than the size limit (8 MB, or 4 MB with
   `atlas --hardened scan`). It also cannot read a file or folder without the permission to do so.
+- Code Atlas does not follow links in the repository: symbolic links, and on Windows also junctions
+  and mounted folders. This keeps the scan inside the repository. The folder that you give to
+  Code Atlas can be a link.
 - `atlas scan`, `atlas onboard`, `report.json`, `report.html` and the onboarding report count these
   files and folders. They name at most 10 of them, with the reason. The scan is `PARTIAL`.
 - The index keeps this information. A later `atlas onboard` that reuses the scan shows it too.

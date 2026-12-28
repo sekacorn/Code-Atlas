@@ -57,7 +57,7 @@ Use generated HTML reports where a listener is not acceptable.
 ## Repository input precautions
 
 - Treat every repository as untrusted input.
-- Keep symbolic-link following disabled unless the link targets have been reviewed.
+- Links in the repository are not followed. Scan the target of a link separately if you need it.
 - Use explicit limits for unusually large or generated repositories.
 - Do not scan mounted secrets directories, home directories, or system roots.
 - Review parser diagnostics and partial-coverage indicators before relying on a
