@@ -7,6 +7,7 @@ import com.codeatlas.model.Relationship;
 import com.codeatlas.model.RelationshipKind;
 import com.codeatlas.model.ResolutionStatus;
 import com.codeatlas.model.SourceLocation;
+import com.codeatlas.parser.api.FileLimitException;
 import com.codeatlas.parser.api.ParseIssue;
 import com.codeatlas.parser.api.ParseRequest;
 import com.codeatlas.parser.api.ParseResult;
@@ -49,15 +50,6 @@ public final class PythonParser implements RepositoryParser {
 
     /** The longest accepted name, import or dotted reference, in UTF-8 bytes. */
     static final int MAX_NAME = 1_000;
-
-    /**
-     * The most text that the facts of one file may hold, in characters. Each fact repeats
-     * names from the file, so a small file could otherwise fill the memory.
-     */
-    static final int MAX_STORED_TEXT = 32_000_000;
-
-    /** Added for each fact, because many short facts also use memory. */
-    private static final int FACT_OVERHEAD = 200;
 
     private static final Set<String> DECISIONS = Set.of(
             "if_statement", "elif_clause", "for_statement", "while_statement", "except_clause",
@@ -117,7 +109,7 @@ public final class PythonParser implements RepositoryParser {
                 new Extraction(request, source, out).run(tree.getRootNode());
             }
             return out.build();
-        } catch (LimitExceeded e) {
+        } catch (FileLimitException e) {
             return failed(request, e.getMessage());
         } catch (RuntimeException | LinkageError | StackOverflowError e) {
             // The native library may be missing or blocked, or the input may be
@@ -168,7 +160,6 @@ public final class PythonParser implements RepositoryParser {
         private final Map<String, String> imports = new HashMap<>();
         /** The first name of each attribute chain that was already followed, or null; see chainRoot. */
         private final Map<Long, String> chainRoots = new HashMap<>();
-        private long storedText;
 
         Extraction(ParseRequest request, String source, ParseResult.Builder out) {
             this.file = request.relativePath();
@@ -180,12 +171,12 @@ public final class PythonParser implements RepositoryParser {
         }
 
         void run(TSNode root) {
-            store(fileEntity);
+            out.entity(fileEntity);
             Entity moduleEntity = Entity.builder(EntityKind.NAMESPACE, simpleName(module))
                     .qualifiedName(module).language(LANGUAGE)
                     .location(SourceLocation.ofFile(file))
                     .build();
-            store(moduleEntity);
+            out.entity(moduleEntity);
             contains(fileEntity, moduleEntity);
             if (root.hasError()) {
                 // An error, not a warning: the pipeline only counts errors, and a file
@@ -194,7 +185,7 @@ public final class PythonParser implements RepositoryParser {
                         firstErrorLine(root)));
             }
             visit(root, moduleEntity);
-            declared.values().forEach(d -> store(d.entity));
+            declared.values().forEach(d -> out.entity(d.entity));
             referencePrivateNames(root, moduleEntity);
         }
 
@@ -270,7 +261,7 @@ public final class PythonParser implements RepositoryParser {
                 if (target.contains(line)) {
                     return false;
                 }
-                store(Relationship.builder(RelationshipKind.REFERENCES, moduleEntity.id(), target.entity.id())
+                out.relationship(Relationship.builder(RelationshipKind.REFERENCES, moduleEntity.id(), target.entity.id())
                         .status(ResolutionStatus.INFERRED).location(SourceLocation.of(file, line, line))
                         .attribute(EvidenceKeys.INFERRED, "true").build());
                 return true;
@@ -290,9 +281,10 @@ public final class PythonParser implements RepositoryParser {
             if (module == null) {
                 return;
             }
+            name(attribute.node); // the limit applies to the whole reference
             String target = module + name(object).substring(root.length()) + "." + name;
             if (emitted.add(target)) {
-                store(symbol(RelationshipKind.REFERENCES, from.id(), target, n));
+                out.relationship(symbol(RelationshipKind.REFERENCES, from.id(), target, n));
             }
         }
 
@@ -456,7 +448,7 @@ public final class PythonParser implements RepositoryParser {
             TSNode bases = node.getChildByFieldName("superclasses");
             for (TSNode base : bases.isNull() ? List.<TSNode>of() : namedChildren(bases)) {
                 if (base.getType().equals("identifier") || base.getType().equals("attribute")) {
-                    store(Relationship.builder(RelationshipKind.INHERITS, type.id(), name(base))
+                    out.relationship(Relationship.builder(RelationshipKind.INHERITS, type.id(), name(base))
                             .resolved(false).location(location(base))
                             .attribute(EvidenceKeys.TYPE_NAME, name(base)).build());
                 }
@@ -551,7 +543,7 @@ public final class PythonParser implements RepositoryParser {
 
         private void importEdge(String target, TSNode at) {
             if (!target.isEmpty()) {
-                store(symbol(RelationshipKind.IMPORTS, fileEntity.id(), target, at));
+                out.relationship(symbol(RelationshipKind.IMPORTS, fileEntity.id(), target, at));
             }
         }
 
@@ -562,7 +554,7 @@ public final class PythonParser implements RepositoryParser {
             if (nameNode.isNull() || !nameNode.getType().equals("identifier")) {
                 return; // a computed target, such as handlers[key]()
             }
-            store(Relationship.builder(RelationshipKind.CALLS, caller.id(), name(nameNode))
+            out.relationship(Relationship.builder(RelationshipKind.CALLS, caller.id(), name(nameNode))
                     .resolved(false).location(location(node))
                     .attribute(EvidenceKeys.CALL_NAME, name(nameNode)).build());
         }
@@ -611,7 +603,7 @@ public final class PythonParser implements RepositoryParser {
         }
 
         private void contains(Entity from, Entity to) {
-            store(Relationship.builder(RelationshipKind.CONTAINS, from.id(), to.id()).build());
+            out.relationship(Relationship.builder(RelationshipKind.CONTAINS, from.id(), to.id()).build());
         }
 
         private int countDecisions(TSNode node) {
@@ -637,32 +629,10 @@ public final class PythonParser implements RepositoryParser {
         /** Text of a name. A name is stored in many facts, so its length has a limit. */
         private String name(TSNode node) {
             if (node.getEndByte() - node.getStartByte() > MAX_NAME) {
-                throw new LimitExceeded("Line " + line(node) + " has a name or reference that is longer than "
+                throw new FileLimitException("Line " + line(node) + " has a name or reference that is longer than "
                         + MAX_NAME + " bytes");
             }
             return text(node);
-        }
-
-        private void store(Entity entity) {
-            count(entity.id().length() + entity.name().length() + entity.qualifiedName().length());
-            out.entity(entity);
-        }
-
-        private void store(Relationship edge) {
-            int length = edge.fromId().length() + edge.toId().length();
-            for (String value : edge.attributes().values()) {
-                length += value.length();
-            }
-            count(length);
-            out.relationship(edge);
-        }
-
-        private void count(int length) {
-            storedText += length + FACT_OVERHEAD;
-            if (storedText > MAX_STORED_TEXT) {
-                throw new LimitExceeded("The facts of this file need more than " + MAX_STORED_TEXT
-                        + " characters of text");
-            }
         }
 
         private static int line(TSNode node) {
@@ -681,15 +651,6 @@ public final class PythonParser implements RepositoryParser {
 
     /** One pending node of the walk outside function bodies. */
     private record Step(TSNode node, Entity owner, boolean inClass, List<String> decorators) {
-    }
-
-    /** A file that needs more than this parser accepts. The message is the reason that the user sees. */
-    private static final class LimitExceeded extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
-        LimitExceeded(String message) {
-            super(message, null, false, false);
-        }
     }
 
     /** A mention of a private name. The scope is the start of the innermost scope, or -1. */

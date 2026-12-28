@@ -26,6 +26,17 @@ expectations. It is updated as limitations are addressed.
   files are reported as `STABLE_ID_COLLISION` diagnostics rather than resolved.
   See [STABLE_IDENTIFIERS.md](STABLE_IDENTIFIERS.md).
 
+## Files that fail
+
+- A file that has one of the problems below does not stop the scan. That file counts as failed,
+  its facts are not used, and the scan is `PARTIAL`.
+- `atlas scan` and `atlas onboard` show the reason for each failed file, for at most 10 files.
+- A file fails when its code is nested too deeply, or when one name or expression has too many
+  parts. The depth that is possible depends on the computer.
+- A file also fails when a name in it is longer than 1,000 characters, when one text in its facts
+  is longer than 500,000 characters, or when all its facts need more than 32,000,000 characters.
+  Usual source files are far below these limits.
+
 ## Language coverage
 
 - First-class parsers: **Java** and **Ada/SPARK** only. **Python** has an optional
@@ -88,10 +99,9 @@ expectations. It is updated as limitations are addressed.
 - There is no data lineage for Python.
 - A file with a syntax error counts as failed, and the scan is `PARTIAL`. The parser keeps
   the parts that it can read.
-- A Python file fails when a name or a dotted reference in it is longer than 1,000 bytes, or
-  when its facts need more than 32,000,000 characters. Real files are far below these limits.
+- A name or a dotted reference in a Python file can have at most 1,000 bytes. See
+  [Files that fail](#files-that-fail) for the limits of all languages.
 - `pyproject.toml` fails when it is larger than 1 MB. Code Atlas does not read it into memory.
-- `atlas scan` and `atlas onboard` show the reason for each failed file, for at most 10 files.
 
 ## Analysis
 

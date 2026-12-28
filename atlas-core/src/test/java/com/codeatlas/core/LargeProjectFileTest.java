@@ -5,11 +5,9 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -33,38 +31,12 @@ class LargeProjectFileTest {
         return start + "\"a\",".repeat((bytes - start.length() - 2) / 4) + "]\n";
     }
 
-    /** Scans in a JVM with little memory and returns what the main method below printed. */
-    private String scanWithHeap(String heap) throws IOException, InterruptedException {
-        Path log = Files.createTempFile("scan", ".log");
-        try {
-            Process process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                    heap, "-cp", System.getProperty("java.class.path"),
-                    LargeProjectFileTest.class.getName(), repo.toString())
-                    .redirectErrorStream(true).redirectOutput(log.toFile()).start();
-            try {
-                assertTrue(process.waitFor(90, TimeUnit.SECONDS), "the scan did not finish in time");
-            } finally {
-                process.destroyForcibly().waitFor();
-            }
-            return Files.readString(log, StandardCharsets.UTF_8);
-        } finally {
-            Files.delete(log);
-        }
-    }
-
-    public static void main(String[] args) {
-        PipelineResult result = CodeAtlasPipeline.withDiscoveredParsers().run(Path.of(args[0]),
-                PipelineConfig.defaults());
-        System.out.println("analyzed=" + result.coverage().filesAnalyzed()
-                + " partial=" + result.coverage().isPartial() + " " + result.failures());
-    }
-
     @Test
     @Timeout(120)
     void aFileOverTheLimitIsNotReadIntoMemory() throws Exception {
         write("pyproject.toml", dependencies(8_000_000));
         write("Ok.java", "class Ok { }\n");
-        String output = scanWithHeap("-Xmx128m");
+        String output = ScanInSmallJvm.scan(repo, "-Xmx128m");
         assertTrue(output.contains("analyzed=1 partial=true"), output);
         assertTrue(output.contains("path=pyproject.toml, reason=pyproject.toml was not read: it has "), output);
     }
@@ -76,7 +48,7 @@ class LargeProjectFileTest {
         for (int i = 0; i < 8; i++) {
             write("p" + i + "/pyproject.toml", dependencies(LIMIT));
         }
-        String output = scanWithHeap("-Xmx400m");
+        String output = ScanInSmallJvm.scan(repo, "-Xmx400m");
         assertTrue(output.contains("analyzed=8 "), output);
     }
 

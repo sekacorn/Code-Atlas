@@ -13,6 +13,7 @@ import com.codeatlas.model.Relationship;
 import com.codeatlas.model.RelationshipKind;
 import com.codeatlas.model.SoftwareModel;
 import com.codeatlas.model.SourceLocation;
+import com.codeatlas.parser.api.FileLimitException;
 import com.codeatlas.parser.api.ParseIssue;
 import com.codeatlas.parser.api.ParseRequest;
 import com.codeatlas.parser.api.ParseResult;
@@ -301,11 +302,33 @@ public final class CodeAtlasPipeline {
                     null, null, CachedFileMeta.SKIPPED,
                     stats.total(), stats.comment(), stats.blank()), null);
         }
-        ParseResult result = parser.get().parse(request);
+        ParseResult result = parseSafely(parser.get(), request);
         String status = result.hasErrors() ? CachedFileMeta.FAILED : CachedFileMeta.ANALYZED;
         return new ParsedFile(f, new CachedFileMeta(f.relativePath(), f.contentHash(),
                 parser.get().languageId(), parser.get().parserVersion(), status,
                 stats.total(), stats.comment(), stats.blank()), result);
+    }
+
+    /**
+     * One file must never end the scan. An error while a parser works on it fails that
+     * file only, and its facts are not used. There is no handler for a lack of memory,
+     * because the other threads need the same memory: the limits in
+     * {@link ParseResult.Builder} prevent that case instead.
+     */
+    private static ParseResult parseSafely(RepositoryParser parser, ParseRequest request) {
+        String reason;
+        try {
+            return parser.parse(request);
+        } catch (StackOverflowError e) {
+            reason = "The code is nested too deeply, or one name or expression has too many parts";
+        } catch (FileLimitException e) {
+            reason = e.getMessage();
+        } catch (RuntimeException | LinkageError e) {
+            log.debug("Parser {} failed on {}", parser.languageId(), request.relativePath(), e);
+            reason = "The parser stopped with an error: " + e;
+        }
+        return ParseResult.builder(parser.languageId(), request.relativePath())
+                .issue(ParseIssue.error(reason, 0)).build();
     }
 
     /**
