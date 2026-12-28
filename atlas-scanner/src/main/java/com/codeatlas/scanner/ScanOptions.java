@@ -91,6 +91,16 @@ public final class ScanOptions {
         return followSymlinks;
     }
 
+    /** The options of hardened mode. Every command that scans must start from these limits. */
+    public static Builder hardened() {
+        return builder()
+                .maxFileSizeBytes(HARDENED_MAX_FILE_SIZE_BYTES)
+                .maxFiles(HARDENED_MAX_FILES)
+                .maxTotalBytes(HARDENED_MAX_TOTAL_BYTES)
+                .maxDurationMillis(HARDENED_MAX_DURATION_MILLIS)
+                .threads(HARDENED_MAX_THREADS);
+    }
+
     public static Builder builder() {
         return new Builder();
     }

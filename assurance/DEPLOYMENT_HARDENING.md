@@ -33,7 +33,8 @@ Use hardened mode for unattended runs and restricted workstations:
 
 Hardened mode disables the loopback explorer and applies conservative defaults for
 file size, file count, total accepted bytes, worker threads, and scan duration.
-Explicit resource options may reduce those values further.
+`atlas --hardened scan` and `atlas --hardened onboard` use the same limits. The explicit
+resource options of `scan` may reduce those values further.
 
 ## Operating controls
 

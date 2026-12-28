@@ -46,7 +46,7 @@ expectations. It is updated as limitations are addressed.
 ## Files that are not scanned
 
 - Code Atlas does not read a file that is larger than the size limit (8 MB, or 4 MB with
-  `atlas --hardened scan`). It also cannot read a file or folder without the permission to do so.
+  `atlas --hardened`). It also cannot read a file or folder without the permission to do so.
 - Code Atlas does not follow links in the repository: symbolic links, and on Windows also junctions
   and mounted folders. This keeps the scan inside the repository. The folder that you give to
   Code Atlas can be a link.

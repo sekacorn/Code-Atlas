@@ -73,14 +73,7 @@ public final class ScanCommand implements Callable<Integer> {
         }
 
         boolean hardened = parent != null && parent.hardened();
-        ScanOptions.Builder scan = ScanOptions.builder();
-        if (hardened) {
-            scan.maxFileSizeBytes(ScanOptions.HARDENED_MAX_FILE_SIZE_BYTES)
-                    .maxFiles(ScanOptions.HARDENED_MAX_FILES)
-                    .maxTotalBytes(ScanOptions.HARDENED_MAX_TOTAL_BYTES)
-                    .maxDurationMillis(ScanOptions.HARDENED_MAX_DURATION_MILLIS)
-                    .threads(ScanOptions.HARDENED_MAX_THREADS);
-        }
+        ScanOptions.Builder scan = AtlasCli.scanOptions(parent);
         try {
             applyResourceOptions(scan, hardened);
         } catch (IllegalArgumentException | ArithmeticException e) {
