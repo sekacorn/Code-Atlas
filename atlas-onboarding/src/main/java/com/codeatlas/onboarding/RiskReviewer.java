@@ -23,18 +23,23 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
  */
 final class RiskReviewer {
 
+    private static final String JNI_BLIND_SPOT =
+            "Native / JNI integration is a boundary whose far side is outside the analyzed sources";
+
     private static final List<String> STANDING_BLIND_SPOTS = List.of(
             "Reflection and dynamic dispatch are invisible to static analysis",
             "Dynamic SQL and runtime-built queries are not modeled",
             "Dependency-injection wiring and configuration-driven behavior may add paths not shown",
-            "Native / JNI integration is a boundary whose far side is outside the analyzed sources",
+            JNI_BLIND_SPOT,
             "Build files are read literally: no property interpolation, no dependency management, "
                     + "no plugin or script evaluation, so some declared structure may be missed");
 
     private final AtlasToolApi api;
+    private final List<LanguageProfile> active;
 
-    RiskReviewer(AtlasToolApi api) {
+    RiskReviewer(AtlasToolApi api, List<LanguageProfile> active) {
         this.api = api;
+        this.active = active;
     }
 
     List<OnboardingRisk> review(ScanHealthSummary health,
@@ -88,9 +93,16 @@ final class RiskReviewer {
 
         // Potential architectural risks: high complexity, weak-evidence central
         // components, and lineage paths with unresolved segments.
-        for (ComplexityHotspot h : api.getComplexity(5).value()) {
+        boolean sourceOnly = LanguageProfiles.separateFileRoles(active);
+        List<ComplexityHotspot> hotspots = api.getComplexity(sourceOnly ? Integer.MAX_VALUE : 5).value().stream()
+                .filter(h -> !sourceOnly || FileRole.of(OnboardingText.fileOf(String.valueOf(h.location())))
+                        == FileRole.SOURCE)
+                .limit(5).toList();
+        for (ComplexityHotspot h : hotspots) {
             out.add(new OnboardingRisk(RiskCategory.POTENTIAL_ARCHITECTURAL_RISK,
-                    "High complexity: " + h.qualifiedName(),
+                    "High complexity: " + (sourceOnly
+                            ? PythonCode.importName(h.qualifiedName(), OnboardingText.fileOf(String.valueOf(h.location())))
+                            : h.qualifiedName()),
                     "Cyclomatic complexity " + h.complexity() + " - a hotspot worth careful review.",
                     List.of(new EvidenceRef(h.qualifiedName(), String.valueOf(h.location())))));
         }
@@ -107,6 +119,9 @@ final class RiskReviewer {
 
         // Standing analysis limitations (never presented as defects).
         for (String blindSpot : STANDING_BLIND_SPOTS) {
+            if (blindSpot.equals(JNI_BLIND_SPOT) && !LanguageProfiles.includesJavaAndAda(active)) {
+                continue;
+            }
             out.add(new OnboardingRisk(RiskCategory.ANALYSIS_LIMITATION, "Analysis limitation",
                     blindSpot, List.of()));
         }

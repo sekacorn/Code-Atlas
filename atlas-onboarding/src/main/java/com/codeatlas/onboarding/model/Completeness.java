@@ -12,6 +12,8 @@ public enum Completeness {
     PARTIAL,
     /** Could not run because a prerequisite was absent (e.g. no completed scan). */
     UNAVAILABLE,
+    /** Did not run, because the question does not apply to this repository. */
+    NOT_APPLICABLE,
     /** Threw an error; the error is recorded and later stages continue. */
     FAILED
 }

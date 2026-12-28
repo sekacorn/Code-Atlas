@@ -7,6 +7,7 @@ import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
 
@@ -19,8 +20,9 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
  * derived from the model and the reference-resolution rate is derived from the
  * persisted cross-references - labelled as derived, never presented as exact.
  *
- * <p>Thresholds: {@code FAILED} when no files were analyzed; {@code POOR} when the
- * resolution rate is below 60% or (with exact counts) more than a quarter of files
+ * <p>Thresholds: {@code FAILED} when no files were analyzed, or none of a described
+ * language; {@code POOR} when the resolution rate is below the limit of the described
+ * languages (60%, except for Python, which has no limit) or (with exact counts) more than a quarter of files
  * failed to parse; {@code PARTIAL} when anything was skipped/failed or any
  * reference is unresolved/ambiguous; otherwise {@code HEALTHY}.
  */
@@ -30,9 +32,24 @@ final class ScanHealthAssessor {
     static final int POOR_FAILED_FILES_RATIO = 4; // failed*4 > discovered  ==  >25% failed
 
     private final AtlasToolApi api;
+    private final Supplier<Views.ReferenceCounts> savedReferences;
+    private final List<LanguageHealth> languages;
+    private final int minResolutionPercent;
 
-    ScanHealthAssessor(AtlasToolApi api) {
+    ScanHealthAssessor(AtlasToolApi api, List<LanguageProfile> active,
+                       Supplier<Views.ReferenceCounts> savedReferences) {
         this.api = api;
+        this.savedReferences = savedReferences;
+        this.languages = active.stream().map(p -> p.health(api)).toList();
+        this.minResolutionPercent = languages.stream().mapToInt(LanguageHealth::minResolutionPercent)
+                .min().orElse(POOR_RESOLUTION_PERCENT);
+    }
+
+    /** Health of a language whose parser is in every build and whose code names its types. */
+    static LanguageHealth typedLanguage(AtlasToolApi api, String language) {
+        int files = (int) api.searchEntities("", "FILE", null, CANDIDATE_CAP).value().stream()
+                .filter(f -> f.language().equals(language)).count();
+        return new LanguageHealth(files, files, POOR_RESOLUTION_PERCENT, "");
     }
 
     ScanHealthSummary assess(AnalysisCoverage exactCoverage) {
@@ -53,11 +70,9 @@ final class ScanHealthAssessor {
     }
 
     private ScanHealthSummary derived() {
-        Views.ReferenceCounts refs = api.getReferenceCounts().value();
+        Views.ReferenceCounts refs = savedReferences.get();
         int filesDiscovered = api.searchEntities("", "FILE", null, CANDIDATE_CAP).totalMatches();
-        int filesAnalyzed = (int) api.searchEntities("", "FILE", null, CANDIDATE_CAP).value().stream()
-                .filter(f -> f.language().equals("java") || f.language().equals("ada"))
-                .count();
+        int filesAnalyzed = languages.stream().mapToInt(LanguageHealth::filesAnalyzed).sum();
         boolean partialish = refs.unresolved() > 0 || refs.ambiguous() > 0 || filesAnalyzed < filesDiscovered;
         List<String> reasons = new ArrayList<>();
         reasons.add("file counts and resolution rate derived from the persisted model (reused scan)");
@@ -73,14 +88,22 @@ final class ScanHealthAssessor {
                             List<String> reasons, boolean exact) {
         if (filesAnalyzed <= 0) {
             reasons.add("no files were analyzed");
+            languages.stream().map(LanguageHealth::note).filter(n -> !n.isEmpty()).forEach(reasons::add);
+            return ScanHealthSummary.FAILED;
+        }
+        List<String> notes = languages.stream().map(LanguageHealth::note).filter(n -> !n.isEmpty()).toList();
+        if (languages.stream().anyMatch(l -> l.filesFound() > 0 && l.filesAnalyzed() == 0)) {
+            // Other files were analyzed, but not the code that this report is about.
+            reasons.addAll(notes);
             return ScanHealthSummary.FAILED;
         }
         reasons.add(resolutionPercent + "% of references resolved");
+        reasons.addAll(notes);
         boolean poorFailed = exact && filesDiscovered > 0
                 && filesFailed * POOR_FAILED_FILES_RATIO > filesDiscovered;
-        if (resolutionPercent < POOR_RESOLUTION_PERCENT || poorFailed) {
-            if (resolutionPercent < POOR_RESOLUTION_PERCENT) {
-                reasons.add("resolution rate below " + POOR_RESOLUTION_PERCENT + "%");
+        if (resolutionPercent < minResolutionPercent || poorFailed) {
+            if (resolutionPercent < minResolutionPercent) {
+                reasons.add("resolution rate below " + minResolutionPercent + "%");
             }
             if (poorFailed) {
                 reasons.add(filesFailed + " of " + filesDiscovered + " files failed to parse (>25%)");

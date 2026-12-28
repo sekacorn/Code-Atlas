@@ -17,8 +17,15 @@ Apache License 2.0
   (distributed under the Apache License 2.0 option)
 - JSR-305 annotations
 - picocli, Remko Popma and contributors
+- tomlj 2.2.0, Chris Leishman, Tobias Schmidt and contributors
 
 The complete Apache License 2.0 text is included in the root LICENSE file.
+
+BSD 3-Clause License
+--------------------
+- ANTLR 4 runtime 4.13.2, The ANTLR Project (a copy is embedded in tomlj)
+
+The complete license is included at third-party-licenses/ANTLR-LICENSE.txt.
 
 Mozilla Public License 2.0
 --------------------------
@@ -36,6 +43,24 @@ MIT License
 The complete notices and MIT terms from the distributed artifacts are included at
 third-party-licenses/CHECKER-FRAMEWORK-LICENSE.txt and
 third-party-licenses/SLF4J-LICENSE.txt.
+
+Optional Python parser
+----------------------
+Only a build with the Maven profile "treesitter" contains these components. The
+default build and the published releases do not contain them.
+
+- tree-sitter 0.26.6, Max Brunsfeld (MIT License)
+  third-party-licenses/TREE-SITTER-LICENSE.txt
+- tree-sitter-python 0.25.0, Max Brunsfeld (MIT License)
+  third-party-licenses/TREE-SITTER-PYTHON-LICENSE.txt
+- tree-sitter-ng, the Java binding and native files for both, Wang Liang (MIT License)
+  third-party-licenses/TREE-SITTER-NG-LICENSE.txt
+- Parts of ICU, Unicode, Inc. and International Business Machines Corporation and
+  others, embedded in tree-sitter (Unicode license and ICU license)
+  third-party-licenses/ICU-LICENSE.txt
+- Parts of the MinGW-w64 runtime, the mingw-w64 project, embedded in the native files
+  for Windows (Zope Public License 2.1 and others)
+  third-party-licenses/MINGW-W64-RUNTIME-LICENSE.txt
 
 This notice does not alter the license terms of any third-party component. Build
 and test tooling is not part of the runtime distribution. Its components are

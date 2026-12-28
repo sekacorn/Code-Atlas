@@ -63,6 +63,13 @@ public final class Views {
     public record UnresolvedReference(String fromId, String targetName, String kind, String location) {
     }
 
+    /**
+     * One import with the name the parser recorded, whether or not it was linked. The
+     * location is empty when the parser records none, as for Java.
+     */
+    public record ImportView(String fromId, String importedName, String location) {
+    }
+
     /** Deterministic change-impact assessment for one entity. */
     public record ImpactView(String targetId,
                              List<NeighborView> directDependents,

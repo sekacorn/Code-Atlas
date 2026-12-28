@@ -28,7 +28,8 @@ expectations. It is updated as limitations are addressed.
 
 ## Language coverage
 
-- First-class parsers: **Java** and **Ada/SPARK** only. Other languages are
+- First-class parsers: **Java** and **Ada/SPARK** only. **Python** has an optional
+  parser with more limits ([see below](#python)). Other languages are
   detected (for the language-distribution stats) but **not parsed**; their files
   are counted as skipped in coverage.
 - The Ada parser is a deterministic line-and-scope scanner, not a full grammar. It
@@ -68,11 +69,36 @@ expectations. It is updated as limitations are addressed.
   bindings are still not parsed**, so a table shared between Java and Ada is not yet
   detectable as a cross-language boundary.
 
+## Python
+
+- The Python parser is optional. Only a build with `-Ptreesitter` contains it. The default
+  build counts Python files as skipped.
+- **Python dead-code results are experimental.** Do not remove code because of such a result
+  alone. Code Atlas cannot see these uses: names that code builds at run time (`getattr`,
+  `globals()`, plugin names in text), uses in templates and in configuration, and a call that
+  has more than 8 possible targets. The evidence of each Python result says that it is
+  experimental.
+- A name without a leading underscore counts as public. Code Atlas does not report public
+  Python names as dead code. It ignores `__all__`.
+- Calls are matched by name. The type of an object is not known, so two functions with the
+  same name can get the same link, and many calls stay unresolved.
+- A function inside a function is not a separate entity. Its calls belong to the outer
+  function.
+- The parser reads `.py` files. It does not read `.pyi` files or notebooks.
+- There is no data lineage for Python.
+- A file with a syntax error counts as failed, and the scan is `PARTIAL`. The parser keeps
+  the parts that it can read.
+- A Python file fails when a name or a dotted reference in it is longer than 1,000 bytes, or
+  when its facts need more than 32,000,000 characters. Real files are far below these limits.
+- `pyproject.toml` fails when it is larger than 1 MB. Code Atlas does not read it into memory.
+- `atlas scan` and `atlas onboard` show the reason for each failed file, for at most 10 files.
+
 ## Analysis
 
 - **Dead code is probabilistic.** Findings are candidates with confidence scores,
   not certainty. Reflection, DI, external invocation, and dynamic configuration are
-  known blind spots and should be assumed possible.
+  known blind spots and should be assumed possible. For Python, the results are
+  experimental ([see above](#python)).
 - **Data lineage covers two vertical slices: Java/Spring and Ada.** Java:
   endpoint -> ... -> table; Ada: console input -> procedure -> transformation -> package
   state -> output, each with per-edge evidence (see [DATA_LINEAGE.md](DATA_LINEAGE.md)).
@@ -191,6 +217,8 @@ What is **not**:
   normalized-name match and is always reported **INFERRED** with its missing
   information stated - Code Atlas does not resolve symbols across languages. Process/
   message/network boundaries name the far side only when evidence supports it.
+- **Python repositories** get their own entry points, ranking and reading order when Python
+  is the main language. See [ONBOARDING.md](ONBOARDING.md#python-repositories).
 - **Entry points** cover Java `main(String[])` and REST endpoints, and Ada top-level
   parameterless library procedures (the GNAT main shape, inferred) and tasks.
   Schedulers, message listeners and build-configured mains are **not** detected.
@@ -206,7 +234,8 @@ What is **not**:
   coordinate that matched no module in this repository. Unresolved *code* references
   are reported as an analysis gap instead, because Code Atlas cannot tell a
   third-party call from a reference it simply failed to link.
-- Entity scanning caps at **1000 per kind**. Onboarding writes reports **outside** the
+- Entity scanning caps at **1000 per kind**, but not for Python files, classes and
+  functions. Onboarding writes reports **outside** the
   analyzed repository and never modifies, patches, deletes, commits, executes or
   uploads anything. See [ONBOARDING.md](ONBOARDING.md).
 

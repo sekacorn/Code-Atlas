@@ -27,6 +27,7 @@ public final class ScanOptions {
             ".git", ".svn", ".hg",
             "target", "build", "out", "dist",
             "node_modules", "bin", "obj",
+            ".venv", "venv", ".tox", "site-packages", "__pycache__",
             ".idea", ".vscode", ".gradle", ".mvn"
     );
 

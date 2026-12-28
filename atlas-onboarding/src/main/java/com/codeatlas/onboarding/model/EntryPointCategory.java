@@ -13,5 +13,9 @@ public enum EntryPointCategory {
     /** A network-facing request handler (e.g. a REST endpoint). */
     ENDPOINT,
     /** A concurrent unit that runs on its own (e.g. an Ada task). */
-    TASK
+    TASK,
+    /** Code that creates a web application object, which a server then runs. */
+    WEB_APP,
+    /** The names that a library package offers to code that imports it. */
+    PACKAGE_API
 }

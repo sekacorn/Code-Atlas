@@ -17,6 +17,7 @@
         settings.gradle[.kts]) and GNAT (.gpr) project files: modules, their
         dependencies, source directories and declared main units. Build membership
         and declared entry points sharpen dead-code detection and onboarding.
+        Also reads the standard fields of pyproject.toml for Python onboarding.
     </description>
 
     <dependencies>
@@ -27,6 +28,10 @@
         <dependency>
             <groupId>com.codeatlas</groupId>
             <artifactId>atlas-parser-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.tomlj</groupId>
+            <artifactId>tomlj</artifactId>
         </dependency>
     </dependencies>
 </project>

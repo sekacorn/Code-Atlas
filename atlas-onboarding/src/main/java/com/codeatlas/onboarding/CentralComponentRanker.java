@@ -29,6 +29,11 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
  */
 final class CentralComponentRanker {
 
+    /** Scores types and packages by the signals above and describes the best ones. */
+    interface Scorer {
+        List<CentralComponentSummary> score(List<Views.EntityView> candidates);
+    }
+
     private static final Set<String> DATA_EDGE_KINDS =
             Set.of("WRITES_TO", "PERSISTS_TO", "MAPS_TO", "READS_FROM");
 
@@ -37,17 +42,19 @@ final class CentralComponentRanker {
             "Responsibility is inferred from roles/annotations, not documentation or runtime behavior");
 
     private final AtlasToolApi api;
+    private final List<LanguageProfile> active;
     private final OnboardingOptions options;
 
-    CentralComponentRanker(AtlasToolApi api, OnboardingOptions options) {
+    CentralComponentRanker(AtlasToolApi api, OnboardingOptions options, List<LanguageProfile> active) {
         this.api = api;
+        this.active = active;
         this.options = options;
     }
 
     List<CentralComponentSummary> rank(List<EntryPointSummary> entryPoints,
                                        List<BoundarySummary> boundaries,
                                        List<RepresentativeLineagePath> lineagePaths) {
-        Set<String> entryOwners = entryOwnerIds(entryPoints);
+        Set<String> entryIds = entryIds(entryPoints);
         Set<String> boundaryNodes = new TreeSet<>();
         boundaries.forEach(b -> {
             boundaryNodes.add(b.javaSideId());
@@ -60,26 +67,20 @@ final class CentralComponentRanker {
         Set<String> unresolvedFrom = new TreeSet<>();
         api.getUnresolvedReferences(CANDIDATE_CAP).value().forEach(u -> unresolvedFrom.add(u.fromId()));
 
-        List<Views.EntityView> candidates = new ArrayList<>();
-        for (String kind : List.of("CLASS", "INTERFACE", "RECORD", "ENUM")) {
-            candidates.addAll(api.searchEntities("", kind, "java", CANDIDATE_CAP).value());
-        }
-        candidates.addAll(api.searchEntities("", "PACKAGE", "ada", CANDIDATE_CAP).value());
-
-        List<Scored> scored = new ArrayList<>();
-        for (Views.EntityView c : candidates) {
-            scored.add(score(c, entryOwners, boundaryNodes, lineageNodes, unresolvedFrom));
-        }
-        scored.sort(Comparator.comparingInt((Scored s) -> s.score).reversed()
-                .thenComparing(s -> s.entity.stableId()));
-
-        List<CentralComponentSummary> out = new ArrayList<>();
-        scored.stream().filter(s -> s.score > 0).limit(options.maxComponentsOrDefault())
-                .forEach(s -> out.add(summarize(s)));
-        return List.copyOf(out);
+        Scorer scorer = candidates -> candidates.stream()
+                .map(c -> score(c, entryIds, boundaryNodes, lineageNodes, unresolvedFrom))
+                .filter(s -> s.score > 0)
+                .sorted(Comparator.comparingInt((Scored s) -> s.score).reversed()
+                        .thenComparing(s -> s.entity.stableId()))
+                .limit(options.maxComponentsOrDefault())
+                .map(this::summarize).toList();
+        return active.stream().flatMap(profile -> profile.centralComponents(api, scorer).stream())
+                .sorted(Comparator.comparingInt(CentralComponentSummary::score).reversed()
+                        .thenComparing(CentralComponentSummary::stableId))
+                .limit(options.maxComponentsOrDefault()).toList();
     }
 
-    private Scored score(Views.EntityView c, Set<String> entryOwners, Set<String> boundaryNodes,
+    private Scored score(Views.EntityView c, Set<String> entryIds, Set<String> boundaryNodes,
                          Set<String> lineageNodes, Set<String> unresolvedFrom) {
         int fanIn = api.getDependents(c.stableId(), 1).totalMatches();
         int fanOut = api.getDependencies(c.stableId(), 1).totalMatches();
@@ -90,8 +91,8 @@ final class CentralComponentRanker {
                 .mapToInt(m -> parseInt(m.entity().attributes().get(Entity.Attributes.CYCLOMATIC_COMPLEXITY)))
                 .max().orElse(0);
 
-        boolean entryProximate = entryOwners.contains(c.stableId())
-                || memberIds.stream().anyMatch(entryOwners::contains);
+        boolean entryProximate = entryIds.contains(c.stableId())
+                || memberIds.stream().anyMatch(entryIds::contains);
         boolean boundaryParticipant = boundaryNodes.contains(c.stableId())
                 || memberIds.stream().anyMatch(boundaryNodes::contains);
         boolean onLineage = lineageNodes.contains(c.stableId())
@@ -174,7 +175,7 @@ final class CentralComponentRanker {
                 evidence.add(new EvidenceRef(m.entity().stableId(), m.entity().location())));
 
         return new CentralComponentSummary(c.stableId(), c.qualifiedName(),
-                OnboardingText.languageOf(c.stableId()), Responsibilities.of(c, s.members),
+                OnboardingText.languageOf(c.stableId(), active), Responsibilities.of(c, s.members),
                 dedupSorted(inputs), dedupSorted(outputs), cap(callers), cap(callees),
                 dedupSorted(dependencies), dedupSorted(dependents), dedupSorted(dataSources),
                 dedupSorted(dataSinks), dedupSorted(sideEffects), s.maxComplexity, s.score,
@@ -183,33 +184,17 @@ final class CentralComponentRanker {
 
     // ---- helpers ----
 
-    /** The owner-entity ids that "host" an entry point (a main's class, an endpoint's handler class). */
-    private Set<String> entryOwnerIds(List<EntryPointSummary> entryPoints) {
-        Set<String> owners = new TreeSet<>();
+    /** The entry points and the handlers of endpoints; the component that contains one hosts it. */
+    private static Set<String> entryIds(List<EntryPointSummary> entryPoints) {
+        Set<String> ids = new TreeSet<>();
         for (EntryPointSummary e : entryPoints) {
-            owners.add(e.stableId());
-            if (e.stableId().startsWith("java:method:") || e.stableId().startsWith("java:constructor:")) {
-                owners.add(typeIdOf(e.stableId()));
-            }
-            // An endpoint's handler is its second evidence ref; its owner class hosts it.
+            ids.add(e.stableId());
+            // An endpoint's handler is its second evidence ref.
             if (e.category() == EntryPointCategory.ENDPOINT && e.evidence().size() > 1) {
-                String handler = e.evidence().get(1).stableId();
-                if (handler.startsWith("java:method:")) {
-                    owners.add(typeIdOf(handler));
-                }
+                ids.add(e.evidence().get(1).stableId());
             }
         }
-        return owners;
-    }
-
-    private static String typeIdOf(String methodOrCtorId) {
-        int firstColon = methodOrCtorId.indexOf(':', methodOrCtorId.indexOf(':') + 1);
-        String qn = firstColon >= 0 ? methodOrCtorId.substring(firstColon + 1) : methodOrCtorId;
-        int hash = qn.indexOf('#');
-        if (hash >= 0) {
-            qn = qn.substring(0, hash);
-        }
-        return "java:type:" + qn;
+        return ids;
     }
 
     private static List<String> cap(List<String> list) {

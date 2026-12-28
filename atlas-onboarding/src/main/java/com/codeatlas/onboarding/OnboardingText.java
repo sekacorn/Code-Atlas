@@ -3,6 +3,7 @@ package com.codeatlas.onboarding;
 import com.codeatlas.onboarding.model.EvidenceRef;
 import com.codeatlas.tools.Views;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -27,14 +28,26 @@ final class OnboardingText {
         return stableId != null && stableId.startsWith("ada:");
     }
 
-    static String languageOf(String stableId) {
-        if (isJava(stableId)) {
-            return "java";
-        }
-        if (isAda(stableId)) {
-            return "ada";
-        }
-        return "other";
+    /** The described language of an entity, or "other" when the report does not describe its language. */
+    static String languageOf(String stableId, List<LanguageProfile> active) {
+        return active.stream().map(LanguageProfile::language)
+                .filter(l -> stableId != null && stableId.startsWith(l + ":"))
+                .findFirst().orElse("other");
+    }
+
+    /** The path of the file that declares an entity, from its {@code path:line} location. */
+    static String fileOf(Views.EntityView e) {
+        return fileOf(e.location());
+    }
+
+    static String fileOf(String location) {
+        return location.replaceFirst(":\\d+$", "");
+    }
+
+    /** The line of a {@code path:line} location, or 0 when there is none. */
+    static int lineOf(String location) {
+        String file = fileOf(location);
+        return file.equals(location) ? 0 : Integer.parseInt(location.substring(file.length() + 1));
     }
 
     static EvidenceRef ref(Views.EntityView e) {

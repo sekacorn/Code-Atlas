@@ -63,4 +63,21 @@ class DeadCodeDetectorTest {
         assertTrue(dead.get(0).confidence() <= 70, "ambiguity must reduce confidence");
         assertFalse(dead.get(0).evidence().isEmpty());
     }
+
+    @Test
+    void onlyPythonResultsAreMarkedExperimental() {
+        SoftwareModel model = new SoftwareModel();
+        model.addEntity(method("A#unused", "private", false));
+        model.addEntity(Entity.builder(EntityKind.FUNCTION, "_unused").qualifiedName("m._unused").language("python")
+                .location(SourceLocation.of("m.py", 1, 2))
+                .attribute(Entity.Attributes.VISIBILITY, "private").build());
+
+        List<DeadCodeCandidate> dead = new DeadCodeDetector().detect(model);
+        assertEquals(2, dead.size());
+        for (DeadCodeCandidate candidate : dead) {
+            assertEquals(candidate.qualifiedName().equals("m._unused"),
+                    candidate.evidence().stream().anyMatch(e -> e.startsWith("Experimental: ")),
+                    candidate.toString());
+        }
+    }
 }

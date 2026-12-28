@@ -24,6 +24,12 @@ import java.util.List;
  */
 final class FinalSummarizer {
 
+    private final List<LanguageProfile> active;
+
+    FinalSummarizer(List<LanguageProfile> active) {
+        this.active = active;
+    }
+
     FinalSummary summarize(RepositoryIntake intake, ScanHealthSummary health, SystemInventory inventory,
                            List<EntryPointSummary> entryPoints, ArchitectureOrientation orientation,
                            List<BoundarySummary> boundaries, List<RepresentativeLineagePath> paths,
@@ -31,14 +37,17 @@ final class FinalSummarizer {
                            List<ExpertQuestion> questions) {
         List<FinalSummary.QA> qa = new ArrayList<>();
         qa.add(new FinalSummary.QA("What is this system?",
-                intake.displayName() + " - " + String.join(", ", intake.languages()) + "; "
-                        + intake.totalFiles() + " files; scan health " + health.status() + "."));
+                intake.displayName() + " - " + (intake.project().isPresent()
+                        ? intake.project().purpose() + ". Languages: " : "")
+                        + String.join(", ", intake.languages()) + "; " + intake.totalFiles() + " files; scan health " + health.status() + "."));
         qa.add(new FinalSummary.QA("Where does it start?", entryPointsPhrase(entryPoints)));
-        qa.add(new FinalSummary.QA("What are the main Java components?",
-                names(central, "java", "no central Java component ranked")));
-        qa.add(new FinalSummary.QA("What are the main Ada components?",
-                names(central, "ada", "no central Ada component ranked")));
-        qa.add(new FinalSummary.QA("How do Java and Ada interact?", boundaryPhrase(boundaries)));
+        for (LanguageProfile profile : active) {
+            qa.add(new FinalSummary.QA("What are the main " + profile.displayName() + " components?",
+                    names(central, profile)));
+        }
+        if (LanguageProfiles.includesJavaAndAda(active)) {
+            qa.add(new FinalSummary.QA("How do Java and Ada interact?", boundaryPhrase(boundaries)));
+        }
         qa.add(new FinalSummary.QA("What are the important data flows?", pathPhrase(paths)));
         qa.add(new FinalSummary.QA("Where is data stored?", storagePhrase(inventory)));
         qa.add(new FinalSummary.QA("What components should I understand first?",
@@ -47,7 +56,8 @@ final class FinalSummarizer {
                         .map(CentralComponentSummary::displayName).toList())));
         qa.add(new FinalSummary.QA("What remains unresolved?",
                 health.referencesUnresolved() + " unresolved reference(s); "
-                        + count(risks, RiskCategory.EXTERNAL_DEPENDENCY) + " external dependency(ies)."));
+                        + (intake.project().isPresent() ? intake.project().dependencies() + "."
+                        : count(risks, RiskCategory.EXTERNAL_DEPENDENCY) + " external dependency(ies).")));
         qa.add(new FinalSummary.QA("What should I ask the team?",
                 questions.isEmpty() ? "no evidence-backed question was generated"
                         : questions.get(0).question()));
@@ -82,18 +92,21 @@ final class FinalSummarizer {
         return new FinalSummary(qa, confirmed, resolved, inferred, unresolved, limitations);
     }
 
-    private static String entryPointsPhrase(List<EntryPointSummary> entryPoints) {
+    private String entryPointsPhrase(List<EntryPointSummary> entryPoints) {
         if (entryPoints.isEmpty()) {
             return "no entry point was detected within analyzed evidence";
         }
-        return String.join("; ", entryPoints.stream().limit(4)
+        List<EntryPointSummary> real = LanguageProfiles.separateFileRoles(active) ? entryPoints.stream()
+                .filter(e -> FileRole.of(OnboardingText.fileOf(e.location())) != FileRole.EXAMPLE).toList() : entryPoints;
+        return String.join("; ", (real.isEmpty() ? entryPoints : real).stream().limit(4)
                 .map(e -> e.displayName() + " (" + e.type() + ")").toList());
     }
 
-    private static String names(List<CentralComponentSummary> central, String language, String empty) {
-        List<String> ns = central.stream().filter(c -> c.language().equals(language))
+    private static String names(List<CentralComponentSummary> central, LanguageProfile profile) {
+        List<String> ns = central.stream().filter(c -> c.language().equals(profile.language()))
                 .map(CentralComponentSummary::displayName).limit(5).toList();
-        return ns.isEmpty() ? empty : String.join(", ", ns);
+        return ns.isEmpty() ? "no central " + profile.displayName() + " component ranked"
+                : String.join(", ", ns);
     }
 
     private static String boundaryPhrase(List<BoundarySummary> boundaries) {

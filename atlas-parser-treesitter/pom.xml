@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.codeatlas</groupId>
+        <artifactId>code-atlas</artifactId>
+        <version>0.3.1</version>
+    </parent>
+
+    <artifactId>atlas-parser-treesitter</artifactId>
+    <name>Atlas Parser :: Tree-sitter</name>
+    <description>Optional tree-sitter parsers (spike: Python). Contains native code; built only with -Ptreesitter</description>
+
+    <properties>
+        <!-- JNI binding. It bundles native libraries for Windows x64, macOS and Linux. -->
+        <tree-sitter.version>0.26.6</tree-sitter.version>
+        <tree-sitter-python.version>0.25.0</tree-sitter-python.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.codeatlas</groupId>
+            <artifactId>atlas-parser-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.bonede</groupId>
+            <artifactId>tree-sitter</artifactId>
+            <version>${tree-sitter.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.bonede</groupId>
+            <artifactId>tree-sitter-python</artifactId>
+            <version>${tree-sitter-python.version}</version>
+        </dependency>
+        <!-- End-to-end tests only; the core does not depend on this module. -->
+        <dependency>
+            <groupId>com.codeatlas</groupId>
+            <artifactId>atlas-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.codeatlas</groupId>
+            <artifactId>atlas-onboarding</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <!-- Keeps the native libraries out of the real home directory. -->
+                        <user.home>${project.build.directory}/test-home</user.home>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

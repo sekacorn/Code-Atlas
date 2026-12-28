@@ -1,0 +1,96 @@
+========================================================================
+  CODE ATLAS ONBOARDING REPORT - mission
+  scan SCAN_ID   status POOR
+========================================================================
+
+Repository:
+  Name: mission
+  Location: mission
+  Languages: ada, ada-project
+  Build systems: GNAT project (GPRbuild)
+  Files: 6
+  Tool / schema: test / schema v3
+
+Scan health: POOR
+  - file counts and resolution rate derived from the persisted model (reused scan)
+  - 55% of references resolved
+  - resolution rate below 60%
+
+Primary entry points:
+  - ADA: Mission_Main [Build-declared main (gnat)]
+
+Java/Ada boundaries:
+  (none detected from crossing evidence)
+
+Representative data paths:
+  - Mission_Main -> ... -> Navigation.Current_Heading  [PARTIAL]
+      Mission_Main -[INVOKES]-> Mission_Planning.Calculate_Route
+      Mission_Planning.Calculate_Route -[INVOKES]-> Navigation.Update_Heading(Natural)
+      Navigation.Update_Heading(Natural) -[WRITES_TO]-> Navigation.Current_Heading
+
+Top components to read:
+  1. Mission_Planning  - holds package state and its operations  (score 10)
+  2. Navigation  - holds package state and its operations  (score 9)
+
+Suggested reading order:
+  1. ada/mission.gpr  - Build/project definition - shows modules, dependencies and how the system is assembled.
+  2. Mission_Main  - Application entry point (Build-declared main (gnat)) - where execution begins.
+  3. Mission_Planning  - Core Ada package - a primary unit of the Ada side.
+  4. Navigation  - Core Ada package - a primary unit of the Ada side.
+  5. Mission_Planning.Mission_State  - Ada package state - shared mutable state on the Ada side.
+  6. Navigation.Current_Heading  - Ada package state - shared mutable state on the Ada side.
+  7. console_output  - Output sink - where results leave the system.
+
+Unresolved / risks:
+  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: Mission_Planning
+  - [POTENTIAL_ARCHITECTURAL_RISK] Lineage path with unresolved segment(s)
+
+Questions for subject-matter experts:
+  - (Ada specialist) The Ada side keeps package state Mission_Planning.Mission_State. Is this the intended system-of-record for that data, or is it a cache in front of a database?
+  - (Cybersecurity engineer) External input enters at console_input. Where is that input validated, and what trust boundary applies before it is processed?
+  - (Test engineer) The representative data flow 'Mission_Main -> ... -> Navigation.Current_Heading' crosses several components. Is this flow covered by an automated test, and which edge cases are known to be risky?
+
+Final summary:
+  What is this system?
+      mission - ada, ada-project; 6 files; scan health POOR.
+  Where does it start?
+      Mission_Main (Build-declared main (gnat))
+  What are the main Java components?
+      no central Java component ranked
+  What are the main Ada components?
+      Mission_Planning, Navigation
+  How do Java and Ada interact?
+      no Java/Ada boundary was detected from crossing evidence
+  What are the important data flows?
+      Mission_Main -> ... -> Navigation.Current_Heading
+  Where is data stored?
+      2 ada package state (variables)
+  What components should I understand first?
+      Mission_Planning, Navigation
+  What remains unresolved?
+      9 unresolved reference(s); 0 external dependency(ies).
+  What should I ask the team?
+      The Ada side keeps package state Mission_Planning.Mission_State. Is this the intended system-of-record for that data, or is it a cache in front of a database?
+
+Performance (stage durations):
+  Repository Intake N ms  [COMPLETE]
+  Scan Health N ms  [PARTIAL]
+  System Inventory N ms  [COMPLETE]
+  Entry-Point Discovery N ms  [COMPLETE]
+  Architecture Orientation N ms  [COMPLETE]
+  Java/Ada Boundary Discovery N ms  [COMPLETE]
+  Data-Lineage Sampling N ms  [COMPLETE]
+  Central Component Review N ms  [COMPLETE]
+  Risk and Gap Review N ms  [COMPLETE]
+  Suggested Reading Order N ms  [COMPLETE]
+  Questions for Subject-Matter Experts N ms  [COMPLETE]
+  Final Onboarding Summary N ms  [COMPLETE]
+  TOTAL N ms
+
+Known limitations:
+  - Onboarding provides evidence-backed software understanding, not operational authorization; it makes no certification, accreditation or completeness claim.
+  - Representative lineage paths are a small deterministic sample, not the whole system.
+  - Java<->Ada counterparts reached by name match are inferred; Code Atlas does not resolve symbols across languages.
+  - Entry points from schedulers, message listeners or build configuration are not detected.
+  - Reflection, dynamic dispatch, dynamic SQL, dependency-injection wiring and external configuration are blind spots that may add paths not shown.
+  - Entity scanning caps at 1000 per kind.

@@ -25,9 +25,11 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
 final class ExpertQuestionGenerator {
 
     private final AtlasToolApi api;
+    private final List<LanguageProfile> active;
 
-    ExpertQuestionGenerator(AtlasToolApi api) {
+    ExpertQuestionGenerator(AtlasToolApi api, List<LanguageProfile> active) {
         this.api = api;
+        this.active = active;
     }
 
     List<ExpertQuestion> generate(List<BoundarySummary> boundaries,
@@ -53,17 +55,10 @@ final class ExpertQuestionGenerator {
                     ids, b.evidence(), ExpertQuestion.BASIS_UNRESOLVED));
         }
 
-        // Java specialist: only when there is a central Java component.
-        central.stream().filter(c -> c.language().equals("java")).findFirst().ifPresent(c ->
-                out.add(new ExpertQuestion("Java specialist",
-                        "Code Atlas ranks " + c.displayName() + " as central (" + c.scoreBasis()
-                                + " - resolved counts). Is it accessed concurrently, and what is the safe "
-                                + "way to change it?",
-                        List.of(c.stableId()), List.of(EvidenceRef.of(c.stableId())),
-                        ExpertQuestion.BASIS_CONFIRMED)));
-
-        // Ada specialist: only when Ada is present.
-        adaFocus().ifPresent(a -> out.add(a));
+        // One question for each language that the evidence supports.
+        for (LanguageProfile profile : active) {
+            profile.specialistQuestion(api, central).ifPresent(out::add);
+        }
 
         // Database engineer: only when a table exists.
         databaseQuestion().ifPresent(out::add);
@@ -84,33 +79,10 @@ final class ExpertQuestionGenerator {
         return List.copyOf(out);
     }
 
-    private java.util.Optional<ExpertQuestion> adaFocus() {
-        // Prefer an Ada package that holds state; otherwise the largest Ada package.
-        List<Views.EntityView> state = api.searchEntities("", "VARIABLE", "ada", CANDIDATE_CAP).value();
-        if (!state.isEmpty()) {
-            Views.EntityView v = state.stream()
-                    .min(java.util.Comparator.comparing(Views.EntityView::stableId)).orElseThrow();
-            return java.util.Optional.of(new ExpertQuestion("Ada specialist",
-                    "The Ada side keeps package state " + v.qualifiedName() + ". Is this the intended "
-                            + "system-of-record for that data, or is it a cache in front of a database?",
-                    List.of(v.stableId()), List.of(OnboardingText.ref(v)),
-                    ExpertQuestion.BASIS_UNRESOLVED));
-        }
-        List<Views.EntityView> pkgs = api.searchEntities("", "PACKAGE", "ada", CANDIDATE_CAP).value();
-        if (!pkgs.isEmpty()) {
-            Views.EntityView p = pkgs.stream()
-                    .min(java.util.Comparator.comparing(Views.EntityView::stableId)).orElseThrow();
-            return java.util.Optional.of(new ExpertQuestion("Ada specialist",
-                    "What is the responsibility of the Ada package " + p.qualifiedName()
-                            + ", and which of its subprograms are the intended external entry points?",
-                    List.of(p.stableId()), List.of(OnboardingText.ref(p)),
-                    ExpertQuestion.BASIS_UNRESOLVED));
-        }
-        return java.util.Optional.empty();
-    }
-
     private java.util.Optional<ExpertQuestion> databaseQuestion() {
-        List<Views.EntityView> tables = api.searchEntities("", "DATABASE_OBJECT", null, CANDIDATE_CAP).value();
+        List<Views.EntityView> tables = api.searchEntities("", "DATABASE_OBJECT", null, CANDIDATE_CAP).value().stream()
+                .filter(t -> !LanguageProfiles.separateFileRoles(active)
+                        || FileRole.of(OnboardingText.fileOf(t)) == FileRole.SOURCE).toList();
         if (tables.isEmpty()) {
             return java.util.Optional.empty();
         }

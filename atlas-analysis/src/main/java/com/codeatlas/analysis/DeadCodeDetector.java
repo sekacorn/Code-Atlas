@@ -106,6 +106,10 @@ public final class DeadCodeDetector {
                 evidence.add("Declared private");
             }
 
+            if (e.language().equals("python")) {
+                evidence.add("Experimental: Python code can use a name in ways that this analysis cannot see");
+            }
+
             confidence = Math.max(0, Math.min(96, confidence));
             if (confidence >= minConfidence) {
                 findings.add(new DeadCodeCandidate(e.id(), e.qualifiedName(), e.kind(), List.copyOf(evidence),

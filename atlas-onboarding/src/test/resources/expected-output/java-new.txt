@@ -1,0 +1,119 @@
+========================================================================
+  CODE ATLAS ONBOARDING REPORT - mission
+  scan SCAN_ID   status POOR
+========================================================================
+
+Repository:
+  Name: mission
+  Location: mission
+  Languages: java, xml
+  Build systems: Maven
+  Files: 12
+  Tool / schema: test / schema v3
+
+Scan health: POOR
+  - 59% of references resolved
+  - resolution rate below 60%
+
+Primary entry points:
+  - JAVA: com.example.mission.MissionApplication#main(String[]) [Java main method]
+  - JAVA: POST /missions [REST endpoint]
+
+Java/Ada boundaries:
+  - UNRESOLVED_BOUNDARY: com.example.mission.AdaMissionAdapter#calculateRoute(long) -> unresolved (native implementation not in analyzed sources)  via JNI native method 'calculateRoute'
+
+Representative data paths:
+  - POST /missions -> ... -> mission  [PARTIAL]
+      /missions -[INVOKES]-> com.example.mission.MissionController#createMission(MissionRequest)
+      com.example.mission.MissionController#createMission(MissionRequest) -[INVOKES]-> com.example.mission.MissionPlanningService#plan(MissionRequest)
+      com.example.mission.MissionPlanningService#plan(MissionRequest) -[INVOKES]-> com.example.mission.AdaMissionAdapter#calculate(MissionEntity)
+      com.example.mission.AdaMissionAdapter#calculate(MissionEntity) -[CONSUMES]-> com.example.mission.MissionEntity
+      com.example.mission.MissionEntity -[MAPS_TO]-> mission
+
+Top components to read:
+  1. com.example.mission.MissionEntity  - persistent entity  (score 58)
+  2. com.example.mission.MissionResponse  - response data transfer object  (score 41)
+  3. com.example.mission.AdaMissionAdapter  - data transformation  (score 31)
+  4. com.example.mission.MissionPlanningService  - business/service logic  (score 26)
+  5. com.example.mission.MissionRequest  - request data transfer object  (score 26)
+  6. com.example.mission.MissionController  - handles HTTP requests  (score 25)
+  7. com.example.mission.MissionRepository  - data access  (score 16)
+  8. com.example.mission.MissionMapper  - data transformation  (score 14)
+  9. com.example.mission.MissionApplication  - responsibility not determinable from structure  (score 12)
+  10. com.example.mission.MissionRunner  - responsibility not determinable from structure  (score 2)
+
+Suggested reading order:
+  1. pom.xml  - Build/project definition - shows modules, dependencies and how the system is assembled.
+  2. com.example.mission.MissionApplication#main(String[])  - Application entry point (Java main method) - where execution begins.
+  3. POST /missions  - Application entry point (REST endpoint) - where execution begins.
+  4. com.example.mission.MissionRepository  - Public interface - a contract that decouples callers from implementations.
+  5. com.example.mission.MissionController  - Controller / input handler - receives external requests and starts the primary flow.
+  6. com.example.mission.MissionPlanningService  - Service / orchestration - the business logic the controller drives.
+  7. com.example.mission.AdaMissionAdapter#calculateRoute(long)  - Java/Ada boundary (UNRESOLVED_BOUNDARY) - where control/data crosses to the Ada side.
+  8. mission  - Data store - a table the system reads/writes.
+  9. java/com/example/mission/MissionServiceTest.java  - Test for the primary flow - an executable specification of expected behavior.
+
+Unresolved / risks:
+  - [EXTERNAL_DEPENDENCY] External reference: org.springframework:spring-web
+  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionEntity
+  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.AdaMissionAdapter
+  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionPlanningService
+  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionRequest
+  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionController
+  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionRepository
+  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionApplication
+  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionRunner
+  - [POTENTIAL_ARCHITECTURAL_RISK] Lineage path with unresolved segment(s)
+
+Questions for subject-matter experts:
+  - (Technical lead) Code Atlas found that com.example.mission.AdaMissionAdapter#calculateRoute(long) reaches a non-Java component via JNI native method 'calculateRoute' (UNRESOLVED_BOUNDARY). Is this the active production integration path, or is another adapter selected through configuration?
+  - (Systems engineer) The Java and Ada sides are integrated via UNRESOLVED_BOUNDARY (JNI native method 'calculateRoute'). How are the two deployed, and how is that boundary configured at runtime?
+  - (Java specialist) Code Atlas ranks com.example.mission.MissionEntity as central (fan-in 8, fan-out 1, on a sampled lineage path, accesses a data store, max complexity 1, 1 unresolved dependency(ies) - resolved counts). Is it accessed concurrently, and what is the safe way to change it?
+  - (Database engineer) The table 'mission' is mapped from com.example.mission.MissionEntity. Which component owns its schema, and how is concurrent access coordinated across the system?
+  - (Cybersecurity engineer) External requests enter at POST /missions. Where is that input validated and authorized before it reaches the service and persistence layers?
+  - (Test engineer) The representative data flow 'POST /missions -> ... -> mission' crosses several components. Is this flow covered by an automated test, and which edge cases are known to be risky?
+
+Final summary:
+  What is this system?
+      mission - java, xml; 12 files; scan health POOR.
+  Where does it start?
+      com.example.mission.MissionApplication#main(String[]) (Java main method); POST /missions (REST endpoint)
+  What are the main Java components?
+      com.example.mission.MissionEntity, com.example.mission.MissionResponse, com.example.mission.AdaMissionAdapter, com.example.mission.MissionPlanningService, com.example.mission.MissionRequest
+  What are the main Ada components?
+      no central Ada component ranked
+  How do Java and Ada interact?
+      1 boundary(ies): UNRESOLVED_BOUNDARY (com.example.mission.AdaMissionAdapter#calculateRoute(long) <-> unresolved (native implementation not in analyzed sources))
+  What are the important data flows?
+      POST /missions -> ... -> mission
+  Where is data stored?
+      1 database tables
+  What components should I understand first?
+      com.example.mission.MissionEntity, com.example.mission.MissionResponse, com.example.mission.AdaMissionAdapter, com.example.mission.MissionPlanningService, com.example.mission.MissionRequest
+  What remains unresolved?
+      16 unresolved reference(s); 1 external dependency(ies).
+  What should I ask the team?
+      Code Atlas found that com.example.mission.AdaMissionAdapter#calculateRoute(long) reaches a non-Java component via JNI native method 'calculateRoute' (UNRESOLVED_BOUNDARY). Is this the active production integration path, or is another adapter selected through configuration?
+
+Performance (stage durations):
+  Repository Intake N ms  [COMPLETE]
+  Scan Health N ms  [COMPLETE]
+  System Inventory N ms  [COMPLETE]
+  Entry-Point Discovery N ms  [COMPLETE]
+  Architecture Orientation N ms  [COMPLETE]
+  Java/Ada Boundary Discovery N ms  [COMPLETE]
+  Data-Lineage Sampling N ms  [COMPLETE]
+  Central Component Review N ms  [COMPLETE]
+  Risk and Gap Review N ms  [COMPLETE]
+  Suggested Reading Order N ms  [COMPLETE]
+  Questions for Subject-Matter Experts N ms  [COMPLETE]
+  Final Onboarding Summary N ms  [COMPLETE]
+  TOTAL N ms
+
+Known limitations:
+  - Onboarding provides evidence-backed software understanding, not operational authorization; it makes no certification, accreditation or completeness claim.
+  - Representative lineage paths are a small deterministic sample, not the whole system.
+  - Java<->Ada counterparts reached by name match are inferred; Code Atlas does not resolve symbols across languages.
+  - Entry points from schedulers, message listeners or build configuration are not detected.
+  - Reflection, dynamic dispatch, dynamic SQL, dependency-injection wiring and external configuration are blind spots that may add paths not shown.
+  - Entity scanning caps at 1000 per kind.

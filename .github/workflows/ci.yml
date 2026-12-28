@@ -11,12 +11,15 @@ permissions:
 
 jobs:
   verify:
-    name: Java 21 - ${{ matrix.os }}
+    name: Java 21 - ${{ matrix.os }} - ${{ matrix.build }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        # "treesitter" adds the optional Python parser, which contains native code.
+        build: [default, treesitter]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,12 +32,12 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Verify reactor
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp ${{ matrix.build == 'treesitter' && '-Ptreesitter' || '' }} clean verify
       - name: Upload test and analysis evidence
         if: always() && matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
-          name: verification-evidence
+          name: verification-evidence-${{ matrix.build }}
           if-no-files-found: error
           retention-days: 30
           path: |

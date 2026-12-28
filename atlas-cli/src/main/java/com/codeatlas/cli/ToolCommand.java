@@ -23,7 +23,7 @@ import java.util.concurrent.Callable;
  * get_data_sinks, get_database_references, trace_data_lineage,
  * calculate_change_impact, find_dead_code_candidates, get_complexity,
  * get_repository_summary, get_unresolved_references, get_diagnostics,
- * get_build_membership, get_configuration_references.
+ * get_build_membership, get_configuration_references, get_imports.
  */
 @Command(name = "tool",
         mixinStandardHelpOptions = true,
@@ -106,6 +106,7 @@ public final class ToolCommand implements Callable<Integer> {
             case "get_diagnostics" -> api.getDiagnostics();
             case "get_build_membership" -> api.getBuildMembership(id);
             case "get_configuration_references" -> api.getConfigurationReferences(id, limit);
+            case "get_imports" -> api.getImports(id, limit);
             case "trace_data_lineage" -> null; // handled below: dedicated lineage JSON format
             default -> {
                 System.err.println("Unknown operation '" + operation + "'. See 'atlas tool --help'.");

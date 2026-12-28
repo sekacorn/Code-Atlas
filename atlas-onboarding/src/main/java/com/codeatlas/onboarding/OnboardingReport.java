@@ -10,6 +10,7 @@ import com.codeatlas.onboarding.model.FinalSummary;
 import com.codeatlas.onboarding.model.OnboardingResult;
 import com.codeatlas.onboarding.model.OnboardingRisk;
 import com.codeatlas.onboarding.model.OnboardingStageResult;
+import com.codeatlas.onboarding.model.ProjectDescription;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.RepositoryIntake;
 import com.codeatlas.onboarding.model.RepresentativeLineagePath;
@@ -20,6 +21,7 @@ import com.codeatlas.reporting.Json;
 import java.util.List;
 import java.util.StringJoiner;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Renders an {@link OnboardingResult} to plain text, deterministic JSON and a
@@ -34,6 +36,10 @@ import java.util.function.Function;
  * everything is inline, so it renders offline with no network access.
  */
 public final class OnboardingReport {
+
+    private static final String ORDER_NOTE = "This list ranks source files by score only. The suggested reading "
+            + "order is a route: project and package files first, then the top files with their base classes, then "
+            + "the command-line file and tests.";
 
     private OnboardingReport() {
     }
@@ -58,6 +64,11 @@ public final class OnboardingReport {
         line(sb, "Files", String.valueOf(in.totalFiles()));
         line(sb, "Tool / schema", in.toolVersion() + " / schema v" + in.schemaVersion());
 
+        if (in.project().isPresent()) {
+            sb.append("\nProject file:\n");
+            in.project().facts().forEach(f -> line(sb, f.label(), f.value()));
+        }
+
         ScanHealthSummary h = r.scanHealth();
         sb.append("\nScan health: ").append(h.status()).append('\n');
         h.reasons().forEach(x -> sb.append("  - ").append(x).append('\n'));
@@ -69,13 +80,15 @@ public final class OnboardingReport {
         r.entryPoints().forEach(e -> sb.append("  - ").append(e.language().toUpperCase())
                 .append(": ").append(e.displayName()).append(" [").append(e.type()).append("]\n"));
 
-        sb.append("\nJava/Ada boundaries:\n");
-        if (r.boundaries().isEmpty()) {
-            sb.append("  (none detected from crossing evidence)\n");
+        if (hasJavaAdaSection(r)) {
+            sb.append("\nJava/Ada boundaries:\n");
+            if (r.boundaries().isEmpty()) {
+                sb.append("  (none detected from crossing evidence)\n");
+            }
+            r.boundaries().forEach(b -> sb.append("  - ").append(b.type()).append(": ")
+                    .append(b.javaSideLabel()).append(" -> ").append(b.adaSideLabel())
+                    .append("  via ").append(b.sharedArtifact()).append('\n'));
         }
-        r.boundaries().forEach(b -> sb.append("  - ").append(b.type()).append(": ")
-                .append(b.javaSideLabel()).append(" -> ").append(b.adaSideLabel())
-                .append("  via ").append(b.sharedArtifact()).append('\n'));
 
         sb.append("\nRepresentative data paths:\n");
         if (r.lineagePaths().isEmpty()) {
@@ -87,6 +100,9 @@ public final class OnboardingReport {
         });
 
         sb.append("\nTop components to read:\n");
+        if (explainOrder(r)) {
+            sb.append("  (").append(ORDER_NOTE).append(")\n");
+        }
         int[] n = {1};
         r.centralComponents().forEach(c -> sb.append("  ").append(n[0]++).append(". ")
                 .append(c.displayName()).append("  - ").append(c.purpose())
@@ -113,6 +129,15 @@ public final class OnboardingReport {
         sb.append("\nKnown limitations:\n");
         r.knownLimitations().forEach(x -> sb.append("  - ").append(x).append('\n'));
         return sb.toString();
+    }
+
+    /** Python has a list of files in both sections. The Java and Ada text stays as it is. */
+    private static boolean explainOrder(OnboardingResult r) {
+        return !hasJavaAdaSection(r) && !r.centralComponents().isEmpty();
+    }
+
+    private static boolean hasJavaAdaSection(OnboardingResult r) {
+        return r.stages().stream().anyMatch(s -> s.name().equals(OnboardingService.JAVA_ADA_BOUNDARIES));
     }
 
     static String performanceText(OnboardingResult r) {
@@ -167,7 +192,14 @@ public final class OnboardingReport {
                 + ", \"languages\": " + strArr(i.languages())
                 + ", \"buildSystems\": " + strArr(i.buildSystems())
                 + ", \"totalFiles\": " + i.totalFiles()
+                + (i.project().isPresent() ? ", \"projectFile\": " + factsJson(i.project()) : "")
                 + "}";
+    }
+
+    private static String factsJson(ProjectDescription p) {
+        StringJoiner j = new StringJoiner(", ", "{", "}");
+        p.facts().forEach(f -> j.add(q(f.label()) + ": " + q(f.value())));
+        return j.toString();
     }
 
     private static String healthJson(ScanHealthSummary h) {
@@ -342,13 +374,16 @@ public final class OnboardingReport {
                         : String.join(", ", in.buildSystems())))
                 + row("Files", String.valueOf(in.totalFiles()))
                 + row("Tool / schema", esc(in.toolVersion()) + " / schema v" + esc(in.schemaVersion()))
-                + "</table>"));
+                + in.project().facts().stream().map(f -> row("Project file: " + f.label(), esc(f.value())))
+                .collect(Collectors.joining()) + "</table>"));
 
         ScanHealthSummary h = r.scanHealth();
         sb.append(section("2 · Scan health",
                 "<p class=\"badge " + statusClass(h.status()) + "\">" + esc(h.status()) + "</p>"
-                        + "<p>" + h.resolutionRatePercent() + "% of references resolved; "
-                        + h.referencesUnresolved() + " unresolved, " + h.referencesAmbiguous() + " ambiguous.</p>"
+                        // Without analyzed code, a rate over the other files would look like a good result.
+                        + (h.status().equals(ScanHealthSummary.FAILED) && !hasJavaAdaSection(r) ? ""
+                        : "<p>" + h.resolutionRatePercent() + "% of references resolved; "
+                        + h.referencesUnresolved() + " unresolved, " + h.referencesAmbiguous() + " ambiguous.</p>")
                         + ul(h.reasons())));
 
         // Inventory
@@ -393,7 +428,8 @@ public final class OnboardingReport {
                     .append("</span></li>"));
             bd.append("</ul>");
         }
-        sb.append(section("6 · Java/Ada boundaries", bd.toString()));
+        sb.append(hasJavaAdaSection(r) ? section("6 · Java/Ada boundaries", bd.toString())
+                : section("6 · Cross-language boundaries", "<p>(not applicable to this repository)</p>"));
 
         // Lineage paths
         StringBuilder lp = new StringBuilder();
@@ -412,7 +448,7 @@ public final class OnboardingReport {
         sb.append(section("7 · Representative data-lineage paths", lp.toString()));
 
         // Central components
-        StringBuilder cc = new StringBuilder();
+        StringBuilder cc = new StringBuilder(explainOrder(r) ? "<p>" + esc(ORDER_NOTE) + "</p>" : "");
         int[] i = {1};
         r.centralComponents().forEach(c -> cc.append("<div class=\"card\"><b>").append(i[0]++).append(". ")
                 .append(esc(c.displayName())).append("</b> <span class=\"muted\">score ").append(c.score())
