@@ -144,7 +144,7 @@ no AI, no network, no writes into the analyzed repository.**
 
 | Capability | Detail |
 |---|---|
-| **Repository scanner** | Recursive walk, default exclusions (`.git`, `target`, `build`, `out`, `node_modules`, `bin`, `obj`, ...), language/type detection, SHA-256 hashing, parallel processing |
+| **Repository scanner** | Recursive walk, default exclusions (`.git`, `node_modules`, ..., and output folders such as `target` and `build` outside a source tree), language/type detection, SHA-256 hashing, parallel processing |
 | **Java parser** | Packages, classes, interfaces, enums, records, methods, constructors, fields, imports, inheritance/implements, method calls, instantiations, type references, cyclomatic complexity, exposure heuristics (annotations, `main`, visibility) - built on [JavaParser] |
 | **Configuration parser** | XML (Spring/JEE beans, XXE-safe), `.properties` and YAML -> `CONFIGURATION` entities and `CONFIGURES` references to the classes they wire up; framework-wired classes are no longer flagged as dead code; likely secrets are masked and never stored |
 | **Build-file parser** | Maven `pom.xml` (XXE-safe), Gradle `build.gradle[.kts]`/`settings.gradle[.kts]` and GNAT `.gpr` -> **modules** with coordinates, declared **dependencies** (linked module->module inside the repo; third-party coordinates stay honestly unresolved, never fabricated as nodes) and **declared main units**. Every file is assigned to the module that owns it, so `get_build_membership` answers and a **GNAT-declared main is an entry point, not dead code**. Read literally - nothing is resolved, fetched or executed |

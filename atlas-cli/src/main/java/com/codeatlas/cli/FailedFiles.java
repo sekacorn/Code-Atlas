@@ -19,6 +19,11 @@ final class FailedFiles {
                 result.coverage().notScanned());
     }
 
+    static void printExcluded(PipelineResult result) {
+        List<String> folders = result.coverage().excludedFolders();
+        print("Folders excluded by name:", folders.size(), folders.stream().limit(MAX_SHOWN).toList());
+    }
+
     private static void print(String title, int count, List<String> first) {
         if (count == 0) {
             return;

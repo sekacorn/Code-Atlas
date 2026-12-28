@@ -215,7 +215,8 @@ public final class CodeAtlasPipeline {
                 scan.fileCount(), cov.analyzed, cov.skipped, cov.failed, cov.unreadable, cov.reused,
                 cov.unsupportedExtensions.size(),
                 linkStats.resolved(), linkStats.unresolved(), linkStats.ambiguous(),
-                notScanned.size(), firstOf(notScanned));
+                notScanned.size(), firstOf(notScanned),
+                scan.excludedFolders().stream().map(FileFailure::clean).toList());
 
         ReportData reportData = new ReportData(project.name(), Instant.now(),
                 scan.durationMillis(), scanId, model, analysis, coverage);

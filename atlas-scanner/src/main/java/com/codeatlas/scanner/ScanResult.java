@@ -10,16 +10,20 @@ import java.util.TreeMap;
  * that feed straight into the dashboard's "how large is the system" answer.
  *
  * @param skipped files and folders that were found but not read, in path order
+ * @param excludedFolders folders that were not entered because of their name, in path order;
+ *                        folders that never hold code, such as {@code .git}, are left out
  */
 public record ScanResult(Path root,
                          List<ScannedFile> files,
                          long totalSizeBytes,
                          long durationMillis,
-                         List<SkippedFile> skipped) {
+                         List<SkippedFile> skipped,
+                         List<String> excludedFolders) {
 
     public ScanResult {
         files = List.copyOf(files);
         skipped = List.copyOf(skipped);
+        excludedFolders = List.copyOf(excludedFolders);
     }
 
     /** File counts keyed by language id, sorted for stable reporting. */

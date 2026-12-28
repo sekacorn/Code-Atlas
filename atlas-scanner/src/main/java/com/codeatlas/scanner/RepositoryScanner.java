@@ -14,6 +14,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HexFormat;
@@ -49,7 +50,9 @@ public final class RepositoryScanner {
         long deadlineNanos = deadlineFrom(options.maxDurationMillis());
 
         List<SkippedFile> skipped = new ArrayList<>();
-        List<Candidate> candidates = walk(root, options, deadlineNanos, skipped);
+        List<String> excluded = new ArrayList<>();
+        List<Candidate> candidates = walk(root, options, deadlineNanos, skipped, excluded);
+        Collections.sort(excluded);
         log.info("Discovered {} candidate files under {}", candidates.size(), root);
 
         List<ScannedFile> files = hashInParallel(candidates, options, deadlineNanos, skipped);
@@ -58,7 +61,7 @@ public final class RepositoryScanner {
         long totalSize = files.stream().mapToLong(ScannedFile::sizeBytes).sum();
         long duration = System.currentTimeMillis() - start;
         log.info("Scan complete: {} files, {} bytes, {} ms", files.size(), totalSize, duration);
-        return new ScanResult(root, List.copyOf(files), totalSize, duration, skipped);
+        return new ScanResult(root, List.copyOf(files), totalSize, duration, skipped, excluded);
     }
 
     // A file found during the walk, before its (expensive) content hash is computed.
@@ -67,7 +70,7 @@ public final class RepositoryScanner {
     }
 
     private List<Candidate> walk(Path root, ScanOptions options, long deadlineNanos,
-                                 List<SkippedFile> skipped) {
+                                 List<SkippedFile> skipped, List<String> excluded) {
         List<Candidate> candidates = new ArrayList<>();
         long[] acceptedBytes = {0L};
         try {
@@ -85,7 +88,10 @@ public final class RepositoryScanner {
                         return FileVisitResult.CONTINUE;
                     }
                     String name = fileName.toString();
-                    if (options.excludedDirs().contains(name)) {
+                    if (options.excludedDirs().contains(name) && !isSourceFolder(root, dir, name)) {
+                        if (!ScanOptions.METADATA_DIRS.contains(name)) {
+                            excluded.add(relative(root, dir));
+                        }
                         return FileVisitResult.SKIP_SUBTREE;
                     }
                     if (!options.followSymlinks() && Files.isSymbolicLink(dir)) {
@@ -144,6 +150,31 @@ public final class RepositoryScanner {
             throw new ScanException("Failed to walk repository " + root, e);
         }
         return candidates;
+    }
+
+    /**
+     * Whether a folder with the name of an output folder belongs to a source tree: it is
+     * below a folder named {@code src}. A Maven or Gradle module can itself be below
+     * {@code src}, and then the folder next to its build file is still output.
+     */
+    private static boolean isSourceFolder(Path root, Path dir, String name) {
+        if (!ScanOptions.OUTPUT_DIRS.contains(name)) {
+            return false;
+        }
+        Path parent = dir.getParent();
+        if (name.equals("target") && Files.exists(parent.resolve("pom.xml"))
+                || name.equals("build") && (Files.exists(parent.resolve("build.gradle"))
+                        || Files.exists(parent.resolve("build.gradle.kts")))) {
+            return false;
+        }
+        for (Path p = parent; p != null && p.startsWith(root); p = p.getParent()) {
+            // The real name, because the root can be given as "." or "..".
+            Path folder = p.equals(root) ? p.toAbsolutePath().normalize().getFileName() : p.getFileName();
+            if (folder != null && folder.toString().equalsIgnoreCase("src")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String relative(Path root, Path path) {

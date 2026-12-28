@@ -205,6 +205,7 @@ public final class ScanCommand implements Callable<Integer> {
                 cov.referencesUnresolved(), cov.referencesAmbiguous());
         System.out.printf("    Scan status ....... %s%n", cov.isPartial() ? "PARTIAL" : "COMPLETE");
         FailedFiles.print(result);
+        FailedFiles.printExcluded(result);
         var diagnostics = result.model().diagnostics();
         long other = diagnostics.stream().filter(d -> !Diagnostic.isFileGap(d.code())).count();
         if (other > 0) {

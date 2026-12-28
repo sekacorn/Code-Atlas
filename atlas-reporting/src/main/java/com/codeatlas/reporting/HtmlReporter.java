@@ -89,11 +89,18 @@ public final class HtmlReporter {
         }
         sb.append("</tbody></table>");
         if (c.filesNotScanned() > 0) {
-            sb.append("<p>Not scanned:</p><ul>");
-            c.notScanned().forEach(f -> sb.append("<li>").append(esc(f)).append("</li>"));
-            sb.append("</ul>");
+            fileList(sb, "Not scanned:", c.notScanned());
+        }
+        if (!c.excludedFolders().isEmpty()) {
+            fileList(sb, "Folders excluded by name:", c.excludedFolders());
         }
         sb.append("</section>");
+    }
+
+    private void fileList(StringBuilder sb, String title, List<String> files) {
+        sb.append("<p>").append(esc(title)).append("</p><ul>");
+        files.forEach(f -> sb.append("<li>").append(esc(f)).append("</li>"));
+        sb.append("</ul>");
     }
 
     private void covRow(StringBuilder sb, String label, String value) {

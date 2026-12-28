@@ -44,6 +44,15 @@ expectations. It is updated as limitations are addressed.
 - `atlas scan`, `atlas onboard`, `report.json`, `report.html` and the onboarding report count these
   files and folders. They name at most 10 of them, with the reason. The scan is `PARTIAL`.
 - The index keeps this information. A later `atlas onboard` that reuses the scan shows it too.
+- Code Atlas does not enter folders that have the name of an output folder: `target`, `build`,
+  `out`, `dist`, `bin` and `obj`. It does enter them below a folder named `src`, because source
+  folders can have the same names. The exceptions are `target` next to a `pom.xml` and `build` next
+  to a `build.gradle` or `build.gradle.kts`. These folders are always output.
+- Code Atlas never enters `node_modules`, `.venv`, `venv`, `.tox` and `site-packages`.
+- `atlas scan`, `report.json` and `report.html` list the folders that were excluded by name. Such a
+  folder does not make the scan `PARTIAL`. Check the list if you miss source code in a report.
+- Folders that hold only settings, history or caches, such as `.git`, `.idea`, `.mvn` and
+  `__pycache__`, are excluded but not listed.
 
 ## Language coverage
 

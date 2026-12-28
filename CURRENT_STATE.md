@@ -15,7 +15,8 @@ be falsifiable - every claim here is checkable against the code or the test suit
 ## Implemented (works today)
 
 - **Repository scanner** (`atlas-scanner`): recursive walk, default directory
-  exclusions (`.git`, `target`, `build`, `out`, `node_modules`, `bin`, `obj`, ...),
+  exclusions (`.git`, `node_modules`, ..., and output folders such as `target` and
+  `build` outside a source tree),
   extension-based language/category detection, SHA-256 content hashing, parallel
   hashing, size cap, symlink-skip by default. Verified: excluded dirs are skipped;
   identical bytes -> identical hash.
