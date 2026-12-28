@@ -1,10 +1,10 @@
 package com.codeatlas.cli;
 
-import com.codeatlas.core.FileFailure;
+import com.codeatlas.core.PipelineResult;
 
 import java.util.List;
 
-/** Prints the files that failed in a scan, with the reason for each one. */
+/** Prints the files that failed in a scan or that were not scanned, with the reason for each one. */
 final class FailedFiles {
 
     private static final int MAX_SHOWN = 10;
@@ -12,15 +12,21 @@ final class FailedFiles {
     private FailedFiles() {
     }
 
-    static void print(List<FileFailure> failures) {
-        if (failures.isEmpty()) {
+    static void print(PipelineResult result) {
+        print("Failed files:", result.failures().size(), result.failures().stream().limit(MAX_SHOWN)
+                .map(f -> f.path() + ": " + f.reason()).toList());
+        print("Files or folders not scanned:", result.coverage().filesNotScanned(),
+                result.coverage().notScanned());
+    }
+
+    private static void print(String title, int count, List<String> first) {
+        if (count == 0) {
             return;
         }
-        System.out.println("  Failed files:");
-        failures.stream().limit(MAX_SHOWN)
-                .forEach(f -> System.out.println("    " + f.path() + ": " + f.reason()));
-        if (failures.size() > MAX_SHOWN) {
-            System.out.printf("    ... and %,d more%n", failures.size() - MAX_SHOWN);
+        System.out.println("  " + title);
+        first.forEach(f -> System.out.println("    " + f));
+        if (count > first.size()) {
+            System.out.printf("    ... and %,d more%n", count - first.size());
         }
     }
 }

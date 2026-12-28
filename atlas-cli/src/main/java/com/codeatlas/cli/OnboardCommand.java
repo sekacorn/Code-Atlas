@@ -105,9 +105,9 @@ public final class OnboardCommand implements Callable<Integer> {
                 System.out.println("Scanning " + repository.toAbsolutePath() + " ...");
                 PipelineResult result = runScan(repository, index);
                 exactCoverage = result.coverage();
-                System.out.println("Scan " + result.scanId() + " complete; "
+                System.out.println("Scan " + result.scanId() + (exactCoverage.isPartial() ? " finished as PARTIAL; " : " complete; ")
                         + result.coverage().filesAnalyzed() + " file(s) analyzed.");
-                FailedFiles.print(result.failures());
+                FailedFiles.print(result);
             } else {
                 System.out.println("Reusing the latest completed scan for " + repository.toAbsolutePath());
             }

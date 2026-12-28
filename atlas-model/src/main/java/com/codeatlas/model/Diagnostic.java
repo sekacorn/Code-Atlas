@@ -12,4 +12,15 @@ package com.codeatlas.model;
 public record Diagnostic(String code, String message) {
 
     public static final String STABLE_ID_COLLISION = "STABLE_ID_COLLISION";
+
+    /** Files or folders that were found but not read. */
+    public static final String FILES_NOT_SCANNED = "FILES_NOT_SCANNED";
+
+    /** Files that were read but not analyzed completely. */
+    public static final String FILES_NOT_ANALYZED = "FILES_NOT_ANALYZED";
+
+    /** Whether a code says that files are missing from the model. */
+    public static boolean isFileGap(String code) {
+        return code.equals(FILES_NOT_SCANNED) || code.equals(FILES_NOT_ANALYZED);
+    }
 }

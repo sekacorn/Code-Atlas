@@ -1,5 +1,7 @@
 package com.codeatlas.analysis;
 
+import java.util.List;
+
 /**
  * An honest account of how much of the repository was actually understood.
  *
@@ -21,6 +23,9 @@ package com.codeatlas.analysis;
  * @param referencesResolved   cross-references linked to a concrete target
  * @param referencesUnresolved cross-references whose target was not found
  * @param referencesAmbiguous  cross-references with too many candidates to resolve
+ * @param filesNotScanned      files and folders that were found but not read, for example
+ *                             because of the size limit; not part of filesDiscovered
+ * @param notScanned           the first of them, each with its path and the reason
  */
 public record AnalysisCoverage(int filesDiscovered,
                                int filesAnalyzed,
@@ -31,7 +36,22 @@ public record AnalysisCoverage(int filesDiscovered,
                                int unsupportedFileTypes,
                                int referencesResolved,
                                int referencesUnresolved,
-                               int referencesAmbiguous) {
+                               int referencesAmbiguous,
+                               int filesNotScanned,
+                               List<String> notScanned) {
+
+    public AnalysisCoverage {
+        notScanned = List.copyOf(notScanned);
+    }
+
+    /** Coverage of a scan that read every file it found. */
+    public AnalysisCoverage(int filesDiscovered, int filesAnalyzed, int filesSkipped, int filesFailed,
+                            int filesUnreadable, int filesReused, int unsupportedFileTypes,
+                            int referencesResolved, int referencesUnresolved, int referencesAmbiguous) {
+        this(filesDiscovered, filesAnalyzed, filesSkipped, filesFailed, filesUnreadable, filesReused,
+                unsupportedFileTypes, referencesResolved, referencesUnresolved, referencesAmbiguous,
+                0, List.of());
+    }
 
     public int totalReferences() {
         return referencesResolved + referencesUnresolved + referencesAmbiguous;
@@ -43,9 +63,9 @@ public record AnalysisCoverage(int filesDiscovered,
         return total == 0 ? 100 : (int) Math.round(100.0 * referencesResolved / total);
     }
 
-    /** A scan is partial if anything was skipped/failed/unreadable or any reference is unresolved. */
+    /** A scan is partial if anything was skipped/failed/unreadable/not scanned or any reference is unresolved. */
     public boolean isPartial() {
-        return filesSkipped > 0 || filesFailed > 0 || filesUnreadable > 0
+        return filesSkipped > 0 || filesFailed > 0 || filesUnreadable > 0 || filesNotScanned > 0
                 || referencesUnresolved > 0 || referencesAmbiguous > 0;
     }
 }

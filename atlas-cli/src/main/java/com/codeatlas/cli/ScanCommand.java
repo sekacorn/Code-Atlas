@@ -7,6 +7,7 @@ import com.codeatlas.analysis.RepositoryMetrics;
 import com.codeatlas.core.CodeAtlasPipeline;
 import com.codeatlas.core.PipelineConfig;
 import com.codeatlas.core.PipelineResult;
+import com.codeatlas.model.Diagnostic;
 import com.codeatlas.reporting.ReportBundle;
 import com.codeatlas.scanner.ScanOptions;
 import picocli.CommandLine.Command;
@@ -203,10 +204,11 @@ public final class ScanCommand implements Callable<Integer> {
                 cov.resolutionRatePercent(), cov.referencesResolved(),
                 cov.referencesUnresolved(), cov.referencesAmbiguous());
         System.out.printf("    Scan status ....... %s%n", cov.isPartial() ? "PARTIAL" : "COMPLETE");
-        FailedFiles.print(result.failures());
+        FailedFiles.print(result);
         var diagnostics = result.model().diagnostics();
-        if (!diagnostics.isEmpty()) {
-            System.out.printf("    Diagnostics ....... %,d (e.g. stable-id collisions)%n", diagnostics.size());
+        long other = diagnostics.stream().filter(d -> !Diagnostic.isFileGap(d.code())).count();
+        if (other > 0) {
+            System.out.printf("    Diagnostics ....... %,d (e.g. stable-id collisions)%n", other);
         }
         System.out.println(bar);
 

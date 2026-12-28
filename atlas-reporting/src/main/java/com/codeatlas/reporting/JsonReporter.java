@@ -10,6 +10,7 @@ import com.codeatlas.analysis.lineage.LineageSummary;
 import java.util.Locale;
 
 import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 /**
  * Serialises the analysis to JSON for machine consumption (CI gates, dashboards,
@@ -58,6 +59,9 @@ public final class JsonReporter {
                 + ", \"referencesResolved\": " + c.referencesResolved()
                 + ", \"referencesUnresolved\": " + c.referencesUnresolved()
                 + ", \"referencesAmbiguous\": " + c.referencesAmbiguous()
+                + (c.filesNotScanned() == 0 ? "" : ", \"filesNotScanned\": " + c.filesNotScanned()
+                        + ", \"notScanned\": " + c.notScanned().stream().map(Json::quote)
+                                .collect(Collectors.joining(", ", "[", "]")))
                 + ", \"resolutionRatePercent\": " + c.resolutionRatePercent()
                 + ", \"partial\": " + c.isPartial()
                 + "}";

@@ -60,7 +60,9 @@ public final class HtmlReporter {
               .append("This scan did not fully cover the repository — ")
               .append(c.resolutionRatePercent()).append("% of detected references resolved, ")
               .append(c.filesSkipped()).append(" file(s) skipped, ")
-              .append(c.filesFailed()).append(" failed. See coverage below; findings should be read accordingly.</div>");
+              .append(c.filesFailed()).append(" failed")
+              .append(c.filesNotScanned() == 0 ? "" : ", " + c.filesNotScanned() + " not scanned")
+              .append(". See coverage below; findings should be read accordingly.</div>");
         } else {
             sb.append("<div class=\"banner ok\">✓ Full coverage: every discovered file was analysed and all detected references resolved.</div>");
         }
@@ -82,7 +84,16 @@ public final class HtmlReporter {
         covRow(sb, "References ambiguous", format(c.referencesAmbiguous()));
         covRow(sb, "Resolution rate", c.resolutionRatePercent() + "%");
         covRow(sb, "Scan status", c.isPartial() ? "PARTIAL" : "COMPLETE");
-        sb.append("</tbody></table></section>");
+        if (c.filesNotScanned() > 0) {
+            covRow(sb, "Files or folders not scanned", format(c.filesNotScanned()));
+        }
+        sb.append("</tbody></table>");
+        if (c.filesNotScanned() > 0) {
+            sb.append("<p>Not scanned:</p><ul>");
+            c.notScanned().forEach(f -> sb.append("<li>").append(esc(f)).append("</li>"));
+            sb.append("</ul>");
+        }
+        sb.append("</section>");
     }
 
     private void covRow(StringBuilder sb, String label, String value) {

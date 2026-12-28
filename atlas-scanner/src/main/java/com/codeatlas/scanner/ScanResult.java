@@ -8,14 +8,18 @@ import java.util.TreeMap;
 /**
  * The outcome of scanning a repository: the discovered files plus headline stats
  * that feed straight into the dashboard's "how large is the system" answer.
+ *
+ * @param skipped files and folders that were found but not read, in path order
  */
 public record ScanResult(Path root,
                          List<ScannedFile> files,
                          long totalSizeBytes,
-                         long durationMillis) {
+                         long durationMillis,
+                         List<SkippedFile> skipped) {
 
     public ScanResult {
         files = List.copyOf(files);
+        skipped = List.copyOf(skipped);
     }
 
     /** File counts keyed by language id, sorted for stable reporting. */

@@ -7,6 +7,7 @@ import com.codeatlas.index.AtlasStore;
 import com.codeatlas.index.CacheEntry;
 import com.codeatlas.index.CachedFileMeta;
 import com.codeatlas.index.ChangeSet;
+import com.codeatlas.model.Diagnostic;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.Relationship;
@@ -35,6 +36,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
@@ -67,6 +69,9 @@ import java.util.Set;
 public final class CodeAtlasPipeline {
 
     private static final Logger log = LoggerFactory.getLogger(CodeAtlasPipeline.class);
+
+    /** How many files a scan names in each list of files that are missing from the model. */
+    private static final int MAX_NAMED_FILES = 10;
 
     private final ParserRegistry parsers;
     private final RepositoryScanner scanner = new RepositoryScanner();
@@ -141,7 +146,7 @@ public final class CodeAtlasPipeline {
             model.addRelationships(entry.relationships());
             model.addEntity(fileEntityFrom(meta, findFile(scan, meta.path())));
             cov.reused++;
-            cov.countStatus(meta.parseStatus(), meta.path());
+            cov.countStatus(meta.parseStatus(), findFile(scan, meta.path()));
         }
         // Deterministic merge order for fresh results. A failed file is never reused
         // (see isReusable), so every failure is among them.
@@ -153,7 +158,7 @@ public final class CodeAtlasPipeline {
                 model.addRelationships(pf.result.relationships());
             }
             model.addEntity(fileEntityFrom(pf.meta, pf.file));
-            cov.countStatus(pf.meta.parseStatus(), pf.meta.path());
+            cov.countStatus(pf.meta.parseStatus(), pf.file);
             if (pf.result != null) {
                 pf.result.issues().stream().filter(i -> i.severity() == ParseIssue.Severity.ERROR).findFirst()
                         .ifPresent(i -> failures.add(new FileFailure(pf.meta.path(), i.message())));
@@ -162,6 +167,15 @@ public final class CodeAtlasPipeline {
                     pf.result != null ? pf.result.entities() : List.of(),
                     pf.result != null ? pf.result.relationships() : List.of()));
         }
+
+        // Saved with the scan, so that a later command that reuses it also knows what is missing.
+        List<FileFailure> notScanned = scan.skipped().stream()
+                .map(s -> new FileFailure(s.relativePath(), s.reason())).toList();
+        addFileGap(model, Diagnostic.FILES_NOT_SCANNED, notScanned, "not scanned");
+        List<FileFailure> notAnalyzed = new ArrayList<>(failures);
+        cov.unreadableSources.forEach(p -> notAnalyzed.add(new FileFailure(p, "it is not readable as text")));
+        notAnalyzed.sort(Comparator.comparing(FileFailure::path));
+        addFileGap(model, Diagnostic.FILES_NOT_ANALYZED, notAnalyzed, "not analyzed completely");
 
         // PROJECT root + physical containment of every file. Its identity is the
         // repository name (never the absolute path, which is machine-specific).
@@ -200,7 +214,8 @@ public final class CodeAtlasPipeline {
         AnalysisCoverage coverage = new AnalysisCoverage(
                 scan.fileCount(), cov.analyzed, cov.skipped, cov.failed, cov.unreadable, cov.reused,
                 cov.unsupportedExtensions.size(),
-                linkStats.resolved(), linkStats.unresolved(), linkStats.ambiguous());
+                linkStats.resolved(), linkStats.unresolved(), linkStats.ambiguous(),
+                notScanned.size(), firstOf(notScanned));
 
         ReportData reportData = new ReportData(project.name(), Instant.now(),
                 scan.durationMillis(), scanId, model, analysis, coverage);
@@ -212,6 +227,18 @@ public final class CodeAtlasPipeline {
                 List.copyOf(failures), reportData);
     }
 
+    private static void addFileGap(SoftwareModel model, String code, List<FileFailure> files, String what) {
+        if (!files.isEmpty()) {
+            int more = files.size() - MAX_NAMED_FILES;
+            model.addDiagnostic(new Diagnostic(code, files.size() + " file(s) or folder(s) " + what + ": "
+                    + String.join("; ", firstOf(files)) + (more > 0 ? "; ... and " + more + " more" : "")));
+        }
+    }
+
+    private static List<String> firstOf(List<FileFailure> files) {
+        return files.stream().limit(MAX_NAMED_FILES).map(f -> f.path() + ": " + f.reason()).toList();
+    }
+
     /** Per-scan coverage tallies (single-threaded accumulation during merge). */
     private static final class Coverage {
         int analyzed;
@@ -219,16 +246,22 @@ public final class CodeAtlasPipeline {
         int failed;
         int unreadable;
         int reused;
+        final List<String> unreadableSources = new ArrayList<>();
         final Set<String> unsupportedExtensions = new java.util.HashSet<>();
 
-        void countStatus(String parseStatus, String path) {
+        void countStatus(String parseStatus, ScannedFile file) {
             switch (parseStatus) {
                 case CachedFileMeta.ANALYZED -> analyzed++;
                 case CachedFileMeta.FAILED -> failed++;
-                case CachedFileMeta.UNREADABLE -> unreadable++;
+                case CachedFileMeta.UNREADABLE -> {
+                    unreadable++;
+                    if (file.isSource()) {
+                        unreadableSources.add(file.relativePath());
+                    }
+                }
                 default -> {
                     skipped++;
-                    unsupportedExtensions.add(extensionOf(path));
+                    unsupportedExtensions.add(extensionOf(file.relativePath()));
                 }
             }
         }

@@ -90,7 +90,7 @@ Deterministic thresholds:
 - **FAILED** - no files were analyzed.
 - **POOR** - reference-resolution rate below **60%**, or (with exact counts) more
   than a quarter of files failed to parse.
-- **PARTIAL** - anything was skipped or failed, or any reference is unresolved or
+- **PARTIAL** - anything was skipped, failed or not scanned, or any reference is unresolved or
   ambiguous.
 - **HEALTHY** - everything analyzed resolved.
 

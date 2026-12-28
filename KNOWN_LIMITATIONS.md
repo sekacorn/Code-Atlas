@@ -37,6 +37,14 @@ expectations. It is updated as limitations are addressed.
   is longer than 500,000 characters, or when all its facts need more than 32,000,000 characters.
   Usual source files are far below these limits.
 
+## Files that are not scanned
+
+- Code Atlas does not read a file that is larger than the size limit (8 MB, or 4 MB with
+  `atlas --hardened scan`). It also cannot read a file or folder without the permission to do so.
+- `atlas scan`, `atlas onboard`, `report.json`, `report.html` and the onboarding report count these
+  files and folders. They name at most 10 of them, with the reason. The scan is `PARTIAL`.
+- The index keeps this information. A later `atlas onboard` that reuses the scan shows it too.
+
 ## Language coverage
 
 - First-class parsers: **Java** and **Ada/SPARK** only. **Python** has an optional
