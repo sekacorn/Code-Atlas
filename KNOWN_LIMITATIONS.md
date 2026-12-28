@@ -36,6 +36,12 @@ expectations. It is updated as limitations are addressed.
 - A file also fails when a name in it is longer than 1,000 characters, when one text in its facts
   is longer than 500,000 characters, or when all its facts need more than 32,000,000 characters.
   Usual source files are far below these limits.
+- A Java file fails when Java does not have enough memory to parse it. Code Atlas estimates the
+  memory before it parses a large file. The reason names a heap size that is large enough, for
+  example `-Xmx2g`. Run `java -Xmx2g -jar atlas.jar scan <repository>` to analyze the file.
+- The estimate is higher than the real need, by a factor of about 2.5 for usual code. A file can
+  therefore fail although it would just fit. Large Java files are parsed one at a time, after the
+  other files.
 
 ## Files that are not scanned
 

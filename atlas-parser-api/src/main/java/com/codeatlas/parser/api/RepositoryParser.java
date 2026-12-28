@@ -61,6 +61,24 @@ public interface RepositoryParser {
     }
 
     /**
+     * The most memory, in bytes, that parsing a file of this size can need. The pipeline
+     * uses it to find the files that it must parse one at a time. Zero means that the
+     * parser gives no estimate, and that its files are parsed in parallel.
+     */
+    default long maxMemory(long sizeBytes) {
+        return 0;
+    }
+
+    /**
+     * The memory, in bytes, that parsing this file will need. The pipeline asks only for
+     * files that are large according to {@link #maxMemory(long)}, and does not parse a
+     * file that needs more than there is.
+     */
+    default long estimateMemory(ParseRequest request) {
+        return maxMemory(request.content().length());
+    }
+
+    /**
      * Parses one file into entities and relationships. Must be side-effect free and
      * must not throw for malformed input.
      */

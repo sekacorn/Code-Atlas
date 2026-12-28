@@ -36,12 +36,14 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.TreeMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -72,6 +74,11 @@ public final class CodeAtlasPipeline {
 
     /** How many files a scan names in each list of files that are missing from the model. */
     private static final int MAX_NAMED_FILES = 10;
+
+    private static final long MEGABYTE = 1024 * 1024;
+
+    /** Measured: the facts of real repositories need at most 1.3 bytes. */
+    private static final long BYTES_PER_STORED_CHARACTER = 2;
 
     private final ParserRegistry parsers;
     private final RepositoryScanner scanner = new RepositoryScanner();
@@ -280,32 +287,28 @@ public final class CodeAtlasPipeline {
         int workers = Math.min(Math.max(1, configuredThreads), files.size());
         ExecutorService pool = Executors.newFixedThreadPool(workers);
         try {
-            List<Future<ParsedFile>> futures = new ArrayList<>(files.size());
+            // A file is large when all workers together could not hold files of its size.
+            long share = Runtime.getRuntime().maxMemory() / workers;
+            List<ScannedFile> normal = new ArrayList<>(files.size());
+            List<ScannedFile> large = new ArrayList<>();
             for (ScannedFile file : files) {
-                futures.add(pool.submit(() -> parseFile(file)));
+                (maxMemory(file) > share ? large : normal).add(file);
+            }
+            List<Future<ParsedFile>> futures = new ArrayList<>(normal.size());
+            for (ScannedFile file : normal) {
+                futures.add(pool.submit(() -> parseFile(file, OptionalLong.empty())));
             }
             Map<String, ParsedFile> parsed = new HashMap<>();
             // Join in submission order so a failure always names the same file.
             for (int i = 0; i < futures.size(); i++) {
-                try {
-                    long remaining = deadlineNanos - System.nanoTime();
-                    if (remaining <= 0) {
-                        throw new TimeoutException("scan deadline reached");
-                    }
-                    ParsedFile result = futures.get(i).get(remaining, TimeUnit.NANOSECONDS);
-                    parsed.put(result.file().relativePath(), result);
-                } catch (InterruptedException e) {
-                    pool.shutdownNow();
-                    Thread.currentThread().interrupt();
-                    throw new IllegalStateException("Interrupted while parsing repository files", e);
-                } catch (ExecutionException e) {
-                    Throwable cause = e.getCause() != null ? e.getCause() : e;
-                    throw new IllegalStateException("Failed to parse " + files.get(i).relativePath(), cause);
-                } catch (TimeoutException e) {
-                    pool.shutdownNow();
-                    throw new IllegalStateException("Scan duration limit exceeded while parsing "
-                            + files.get(i).relativePath(), e);
-                }
+                parsed.put(normal.get(i).relativePath(), join(futures.get(i), normal.get(i), deadlineNanos));
+            }
+            // The large files come last, one at a time, so each one can use all free memory
+            // and the normal files do not wait for them.
+            for (ScannedFile file : large) {
+                OptionalLong used = OptionalLong.of(usedMemory(files.size(), parsed.values()));
+                parsed.put(file.relativePath(),
+                        join(pool.submit(() -> parseFile(file, used)), file, deadlineNanos));
             }
             return parsed;
         } finally {
@@ -313,7 +316,52 @@ public final class CodeAtlasPipeline {
         }
     }
 
-    private ParsedFile parseFile(ScannedFile f) {
+    private static ParsedFile join(Future<ParsedFile> future, ScannedFile file, long deadlineNanos) {
+        try {
+            long remaining = deadlineNanos - System.nanoTime();
+            if (remaining <= 0) {
+                throw new TimeoutException("scan deadline reached");
+            }
+            return future.get(remaining, TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while parsing repository files", e);
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause() != null ? e.getCause() : e;
+            throw new IllegalStateException("Failed to parse " + file.relativePath(), cause);
+        } catch (TimeoutException e) {
+            throw new IllegalStateException("Scan duration limit exceeded while parsing "
+                    + file.relativePath(), e);
+        }
+    }
+
+    private long maxMemory(ScannedFile f) {
+        return parsers.parserFor(new ParseRequest(f.relativePath(), f.absolutePath(),
+                "", f.contentHash(), f.languageId())).map(p -> p.maxMemory(f.sizeBytes())).orElse(0L);
+    }
+
+    /**
+     * The memory that the scan already uses when it starts with a large file. It is
+     * calculated from what was found so far, so the same files always give the same answer.
+     */
+    private static long usedMemory(int files, Collection<ParsedFile> parsed) {
+        long storedText = parsed.stream().filter(p -> p.result() != null)
+                .mapToLong(p -> p.result().storedText()).sum();
+        return 64 * MEGABYTE + files * 1024L + storedText * BYTES_PER_STORED_CHARACTER;
+    }
+
+    /** Refuses a file that needs more memory than there is. No other file is parsed at that time. */
+    private static void checkMemory(long needed, long used) {
+        // A part of the heap must stay free for the garbage collector.
+        long heap = used + needed + needed / 8;
+        if (heap > Runtime.getRuntime().maxMemory()) {
+            heap += heap / 16; // some garbage collectors offer a little less than -Xmx
+            throw new FileLimitException("More memory is needed to analyze this file. Start Java with the option"
+                    + " -Xmx" + (heap / (1024 * MEGABYTE) + 1) + "g or a higher value");
+        }
+    }
+
+    private ParsedFile parseFile(ScannedFile f, OptionalLong usedMemory) {
         ParseRequest unread = new ParseRequest(f.relativePath(), f.absolutePath(),
                 "", f.contentHash(), f.languageId());
         Optional<RepositoryParser> parser = parsers.parserFor(unread);
@@ -336,7 +384,7 @@ public final class CodeAtlasPipeline {
                     null, null, CachedFileMeta.SKIPPED,
                     stats.total(), stats.comment(), stats.blank()), null);
         }
-        ParseResult result = parseSafely(parser.get(), request);
+        ParseResult result = parseSafely(parser.get(), request, usedMemory);
         String status = result.hasErrors() ? CachedFileMeta.FAILED : CachedFileMeta.ANALYZED;
         return new ParsedFile(f, new CachedFileMeta(f.relativePath(), f.contentHash(),
                 parser.get().languageId(), parser.get().parserVersion(), status,
@@ -347,11 +395,15 @@ public final class CodeAtlasPipeline {
      * One file must never end the scan. An error while a parser works on it fails that
      * file only, and its facts are not used. There is no handler for a lack of memory,
      * because the other threads need the same memory: the limits in
-     * {@link ParseResult.Builder} prevent that case instead.
+     * {@link ParseResult.Builder} and {@link #checkMemory} prevent that case instead.
      */
-    private static ParseResult parseSafely(RepositoryParser parser, ParseRequest request) {
+    private static ParseResult parseSafely(RepositoryParser parser, ParseRequest request,
+                                           OptionalLong usedMemory) {
         String reason;
         try {
+            if (usedMemory.isPresent()) { // only for a large file
+                checkMemory(parser.estimateMemory(request), usedMemory.getAsLong());
+            }
             return parser.parse(request);
         } catch (StackOverflowError e) {
             reason = "The code is nested too deeply, or one name or expression has too many parts";

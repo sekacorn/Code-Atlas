@@ -22,6 +22,7 @@ public final class ParseResult {
     private final List<Entity> entities;
     private final List<Relationship> relationships;
     private final List<ParseIssue> issues;
+    private final long storedText;
 
     private ParseResult(Builder b) {
         this.relativePath = b.relativePath;
@@ -29,6 +30,7 @@ public final class ParseResult {
         this.entities = List.copyOf(b.entities);
         this.relationships = List.copyOf(b.relationships);
         this.issues = List.copyOf(b.issues);
+        this.storedText = b.limit == null ? b.storedText : 0;
     }
 
     public String relativePath() {
@@ -49,6 +51,11 @@ public final class ParseResult {
 
     public List<ParseIssue> issues() {
         return issues;
+    }
+
+    /** The size of all facts in characters, counted as for {@link Builder#MAX_STORED_TEXT}. */
+    public long storedText() {
+        return storedText;
     }
 
     public boolean hasErrors() {
