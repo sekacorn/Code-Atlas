@@ -39,7 +39,7 @@ final class Style {
             body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);
              font:1rem/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
             code,.loc{font-family:ui-monospace,Consolas,SFMono-Regular,Menlo,monospace;}
-            a{color:var(--link);text-underline-offset:.15em;}
+            a{color:var(--link);text-underline-offset:.25em;}
             a:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
              outline:3px solid var(--link);outline-offset:2px;}
             main:focus,main:focus-visible,aside:focus,aside:focus-visible{outline:none;}
@@ -143,16 +143,24 @@ final class Style {
             th,td{text-align:left;vertical-align:top;padding:.5rem .8rem;border-bottom:1px solid var(--line);
              font-size:.92rem;overflow-wrap:anywhere;}
             th{font-weight:600;overflow-wrap:normal;}
+            .short{width:auto;min-width:20rem;}
+            .short td{text-align:right;}
+            .graphs{display:inline-flex;flex-wrap:wrap;margin-bottom:.5rem;}
+            .card label{display:inline-block;margin-right:.6rem;}
             thead th{background:var(--side);}
             ul,ol{margin:.3rem 0;padding-left:1.25rem;}
+            p{overflow-wrap:anywhere;}
             li{margin:.3rem 0;overflow-wrap:anywhere;}
 
             .graph-shell{background:var(--surface);border:1px solid var(--line);border-radius:4px;margin:.75rem 0;}
+            .graph-shell:not(.live) .graph-toolbar{display:none;}
             .graph-toolbar{display:flex;gap:.4rem;padding:.5rem;border-bottom:1px solid var(--line);}
-            .graph-stage{height:min(68vh,46rem);min-height:20rem;overflow:hidden;touch-action:none;cursor:grab;
+            .graph-stage{height:min(68vh,46rem);min-height:20rem;overflow:auto;
              background:#ffffff;color:#1a1a1a;}
-            .graph-stage:active{cursor:grabbing;}
-            .graph-stage svg{width:100%;height:100%;display:block;}
+            .live .graph-stage{overflow:hidden;touch-action:none;cursor:grab;}
+            .live .graph-stage:active{cursor:grabbing;}
+            .graph-stage svg{display:block;}
+            .live .graph-stage svg{width:100%;height:100%;}
             .map{overflow:auto;margin:1rem 0;background:var(--surface);border:1px solid var(--line);border-radius:4px;}
             .map svg{display:block;margin:0 auto;letter-spacing:0;word-spacing:0;}
             .map rect{fill:var(--side);stroke:var(--edge);}

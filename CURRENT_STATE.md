@@ -85,7 +85,10 @@ be falsifiable - every claim here is checkable against the code or the test suit
   abort the workflow. See [ONBOARDING.md](ONBOARDING.md).
 - **Explorer UI** (`atlas-ui`): `atlas serve` starts a local read-only explorer on
   loopback. The first page shows the status of the scan in plain sentences and the
-  reading path of `atlas onboard`. Other pages search the model, open an
+  reading path of `atlas onboard`. Each step opens the page of the file. That page answers
+  three questions: what is in the file, what it uses, and what uses it. The map shows
+  links between folders and files, and the same links as a text list. Both use only links
+  from exact names (`FileLinks` in `atlas-tools`). Other pages search the model, open an
   entity, and click through callers, callees, dependencies, members, build module,
   configuration references and data lineage.
   Graph pages expose dependency, call, dead-code and architecture SVGs through an

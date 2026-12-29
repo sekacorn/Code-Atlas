@@ -128,7 +128,8 @@ final class MapPage {
         }
         b.append(new MapDrawing(shown, uses).svg("Links inside " + (folder.isEmpty() ? "the repository" : folder)));
         b.append("<p class=\"meta\">An arrow goes from the part that uses to the part that it uses. Parts on the left "
-                + "use more of the others. Parts on the right are used more. Select a box to open its map.</p>");
+                + "use more of the others. Parts on the right are used more. Point to a box, or go to it with the Tab key, "
+                + "to see its own arrows. Select a box to open its map.</p>");
         return b.append(list(shown, boxes, uses)).toString();
     }
 

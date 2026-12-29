@@ -12,6 +12,7 @@ import com.codeatlas.tools.ToolResult;
 import com.codeatlas.tools.Views;
 
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -24,14 +25,16 @@ import static com.codeatlas.ui.Html.urlEncode;
 /**
  * The explorer's pages, rendered from the read-only tool API.
  *
- * <p>Every page is a view of facts the index already holds — the explorer computes
- * no analysis of its own and can write nothing. Absences are stated ("no callers
- * within analyzed evidence") rather than left as an empty space that could be read
- * as "none exist".
+ * <p>Every page is a view of facts the index already holds. The explorer computes
+ * no analysis of its own and can write nothing. A page says when the scan found nothing,
+ * because an empty space can look like "none exist".
  */
 final class Pages {
 
     private static final int LIMIT = 100;
+    private static final int SHOWN_NAMES = 10;
+    private static final String PYTHON_DEAD_CODE = "<p><span class=\"chip\">experimental</span>Results for Python are "
+            + "experimental. Do not remove Python code because of a result here.</p>";
 
     private final AtlasToolApi api;
     private final String repository;
@@ -169,74 +172,92 @@ final class Pages {
 
     String overview(View view) {
         Views.RepositorySummaryView s = api.getRepositorySummary().value();
-        StringBuilder b = new StringBuilder("<h1>Overview</h1><div class=\"grid\">");
-        b.append(stat(String.valueOf(s.totalFiles()), "files"));
-        b.append(stat(String.format("%,d", s.codeLines()), "lines of code"));
-        b.append(stat(String.valueOf(s.endpoints().size()), "endpoints"));
-        b.append(stat(String.valueOf(s.dataStores().size()), "data stores"));
-        b.append(stat(String.valueOf(s.deadCodeCandidates()), "dead-code candidates"));
-        b.append(stat(String.valueOf(s.unresolvedReferences()), "unresolved refs"));
+        boolean python = s.filesByLanguage().containsKey("python");
+        StringBuilder b = new StringBuilder("<h1>Overview</h1><p>These numbers come from the saved scan. For an order "
+                + "to read the code, open " + Html.link("/", "Start here") + ".</p><div class=\"grid\">");
+        b.append(stat(s.totalFiles(), "files", ""));
+        b.append(stat(s.codeLines(), "lines of code", ""));
+        b.append(stat(s.endpoints().size(), "endpoints", s.endpoints().isEmpty() ? "" : "#endpoints"));
+        b.append(stat(s.dataStores().size(), "data stores", ""));
+        b.append(stat(s.deadCodeCandidates(), "dead-code candidates" + (python ? ", experimental for Python" : ""),
+                "/dead-code"));
+        b.append(stat(s.unresolvedReferences(), "references that are not linked", "/unresolved"));
         b.append("</div>");
 
-        b.append("<h2>Languages</h2><table>");
-        s.filesByLanguage().forEach((lang, n) -> b.append(row(lang, String.valueOf(n))));
+        b.append("<h2>Files by language</h2><table class=\"short\">");
+        s.filesByLanguage().forEach((lang, n) -> b.append(row(lang, number(n))));
         b.append("</table>");
 
-        b.append("<h2>Entities</h2><table>");
+        b.append("<h2>What the scan found</h2><table class=\"short\">");
         s.entityCounts().forEach((kind, n) -> b.append("<tr><th scope=\"row\">")
-                .append("<a href=\"/search?kind=").append(urlEncode(kind)).append("\">")
-                .append(esc(kind)).append("</a></th><td>").append(n).append("</td></tr>"));
+                .append(Html.link("/search?kind=" + urlEncode(kind), Html.word(kind))).append("</th><td>")
+                .append(number(n)).append("</td></tr>"));
         b.append("</table>");
 
         if (!s.endpoints().isEmpty()) {
-            b.append("<h2>Endpoints</h2><ul>");
-            s.endpoints().forEach(e -> b.append("<li>").append(esc(e)).append("</li>"));
-            b.append("</ul>");
+            b.append("<h2 id=\"endpoints\">Endpoints</h2>").append(FilePage.folded(s.endpoints(), SHOWN_NAMES, Html::esc));
         }
-        b.append("<p class=\"empty\">Type in the search box above to find any entity, then click "
-                + "through its callers, dependencies and data lineage.</p>");
         return page("Overview", b.toString(), view);
     }
 
-    private String stat(String value, String label) {
-        return "<div class=\"stat\"><b>" + esc(value) + "</b><span>" + esc(label) + "</span></div>";
+    private static String stat(long value, String label, String href) {
+        return "<div class=\"stat\"><b>" + number(value) + "</b><span>"
+                + (href.isEmpty() ? esc(label) : Html.link(href, label)) + "</span></div>";
+    }
+
+    private static String number(long n) {
+        return String.format(Locale.ROOT, "%,d", n);
+    }
+
+    /** Says how many results the page leaves out. */
+    private static String shown(ToolResult<? extends List<?>> r) {
+        return r.truncated() ? "<p>Shown: the first " + number(r.value().size()) + " of " + number(r.totalMatches())
+                + ".</p>" : "";
     }
 
     // ---- search ----
 
     String search(String q, String kind, String language, View view) {
-        StringBuilder b = new StringBuilder("<h1>Search</h1>");
+        StringBuilder b = new StringBuilder("<h1>Search</h1><p>Find files, classes, functions and other names.</p>");
         b.append("<form class=\"card\" action=\"/search\" method=\"get\">")
-                .append("<input type=\"search\" name=\"q\" value=\"").append(esc(q))
-                .append("\" placeholder=\"name or qualified name\" aria-label=\"Text\"> ")
-                .append("<input type=\"text\" name=\"kind\" value=\"").append(esc(kind))
-                .append("\" placeholder=\"kind (e.g. CLASS)\" aria-label=\"Kind\"> ")
-                .append("<input type=\"text\" name=\"language\" value=\"").append(esc(language))
-                .append("\" placeholder=\"language (java/ada/sql)\" aria-label=\"Language\"> ")
+                .append(field("search", "q", "Name", q, "")).append(field("text", "kind", "Kind", kind, "CLASS"))
+                .append(field("text", "language", "Language", language, "java"))
                 .append("<button type=\"submit\">Search</button></form>");
 
         if (q.isBlank() && kind.isBlank() && language.isBlank()) {
-            b.append(Html.empty("Enter a name, or filter by kind or language."));
+            b.append(Html.empty("Type a name, a kind or a language. One of them is enough."));
             return page("Search", b.toString(), view);
         }
         ToolResult<List<Views.EntityView>> r = api.searchEntities(q,
                 kind.isBlank() ? null : kind, language.isBlank() ? null : language, LIMIT);
         List<Views.EntityView> hits = r.value();
         if (hits.isEmpty()) {
-            b.append(Html.empty("Nothing matched within this scan."));
+            b.append(Html.empty("The scan has no such name."));
             return page("Search", b.toString(), view);
         }
-        b.append("<p class=\"meta\">").append(r.totalMatches()).append(" match(es)")
-                .append(r.truncated() ? ", showing the first " + LIMIT : "").append("</p>");
-        b.append(Html.filterBox("results", "Filter these results…"));
-        b.append("<table id=\"results\"><thead><tr><th scope=\"col\">Kind</th><th scope=\"col\">Name</th><th scope=\"col\">Where</th></tr></thead><tbody>");
+        b.append(r.truncated() ? shown(r) : "<p>" + number(hits.size()) + (hits.size() == 1 ? " result.</p>" : " results.</p>"));
+        b.append(Html.filterBox("results", "Filter these results"));
+        b.append(tableHead("results", "Kind", "Name", "Where"));
         for (Views.EntityView e : hits) {
-            b.append("<tr><td><span class=\"chip\">").append(esc(e.kind())).append("</span></td>")
+            b.append("<tr><td>").append(Html.chip(Html.word(e.kind()))).append("</td>")
                     .append("<td>").append(entityLink(e.stableId(), e.qualifiedName())).append("</td>")
-                    .append("<td class=\"loc\">").append(esc(e.location())).append("</td></tr>");
+                    .append("<td>").append(Html.place(e.location())).append("</td></tr>");
         }
         b.append("</tbody></table>");
         return page("Search", b.toString(), view);
+    }
+
+    private static String field(String type, String name, String label, String value, String example) {
+        return "<label>" + esc(label) + " <input type=\"" + type + "\" name=\"" + name + "\" value=\"" + esc(value) + "\""
+                + (example.isEmpty() ? "" : " placeholder=\"for example " + esc(example) + "\"") + "></label> ";
+    }
+
+    private static String tableHead(String id, String... columns) {
+        StringBuilder b = new StringBuilder("<table id=\"").append(id).append("\"><thead><tr>");
+        for (String column : columns) {
+            b.append("<th scope=\"col\">").append(esc(column)).append("</th>");
+        }
+        return b.append("</tr></thead><tbody>").toString();
     }
 
     // ---- file ----
@@ -262,44 +283,48 @@ final class Pages {
         Views.EntityView e = api.getEntity(id).value().orElse(null);
         if (e == null) {
             return page("Not found", "<h1>Not found</h1>"
-                    + Html.empty("No entity with stable id '" + id + "' in this scan."), view);
+                    + Html.empty("This scan has nothing with the stable id '" + id + "'."), view);
         }
-        StringBuilder b = new StringBuilder("<h1><span class=\"chip\">" + esc(e.kind()) + "</span> "
-                + esc(e.name()) + "</h1>");
+        StringBuilder b = new StringBuilder("<h1>" + esc(e.name()) + "</h1><p>" + Html.chip(Html.word(e.kind()))
+                + (e.location().isBlank() ? "The scan has no place in a file for it." : Html.place(e.location())) + "</p>");
         b.append("<table>");
-        b.append(row("Qualified name", esc(e.qualifiedName())));
-        b.append(row("Stable id", "<span class=\"loc\">" + esc(e.stableId()) + "</span>"));
+        b.append(row("Full name", esc(e.qualifiedName())));
         b.append(row("Language", esc(e.language())));
-        b.append(row("Location", "<span class=\"loc\">"
-                + (e.location().isBlank() ? "(no source location)"
-                        : Html.fileLink(e.location().replaceFirst(":\\d+$", ""), e.location())) + "</span>"));
+        for (Map.Entry<String, String> a : e.attributes().entrySet()) {
+            b.append(row(a.getKey(), esc(a.getValue())));
+        }
+        b.append(row("Stable id", "<span class=\"loc\">" + esc(e.stableId()) + "</span>"));
         b.append("</table>");
 
-        if (!e.attributes().isEmpty()) {
-            b.append("<h2>Attributes</h2><table>");
-            for (Map.Entry<String, String> a : e.attributes().entrySet()) {
-                b.append(row(a.getKey(), esc(a.getValue())));
-            }
-            b.append("</table>");
+        Map<String, ToolResult<List<Views.NeighborView>>> all = new LinkedHashMap<>();
+        all.put("Callers", api.getCallers(id, LIMIT));
+        all.put("Callees", api.getCallees(id, LIMIT));
+        all.put("Used by", api.getDependents(id, LIMIT));
+        all.put("Uses", api.getDependencies(id, LIMIT));
+        all.put("Members", api.getMembers(id, LIMIT));
+        all.put("Configuration", api.getConfigurationReferences(id, LIMIT));
+        List<String> none = all.entrySet().stream().filter(n -> n.getValue().value().isEmpty())
+                .map(n -> n.getKey().toLowerCase(Locale.ROOT)).toList();
+        if (none.size() < all.size()) {
+            b.append("<p>Code Atlas made some of these links from a name alone, so a link here can be wrong. "
+                    + "The page of a file and the map show only links that Code Atlas can prove.</p>");
         }
-
-        b.append(neighbours("Callers", api.getCallers(id, LIMIT)));
-        b.append(neighbours("Callees", api.getCallees(id, LIMIT)));
-        b.append(neighbours("Used by", api.getDependents(id, LIMIT)));
-        b.append(neighbours("Uses", api.getDependencies(id, LIMIT)));
-        b.append(neighbours("Members", api.getMembers(id, LIMIT)));
+        all.forEach((title, r) -> {
+            if (!r.value().isEmpty()) {
+                b.append("<h2>").append(esc(title)).append("</h2>").append(shown(r)).append(neighbourList(r.value()));
+            }
+        });
+        if (!none.isEmpty()) {
+            b.append("<h2>Not found in this scan</h2><p>").append(esc(String.join(", ", none)))
+                    .append(". They can still exist in the code.</p>");
+        }
 
         ToolResult<List<Views.NeighborView>> build = api.getBuildMembership(id);
         b.append("<h2>Build module</h2>");
         if (build.value().isEmpty()) {
-            b.append(Html.empty(build.note().isBlank() ? "Not inside any build module." : build.note()));
+            b.append(Html.empty(build.note().isBlank() ? "It is not in a build module." : build.note()));
         } else {
             b.append(neighbourList(build.value()));
-        }
-
-        ToolResult<List<Views.NeighborView>> config = api.getConfigurationReferences(id, LIMIT);
-        if (!config.value().isEmpty()) {
-            b.append("<h2>Configuration</h2>").append(neighbourList(config.value()));
         }
 
         b.append("<h2>Data lineage</h2><p>")
@@ -310,31 +335,12 @@ final class Pages {
         return page(e.name(), b.toString(), view);
     }
 
-    private String neighbours(String title, ToolResult<List<Views.NeighborView>> r) {
-        StringBuilder b = new StringBuilder("<h2>" + esc(title) + "</h2>");
-        if (r.value().isEmpty()) {
-            return b.append(Html.empty("None within analyzed evidence.")).toString();
-        }
-        return b.append(neighbourList(r.value())).toString();
-    }
-
-    private String neighbourList(List<Views.NeighborView> ns) {
-        StringBuilder b = new StringBuilder("<ul>");
-        for (Views.NeighborView n : ns) {
-            b.append("<li><span class=\"chip\">").append(esc(n.edge().kind())).append("</span>")
-                    .append(entityLink(n.entity().stableId(), n.entity().qualifiedName()));
-            if (!n.edge().evidence().isBlank()) {
-                b.append(" <span class=\"loc\">").append(esc(n.edge().evidence())).append("</span>");
-            }
-            if (n.edge().inferred()) {
-                b.append(" <span class=\"chip\">inferred</span>");
-            }
-            if (n.edge().ambiguous()) {
-                b.append(" <span class=\"chip\">ambiguous</span>");
-            }
-            b.append("</li>");
-        }
-        return b.append("</ul>").toString();
+    private static String neighbourList(List<Views.NeighborView> all) {
+        return FilePage.folded(all, SHOWN_NAMES, n -> Html.chip(Html.word(n.edge().kind()))
+                + entityLink(n.entity().stableId(), n.entity().qualifiedName())
+                + (n.edge().evidence().isBlank() ? "" : " <span class=\"loc\">" + esc(n.edge().evidence()) + "</span>")
+                + (n.edge().inferred() ? " " + Html.chip("inferred") : "")
+                + (n.edge().ambiguous() ? " " + Html.chip("ambiguous") : ""));
     }
 
     // ---- lineage ----
@@ -342,119 +348,140 @@ final class Pages {
     String lineage(String id, String direction, View view) {
         Views.EntityView e = api.getEntity(id).value().orElse(null);
         if (e == null) {
-            return page("Not found", "<h1>Not found</h1>" + Html.empty("No entity with id '" + id + "'."), view);
+            return page("Not found", "<h1>Not found</h1>"
+                    + Html.empty("This scan has nothing with the stable id '" + id + "'."), view);
         }
-        LineageQuery.Direction dir = "upstream".equalsIgnoreCase(direction)
-                ? LineageQuery.Direction.UPSTREAM : LineageQuery.Direction.DOWNSTREAM;
+        boolean upstream = "upstream".equalsIgnoreCase(direction);
+        LineageQuery.Direction dir = upstream ? LineageQuery.Direction.UPSTREAM : LineageQuery.Direction.DOWNSTREAM;
         LineageResult r = api.traceDataLineage(new LineageQuery(id, dir, 8, true, 0.40)).value();
 
-        StringBuilder b = new StringBuilder("<h1>Lineage " + esc(dir.name().toLowerCase())
+        StringBuilder b = new StringBuilder("<h1>Lineage " + (upstream ? "upstream" : "downstream")
                 + " of " + esc(e.name()) + "</h1>");
-        b.append("<p>").append(entityLink(id, e.qualifiedName())).append(" · ")
-                .append(Html.link("/lineage?id=" + urlEncode(id) + "&dir="
-                        + (dir == LineageQuery.Direction.UPSTREAM ? "downstream" : "upstream"),
+        b.append("<p>").append(upstream ? "Where the data comes from." : "Where the data goes to.")
+                .append(" A higher confidence means stronger evidence.</p><p>")
+                .append(entityLink(id, e.qualifiedName())).append(" · ")
+                .append(Html.link("/lineage?id=" + urlEncode(id) + "&dir=" + (upstream ? "downstream" : "upstream"),
                         "switch direction")).append("</p>");
 
         if (r.paths().isEmpty()) {
-            b.append(Html.empty("No connected path within analyzed evidence."));
+            b.append(Html.empty("The scan has no path here. A path can still exist in the code."));
         }
         int n = 1;
         for (LineageResult.Path p : r.paths()) {
-            b.append("<div class=\"card\"><b>Path ").append(n++).append("</b> <span class=\"chip\">")
-                    .append(String.format("confidence %.2f", p.minConfidence())).append("</span><ol>");
+            b.append("<div class=\"card\"><b>Path ").append(n++).append("</b> ")
+                    .append(Html.chip(String.format(Locale.ROOT, "confidence %.2f", p.minConfidence()))).append("<ol>");
             for (LineageResult.Edge edge : p.edges()) {
                 b.append("<li>").append(entityLink(edge.fromId(), shortId(edge.fromId())))
-                        .append(" <span class=\"chip\">").append(esc(edge.kind())).append("</span> ")
+                        .append(' ').append(Html.chip(Html.word(edge.kind())))
                         .append(entityLink(edge.toId(), shortId(edge.toId())))
-                        .append(" <span class=\"loc\">").append(esc(edge.location())).append("</span>");
-                if (edge.inferred()) {
-                    b.append(" <span class=\"chip\">inferred</span>");
-                }
-                b.append("</li>");
+                        .append(" <span class=\"loc\">").append(esc(edge.location())).append("</span>")
+                        .append(edge.inferred() ? " " + Html.chip("inferred") : "").append("</li>");
             }
             b.append("</ol></div>");
         }
-        b.append("<h2>Unresolved segments</h2>");
+        b.append("<h2>Missing parts</h2>");
         if (r.gaps().isEmpty()) {
-            b.append(Html.empty("None found within the selected scope."));
+            b.append(Html.empty("The scan found no missing part in this trace."));
         } else {
-            b.append("<ul>");
-            r.gaps().forEach(g -> b.append("<li><span class=\"chip\">").append(esc(g.kind()))
-                    .append("</span>").append(esc(g.description())).append("</li>"));
-            b.append("</ul>");
+            b.append(FilePage.folded(r.gaps(), SHOWN_NAMES, g -> Html.chip(Html.word(g.kind())) + esc(g.description())));
         }
         return page("Lineage", b.toString(), view);
     }
 
     // ---- analysis lists ----
 
+    private static boolean isPython(DeadCodeCandidate c) {
+        return c.stableId().startsWith("python:");
+    }
+
     String deadCode(View view) {
-        List<DeadCodeCandidate> all = api.findDeadCodeCandidates(LIMIT).value();
+        ToolResult<List<DeadCodeCandidate>> r = api.findDeadCodeCandidates(LIMIT);
+        List<DeadCodeCandidate> all = r.value();
         StringBuilder b = new StringBuilder("<h1>Dead-code candidates</h1>");
-        b.append("<p class=\"meta\">Probable, never certain — each is a candidate for review, "
-                + "not proof. Reflection, DI and dynamic invocation are blind spots.</p>");
+        b.append("<p>Code Atlas found no use of this code. This is not a proof. Frameworks, reflection and dynamic calls "
+                + "can use code in ways that a scan cannot see, so examine each candidate before you remove it.</p>");
         if (all.isEmpty()) {
-            return page("Dead code", b.append(Html.empty("None reported at the default threshold.")).toString(), view);
+            return page("Dead code", b.append(Html.empty("The scan has no candidate.")).toString(), view);
         }
-        b.append(Html.filterBox("dead", "Filter candidates…"));
-        b.append("<table id=\"dead\"><thead><tr><th scope=\"col\">Confidence</th><th scope=\"col\">Entity</th><th scope=\"col\">Where</th></tr></thead><tbody>");
+        if (all.stream().anyMatch(Pages::isPython)) {
+            b.append(PYTHON_DEAD_CODE);
+        }
+        b.append(shown(r)).append(Html.filterBox("dead", "Filter candidates"))
+                .append(tableHead("dead", "Confidence", "Name", "Where"));
         for (DeadCodeCandidate c : all) {
             b.append("<tr><td>").append(c.confidence()).append("%</td><td>")
-                    .append(entityLink(c.stableId(), c.qualifiedName())).append("</td>")
-                    .append("<td class=\"loc\">").append(esc(String.valueOf(c.location())))
-                    .append("</td></tr>");
+                    .append(entityLink(c.stableId(), c.qualifiedName()))
+                    .append(isPython(c) ? " " + Html.chip("experimental") : "").append("</td>")
+                    .append("<td>").append(Html.place(String.valueOf(c.location()))).append("</td></tr>");
         }
         return page("Dead code", b.append("</tbody></table>").toString(), view);
     }
 
     String complexity(View view) {
-        List<ComplexityHotspot> all = api.getComplexity(LIMIT).value();
-        StringBuilder b = new StringBuilder("<h1>Complexity hotspots</h1>");
+        ToolResult<List<ComplexityHotspot>> r = api.getComplexity(LIMIT);
+        List<ComplexityHotspot> all = r.value();
+        StringBuilder b = new StringBuilder("<h1>Complexity</h1><p>The code with the most branches. A higher number means "
+                + "more branches to understand and test.</p>");
         if (all.isEmpty()) {
-            return page("Complexity", b.append(Html.empty("None above the default threshold.")).toString(), view);
+            return page("Complexity", b.append(Html.empty("The scan has no code above the limit.")).toString(), view);
         }
-        b.append(Html.filterBox("hot", "Filter hotspots…"));
-        b.append("<table id=\"hot\"><thead><tr><th scope=\"col\">Complexity</th><th scope=\"col\">Entity</th><th scope=\"col\">Where</th></tr></thead><tbody>");
+        b.append(shown(r)).append(Html.filterBox("hot", "Filter this list"))
+                .append(tableHead("hot", "Complexity", "Name", "Where"));
         for (ComplexityHotspot h : all) {
-            b.append("<tr><td>").append(h.complexity()).append("</td><td>").append(esc(h.qualifiedName()))
-                    .append("</td><td class=\"loc\">").append(esc(String.valueOf(h.location())))
-                    .append("</td></tr>");
+            b.append("<tr><td>").append(h.complexity()).append("</td><td>")
+                    .append(entityLink(h.stableId(), h.qualifiedName())).append("</td><td>")
+                    .append(Html.place(String.valueOf(h.location()))).append("</td></tr>");
         }
         return page("Complexity", b.append("</tbody></table>").toString(), view);
     }
 
     String unresolved(View view) {
-        List<Views.UnresolvedReference> all = api.getUnresolvedReferences(LIMIT).value();
+        ToolResult<List<Views.UnresolvedReference>> r = api.getUnresolvedReferences(LIMIT);
+        List<Views.UnresolvedReference> all = r.value();
         StringBuilder b = new StringBuilder("<h1>Unresolved references</h1>");
-        b.append("<p class=\"meta\">References the linker could not connect to a target. These are "
-                + "analysis gaps — treat an absent path as unknown, not absent.</p>");
+        b.append("<p>Code Atlas could not link these names to code in this repository. Many of them come from libraries. "
+                + "If a link is missing here, it can still exist in the code.</p>");
         if (all.isEmpty()) {
-            return page("Unresolved", b.append(Html.empty("Everything resolved in this scan.")).toString(), view);
+            return page("Unresolved", b.append(Html.empty("The scan linked every reference.")).toString(), view);
         }
-        b.append(Html.filterBox("unres", "Filter unresolved…"));
-        b.append("<table id=\"unres\"><thead><tr><th scope=\"col\">From</th><th scope=\"col\">Target</th><th scope=\"col\">Kind</th><th scope=\"col\">Where</th></tr></thead><tbody>");
+        b.append(shown(r)).append(Html.filterBox("unres", "Filter this list"))
+                .append(tableHead("unres", "From", "Name", "Kind", "Where"));
         for (Views.UnresolvedReference u : all) {
             b.append("<tr><td>").append(entityLink(u.fromId(), shortId(u.fromId()))).append("</td>")
                     .append("<td>").append(esc(u.targetName())).append("</td>")
-                    .append("<td><span class=\"chip\">").append(esc(u.kind())).append("</span></td>")
-                    .append("<td class=\"loc\">").append(esc(u.location())).append("</td></tr>");
+                    .append("<td>").append(Html.chip(Html.word(u.kind()))).append("</td>")
+                    .append("<td>").append(Html.place(u.location())).append("</td></tr>");
         }
         return page("Unresolved", b.append("</tbody></table>").toString(), view);
     }
 
+    private static final Map<String, String> GRAPHS = new LinkedHashMap<>();
+
+    static {
+        GRAPHS.put("architecture", "Architecture");
+        GRAPHS.put("dependency", "Dependencies");
+        GRAPHS.put("call", "Calls");
+        GRAPHS.put("dead-code", "Dead code");
+    }
+
     String graph(String type, String svg, View view) {
-        String body = "<h1>Graph: " + esc(type) + "</h1><p>"
-                + Html.link("/graph?type=dependency", "dependency") + " · "
-                + Html.link("/graph?type=call", "call") + " · "
-                + Html.link("/graph?type=dead-code", "dead-code") + " · "
-                + Html.link("/graph?type=architecture", "architecture") + "</p>"
-                + "<div class=\"graph-shell\" data-graph-viewer>"
-                + "<div class=\"graph-toolbar\" aria-label=\"Graph controls\">"
+        StringBuilder b = new StringBuilder("<h1>Graph: ").append(esc(GRAPHS.getOrDefault(type, type))).append("</h1>")
+                .append("<div class=\"choice graphs\" role=\"group\" aria-label=\"Graphs\">");
+        GRAPHS.forEach((id, label) -> b.append("<a").append(id.equals(type) ? " class=\"on\" aria-current=\"true\"" : "")
+                .append(" href=\"/graph?type=").append(id).append("\">").append(esc(label)).append("</a>"));
+        b.append("</div><p>These graphs can contain links that Code Atlas made from a name alone, so a link can be wrong. ")
+                .append(Html.link("/map", "The map")).append(" shows only links that Code Atlas can prove.</p>");
+        if (type.equals("dead-code") && api.findDeadCodeCandidates(LIMIT).value().stream().anyMatch(Pages::isPython)) {
+            b.append(PYTHON_DEAD_CODE);
+        }
+        b.append("<div class=\"graph-shell\" data-graph-viewer>"
+                + "<div class=\"graph-toolbar\" role=\"group\" aria-label=\"Graph controls\">"
                 + "<button type=\"button\" data-graph-action=\"zoom-in\" title=\"Zoom in\" aria-label=\"Zoom in\">+</button>"
                 + "<button type=\"button\" data-graph-action=\"zoom-out\" title=\"Zoom out\" aria-label=\"Zoom out\">-</button>"
                 + "<button type=\"button\" data-graph-action=\"reset\" title=\"Reset view\">Reset</button>"
-                + "</div><div class=\"graph-stage\" tabindex=\"0\">" + svg + "</div></div>";
-        return page("Graph", body, view);
+                + "</div><div class=\"graph-stage\" tabindex=\"0\" role=\"region\" aria-label=\"Graph\">")
+                .append(svg).append("</div></div>");
+        return page("Graph", b.toString(), view);
     }
 
     String notFound(String path, View view) {

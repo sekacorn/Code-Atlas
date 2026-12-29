@@ -159,6 +159,7 @@ class ExplorerServerTest {
         assertEquals(200, r.statusCode());
         String body = r.body();
         assertTrue(body.contains("data-graph-viewer"), "graph page has a viewer container");
+        assertTrue(body.contains(".graph-shell:not(.live) .graph-toolbar{display:none;}"), "no buttons without the script");
         assertTrue(body.contains("data-graph-action=\"zoom-in\""), "zoom-in control is rendered");
         assertTrue(body.contains("data-graph-action=\"zoom-out\""), "zoom-out control is rendered");
         assertTrue(body.contains("data-graph-action=\"reset\""), "reset control is rendered");

@@ -5,6 +5,7 @@ import com.codeatlas.model.SafeText;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * HTML rendering for the explorer: escaping, links, styling and the page shell.
@@ -163,6 +164,23 @@ final class Html {
         };
     }
 
+    /** The kind of an entity in plain words, for example "database object". */
+    static String word(String kind) {
+        return kind.equals("ANNOTATION") ? "annotation type" : kind.toLowerCase(Locale.ROOT).replace('_', ' ');
+    }
+
+    static String chip(String text) {
+        return "<span class=\"chip\">" + esc(text) + "</span>";
+    }
+
+    /** A place such as "src/a.py:12", as a link to the page of the file. */
+    static String place(String location) {
+        if (location.isBlank() || location.equals("unknown")) {
+            return "<span class=\"loc\">unknown</span>";
+        }
+        return "<span class=\"loc\">" + fileLink(location.replaceFirst(":\\d+(-\\d+)?$", ""), location) + "</span>";
+    }
+
     static String row(String key, String valueHtml) {
         return "<tr><th scope=\"row\">" + esc(key) + "</th><td>" + valueHtml + "</td></tr>";
     }
@@ -216,10 +234,11 @@ final class Html {
                 + "if(note){note.textContent=shown+' shown';}"
                 + "});});"
                 // Graph pages keep the exported SVG static, then move its viewBox in
-                // the explorer for pan/zoom. Without JS the same SVG remains visible.
+                // the explorer for pan/zoom. Without JS the page shows the same SVG
+                // in full size, with scroll bars and without the buttons.
                 + "document.querySelectorAll('[data-graph-viewer]').forEach(function(viewer){"
                 + "var stage=viewer.querySelector('.graph-stage'),svg=viewer.querySelector('svg');"
-                + "if(!stage||!svg){return;}"
+                + "if(!stage||!svg){return;}viewer.classList.add('live');"
                 + "if(!svg.getAttribute('viewBox')){"
                 + "var w=parseFloat(svg.getAttribute('width'))||stage.clientWidth||800;"
                 + "var h=parseFloat(svg.getAttribute('height'))||stage.clientHeight||500;"

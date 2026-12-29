@@ -243,6 +243,22 @@ What is **not**:
   work during that time. A repository as large as Django (about 7,100 files) needs a Java
   heap of 1 GB (`-Xmx1g`).
 - The label "test" and the lists of examples and tests come only from the path of a file.
+- The file page and the map show only links that Code Atlas can prove from exact names. Some
+  real links are missing:
+  - **Java:** imports with `*`, types of the same package that occur only in the body of a
+    method without `new`, types with a name of one letter, and types that two files declare.
+    The scan does not keep the line of an import.
+  - **Ada:** `private with` and `limited with` clauses, and units with more than one
+    specification, for example one for each operating system.
+  - **Python:** imports that the code makes while it runs, and names that can mean more than
+    one file.
+  - **Other languages:** no links between files.
+- The page of an entity also shows links that Code Atlas made from a name alone. Such a link
+  can be wrong.
+- The map shows at most 30 boxes for a folder, and at most 8 files on each side of one file.
+  It says when it leaves something out.
+- The page of a file shows no source code, because the scan does not store it. For Ada, the
+  page of a package body cannot say which names are public.
 - Graphs are still rendered from deterministic **static SVG** exports. In
   `atlas serve`, the explorer adds pan/zoom/reset navigation over that SVG; the
   CLI export itself remains script-free and non-interactive.

@@ -120,7 +120,7 @@ final class FilePage {
         return notRead + "<p>It declares " + counts(declared) + ". Public names come first.</p>"
                 + folded(main, SHOWN, d -> {
                     long n = members.getOrDefault(d.stableId(), 0L);
-                    return Html.entityLink(d.stableId(), shown(d, false)) + " <span class=\"meta\">" + esc(word(d.kind()))
+                    return Html.entityLink(d.stableId(), shown(d, false)) + " <span class=\"meta\">" + esc(Html.word(d.kind()))
                             + (d.isPublic() ? "" : ada() ? ", no public declaration found" : ", not public") + (n == 0 ? "" : ", " + number(n, "method"))
                             + "</span>";
                 });
@@ -133,17 +133,10 @@ final class FilePage {
 
     private static String counts(List<Views.Declaration> declared) {
         Map<String, Integer> byWord = new LinkedHashMap<>();
-        declared.stream().sorted(Comparator.comparing(d -> CALLABLES.contains(d.kind()))).forEach(d -> byWord.merge(word(d.kind()), 1, Integer::sum));
+        declared.stream().sorted(Comparator.comparing(d -> CALLABLES.contains(d.kind()))).forEach(d -> byWord.merge(Html.word(d.kind()), 1, Integer::sum));
         List<String> parts = byWord.entrySet().stream().map(e -> number(e.getValue(), e.getKey())).toList();
         return parts.size() == 1 ? parts.get(0) : String.join(", ", parts.subList(0, parts.size() - 1))
                 + " and " + parts.get(parts.size() - 1);
-    }
-
-    private static String word(String kind) {
-        return switch (kind) {
-            case "ANNOTATION" -> "annotation type";
-            default -> kind.toLowerCase(Locale.ROOT).replace('_', ' ');
-        };
     }
 
     private static String number(long n, String word) {
@@ -230,7 +223,7 @@ final class FilePage {
                         .append(d.complexity()).append(", in ").append(Html.entityLink(d.stableId(), shown(d, true)))
                         .append(". A higher number means more branches to understand and test.</p>"));
         String rows = declared.stream().map(d -> "<tr><td>" + Html.entityLink(d.stableId(), shown(d, true)) + "</td><td>"
-                + esc(word(d.kind())) + "</td><td>" + (d.isPublic() ? "yes" : ada() ? "not found" : "no") + "</td><td>"
+                + esc(Html.word(d.kind())) + "</td><td>" + (d.isPublic() ? "yes" : ada() ? "not found" : "no") + "</td><td>"
                 + (d.complexity() == 0 ? "not measured" : String.valueOf(d.complexity())) + "</td><td>"
                 + (d.startLine() == 0 ? "unknown" : d.startLine() + (d.endLine() == 0 ? "" : " to " + d.endLine()))
                 + "</td></tr>").collect(Collectors.joining());
