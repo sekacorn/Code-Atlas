@@ -126,6 +126,13 @@ final class Style {
              font-size:.9rem;letter-spacing:0;}
             .steps p{margin:.1rem 0;}
             .what{font-weight:600;}
+            .position{display:flex;flex-wrap:wrap;gap:.35rem 1.5rem;margin:0 0 1.25rem;padding-bottom:.75rem;
+             border-bottom:1px solid var(--line);font-size:.95rem;}
+            .plain{list-style:none;padding:0;}
+            .plain li{padding:.3rem 0;}
+            .plain .meta{margin-left:.35rem;}
+            .path{display:inline-block;padding:.4rem .6rem;background:var(--side);border:1px solid var(--line);
+             border-radius:4px;overflow-wrap:anywhere;}
             summary{cursor:pointer;color:var(--link);font-weight:600;padding:.4rem 0;}
             .more{border-top:1px solid var(--line);}
             dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem .9rem;margin:.6rem 0;}

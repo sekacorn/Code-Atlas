@@ -96,6 +96,20 @@ public final class Views {
     public record FileResult(String path, String language, String status) {
     }
 
+    /**
+     * One class, function or other declaration in a file.
+     *
+     * @param containerId the stable id of the class or package around it, or ""
+     * @param container  the name of the class or package around it, or ""
+     * @param isPublic   whether it and the class around it are public
+     * @param complexity the cyclomatic complexity, or 0 when this file has no body to measure
+     * @param startLine  the first line in this file, or 0 when it is unknown
+     * @param endLine    the last line in this file, or 0 when it is unknown
+     */
+    public record Declaration(String stableId, String kind, String name, String qualifiedName,
+                              String containerId, String container, boolean isPublic, int complexity, int startLine, int endLine) {
+    }
+
     /** Headline repository facts for orientation. */
     public record RepositorySummaryView(int totalFiles,
                                         long totalLines,

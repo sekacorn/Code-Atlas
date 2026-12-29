@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -139,7 +140,7 @@ public final class ExplorerServer implements AutoCloseable {
             }
             String html = route(path, q, view);
             send(exchange, html == null ? 404 : 200, "text/html; charset=utf-8",
-                    html == null ? pages.notFound(path, view) : html, view);
+                    html == null ? pages.notFound(currentUrl(exchange), view) : html, view);
         } catch (RuntimeException e) {
             // A rendering failure must not take the explorer down.
             send(exchange, 500, "text/html; charset=utf-8",
@@ -152,6 +153,7 @@ public final class ExplorerServer implements AutoCloseable {
         return switch (path) {
             case "/" -> startHere(view);
             case "/overview" -> pages.overview(view);
+            case "/file" -> pages.file(q.getOrDefault("path", ""), readyStartHere(), view);
             case "/search" -> pages.search(q.getOrDefault("q", ""), q.getOrDefault("kind", ""),
                     q.getOrDefault("language", ""), view);
             case "/entity" -> pages.entity(q.getOrDefault("id", ""), view);
@@ -182,6 +184,11 @@ public final class ExplorerServer implements AutoCloseable {
             Thread.currentThread().interrupt();
             return pages.preparing(elapsed, view);
         }
+    }
+
+    /** The data of the first page, or null when it is not ready or could not be prepared. */
+    private StartHere readyStartHere() {
+        return startHere.state() == Future.State.SUCCESS ? startHere.resultNow() : null;
     }
 
     // ---- settings (server-side, so they work without JavaScript) ----

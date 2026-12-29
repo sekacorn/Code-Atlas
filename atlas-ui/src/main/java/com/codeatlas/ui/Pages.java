@@ -88,7 +88,8 @@ final class Pages {
         StringBuilder b = new StringBuilder("<ol class=\"steps\" start=\"").append(steps.get(0).number()).append("\">");
         for (StartHere.Step s : steps) {
             b.append("<li value=\"").append(s.number()).append("\"><div><p class=\"what\">")
-                    .append(s.targetId().isEmpty() ? esc(s.name()) : entityLink(s.targetId(), s.name()))
+                    .append(!s.file().isEmpty() ? Html.fileLink(s.file(), s.name())
+                            : s.targetId().isEmpty() ? esc(s.name()) : entityLink(s.targetId(), s.name()))
                     .append(s.test() ? " <span class=\"chip\">test</span>" : "").append("</p>");
             if (!s.file().isEmpty() && !s.file().equals(s.name())) {
                 b.append("<p class=\"loc\">").append(esc(s.file())).append("</p>");
@@ -238,6 +239,14 @@ final class Pages {
         return page("Search", b.toString(), view);
     }
 
+    // ---- file ----
+
+    String file(String path, StartHere start, View view) {
+        Views.FileResult file = api.getFileResults().value().stream().filter(f -> f.path().equals(path))
+                .findFirst().orElse(null);
+        return file == null ? null : page(FilePage.name(path), new FilePage(api, file, start).body(), view);
+    }
+
     // ---- entity ----
 
     String entity(String id, View view) {
@@ -253,7 +262,8 @@ final class Pages {
         b.append(row("Stable id", "<span class=\"loc\">" + esc(e.stableId()) + "</span>"));
         b.append(row("Language", esc(e.language())));
         b.append(row("Location", "<span class=\"loc\">"
-                + esc(e.location().isBlank() ? "(no source location)" : e.location()) + "</span>"));
+                + (e.location().isBlank() ? "(no source location)"
+                        : Html.fileLink(e.location().replaceFirst(":\\d+$", ""), e.location())) + "</span>"));
         b.append("</table>");
 
         if (!e.attributes().isEmpty()) {

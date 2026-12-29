@@ -94,7 +94,7 @@ public record StartHere(RepositoryIntake project, ScanStatus status, List<Group>
     }
 
     /** A file in an example folder. A folder below "src" is a package, such as "org/example", and does not count. */
-    static boolean isExample(String path) {
+    public static boolean isExample(String path) {
         int source = ("/" + path).indexOf("/src/");
         return !isTest(path) && FileRole.of(source < 0 ? path : path.substring(0, source)) == FileRole.EXAMPLE;
     }
@@ -103,7 +103,7 @@ public record StartHere(RepositoryIntake project, ScanStatus status, List<Group>
      * A file in a folder with the name "test" or "tests", or with the name of a Python test. The
      * main source folder of Maven and Gradle has no tests, only packages that can have such a name.
      */
-    static boolean isTest(String path) {
+    public static boolean isTest(String path) {
         if (("/" + path).contains("/src/main/")) {
             return false;
         }

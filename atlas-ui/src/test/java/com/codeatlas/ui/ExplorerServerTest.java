@@ -301,11 +301,30 @@ class ExplorerServerTest {
         }
     }
 
+    @Test
+    void theReadingPathLinksToThePageOfEachFile() throws Exception {
+        List<String> files = StartHere.of(api, onboarding).path().stream().flatMap(g -> g.steps().stream())
+                .map(StartHere.Step::file).filter(f -> !f.isEmpty()).distinct().toList();
+        assertFalse(files.isEmpty());
+        String body = get("/").body();
+        for (String file : files) {
+            String url = "/file?path=" + Html.urlEncode(file);
+            assertTrue(body.contains("href=\"" + url + "\""), url);
+            HttpResponse<String> page = get(url);
+            assertEquals(200, page.statusCode(), url);
+            assertTrue(page.body().contains("Reading path, step"), url);
+        }
+        HttpResponse<String> unknown = get("/file?path=" + Html.urlEncode("<script>x"));
+        assertEquals(404, unknown.statusCode());
+        assertFalse(unknown.body().contains("<script>x"));
+    }
+
     // ---- page frame ----
 
     @ParameterizedTest
     @CsvSource({
-        "/, Start here", "/overview, Overview", "/search?q=Dao, Explore", "/entity?id=sql:table:customer, Explore",
+        "/, Start here", "/overview, Overview", "/search?q=Dao, Explore", "/file?path=db/schema.sql, Explore",
+        "/entity?id=sql:table:customer, Explore",
         "/lineage?id=sql:table:customer, Explore", "/graph?type=call, Graph", "/complexity, Complexity",
         "/dead-code, Dead code", "/unresolved, Unresolved"})
     void theMenuMarksThePageThatIsOpen(String url, String label) throws Exception {

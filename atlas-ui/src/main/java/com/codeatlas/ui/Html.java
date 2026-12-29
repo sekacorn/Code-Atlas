@@ -50,8 +50,16 @@ final class Html {
         return URLEncoder.encode(s == null ? "" : s, StandardCharsets.UTF_8);
     }
 
+    /** A link to an entity. A file has a page of its own. */
     static String entityLink(String stableId, String label) {
+        if (stableId.startsWith("file:")) {
+            return fileLink(stableId.substring("file:".length()), label);
+        }
         return "<a href=\"/entity?id=" + urlEncode(stableId) + "\">" + esc(label) + "</a>";
+    }
+
+    static String fileLink(String path, String label) {
+        return "<a href=\"/file?path=" + urlEncode(path) + "\">" + esc(label) + "</a>";
     }
 
     static String link(String href, String label) {
@@ -65,7 +73,7 @@ final class Html {
     private static final List<MenuItem> MENU = List.of(
             new MenuItem("/", Icon.START, "Start here", List.of("/")),
             new MenuItem("/overview", Icon.OVERVIEW, "Overview", List.of("/overview")),
-            new MenuItem("/search", Icon.EXPLORE, "Explore", List.of("/search", "/entity", "/lineage")),
+            new MenuItem("/search", Icon.EXPLORE, "Explore", List.of("/search", "/file", "/entity", "/lineage")),
             new MenuItem("/graph?type=architecture", Icon.GRAPH, "Graph", List.of("/graph")),
             new MenuItem("/complexity", Icon.COMPLEXITY, "Complexity", List.of("/complexity")),
             new MenuItem("/dead-code", Icon.DEAD_CODE, "Dead code", List.of("/dead-code")),
