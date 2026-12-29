@@ -162,8 +162,11 @@ then has the health `FAILED` and tells you to use `-Ptreesitter`.
 
 **Project file.** Code Atlas reads the `pyproject.toml` in the root folder. The report shows
 the name, description, build backend, dependencies and console scripts. The description is
-the text of the project. Code Atlas does not check it. When a field is missing, the report
-says why. Code Atlas does not read `setup.py` or `setup.cfg`. It never runs them.
+the text of the project. Code Atlas does not check it. When the `[project]` table does not
+have a field, the report shows `none declared`. When the field is in the `dynamic` list, or
+when the file cannot be read, the report shows `unknown` and the reason. The title of the
+report is the name of the project. If the project declares no name, the title is the name of
+the folder. Code Atlas does not read `setup.py` or `setup.cfg`. It never runs them.
 
 **File roles.** The path of a file gives its role: source, test, docs, example or tooling.
 The main lists use only source files.

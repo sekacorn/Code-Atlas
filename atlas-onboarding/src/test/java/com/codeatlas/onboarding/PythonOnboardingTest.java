@@ -367,14 +367,14 @@ class PythonOnboardingTest {
         assertUnknown(with(code, file, "project\tpyproject.toml\tinvalidFile=true"), null,
                 "pyproject.toml is not valid TOML");
         assertUnknown(with(code, file, "project\tpyproject.toml"), null, "pyproject.toml has no [project] table");
-        assertUnknown(with(code, file, "project\tpyproject.toml\tprojectTable=true"), null,
-                "pyproject.toml does not declare this field");
         assertUnknown(with(code, file, "project\tpyproject.toml\tprojectTable=true"
                         + "\tdynamicFields=description,dependencies,scripts,name"), null,
                 "pyproject.toml marks it as dynamic: the build sets it");
         assertUnknown(with(code, file, "project\tpyproject.toml\tprojectTable=true"
                         + "\tinvalidFields=dependencies,projectDescription"), null,
                 "its value in pyproject.toml has the wrong type");
+        assertUnknown(with(code, file, "project\tpyproject.toml\tprojectTable=true\tinvalidFields=dynamicFields"), null,
+                "the list of dynamic fields in pyproject.toml has the wrong type");
     }
 
     private void assertUnknown(List<String> facts, String onlyFact, String reason) throws IOException {
@@ -390,6 +390,49 @@ class PythonOnboardingTest {
             assertTrue(answer(r, "What remains unresolved?").endsWith("; dependencies unknown, because " + reason + "."));
             String text = OnboardingReport.toText(r);
             assertFalse(text.contains("0 external"), text);
+        }
+    }
+
+    @Test
+    void aFieldThatAReadableProjectTableDoesNotHaveIsNotDeclared() throws IOException {
+        OnboardingResult r = onboard(with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
+                "project\tpyproject.toml\tprojectTable=true"), null);
+        assertEquals(List.of("Name: none declared", "Description: none declared", "Build backend: none declared",
+                "Dependencies: none declared", "Console scripts: none declared"), project(r));
+        assertTrue(answer(r, "What is this system?").startsWith("repo - purpose: none declared. Languages: "));
+        assertTrue(answer(r, "What remains unresolved?").endsWith("; dependencies: none declared."));
+        assertFalse(OnboardingReport.toText(r).contains("unknown, because"), OnboardingReport.toText(r));
+    }
+
+    @Test
+    void onlyTheDynamicFieldsAreUnknown() throws IOException {
+        OnboardingResult r = onboard(with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
+                "project\tpyproject.toml\tprojectTable=true\tdynamicFields=dependencies"), null);
+        assertTrue(project(r).contains("Dependencies: unknown, because pyproject.toml marks it as dynamic: "
+                + "the build sets it"), project(r).toString());
+        assertTrue(project(r).contains("Console scripts: none declared"), project(r).toString());
+    }
+
+    @Test
+    void theTitleIsTheNameOfTheProjectOrElseOfTheFolder() throws IOException {
+        String table = "project\tpyproject.toml\tprojectTable=true";
+        assertTitle("Shop & Co", with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
+                table + "\tprojectName=Shop & Co"));
+        assertTitle("repo", with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml", table));
+        assertTitle("repo", file("shop/__init__.py"));
+        assertTitle("repo", List.of("file\tApp.java\tjava", "file\tpyproject.toml\ttoml",
+                table + "\tprojectName=helper"));
+    }
+
+    private void assertTitle(String title, List<String> facts) throws IOException {
+        Path index = Files.createTempDirectory(work, "i");
+        try (AtlasToolApi api = PythonFacts.index(index, facts)) {
+            OnboardingResult r = run(api, index, null);
+            assertEquals("  CODE ATLAS ONBOARDING REPORT - " + title, OnboardingReport.toText(r).lines().toList().get(1));
+            String html = OnboardingReport.toHtml(r, "TIME");
+            String escaped = title.replace("&", "&amp;");
+            assertTrue(html.contains("<title>Code Atlas Onboarding - " + escaped + "</title>"), html);
+            assertTrue(html.contains("<p class=\"sub\">" + escaped + " "), html);
         }
     }
 

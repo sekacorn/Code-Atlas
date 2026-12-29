@@ -13,12 +13,16 @@ import java.util.Optional;
 
 /**
  * The {@code pyproject.toml} in the root folder, as the scan recorded it. Each field has a
- * value or a reason why it is unknown. An unknown field is never shown as zero or as empty.
+ * value, or is not declared, or has a reason why it is unknown. An unknown field is never
+ * shown as zero or as empty.
  */
 final class PythonProject {
 
     static final String FILE = "pyproject.toml";
     static final String ID = "project:" + FILE;
+
+    /** Said of a field that a readable {@code [project]} table does not have. */
+    private static final String NONE_DECLARED = "none declared";
 
     /** Files that can also describe a Python project, and that Code Atlas does not read. */
     private static final List<String> NOT_READ = List.of("setup.py", "setup.cfg");
@@ -80,9 +84,9 @@ final class PythonProject {
             facts.add(new Fact("Not read", String.join(" and ", otherFiles)
                     + " (Code Atlas does not read this type of file, so facts that only it declares are missing)"));
         }
-        return new ProjectDescription(
+        return new ProjectDescription(values.getOrDefault(PyprojectKeys.NAME, ""),
                 description().map(d -> quoted(d) + " (the project's own description, not checked by Code Atlas)")
-                        .orElseGet(() -> "purpose " + unknown(PyprojectKeys.DESCRIPTION, "description")),
+                        .orElseGet(() -> phrase("purpose", unknown(PyprojectKeys.DESCRIPTION, "description"))),
                 dependencies(true),
                 fileExists ? "Python project (build backend: " + buildBackend() + ")" : "", facts);
     }
@@ -94,7 +98,8 @@ final class PythonProject {
     /** As a full line for the project section, or as a phrase with names only for the summary. */
     private String dependencies(boolean phrase) {
         if (!values.containsKey(PyprojectKeys.DEPENDENCIES)) {
-            return (phrase ? "dependencies " : "") + unknown(PyprojectKeys.DEPENDENCIES, "dependencies");
+            String reason = unknown(PyprojectKeys.DEPENDENCIES, "dependencies");
+            return phrase ? phrase("dependencies", reason) : reason;
         }
         List<String> all = lines(PyprojectKeys.DEPENDENCIES);
         int count = Integer.parseInt(values.getOrDefault(PyprojectKeys.DEPENDENCY_COUNT, "0"));
@@ -126,6 +131,10 @@ final class PythonProject {
         return readable ? undeclared(PyprojectKeys.BUILD_BACKEND) : "unknown, because " + unread;
     }
 
+    private static String phrase(String field, String reason) {
+        return field + (reason.equals(NONE_DECLARED) ? ": " : " ") + reason;
+    }
+
     private String shown(String key, String field) {
         return Optional.ofNullable(values.get(key)).filter(v -> !v.isEmpty()).orElseGet(() -> unknown(key, field));
     }
@@ -137,13 +146,19 @@ final class PythonProject {
         if (Arrays.asList(values.getOrDefault(PyprojectKeys.DYNAMIC, "").split(",")).contains(field)) {
             return "unknown, because pyproject.toml marks it as dynamic: the build sets it";
         }
-        return undeclared(key);
+        return hasWrongType(PyprojectKeys.DYNAMIC) && !hasWrongType(key)
+                ? "unknown, because the list of dynamic fields in pyproject.toml has the wrong type" : undeclared(key);
     }
 
     private String undeclared(String key) {
-        return Arrays.asList(values.getOrDefault(PyprojectKeys.INVALID_FIELDS, "").split(",")).contains(key)
-                ? "unknown, because its value in pyproject.toml has the wrong type"
-                : "unknown, because pyproject.toml does not declare this field";
+        if (hasWrongType(key)) {
+            return "unknown, because its value in pyproject.toml has the wrong type";
+        }
+        return unread.isEmpty() ? NONE_DECLARED : "unknown, because pyproject.toml does not declare this field";
+    }
+
+    private boolean hasWrongType(String key) {
+        return Arrays.asList(values.getOrDefault(PyprojectKeys.INVALID_FIELDS, "").split(",")).contains(key);
     }
 
     private List<String> lines(String key) {

@@ -51,7 +51,7 @@ public final class OnboardingReport {
         StringBuilder sb = new StringBuilder();
         String bar = "=".repeat(72);
         sb.append(bar).append('\n');
-        sb.append("  CODE ATLAS ONBOARDING REPORT - ").append(SafeText.line(r.intake().displayName())).append('\n');
+        sb.append("  CODE ATLAS ONBOARDING REPORT - ").append(SafeText.line(r.intake().title())).append('\n');
         sb.append("  scan ").append(r.scanId()).append("   status ").append(r.status()).append('\n');
         sb.append(bar).append('\n');
 
@@ -354,10 +354,10 @@ public final class OnboardingReport {
         StringBuilder sb = new StringBuilder();
         sb.append("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">")
                 .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
-                .append("<title>Code Atlas Onboarding - ").append(esc(r.intake().displayName()))
+                .append("<title>Code Atlas Onboarding - ").append(esc(r.intake().title()))
                 .append("</title>").append(css()).append("</head><body>");
         sb.append("<header><h1>Code Atlas Onboarding Report</h1>")
-                .append("<p class=\"sub\">").append(esc(r.intake().displayName()))
+                .append("<p class=\"sub\">").append(esc(r.intake().title()))
                 .append(" &middot; scan ").append(esc(r.scanId()))
                 .append(" &middot; status <b class=\"").append(statusClass(r.status())).append("\">")
                 .append(esc(r.status())).append("</b>")

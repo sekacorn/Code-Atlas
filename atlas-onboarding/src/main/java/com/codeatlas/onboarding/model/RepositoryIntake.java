@@ -36,4 +36,9 @@ public record RepositoryIntake(String repositoryKey,
         languages = List.copyOf(languages);
         buildSystems = List.copyOf(buildSystems);
     }
+
+    /** The title of the report: the name that the project gives itself, or else the name of the folder. */
+    public String title() {
+        return project.name().isEmpty() ? displayName : project.name();
+    }
 }
