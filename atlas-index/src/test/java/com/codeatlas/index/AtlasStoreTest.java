@@ -45,8 +45,9 @@ class AtlasStoreTest {
     @ParameterizedTest
     @ValueSource(strings = {"atlas", "My Documents/code atlas/index 1", "a,b=c", "100% (#1) & more", "~home/$HOME",
             "{x}[y]!z'q", "\u00fcber/\u65e5\u672c", "dots.in.name", "../up/atlas", "INIT=1"})
-    void usualPathsWork(String path) {
-        Path index = temp.resolve("base").resolve(path);
+    void usualPathsWork(String path) throws IOException {
+        // Linux and macOS find ".." only below a folder that exists.
+        Path index = Files.createDirectories(temp.resolve("base")).resolve(path);
         try (AtlasStore store = AtlasStore.atPath(index)) {
             store.saveHashes(Map.of("A.java", "h1"));
         }
