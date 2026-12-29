@@ -1,6 +1,8 @@
 package com.codeatlas.core;
 
 import com.codeatlas.index.AtlasStore;
+import com.codeatlas.model.Entity;
+import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.SoftwareModel;
 
 import java.nio.file.Path;
@@ -22,9 +24,17 @@ public final class SavedScanReferences {
         try (AtlasStore store = AtlasStore.atPathReadOnly(index)) {
             SoftwareModel saved = store.loadModel();
             SoftwareModel unlinked = new SoftwareModel();
-            unlinked.addEntities(saved.entities());
+            unlinked.addEntities(saved.entities().stream().filter(e -> !addedAfterLinking(e)).toList());
             unlinked.addRelationships(saved.relationships().stream().filter(r -> !r.resolved()).toList());
             return new Linker().link(unlinked);
         }
+    }
+
+    /**
+     * A table that only a Java class names. The lineage analysis adds it after the linker has run,
+     * so no reference of the new scan could reach it. Only a table from an SQL file has a location.
+     */
+    private static boolean addedAfterLinking(Entity entity) {
+        return entity.kind() == EntityKind.DATABASE_OBJECT && entity.location().isEmpty();
     }
 }

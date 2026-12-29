@@ -18,8 +18,8 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
  *
  * <p>Exact file buckets (analyzed/reused/skipped/failed) are only available when
  * onboarding ran the scan itself; when reusing a persisted scan, file counts are
- * derived from the model and the reference-resolution rate is derived from the
- * persisted cross-references - labelled as derived, never presented as exact.
+ * derived from the model and labelled as derived, never presented as exact. The
+ * references are counted again from the saved ones, with the same result as in the scan.
  *
  * <p>Thresholds: {@code FAILED} when no files were analyzed, or none of a described
  * language; {@code POOR} when the resolution rate is below the limit of the described

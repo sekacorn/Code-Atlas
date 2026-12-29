@@ -31,12 +31,13 @@ class PythonOnboardingTest {
 
     private OnboardingResult onboard(List<String> facts, AnalysisCoverage coverage) throws IOException {
         try (AtlasToolApi api = PythonFacts.index(work.resolve("index"), facts)) {
-            return run(api, coverage);
+            return run(api, work.resolve("index"), coverage);
         }
     }
 
-    private static OnboardingResult run(AtlasToolApi api, AnalysisCoverage coverage) {
-        return new OnboardingService(api, OnboardingOptions.forRepository("repo", "test"), coverage).run();
+    private static OnboardingResult run(AtlasToolApi api, Path index, AnalysisCoverage coverage) {
+        return new OnboardingService(api, OnboardingOptions.forRepository("repo", "test"), coverage,
+                OnboardingTestSupport.savedReferences(index.resolve("atlas"))).run();
     }
 
     /** A new scan of Flask: about half of its references are linked. */
@@ -65,13 +66,13 @@ class PythonOnboardingTest {
     }
 
     @Test
-    void aSavedPythonScanUsesTheCountOfReferencesAndAJavaScanKeepsTheCountOfEdges() throws IOException {
-        for (String language : List.of("python", "java")) {
+    void aSavedScanUsesTheCountOfReferencesInEveryLanguage() throws IOException {
+        for (String language : List.of("python", "java", "ada")) {
             List<String> facts = List.of("file\ta.x\t" + language, "module\ta\ta.x");
             try (AtlasToolApi api = PythonFacts.index(work.resolve(language), facts)) {
                 ScanHealthSummary health = new OnboardingService(api, OnboardingOptions.forRepository("repo", "test"),
                         null, () -> new Views.ReferenceCounts(1, 2, 1)).run().scanHealth();
-                assertEquals(language.equals("python") ? 25 : 100, health.resolutionRatePercent(), language);
+                assertEquals(25, health.resolutionRatePercent(), language);
             }
         }
     }
@@ -105,7 +106,7 @@ class PythonOnboardingTest {
         var scan = OnboardingTestSupport.scan(work.resolve("repo"), work.resolve("index").resolve("atlas"));
         try (AtlasToolApi api = scan.api()) {
             for (AnalysisCoverage coverage : new AnalysisCoverage[] {scan.coverage(), null}) {
-                OnboardingResult r = run(api, coverage);
+                OnboardingResult r = run(api, work.resolve("index"), coverage);
                 assertEquals("FAILED", r.status());
                 String text = OnboardingReport.toText(r);
                 assertTrue(text.contains("Python was not analyzed: none of the 2 Python file(s) was parsed."), text);
@@ -192,7 +193,7 @@ class PythonOnboardingTest {
                 "call\tpython:namespace:examples.web\tFlask\texamples/web.py:3");
         try (AtlasToolApi api = PythonFacts.index(work.resolve("example"), facts)) {
             assertEquals("examples/web.py (Python web app in an example (inferred))",
-                    answer(run(api, null), "Where does it start?"));
+                    answer(run(api, work.resolve("example"), null), "Where does it start?"));
         }
     }
 
@@ -377,8 +378,9 @@ class PythonOnboardingTest {
     }
 
     private void assertUnknown(List<String> facts, String onlyFact, String reason) throws IOException {
-        try (AtlasToolApi api = PythonFacts.index(Files.createTempDirectory(work, "i"), facts)) {
-            OnboardingResult r = run(api, null);
+        Path index = Files.createTempDirectory(work, "i");
+        try (AtlasToolApi api = PythonFacts.index(index, facts)) {
+            OnboardingResult r = run(api, index, null);
             if (onlyFact != null) {
                 assertEquals(List.of(onlyFact), project(r));
             } else {
@@ -423,10 +425,10 @@ class PythonOnboardingTest {
         List<String> facts = List.of("file\tA.java\tjava", "file\tpyproject.toml\ttoml");
         String expected;
         try (AtlasToolApi api = PythonFacts.index(work.resolve("without"), facts)) {
-            expected = OnboardingReport.toJson(run(api, null));
+            expected = OnboardingReport.toJson(run(api, work.resolve("without"), null));
         }
         try (AtlasToolApi api = PythonFacts.index(work.resolve("with"), with(facts, FLASK_PROJECT))) {
-            assertEquals(expected, OnboardingReport.toJson(run(api, null)));
+            assertEquals(expected, OnboardingReport.toJson(run(api, work.resolve("with"), null)));
         }
     }
 
@@ -434,14 +436,14 @@ class PythonOnboardingTest {
     void pythonIsShownOnlyWhenItHasTheMostFiles() throws IOException {
         List<String> facts = List.of("file\ta.py\tpython", "module\ta\ta.py", "file\tA.java\tjava");
         try (AtlasToolApi api = PythonFacts.index(work.resolve("tie"), facts)) {
-            assertEquals(-1, count(run(api, null), "Python source files"));
+            assertEquals(-1, count(run(api, work.resolve("tie"), null), "Python source files"));
             assertEquals(List.of("1 Python file(s) were found and are not shown in the report, because "
                     + "Python is not the main language."), OnboardingService.languagesNotShown(api));
         }
         List<String> more = new ArrayList<>(facts);
         more.addAll(List.of("file\tb.py\tpython", "module\tb\tb.py"));
         try (AtlasToolApi api = PythonFacts.index(work.resolve("more"), more)) {
-            OnboardingResult r = run(api, null);
+            OnboardingResult r = run(api, work.resolve("more"), null);
             assertEquals(2, count(r, "Python source files"));
             assertTrue(OnboardingReport.toText(r).contains("Java/Ada boundaries:"), "the Java section stays");
             assertEquals(List.of(), OnboardingService.languagesNotShown(api));

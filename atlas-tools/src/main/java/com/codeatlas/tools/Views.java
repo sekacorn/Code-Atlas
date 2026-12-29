@@ -87,8 +87,7 @@ public final class Views {
         }
     }
 
-    /** Resolved / unresolved / ambiguous cross-reference counts (structural
-     *  {@code CONTAINS} edges excluded), for deriving scan health from a reused scan. */
+    /** The references of a saved scan. Each one is counted once, however many targets it has. */
     public record ReferenceCounts(int resolved, int unresolved, int ambiguous) {
         public int total() {
             return resolved + unresolved + ambiguous;

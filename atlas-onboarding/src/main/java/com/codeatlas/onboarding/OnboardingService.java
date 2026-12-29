@@ -25,6 +25,7 @@ import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -62,13 +63,16 @@ public final class OnboardingService {
     private final AnalysisCoverage exactCoverage; // present only when onboarding ran the scan itself
     private final Supplier<Views.ReferenceCounts> savedReferences;
 
+    /** A report about a scan that has just run. */
     public OnboardingService(AtlasToolApi api, OnboardingOptions options, AnalysisCoverage exactCoverage) {
-        this(api, options, exactCoverage, () -> api.getReferenceCounts().value());
+        this(api, options, Objects.requireNonNull(exactCoverage), () -> {
+            throw new IllegalStateException("a new scan has its own reference counts");
+        });
     }
 
     /**
-     * @param savedReferences counts the references of a saved scan one by one. Reports about Java or Ada
-     *                        do not use it: they keep the count of edges, so their numbers stay the same.
+     * @param exactCoverage   the numbers of the scan that has just run, or null for a saved scan
+     * @param savedReferences counts the references of a saved scan one by one, as a new scan does
      */
     public OnboardingService(AtlasToolApi api, OnboardingOptions options, AnalysisCoverage exactCoverage,
                              Supplier<Views.ReferenceCounts> savedReferences) {
@@ -93,9 +97,7 @@ public final class OnboardingService {
         });
 
         ScanHealthSummary health = stage(stages, "Scan Health", scanInput, fallbackHealth(), () -> {
-            ScanHealthSummary h = new ScanHealthAssessor(api, active,
-                    LanguageProfiles.includesJavaAndAda(active) ? () -> api.getReferenceCounts().value()
-                            : savedReferences).assess(exactCoverage);
+            ScanHealthSummary h = new ScanHealthAssessor(api, active, savedReferences).assess(exactCoverage);
             Completeness comp = h.status().equals(ScanHealthSummary.FAILED) ? Completeness.UNAVAILABLE
                     : h.exactFileCounts() ? Completeness.COMPLETE : Completeness.PARTIAL;
             String rate = comp == Completeness.UNAVAILABLE && !LanguageProfiles.includesJavaAndAda(active) ? ""
