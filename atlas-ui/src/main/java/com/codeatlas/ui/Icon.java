@@ -12,6 +12,7 @@ enum Icon {
     EXPLORE("<path d=\"M2 16V5h6l2 2h8v9z\"/>"),
     GRAPH("<circle cx=\"5\" cy=\"5\" r=\"2\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"15\" r=\"2\"/>"
             + "<path d=\"M7 5.4l6 1.2M5.6 7l1.8 6M13.8 8.6l-4.6 4.8\"/>"),
+    MAP("<path d=\"M2 4h5v4H2zM13 2h5v4h-5zM13 13h5v4h-5zM7 6h3M10 4v11M10 4h3M10 15h3\"/>"),
     COMPLEXITY("<path d=\"M10 18v-5M10 13L5 8V3M10 13l5-5V3M3 5l2-2 2 2M13 5l2-2 2 2\"/>"),
     DEAD_CODE("<path d=\"M6 6l-4 4 4 4M14 6l4 4-4 4M4 17L16 3\"/>"),
     UNRESOLVED("<circle cx=\"10\" cy=\"10\" r=\"8\"/><path d=\"M7.7 7.6a2.3 2.3 0 1 1 3.4 2c-.8.4-1.1.9-1.1 1.7M10 14.2v.1\"/>"),

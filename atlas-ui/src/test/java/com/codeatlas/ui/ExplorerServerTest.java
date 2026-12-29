@@ -173,6 +173,8 @@ class ExplorerServerTest {
         assertEquals(200, missing.statusCode());
         assertTrue(missing.body().contains("Not found"));
         assertEquals(404, get("/nope").statusCode());
+        assertEquals(404, get("/map?folder=no/such/folder").statusCode());
+        assertEquals(404, get("/map?file=../../etc/passwd").statusCode());
     }
 
     // ---- start here ----
@@ -325,7 +327,8 @@ class ExplorerServerTest {
     @CsvSource({
         "/, Start here", "/overview, Overview", "/search?q=Dao, Explore", "/file?path=db/schema.sql, Explore",
         "/entity?id=sql:table:customer, Explore",
-        "/lineage?id=sql:table:customer, Explore", "/graph?type=call, Graph", "/complexity, Complexity",
+        "/lineage?id=sql:table:customer, Explore", "/map, Map", "/graph?type=call, Graph",
+        "/complexity, Complexity",
         "/dead-code, Dead code", "/unresolved, Unresolved"})
     void theMenuMarksThePageThatIsOpen(String url, String label) throws Exception {
         String menu = between(get(url).body(), "<nav", "</nav>");
@@ -468,7 +471,8 @@ class ExplorerServerTest {
 
     @Test
     void theSpacingAndTheThemeWorkTogetherOnEveryPageWithoutJavaScript() throws Exception {
-        for (String page : List.of("/", "/overview", "/search?q=Dao", "/complexity", "/graph?type=call")) {
+        for (String page : List.of("/", "/overview", "/search?q=Dao", "/complexity", "/map", "/graph?type=call",
+                "/file?path=db/schema.sql")) {
             String body = getWithCookie(page, "atlas_theme=dark; atlas_spacing=wide").body();
             assertTrue(body.contains("<html lang=\"en\" data-theme=\"dark\" data-spacing=\"wide\">"), page);
             assertTrue(body.contains(":root[data-spacing=\"wide\"]"), page);

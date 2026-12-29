@@ -74,6 +74,7 @@ final class Html {
             new MenuItem("/", Icon.START, "Start here", List.of("/")),
             new MenuItem("/overview", Icon.OVERVIEW, "Overview", List.of("/overview")),
             new MenuItem("/search", Icon.EXPLORE, "Explore", List.of("/search", "/file", "/entity", "/lineage")),
+            new MenuItem("/map", Icon.MAP, "Map", List.of("/map")),
             new MenuItem("/graph?type=architecture", Icon.GRAPH, "Graph", List.of("/graph")),
             new MenuItem("/complexity", Icon.COMPLEXITY, "Complexity", List.of("/complexity")),
             new MenuItem("/dead-code", Icon.DEAD_CODE, "Dead code", List.of("/dead-code")),

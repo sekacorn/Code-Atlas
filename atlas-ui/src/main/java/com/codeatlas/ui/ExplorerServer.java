@@ -162,6 +162,7 @@ public final class ExplorerServer implements AutoCloseable {
             case "/dead-code" -> pages.deadCode(view);
             case "/complexity" -> pages.complexity(view);
             case "/unresolved" -> pages.unresolved(view);
+            case "/map" -> pages.map(q.get("folder"), q.get("file"), view);
             case "/graph" -> {
                 String type = q.getOrDefault("type", "architecture");
                 yield pages.graph(type, graphs.svg(type), view);

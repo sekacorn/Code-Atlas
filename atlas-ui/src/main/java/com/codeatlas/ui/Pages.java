@@ -247,6 +247,15 @@ final class Pages {
         return file == null ? null : page(FilePage.name(path), new FilePage(api, file, start).body(), view);
     }
 
+    // ---- map ----
+
+    /** The map of a file or a folder. Without a request, it is the folder of the main source code. */
+    String map(String folder, String file, View view) {
+        MapPage map = new MapPage(api.getFileResults().value(), api.getFileLinks().value());
+        String body = file != null ? map.file(file) : map.folder(folder != null ? folder : map.mainFolder());
+        return body == null ? null : page("Map", body, view);
+    }
+
     // ---- entity ----
 
     String entity(String id, View view) {

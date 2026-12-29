@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -30,7 +31,9 @@ import java.util.stream.Collectors;
 public record StartHere(RepositoryIntake project, ScanStatus status, List<Group> path,
                         List<String> examples, List<String> tests, List<String> notShown) {
 
-    private static final Set<String> TEST_FOLDERS = Set.of("test", "tests");
+    /** Many Java projects have a package such as "com.example". This name does not make the code an example. */
+    private static final Pattern PACKAGE_NAMED_EXAMPLE = Pattern.compile("(^|/)(?:com|org|net)/example(?=/)");
+    private static final Set<String> TEST_FOLDERS = Set.of("test", "tests", "testsuite");
 
     public StartHere {
         path = List.copyOf(path);
@@ -96,7 +99,8 @@ public record StartHere(RepositoryIntake project, ScanStatus status, List<Group>
     /** A file in an example folder. A folder below "src" is a package, such as "org/example", and does not count. */
     public static boolean isExample(String path) {
         int source = ("/" + path).indexOf("/src/");
-        return !isTest(path) && FileRole.of(source < 0 ? path : path.substring(0, source)) == FileRole.EXAMPLE;
+        String start = source < 0 ? path : path.substring(0, source);
+        return !isTest(path) && FileRole.of(PACKAGE_NAMED_EXAMPLE.matcher(start).replaceAll("$1")) == FileRole.EXAMPLE;
     }
 
     /**

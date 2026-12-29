@@ -47,8 +47,10 @@ final class FilePage {
         FileLinks links = api.getFileLinks().value();
         return position() + "<h1>" + esc(name(file.path())) + "</h1>"
                 + "<p class=\"loc\">" + esc(file.path()) + label(file.path()) + "</p>"
+                + (LINKED_LANGUAGES.contains(file.language()) ? "<p>"
+                        + Html.link(MapPage.fileUrl(file.path()), "Show this file on the map") + "</p>" : "")
                 + "<h2>What is in this file?</h2>" + contents(declared)
-                + "<h2>What does it use?</h2>" + uses(links.uses(file.path()))
+                + "<h2 id=\"uses\">What does it use?</h2>" + uses(links.uses(file.path()))
                 + "<h2 id=\"used-by\">What uses it?</h2>" + usedBy(links.usedBy(file.path()))
                 + (LINKED_LANGUAGES.contains(file.language()) ? "<p class=\"meta\">The two lists above show only links "
                         + "that Code Atlas can prove. Some real links can be missing.</p>" : "")

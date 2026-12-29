@@ -43,7 +43,7 @@ class FilePageTest {
     @TempDir
     static Path work;
 
-    static AtlasToolApi scan(Map<String, String> sources) throws IOException {
+    static AtlasToolApi scan(Path work, Map<String, String> sources) throws IOException {
         Path repo = Files.createTempDirectory(work, "repo");
         for (Map.Entry<String, String> source : sources.entrySet()) {
             Path file = repo.resolve(source.getKey());
@@ -56,7 +56,8 @@ class FilePageTest {
     }
 
     /** An index of Python files. An import is "from module-name", and a class is in each file. */
-    static AtlasToolApi python(List<String> files, List<String[]> imports, String className, String status)
+    static AtlasToolApi python(Path work, List<String> files, List<String[]> imports, String className,
+                               String status)
             throws IOException {
         SoftwareModel model = new SoftwareModel();
         List<CacheEntry> results = new ArrayList<>();
@@ -96,7 +97,7 @@ class FilePageTest {
 
     @Test
     void thePageAnswersTheThreeQuestionsInOrder() throws IOException {
-        try (AtlasToolApi api = scan(new TreeMap<>(Map.of(
+        try (AtlasToolApi api = scan(work, new TreeMap<>(Map.of(
                 "src/main/java/a/Shop.java", """
                         package a;
                         import b.Item;
@@ -147,7 +148,7 @@ class FilePageTest {
 
     @Test
     void anAdaBodyAndItsSpecificationShowTheirOwnLines() throws IOException {
-        try (AtlasToolApi api = scan(Map.of(
+        try (AtlasToolApi api = scan(work, Map.of(
                 "nav.ads", "package Nav is\n\n   procedure Go (X : Integer);\nend Nav;\n",
                 "nav.adb", "package body Nav is\n   procedure Go (X : Integer) is\n   begin\n      if X > 1 then\n"
                         + "         null;\n      end if;\n   end Go;\nend Nav;\n"))) {
@@ -164,7 +165,7 @@ class FilePageTest {
     @Test
     void theReadingPathLeadsFromFileToFile() throws IOException {
         List<String> files = List.of("a.py", "b.py", "c.py", "other.py");
-        try (AtlasToolApi api = python(files, List.of(), "Thing", CachedFileMeta.ANALYZED)) {
+        try (AtlasToolApi api = python(work, files, List.of(), "Thing", CachedFileMeta.ANALYZED)) {
             List<StartHere.Step> steps = List.of(step(1, "a.py"), step(2, ""), step(3, "b.py"), step(4, "a.py"), step(5, "c.py"));
             StartHere start = new StartHere(null, new ScanStatus(false, "", "", Map.of(), List.of()),
                     List.of(new StartHere.Group("Q", steps)), List.of(), List.of(), List.of());
@@ -194,7 +195,7 @@ class FilePageTest {
         List<String> users = IntStream.range(0, 12).mapToObj(i -> "u" + i + ".py").toList();
         List<String> files = new ArrayList<>(users);
         files.add("base.py");
-        try (AtlasToolApi api = python(files, users.stream().map(u -> new String[] {u, "base.Thing"}).toList(),
+        try (AtlasToolApi api = python(work, files, users.stream().map(u -> new String[] {u, "base.Thing"}).toList(),
                 "Thing", CachedFileMeta.ANALYZED)) {
             String usedBy = part(new Pages(api, "repo").file("base.py", null, VIEW), "What uses it?", "Complexity and");
             assertTrue(usedBy.contains("12 files use it:") && usedBy.contains("<summary>Show all 12</summary>"), usedBy);
@@ -207,7 +208,7 @@ class FilePageTest {
     void aFileThatWasNotReadSaysWhy() throws IOException {
         for (Map.Entry<String, String> e : Map.of(CachedFileMeta.FAILED, "could not read this file completely",
                 CachedFileMeta.UNREADABLE, "is not text", CachedFileMeta.SKIPPED, "cannot read Python").entrySet()) {
-            try (AtlasToolApi api = python(List.of("a.py"), List.of(), "Thing", e.getKey())) {
+            try (AtlasToolApi api = python(work, List.of("a.py"), List.of(), "Thing", e.getKey())) {
                 assertTrue(new Pages(api, "repo").file("a.py", null, VIEW).contains(e.getValue()), e.getKey());
             }
         }
@@ -215,7 +216,7 @@ class FilePageTest {
 
     @Test
     void hostileNamesAreOnlyText() throws IOException {
-        try (AtlasToolApi api = python(List.of(HOSTILE, "a.py"), List.of(
+        try (AtlasToolApi api = python(work, List.of(HOSTILE, "a.py"), List.of(
                 new String[] {HOSTILE, "a.<b>x</b>"}, new String[] {HOSTILE, "<svg onload=alert(3)>"}),
                 HOSTILE_CLASS, CachedFileMeta.ANALYZED)) {
             Pages pages = new Pages(api, "<repo>");

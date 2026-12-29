@@ -85,7 +85,7 @@ final class Style {
             .about-scan{margin:0;padding-top:1rem;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere;}
             main{flex:1;min-width:0;padding:1.5rem 2rem 3rem;}
             main>*{max-width:60rem;}
-            main>.graph-shell{max-width:none;}
+            main>:is(.graph-shell,.map){max-width:none;}
 
             h1{font-size:1.5rem;line-height:1.3;margin:0 0 1rem;overflow-wrap:anywhere;}
             h2{font-size:1.15rem;margin:2rem 0 .6rem;}
@@ -153,6 +153,23 @@ final class Style {
              background:#ffffff;color:#1a1a1a;}
             .graph-stage:active{cursor:grabbing;}
             .graph-stage svg{width:100%;height:100%;display:block;}
+            .map{overflow:auto;margin:1rem 0;background:var(--surface);border:1px solid var(--line);border-radius:4px;}
+            .map svg{display:block;margin:0 auto;letter-spacing:0;word-spacing:0;}
+            .map rect{fill:var(--side);stroke:var(--edge);}
+            .map text{fill:var(--link);font-size:14px;font-weight:600;}
+            .map .detail{fill:var(--muted);font-size:12px;font-weight:400;}
+            .map .map-title{fill:var(--fg);}
+            .map a:is(:hover,:focus-visible) rect{stroke:var(--link);stroke-width:3;}
+            .map a:focus-visible{outline:none;}
+            .map a:is(:hover,:focus-visible) text{text-decoration:underline;}
+            .map .selected rect{fill:var(--select);stroke:var(--link);stroke-width:3;}
+            .map .selected text{fill:var(--select-fg);}
+            .map .arrow{fill:none;stroke:var(--edge);marker-end:url(#arrow);}
+            .map #arrow path{fill:var(--edge);}
+            .map #arrow-on path{fill:var(--link);}
+            .map svg:has(a:is(:hover,:focus-visible)) .arrow{opacity:.35;}
+            .trail{margin:0 0 .75rem;overflow-wrap:anywhere;}
+            .trail a{display:inline;padding:0;border:0;color:var(--link);font-weight:400;text-decoration:underline;}
             footer{padding:.9rem 1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;}
 
             :root[data-spacing="wide"] body{line-height:1.8;letter-spacing:.08em;word-spacing:.28em;}
