@@ -108,6 +108,9 @@ public final class LineageCommand implements Callable<Integer> {
                 printText(model, latest, query, result);
             }
             return 0;
+        } catch (com.codeatlas.index.IndexException e) {
+            System.err.println(e.getMessage());
+            return 4;
         }
     }
 

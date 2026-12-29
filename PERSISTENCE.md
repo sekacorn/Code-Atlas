@@ -10,7 +10,8 @@ server, no administrator privileges, fully offline.
 
 - CLI default: `~/.code-atlas/index/<repo-name>-<hash8>/atlas` (the hash of the
   absolute repository path keeps same-named repositories apart).
-- `--index <path>` chooses an explicit location.
+- `--index <path>` chooses an explicit location. The path can contain spaces. It must not contain a
+  semicolon, because the database reads the text after a semicolon as options.
 - `--in-memory` runs an explicit temporary session (nothing persists).
 - The index is **never written inside the analyzed repository** - analysis leaves
   the analyzed tree untouched (verified by characterization tests).

@@ -7,6 +7,8 @@ import com.codeatlas.analysis.RepositoryMetrics;
 import com.codeatlas.core.CodeAtlasPipeline;
 import com.codeatlas.core.PipelineConfig;
 import com.codeatlas.core.PipelineResult;
+import com.codeatlas.index.AtlasStore;
+import com.codeatlas.index.IndexException;
 import com.codeatlas.model.Diagnostic;
 import com.codeatlas.reporting.ReportBundle;
 import com.codeatlas.scanner.ScanOptions;
@@ -85,7 +87,11 @@ public final class ScanCommand implements Callable<Integer> {
         if (!inMemory) {
             effectiveIndex = indexPath != null ? indexPath : IndexLocations.defaultIndexFor(repository);
             try {
+                AtlasStore.requireUsablePath(effectiveIndex);
                 java.nio.file.Files.createDirectories(IndexLocations.indexDirectory(effectiveIndex));
+            } catch (IndexException e) {
+                System.err.println(e.getMessage());
+                return 2;
             } catch (java.io.IOException e) {
                 System.err.println("Cannot create index directory: " + e.getMessage());
                 return 2;
