@@ -22,19 +22,23 @@ import java.util.regex.Pattern;
  */
 final class SqlSchemaExtractor {
 
+    // These two patterns read only the start of a statement. A pattern that also looks for the
+    // end reads the rest of the text again for each start.
     private static final Pattern CREATE_TABLE = Pattern.compile(
             "\\bCREATE\\s+(?:GLOBAL\\s+|LOCAL\\s+|TEMPORARY\\s+|TEMP\\s+)*TABLE\\s+"
-                    + "(?:IF\\s+NOT\\s+EXISTS\\s+)?([\\w.\"`\\[\\]]+)\\s*\\((.*)\\)\\s*$",
-            Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+                    + "(?:IF\\s+NOT\\s+EXISTS\\s+)?([\\w.\"`\\[\\]]+)\\s*\\(",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern TABLE_END = Pattern.compile("\\)\\s*$");
     private static final Pattern CREATE_VIEW = Pattern.compile(
             "\\bCREATE\\s+(?:OR\\s+REPLACE\\s+)?(?:MATERIALIZED\\s+)?VIEW\\s+"
                     + "(?:IF\\s+NOT\\s+EXISTS\\s+)?([\\w.\"`\\[\\]]+)\\s+AS\\b",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern ALTER_TABLE_FK = Pattern.compile(
             "\\bALTER\\s+TABLE\\s+(?:ONLY\\s+)?([\\w.\"`\\[\\]]+)\\s+ADD\\s+"
-                    + "(?:CONSTRAINT\\s+[\\w.\"`\\[\\]]+\\s+)?FOREIGN\\s+KEY\\s*\\(([^)]*)\\)\\s*"
-                    + "REFERENCES\\s+([\\w.\"`\\[\\]]+)",
-            Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+                    + "(?:CONSTRAINT\\s+[\\w.\"`\\[\\]]+\\s+)?FOREIGN\\s+KEY\\s*\\(",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern FK_TARGET = Pattern.compile(
+            "\\)\\s*REFERENCES\\s+([\\w.\"`\\[\\]]+)", Pattern.CASE_INSENSITIVE);
     private static final Pattern TABLE_FK = Pattern.compile(
             "^\\s*(?:CONSTRAINT\\s+[\\w.\"`\\[\\]]+\\s+)?FOREIGN\\s+KEY\\s*\\(([^)]*)\\)\\s*"
                     + "REFERENCES\\s+([\\w.\"`\\[\\]]+)",
@@ -79,9 +83,10 @@ final class SqlSchemaExtractor {
 
         for (Statement st : statements(sql)) {
             Matcher table = CREATE_TABLE.matcher(st.text);
-            if (table.find()) {
+            Matcher end = TABLE_END.matcher(st.text);
+            if (table.find() && end.find(table.end())) {
                 tables.add(table(normalize(table.group(1)), rawName(table.group(1)),
-                        table.group(2), st.line));
+                        st.text.substring(table.end(), end.start()), st.line));
                 continue;
             }
             Matcher view = CREATE_VIEW.matcher(st.text);
@@ -91,10 +96,17 @@ final class SqlSchemaExtractor {
                 continue;
             }
             Matcher alter = ALTER_TABLE_FK.matcher(st.text);
-            if (alter.find()) {
-                alterTargets.add(normalize(alter.group(1)));
-                alterFks.add(new ForeignKey(normalize(firstColumn(alter.group(2))),
-                        normalize(alter.group(3)), st.line));
+            for (int from = 0; from >= 0 && alter.find(from); ) {
+                // All starts before this parenthesis have the same end, so one check is enough.
+                int close = st.text.indexOf(')', alter.end());
+                Matcher target = FK_TARGET.matcher(st.text);
+                if (close >= 0 && target.region(close, st.text.length()).lookingAt()) {
+                    alterTargets.add(normalize(alter.group(1)));
+                    alterFks.add(new ForeignKey(normalize(firstColumn(st.text.substring(alter.end(), close))),
+                            normalize(target.group(1)), st.line));
+                    break;
+                }
+                from = close;
             }
         }
         return new Schema(List.copyOf(tables), List.copyOf(alterFks), List.copyOf(alterTargets));
