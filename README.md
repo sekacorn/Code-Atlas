@@ -136,7 +136,7 @@ It directly answers the platform's core questions on a real repository:
 risky, how large the system is, where data comes from and who consumes it, and -
 for a developer arriving cold - where to start.**
 
-**18 Maven modules | 413 tests with 0 failures or errors | `mvn clean verify` green |
+**18 Maven modules | 445 tests with 0 failures or errors | `mvn clean verify` green |
 no AI, no network, no writes into the analyzed repository.**
 
 ### What works today
