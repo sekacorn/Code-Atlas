@@ -57,7 +57,7 @@ public final class OnboardingReport {
 
         sb.append("\nRepository:\n");
         RepositoryIntake in = r.intake();
-        line(sb, "Name", in.displayName());
+        line(sb, "Name", in.fullName());
         line(sb, "Location", in.sanitizedLocation());
         line(sb, "Languages", String.join(", ", in.languages()));
         line(sb, "Build systems", in.buildSystems().isEmpty() ? "(none detected)"
@@ -369,7 +369,7 @@ public final class OnboardingReport {
         // Repository + scan health
         RepositoryIntake in = r.intake();
         sb.append(section("1 · Repository", "<table>"
-                + row("Name", esc(in.displayName())) + row("Location", esc(in.sanitizedLocation()))
+                + row("Name", esc(in.fullName())) + row("Location", esc(in.sanitizedLocation()))
                 + row("Languages", esc(String.join(", ", in.languages())))
                 + row("Build systems", esc(in.buildSystems().isEmpty() ? "(none detected)"
                         : String.join(", ", in.buildSystems())))

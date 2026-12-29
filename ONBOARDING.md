@@ -172,7 +172,7 @@ the text of the project. Code Atlas does not check it. When the `[project]` tabl
 have a field, the report shows `none declared`. When the field is in the `dynamic` list, or
 when the file cannot be read, the report shows `unknown` and the reason. The title of the
 report is the name of the project. If the project declares no name, the title is the name of
-the folder. Code Atlas does not read `setup.py` or `setup.cfg`. It never runs them.
+the folder. When the two names are different, the `Name` line and the summary show both. Code Atlas does not read `setup.py` or `setup.cfg`. It never runs them.
 
 **File roles.** The path of a file gives its role: source, test, docs, example or tooling.
 The main lists use only source files.

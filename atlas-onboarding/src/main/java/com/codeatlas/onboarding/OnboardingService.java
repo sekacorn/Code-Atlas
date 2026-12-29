@@ -78,7 +78,7 @@ public final class OnboardingService {
         RepositoryIntake intake = stage(stages, "Repository Intake", scanInput, fallbackIntake(scan), () -> {
             RepositoryIntake i = new RepositoryIntakeBuilder(api, options, active).build();
             return produced(i, Completeness.COMPLETE,
-                    i.displayName() + " - " + String.join(", ", i.languages()) + "; "
+                    i.fullName() + " - " + String.join(", ", i.languages()) + "; "
                             + i.totalFiles() + " files; schema v" + i.schemaVersion(),
                     List.of(EvidenceRef.of(scan)), warn(i.languages().isEmpty(), "no languages detected"));
         });

@@ -41,4 +41,9 @@ public record RepositoryIntake(String repositoryKey,
     public String title() {
         return project.name().isEmpty() ? displayName : project.name();
     }
+
+    /** The title, with the name of the folder when that is different. */
+    public String fullName() {
+        return title().equals(displayName) ? displayName : title() + " (folder " + displayName + ")";
+    }
 }

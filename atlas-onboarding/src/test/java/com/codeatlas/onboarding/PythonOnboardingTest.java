@@ -318,7 +318,7 @@ class PythonOnboardingTest {
                 "Build backend: flit_core.buildapi",
                 "Dependencies: 2 declared: click (>=8.1.3), tzdata (sys_platform == 'win32')",
                 "Console scripts: flask = flask.cli:main"), project(r));
-        assertTrue(answer(r, "What is this system?").startsWith("repo - \"A simple framework.\" (the project's own "
+        assertTrue(answer(r, "What is this system?").startsWith("Flask (folder repo) - \"A simple framework.\" (the project's own "
                 + "description, not checked by Code Atlas). Languages: "), answer(r, "What is this system?"));
         assertEquals("2291 unresolved reference(s); 2 declared dependency(ies) whose code was not scanned: "
                 + "click, tzdata.", answer(r, "What remains unresolved?"));
@@ -413,17 +413,19 @@ class PythonOnboardingTest {
     }
 
     @Test
-    void theTitleIsTheNameOfTheProjectOrElseOfTheFolder() throws IOException {
+    void theReportUsesTheNameOfTheProjectOrElseOfTheFolder() throws IOException {
         String table = "project\tpyproject.toml\tprojectTable=true";
-        assertTitle("Shop & Co", with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
+        assertTitle("Shop & Co", "Shop & Co (folder repo)", with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
                 table + "\tprojectName=Shop & Co"));
-        assertTitle("repo", with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml", table));
-        assertTitle("repo", file("shop/__init__.py"));
-        assertTitle("repo", List.of("file\tApp.java\tjava", "file\tpyproject.toml\ttoml",
+        assertTitle("repo", "repo", with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
+                table + "\tprojectName=repo"));
+        assertTitle("repo", "repo", with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml", table));
+        assertTitle("repo", "repo", file("shop/__init__.py"));
+        assertTitle("repo", "repo", List.of("file\tApp.java\tjava", "file\tpyproject.toml\ttoml",
                 table + "\tprojectName=helper"));
     }
 
-    private void assertTitle(String title, List<String> facts) throws IOException {
+    private void assertTitle(String title, String name, List<String> facts) throws IOException {
         Path index = Files.createTempDirectory(work, "i");
         try (AtlasToolApi api = PythonFacts.index(index, facts)) {
             OnboardingResult r = run(api, index, null);
@@ -432,6 +434,11 @@ class PythonOnboardingTest {
             String escaped = title.replace("&", "&amp;");
             assertTrue(html.contains("<title>Code Atlas Onboarding - " + escaped + "</title>"), html);
             assertTrue(html.contains("<p class=\"sub\">" + escaped + " "), html);
+            assertEquals("  Name: " + name, OnboardingReport.toText(r).lines()
+                    .filter(l -> l.startsWith("  Name: ")).findFirst().orElseThrow());
+            assertTrue(html.contains("<th>Name</th><td>" + name.replace("&", "&amp;") + "</td>"), html);
+            assertTrue(answer(r, "What is this system?").startsWith(name + " - "), answer(r, "What is this system?"));
+            assertTrue(r.stages().get(0).output().startsWith(name + " - "), r.stages().get(0).output());
         }
     }
 
