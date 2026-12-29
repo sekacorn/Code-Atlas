@@ -1,5 +1,7 @@
 package com.codeatlas.agents;
 
+import com.codeatlas.model.SafeText;
+
 import java.util.List;
 
 /**
@@ -37,15 +39,15 @@ public record AgentAnswer(String question,
 
     public String toText() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Question: ").append(question).append('\n');
-        sb.append("Answer: ").append(answer).append('\n');
+        sb.append("Question: ").append(SafeText.line(question)).append('\n');
+        sb.append("Answer: ").append(SafeText.line(answer)).append('\n');
         section(sb, "Confirmed facts", confirmedFacts);
         section(sb, "Inferred findings", inferredFindings);
         if (!evidence.isEmpty()) {
             sb.append("Evidence:\n");
-            evidence.forEach(c -> sb.append("  - ").append(c.render()).append('\n'));
+            evidence.forEach(c -> sb.append("  - ").append(SafeText.line(c.render())).append('\n'));
         }
-        sb.append("Confidence: ").append(confidence).append('\n');
+        sb.append("Confidence: ").append(SafeText.line(confidence)).append('\n');
         section(sb, "Unresolved questions", unresolvedQuestions);
         section(sb, "Known limitations", knownLimitations);
         section(sb, "Suggested next investigation", suggestedNextInvestigation);
@@ -57,6 +59,6 @@ public record AgentAnswer(String question,
             return;
         }
         sb.append(title).append(":\n");
-        lines.forEach(l -> sb.append("  - ").append(l).append('\n'));
+        lines.forEach(l -> sb.append("  - ").append(SafeText.line(l)).append('\n'));
     }
 }

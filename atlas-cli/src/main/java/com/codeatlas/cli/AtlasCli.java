@@ -1,10 +1,15 @@
 package com.codeatlas.cli;
 
+import com.codeatlas.model.SafeText;
 import com.codeatlas.scanner.ScanOptions;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.ScopeType;
+import picocli.CommandLine.Spec;
+
+import java.io.PrintWriter;
 
 /**
  * Root command for the Code Atlas CLI.
@@ -26,6 +31,9 @@ public final class AtlasCli implements Runnable {
             description = "Disable listeners and apply conservative resource limits.")
     private boolean hardened = configuredHardenedMode();
 
+    @Spec
+    private CommandSpec spec;
+
     boolean hardened() {
         return hardened;
     }
@@ -38,7 +46,7 @@ public final class AtlasCli implements Runnable {
     @Override
     public void run() {
         // No subcommand: show usage.
-        new CommandLine(this).usage(System.out);
+        spec.commandLine().usage(spec.commandLine().getOut());
     }
 
     public static void main(String[] args) {
@@ -46,8 +54,26 @@ public final class AtlasCli implements Runnable {
         if (System.getProperty("org.slf4j.simpleLogger.defaultLogLevel") == null) {
             System.setProperty("org.slf4j.simpleLogger.defaultLogLevel", "warn");
         }
-        int exit = new CommandLine(new AtlasCli()).execute(args);
-        System.exit(exit);
+        // Only the help uses the original streams, because it can have colors.
+        CommandLine cli = new CommandLine(new AtlasCli())
+                .setOut(new PrintWriter(System.out, true))
+                .setErr(new PrintWriter(System.err, true));
+        System.setOut(new SafePrintStream(System.out));
+        System.setErr(new SafePrintStream(System.err));
+        cli.setExecutionExceptionHandler((error, command, result) -> {
+            error.printStackTrace(System.err);
+            return command.getCommandSpec().exitCodeOnExecutionException();
+        });
+        cli.setParameterExceptionHandler((error, arguments) -> {
+            CommandLine command = error.getCommandLine();
+            PrintWriter err = command.getErr();
+            err.println(command.getColorScheme().errorText(SafeText.block(error.getMessage())));
+            if (!CommandLine.UnmatchedArgumentException.printSuggestions(error, err)) {
+                command.usage(err, command.getColorScheme());
+            }
+            return command.getCommandSpec().exitCodeOnInvalidInput();
+        });
+        System.exit(cli.execute(args));
     }
 
     private static boolean configuredHardenedMode() {

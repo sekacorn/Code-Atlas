@@ -7,6 +7,7 @@ import com.codeatlas.analysis.ComponentDependency;
 import com.codeatlas.analysis.DeadCodeCandidate;
 import com.codeatlas.analysis.RepositoryMetrics;
 import com.codeatlas.analysis.lineage.LineageSummary;
+import com.codeatlas.model.SafeText;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -360,7 +361,7 @@ public final class HtmlReporter {
         if (s == null) {
             return "";
         }
-        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+        return SafeText.block(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 
     private String css() {

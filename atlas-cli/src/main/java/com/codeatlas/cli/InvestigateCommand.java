@@ -2,6 +2,7 @@ package com.codeatlas.cli;
 
 import com.codeatlas.agents.AgentReport;
 import com.codeatlas.agents.LineageInvestigatorAgent;
+import com.codeatlas.model.SafeText;
 import com.codeatlas.tools.AtlasToolApi;
 import com.codeatlas.tools.Views;
 import picocli.CommandLine.Command;
@@ -49,7 +50,7 @@ public final class InvestigateCommand implements Callable<Integer> {
             var found = api.findEntity(start);
             Optional<Views.EntityView> entity = found.value();
             if (entity.isEmpty()) {
-                System.err.println(found.note());
+                System.err.println(SafeText.line(found.note()));
                 return 3;
             }
             AgentReport report = new LineageInvestigatorAgent(api).investigate(entity.get().stableId());

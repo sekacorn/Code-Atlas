@@ -1,5 +1,7 @@
 package com.codeatlas.reporting;
 
+import com.codeatlas.model.SafeText;
+
 /**
  * Emits the two most spreadsheet-friendly findings &mdash; dead code and complexity
  * &mdash; as CSV, for triage in Excel or import into other tools.
@@ -33,6 +35,7 @@ public final class CsvReporter {
         if (value == null) {
             return "";
         }
+        value = SafeText.block(value);
         // Spreadsheet readers can evaluate formula prefixes even in quoted cells.
         if (!value.isEmpty() && isFormulaPrefix(value.charAt(0))) {
             value = "'" + value;

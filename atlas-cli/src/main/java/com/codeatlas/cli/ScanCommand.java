@@ -10,6 +10,7 @@ import com.codeatlas.core.PipelineResult;
 import com.codeatlas.index.AtlasStore;
 import com.codeatlas.index.IndexException;
 import com.codeatlas.model.Diagnostic;
+import com.codeatlas.model.SafeText;
 import com.codeatlas.reporting.ReportBundle;
 import com.codeatlas.scanner.ScanOptions;
 import picocli.CommandLine.Command;
@@ -216,19 +217,20 @@ public final class ScanCommand implements Callable<Integer> {
             System.out.println("  Top complexity:");
             for (ComplexityHotspot h : a.complexityHotspots().stream().limit(3).toList()) {
                 System.out.printf("    %-40s %3d  %s%n",
-                        truncate(h.qualifiedName(), 40), h.complexity(), h.location());
+                        truncate(h.qualifiedName(), 40), h.complexity(), SafeText.line(h.location().toString()));
             }
         }
         if (!a.deadCode().isEmpty()) {
             System.out.println("  Top dead-code candidates:");
             for (DeadCodeCandidate c : a.deadCode().stream().limit(3).toList()) {
                 System.out.printf("    %-40s %2d%%  %s%n",
-                        truncate(c.qualifiedName(), 40), c.confidence(), c.location());
+                        truncate(c.qualifiedName(), 40), c.confidence(), SafeText.line(c.location().toString()));
             }
         }
     }
 
     private static String truncate(String s, int max) {
-        return s.length() <= max ? s : s.substring(0, max - 1) + "~";
+        s = SafeText.line(s);
+        return s.length() <= max ? s : SafeText.start(s, max - 1) + "~";
     }
 }

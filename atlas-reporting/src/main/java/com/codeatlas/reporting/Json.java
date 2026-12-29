@@ -1,9 +1,12 @@
 package com.codeatlas.reporting;
 
+import com.codeatlas.model.SafeText;
+
 /**
  * A minimal, dependency-free JSON string escaper. The platform avoids third-party
  * JSON libraries so its output stays lean, deterministic and auditable. Public
- * because the agent tool API renders its results with the same escaping.
+ * because the agent tool API renders its results with the same escaping. Control characters
+ * and characters for the text direction are escaped, so the output is also safe to print.
  */
 public final class Json {
 
@@ -21,12 +24,9 @@ public final class Json {
             switch (c) {
                 case '"' -> b.append("\\\"");
                 case '\\' -> b.append("\\\\");
-                case '\n' -> b.append("\\n");
-                case '\r' -> b.append("\\r");
-                case '\t' -> b.append("\\t");
                 default -> {
-                    if (c < 0x20) {
-                        b.append(String.format("\\u%04x", (int) c));
+                    if (SafeText.isUnsafe(s, i)) {
+                        b.append(SafeText.escape(c));
                     } else {
                         b.append(c);
                     }

@@ -60,6 +60,7 @@ facts and should inherit the repository's handling controls.
 | TM-10 | Artifact substitution after publication | SHA-256 checksums, release manifest, provenance attestation, optional GPG signatures | A checksum from the same compromised channel is insufficient by itself. Verify an independent signature or attestation identity. |
 | TM-11 | Malicious arguments or paths target unintended local data | Explicit repository, index, and output paths; no administrative privileges required | The process has the rights of the invoking user. Run under a least-privilege account and validate automation inputs. |
 | TM-12 | Sensitive values appear in logs or reports | Logs focus on paths, counts, diagnostics, stable identifiers, and evidence locations rather than full source text | Names, paths, SQL identifiers, and configuration keys can still be sensitive. Handle output like source metadata. |
+| TM-13 | Repository text sends commands to a terminal or changes how a line reads | Control characters and characters for the text direction become visible escapes in console, text, CSV, DOT, SVG, HTML, and JSON output | A new output format must use the same escaping. |
 
 ## Abuse cases
 
