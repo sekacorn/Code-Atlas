@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CharacterizationTest {
 
-    private static void writeFixture(Path repo) throws IOException {
+    static void writeFixture(Path repo) throws IOException {
         Files.createDirectories(repo.resolve("src/com/x"));
         Files.writeString(repo.resolve("src/com/x/Service.java"), """
                 package com.x;

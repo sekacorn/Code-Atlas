@@ -25,6 +25,7 @@ import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -59,23 +60,13 @@ public final class OnboardingService {
 
     private final AtlasToolApi api;
     private final OnboardingOptions options;
-    private final AnalysisCoverage exactCoverage; // present only when onboarding ran the scan itself
-    private final Supplier<Views.ReferenceCounts> savedReferences;
+    private final AnalysisCoverage coverage;
 
-    public OnboardingService(AtlasToolApi api, OnboardingOptions options, AnalysisCoverage exactCoverage) {
-        this(api, options, exactCoverage, () -> api.getReferenceCounts().value());
-    }
-
-    /**
-     * @param savedReferences counts the references of a saved scan one by one. Reports about Java or Ada
-     *                        do not use it: they keep the count of edges, so their numbers stay the same.
-     */
-    public OnboardingService(AtlasToolApi api, OnboardingOptions options, AnalysisCoverage exactCoverage,
-                             Supplier<Views.ReferenceCounts> savedReferences) {
-        this.savedReferences = savedReferences;
+    /** @param coverage the numbers of the scan, new or saved */
+    public OnboardingService(AtlasToolApi api, OnboardingOptions options, AnalysisCoverage coverage) {
         this.api = api;
         this.options = options;
-        this.exactCoverage = exactCoverage;
+        this.coverage = Objects.requireNonNull(coverage);
     }
 
     public OnboardingResult run() {
@@ -87,15 +78,13 @@ public final class OnboardingService {
         RepositoryIntake intake = stage(stages, "Repository Intake", scanInput, fallbackIntake(scan), () -> {
             RepositoryIntake i = new RepositoryIntakeBuilder(api, options, active).build();
             return produced(i, Completeness.COMPLETE,
-                    i.displayName() + " - " + String.join(", ", i.languages()) + "; "
+                    i.fullName() + " - " + String.join(", ", i.languages()) + "; "
                             + i.totalFiles() + " files; schema v" + i.schemaVersion(),
                     List.of(EvidenceRef.of(scan)), warn(i.languages().isEmpty(), "no languages detected"));
         });
 
         ScanHealthSummary health = stage(stages, "Scan Health", scanInput, fallbackHealth(), () -> {
-            ScanHealthSummary h = new ScanHealthAssessor(api, active,
-                    LanguageProfiles.includesJavaAndAda(active) ? () -> api.getReferenceCounts().value()
-                            : savedReferences).assess(exactCoverage);
+            ScanHealthSummary h = new ScanHealthAssessor(api, active).assess(coverage);
             Completeness comp = h.status().equals(ScanHealthSummary.FAILED) ? Completeness.UNAVAILABLE
                     : h.exactFileCounts() ? Completeness.COMPLETE : Completeness.PARTIAL;
             String rate = comp == Completeness.UNAVAILABLE && !LanguageProfiles.includesJavaAndAda(active) ? ""

@@ -535,7 +535,7 @@ public final class CodeAtlasPipeline {
         return slash >= 0 ? path.substring(slash + 1) : path;
     }
 
-    private static String extensionOf(String path) {
+    static String extensionOf(String path) {
         String name = fileName(path);
         int dot = name.lastIndexOf('.');
         return dot > 0 ? name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT) : "";

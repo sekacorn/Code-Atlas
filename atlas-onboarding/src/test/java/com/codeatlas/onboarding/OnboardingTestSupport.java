@@ -4,6 +4,7 @@ import com.codeatlas.analysis.AnalysisCoverage;
 import com.codeatlas.core.CodeAtlasPipeline;
 import com.codeatlas.core.PipelineConfig;
 import com.codeatlas.core.PipelineResult;
+import com.codeatlas.core.SavedScanCoverage;
 import com.codeatlas.tools.AtlasToolApi;
 
 import java.io.IOException;
@@ -32,6 +33,11 @@ final class OnboardingTestSupport {
         PipelineResult pr = CodeAtlasPipeline.withDiscoveredParsers()
                 .run(repo, PipelineConfig.builder().indexPath(indexBase).build());
         return new Scanned(AtlasToolApi.open(indexBase), pr.coverage(), pr.scanId());
+    }
+
+    /** What {@code atlas onboard} passes for a saved scan. */
+    static AnalysisCoverage savedCoverage(Path indexBase) {
+        return SavedScanCoverage.of(indexBase);
     }
 
     /** A content hash of every file under {@code root} (path + bytes), order-independent. */

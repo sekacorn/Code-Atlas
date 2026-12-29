@@ -1,6 +1,6 @@
 ========================================================================
   CODE ATLAS ONBOARDING REPORT - mission
-  scan SCAN_ID   status POOR
+  scan SCAN_ID   status PARTIAL
 ========================================================================
 
 Repository:
@@ -11,9 +11,10 @@ Repository:
   Files: 18
   Tool / schema: test / schema v3
 
-Scan health: POOR
+Scan health: PARTIAL
   - 53% of references resolved
-  - resolution rate below 60%
+  - Code Atlas reads only this repository, so it cannot link references to code outside it, such as standard and third-party libraries.
+  - 24 unresolved reference(s)
 
 Primary entry points:
   - ADA: Mission_Main [Build-declared main (gnat)]
@@ -94,7 +95,7 @@ Questions for subject-matter experts:
 
 Final summary:
   What is this system?
-      mission - ada, ada-project, java, xml; 18 files; scan health POOR.
+      mission - ada, ada-project, java, xml; 18 files; scan health PARTIAL.
   Where does it start?
       Mission_Main (Build-declared main (gnat)); com.example.mission.MissionApplication#main(String[]) (Java main method); POST /missions (REST endpoint)
   What are the main Java components?

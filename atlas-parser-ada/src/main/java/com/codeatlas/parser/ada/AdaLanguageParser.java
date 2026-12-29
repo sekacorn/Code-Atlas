@@ -107,7 +107,8 @@ public final class AdaLanguageParser implements RepositoryParser {
     public String parserVersion() {
         // 1.1.0: package-state variables, state read/write candidates, qualified
         // call names, call locations, parameter/return type attributes.
-        return "1.1.0";
+        // 1.2.0: Windows line ends.
+        return "1.2.0";
     }
 
     @Override
@@ -130,7 +131,7 @@ public final class AdaLanguageParser implements RepositoryParser {
         out.entity(fileEntity);
 
         Deque<Scope> scopes = new ArrayDeque<>();
-        String[] lines = request.content().split("\n", -1);
+        String[] lines = request.content().split("\r?\n", -1);
         // Package-level state declared in THIS file (lower-cased simple name -> entity),
         // used to detect same-file reads/writes of package state.
         Map<String, Entity> fileState = new LinkedHashMap<>();

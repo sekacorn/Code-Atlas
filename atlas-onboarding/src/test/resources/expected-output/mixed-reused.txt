@@ -12,9 +12,10 @@ Repository:
   Tool / schema: test / schema v3
 
 Scan health: PARTIAL
-  - file counts and resolution rate derived from the persisted model (reused scan)
-  - 67% of references resolved
-  - 27 unresolved reference(s)
+  - this report uses a saved scan; the numbers are from that scan
+  - 53% of references resolved
+  - Code Atlas reads only this repository, so it cannot link references to code outside it, such as standard and third-party libraries.
+  - 24 unresolved reference(s)
 
 Primary entry points:
   - ADA: Mission_Main [Build-declared main (gnat)]
@@ -111,13 +112,13 @@ Final summary:
   What components should I understand first?
       com.example.mission.MissionEntity, com.example.mission.MissionResponse, com.example.mission.MissionPlanningService, com.example.mission.AdaMissionAdapter, com.example.mission.MissionRequest
   What remains unresolved?
-      27 unresolved reference(s); 1 external dependency(ies).
+      24 unresolved reference(s); 1 external dependency(ies).
   What should I ask the team?
       Code Atlas found that com.example.mission.AdaMissionAdapter#calculateRoute(long) reaches Mission_Planning.Calculate_Route via JNI native method 'calculateRoute' (DIRECT_BOUNDARY). Is this the active production integration path, or is another adapter selected through configuration?
 
 Performance (stage durations):
   Repository Intake N ms  [COMPLETE]
-  Scan Health N ms  [PARTIAL]
+  Scan Health N ms  [COMPLETE]
   System Inventory N ms  [COMPLETE]
   Entry-Point Discovery N ms  [COMPLETE]
   Architecture Orientation N ms  [COMPLETE]

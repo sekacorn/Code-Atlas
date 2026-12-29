@@ -16,8 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CodeAtlasPipelineTest {
 
-    @Test
-    void analysesMixedJavaAndAdaRepository(@TempDir Path repo) throws IOException {
+    static void writeMixedRepository(Path repo) throws IOException {
         Files.createDirectories(repo.resolve("java/com/x"));
         Files.writeString(repo.resolve("java/com/x/Service.java"), """
                 package com.x;
@@ -44,6 +43,11 @@ class CodeAtlasPipelineTest {
                    end Orphan;
                 end Nav;
                 """);
+    }
+
+    @Test
+    void analysesMixedJavaAndAdaRepository(@TempDir Path repo) throws IOException {
+        writeMixedRepository(repo);
 
         PipelineResult result = CodeAtlasPipeline.withDiscoveredParsers()
                 .run(repo, PipelineConfig.defaults());

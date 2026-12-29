@@ -44,9 +44,9 @@ class OnboardingExpectedOutputTest {
             delete(repo.resolve("pom.xml"));
         }
 
-        var scanned = OnboardingTestSupport.scan(repo, work.resolve("index").resolve("atlas"));
-        // A reused scan has no exact file counts, so the health stage derives them.
-        AnalysisCoverage coverage = scan.equals("new") ? scanned.coverage() : null;
+        Path index = work.resolve("index").resolve("atlas");
+        var scanned = OnboardingTestSupport.scan(repo, index);
+        AnalysisCoverage coverage = scan.equals("new") ? scanned.coverage() : OnboardingTestSupport.savedCoverage(index);
         OnboardingResult result;
         try (AtlasToolApi api = scanned.api()) {
             result = new OnboardingService(api, OnboardingOptions.forRepository("mission", "test"), coverage).run();

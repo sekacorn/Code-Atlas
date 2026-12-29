@@ -37,7 +37,7 @@ final class FinalSummarizer {
                            List<ExpertQuestion> questions) {
         List<FinalSummary.QA> qa = new ArrayList<>();
         qa.add(new FinalSummary.QA("What is this system?",
-                intake.displayName() + " - " + (intake.project().isPresent()
+                intake.fullName() + " - " + (intake.project().isPresent()
                         ? intake.project().purpose() + ". Languages: " : "")
                         + String.join(", ", intake.languages()) + "; " + intake.totalFiles() + " files; scan health " + health.status() + "."));
         qa.add(new FinalSummary.QA("Where does it start?", entryPointsPhrase(entryPoints)));

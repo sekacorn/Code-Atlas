@@ -1,6 +1,8 @@
 package com.codeatlas.onboarding;
 
 import com.codeatlas.index.AtlasStore;
+import com.codeatlas.index.CacheEntry;
+import com.codeatlas.index.CachedFileMeta;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.EvidenceKeys;
@@ -19,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Loads stored parser facts into an index, so Python onboarding can be tested in the
@@ -47,9 +50,23 @@ final class PythonFacts {
         Path index = Files.createDirectories(dir).resolve("atlas");
         try (AtlasStore store = AtlasStore.atPath(index)) {
             long scan = store.beginScan("scan-facts", "facts", facts.size());
-            store.persistCompletedScan(scan, model, Map.of(), List.of(), Set.of());
+            store.persistCompletedScan(scan, model, Map.of(), fileResults(facts), paths(facts));
         }
         return AtlasToolApi.open(index);
+    }
+
+    private static Set<String> paths(List<String> facts) {
+        return facts.stream().map(f -> f.split("\t")).filter(f -> f[0].equals("file")).map(f -> f[1])
+                .collect(Collectors.toSet());
+    }
+
+    /** A file with a module line was parsed. */
+    private static List<CacheEntry> fileResults(List<String> facts) {
+        Set<String> parsed = facts.stream().map(f -> f.split("\t")).filter(f -> f[0].equals("module")).map(f -> f[2])
+                .collect(Collectors.toSet());
+        return paths(facts).stream().map(path -> new CacheEntry(new CachedFileMeta(path, "hash", null, null,
+                parsed.contains(path) ? CachedFileMeta.ANALYZED : CachedFileMeta.SKIPPED, 1, 0, 0),
+                List.of(), List.of())).toList();
     }
 
     private static void add(SoftwareModel model, String[] f) {

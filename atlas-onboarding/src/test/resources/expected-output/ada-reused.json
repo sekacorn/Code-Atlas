@@ -1,10 +1,10 @@
 {
   "scanId": "SCAN_ID",
-  "status": "POOR",
+  "status": "PARTIAL",
   "toolVersion": "test",
   "ruleVersions": ["onboarding-workflow/1.0.0"],
   "repository": {"repositoryKey": "mission", "displayName": "mission", "sanitizedLocation": "mission", "branch": "", "storageMode": "file-backed", "schemaVersion": "3", "languages": ["ada", "ada-project"], "buildSystems": ["GNAT project (GPRbuild)"], "totalFiles": 6},
-  "scanHealth": {"status": "POOR", "filesDiscovered": 6, "filesAnalyzed": 5, "filesReused": -1, "filesSkipped": -1, "filesFailed": -1, "unsupportedFileTypes": -1, "referencesResolved": 11, "referencesUnresolved": 9, "referencesAmbiguous": 0, "resolutionRatePercent": 55, "exactFileCounts": false, "reasons": ["file counts and resolution rate derived from the persisted model (reused scan)", "55% of references resolved", "resolution rate below 60%"]},
+  "scanHealth": {"status": "PARTIAL", "filesDiscovered": 6, "filesAnalyzed": 6, "filesReused": -1, "filesSkipped": 0, "filesFailed": 0, "unsupportedFileTypes": 0, "referencesResolved": 4, "referencesUnresolved": 8, "referencesAmbiguous": 0, "resolutionRatePercent": 33, "exactFileCounts": true, "reasons": ["this report uses a saved scan; the numbers are from that scan", "33% of references resolved", "Code Atlas reads only this repository, so it cannot link references to code outside it, such as standard and third-party libraries.", "8 unresolved reference(s)"]},
   "inventory": [
     {"name": "Build modules", "count": 1, "examples": ["Mission"]},
     {"name": "Java packages", "count": 0, "examples": []},
@@ -56,7 +56,7 @@
     {"role": "Test engineer", "question": "The representative data flow 'Mission_Main -> ... -> Navigation.Current_Heading' crosses several components. Is this flow covered by an automated test, and which edge cases are known to be risky?", "basis": "unresolved", "componentIds": ["ada:procedure:Mission_Main", "ada:variable:Navigation.Current_Heading"], "evidence": [{"stableId": "ada:procedure:Mission_Main", "location": ""}, {"stableId": "ada:variable:Navigation.Current_Heading", "location": ""}]}
   ],
   "finalSummary": {"answers": [
-    {"question": "What is this system?", "answer": "mission - ada, ada-project; 6 files; scan health POOR."},
+    {"question": "What is this system?", "answer": "mission - ada, ada-project; 6 files; scan health PARTIAL."},
     {"question": "Where does it start?", "answer": "Mission_Main (Build-declared main (gnat))"},
     {"question": "What are the main Java components?", "answer": "no central Java component ranked"},
     {"question": "What are the main Ada components?", "answer": "Mission_Planning, Navigation"},
@@ -64,12 +64,12 @@
     {"question": "What are the important data flows?", "answer": "Mission_Main -> ... -> Navigation.Current_Heading"},
     {"question": "Where is data stored?", "answer": "2 ada package state (variables)"},
     {"question": "What components should I understand first?", "answer": "Mission_Planning, Navigation"},
-    {"question": "What remains unresolved?", "answer": "9 unresolved reference(s); 0 external dependency(ies)."},
+    {"question": "What remains unresolved?", "answer": "8 unresolved reference(s); 0 external dependency(ies)."},
     {"question": "What should I ask the team?", "answer": "The Ada side keeps package state Mission_Planning.Mission_State. Is this the intended system-of-record for that data, or is it a cache in front of a database?"}
   ], "confirmedFacts": ["Build-declared main (gnat): Mission_Main", "1 build modules", "2 ada packages", "4 ada procedures & functions", "2 ada package state (variables)", "2 data sources & sinks", "9 unresolved references"], "resolvedRelationships": ["Mission_Main -> ... -> Navigation.Current_Heading [High (0.85)]"], "inferredArchitecture": ["Ada core - packages and package state (inferred)"], "unresolvedQuestions": ["unresolved segment(s) on Mission_Main -> ... -> Navigation.Current_Heading"], "knownLimitations": ["9 reference(s) could not be linked to a target (e.g. Ada.Text_IO, Get_Line, Mission_Planning, Navigation, Put_Line). These may point to libraries outside the repository, or be references Code Atlas could not resolve - the two are not distinguished.", "Reflection and dynamic dispatch are invisible to static analysis", "Dynamic SQL and runtime-built queries are not modeled", "Dependency-injection wiring and configuration-driven behavior may add paths not shown", "Native / JNI integration is a boundary whose far side is outside the analyzed sources", "Build files are read literally: no property interpolation, no dependency management, no plugin or script evaluation, so some declared structure may be missed"]},
   "stages": [
     {"name": "Repository Intake", "completeness": "COMPLETE", "inputs": ["scan SCAN_ID"], "output": "mission - ada, ada-project; 6 files; schema v3", "warnings": [], "evidence": [{"stableId": "SCAN_ID", "location": ""}]},
-    {"name": "Scan Health", "completeness": "PARTIAL", "inputs": ["scan SCAN_ID"], "output": "Scan health: POOR (55% references resolved)", "warnings": ["file counts and resolution rate derived from the persisted model (reused scan)", "55% of references resolved", "resolution rate below 60%"], "evidence": [{"stableId": "SCAN_ID", "location": ""}]},
+    {"name": "Scan Health", "completeness": "COMPLETE", "inputs": ["scan SCAN_ID"], "output": "Scan health: PARTIAL (33% references resolved)", "warnings": ["this report uses a saved scan; the numbers are from that scan", "33% of references resolved", "Code Atlas reads only this repository, so it cannot link references to code outside it, such as standard and third-party libraries.", "8 unresolved reference(s)"], "evidence": [{"stableId": "SCAN_ID", "location": ""}]},
     {"name": "System Inventory", "completeness": "COMPLETE", "inputs": ["scan SCAN_ID"], "output": "12 categories, 20 artifacts inventoried", "warnings": [], "evidence": [{"stableId": "SCAN_ID", "location": ""}]},
     {"name": "Entry-Point Discovery", "completeness": "COMPLETE", "inputs": ["scan SCAN_ID"], "output": "1 entry point(s): 0 Java, 1 Ada", "warnings": [], "evidence": [{"stableId": "build:module:Mission", "location": "ada/mission.gpr:3"}, {"stableId": "ada:procedure:Mission_Main", "location": "ada/mission_main.adb:3"}]},
     {"name": "Architecture Orientation", "completeness": "COMPLETE", "inputs": ["scan SCAN_ID"], "output": "2 major module(s); 1 inferred layer(s)", "warnings": ["Reused the Repository Orientation Agent; architectural groupings are inferred"], "evidence": [{"stableId": "SCAN_ID", "location": ""}]},

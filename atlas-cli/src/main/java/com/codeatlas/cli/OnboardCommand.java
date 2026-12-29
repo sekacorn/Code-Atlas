@@ -2,10 +2,9 @@ package com.codeatlas.cli;
 
 import com.codeatlas.analysis.AnalysisCoverage;
 import com.codeatlas.core.CodeAtlasPipeline;
-import com.codeatlas.core.LinkStats;
 import com.codeatlas.core.PipelineConfig;
 import com.codeatlas.core.PipelineResult;
-import com.codeatlas.core.SavedScanReferences;
+import com.codeatlas.core.SavedScanCoverage;
 import com.codeatlas.index.AtlasStore;
 import com.codeatlas.onboarding.OnboardingReport;
 import com.codeatlas.onboarding.OnboardingReportWriter;
@@ -13,7 +12,6 @@ import com.codeatlas.onboarding.OnboardingService;
 import com.codeatlas.onboarding.model.OnboardingOptions;
 import com.codeatlas.onboarding.model.OnboardingResult;
 import com.codeatlas.tools.AtlasToolApi;
-import com.codeatlas.tools.Views;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -42,8 +40,6 @@ import java.util.concurrent.Callable;
         mixinStandardHelpOptions = true,
         description = "Guided, deterministic onboarding for an unfamiliar Java/Ada repository.")
 public final class OnboardCommand implements Callable<Integer> {
-
-    private static final String TOOL_VERSION = "Code Atlas 0.3.0";
 
     @ParentCommand
     private AtlasCli parent;
@@ -99,7 +95,7 @@ public final class OnboardCommand implements Callable<Integer> {
             return 2;
         }
 
-        AnalysisCoverage exactCoverage = null;
+        AnalysisCoverage coverage = null; // null for a saved scan
         try {
             if (fullRebuild) {
                 deleteIndexFiles(index);
@@ -108,8 +104,8 @@ public final class OnboardCommand implements Callable<Integer> {
             if (needScan) {
                 System.out.println("Scanning " + repository.toAbsolutePath() + " ...");
                 PipelineResult result = runScan(repository, index);
-                exactCoverage = result.coverage();
-                System.out.println("Scan " + result.scanId() + (exactCoverage.isPartial() ? " finished as PARTIAL; " : " complete; ")
+                coverage = result.coverage();
+                System.out.println("Scan " + result.scanId() + (coverage.isPartial() ? " finished as PARTIAL; " : " complete; ")
                         + result.coverage().filesAnalyzed() + " file(s) analyzed.");
                 FailedFiles.print(result);
             } else {
@@ -125,9 +121,10 @@ public final class OnboardCommand implements Callable<Integer> {
                     IndexLocations.repositoryDisplayName(repository),
                     IndexLocations.repositoryDisplayName(repository),
                     IndexLocations.repositoryKey(repository), branchOf(repository), "file-backed",
-                    TOOL_VERSION, maxComponents, maxPaths, includeInferred,
+                    ToolVersion.TEXT, maxComponents, maxPaths, includeInferred,
                     Math.max(0, Math.min(100, minConfidence)) / 100.0);
-            OnboardingResult result = new OnboardingService(api, options, exactCoverage, () -> savedReferences(index)).run();
+            OnboardingResult result = new OnboardingService(api, options,
+                    coverage != null ? coverage : SavedScanCoverage.of(index)).run();
 
             String generatedAt = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
             List<Path> written = new OnboardingReportWriter().writeAll(result, reportDir, generatedAt);
@@ -180,11 +177,6 @@ public final class OnboardCommand implements Callable<Integer> {
         } catch (RuntimeException e) {
             return false; // no index, unreadable, or schema mismatch -> a scan is needed
         }
-    }
-
-    private static Views.ReferenceCounts savedReferences(Path index) {
-        LinkStats stats = SavedScanReferences.count(index);
-        return new Views.ReferenceCounts(stats.resolved(), stats.unresolved(), stats.ambiguous());
     }
 
     private PipelineResult runScan(Path repository, Path index) throws IOException {

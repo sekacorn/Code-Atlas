@@ -1,10 +1,10 @@
 package com.codeatlas.parser.treesitter;
 
+import com.codeatlas.analysis.AnalysisCoverage;
 import com.codeatlas.core.CodeAtlasPipeline;
-import com.codeatlas.core.LinkStats;
 import com.codeatlas.core.PipelineConfig;
 import com.codeatlas.core.PipelineResult;
-import com.codeatlas.core.SavedScanReferences;
+import com.codeatlas.core.SavedScanCoverage;
 import com.codeatlas.model.Entity;
 import com.codeatlas.onboarding.OnboardingReport;
 import com.codeatlas.onboarding.OnboardingService;
@@ -207,7 +207,8 @@ class PythonOnboardingContractTest {
         assertEquals(2, scan.coverage().referencesResolved());
         assertEquals(1, scan.coverage().referencesUnresolved());
         assertEquals(1, scan.coverage().referencesAmbiguous());
-        assertEquals(new LinkStats(2, 1, 1), SavedScanReferences.count(index));
+        assertEquals(new AnalysisCoverage(1, 1, 0, 0, 0, SavedScanCoverage.REUSED_FILES_UNKNOWN, 0, 2, 1, 1),
+                SavedScanCoverage.of(index));
     }
 
     private static SystemInventory.Category category(String name) {

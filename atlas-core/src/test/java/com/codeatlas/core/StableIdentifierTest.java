@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class StableIdentifierTest {
 
-    private static void writeAdaFixture(Path repo) throws IOException {
+    static void writeAdaFixture(Path repo) throws IOException {
         Files.createDirectories(repo.resolve("ada"));
         Files.writeString(repo.resolve("ada/navigation.ads"), """
                 package Navigation is

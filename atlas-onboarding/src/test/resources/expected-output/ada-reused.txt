@@ -1,6 +1,6 @@
 ========================================================================
   CODE ATLAS ONBOARDING REPORT - mission
-  scan SCAN_ID   status POOR
+  scan SCAN_ID   status PARTIAL
 ========================================================================
 
 Repository:
@@ -11,10 +11,11 @@ Repository:
   Files: 6
   Tool / schema: test / schema v3
 
-Scan health: POOR
-  - file counts and resolution rate derived from the persisted model (reused scan)
-  - 55% of references resolved
-  - resolution rate below 60%
+Scan health: PARTIAL
+  - this report uses a saved scan; the numbers are from that scan
+  - 33% of references resolved
+  - Code Atlas reads only this repository, so it cannot link references to code outside it, such as standard and third-party libraries.
+  - 8 unresolved reference(s)
 
 Primary entry points:
   - ADA: Mission_Main [Build-declared main (gnat)]
@@ -52,7 +53,7 @@ Questions for subject-matter experts:
 
 Final summary:
   What is this system?
-      mission - ada, ada-project; 6 files; scan health POOR.
+      mission - ada, ada-project; 6 files; scan health PARTIAL.
   Where does it start?
       Mission_Main (Build-declared main (gnat))
   What are the main Java components?
@@ -68,13 +69,13 @@ Final summary:
   What components should I understand first?
       Mission_Planning, Navigation
   What remains unresolved?
-      9 unresolved reference(s); 0 external dependency(ies).
+      8 unresolved reference(s); 0 external dependency(ies).
   What should I ask the team?
       The Ada side keeps package state Mission_Planning.Mission_State. Is this the intended system-of-record for that data, or is it a cache in front of a database?
 
 Performance (stage durations):
   Repository Intake N ms  [COMPLETE]
-  Scan Health N ms  [PARTIAL]
+  Scan Health N ms  [COMPLETE]
   System Inventory N ms  [COMPLETE]
   Entry-Point Discovery N ms  [COMPLETE]
   Architecture Orientation N ms  [COMPLETE]

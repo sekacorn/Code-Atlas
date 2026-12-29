@@ -382,36 +382,6 @@ public final class AtlasToolApi implements AutoCloseable {
     }
 
     /**
-     * Resolved / unresolved / ambiguous cross-reference counts derived from the
-     * persisted model (structural {@code CONTAINS} edges excluded). Lets a reused
-     * scan report an honest resolution rate without re-running the pipeline.
-     */
-    public ToolResult<Views.ReferenceCounts> getReferenceCounts() {
-        Set<String> resolvedTwins = resolvedTwinKeys();
-        int resolved = 0;
-        int unresolved = 0;
-        int ambiguous = 0;
-        for (Relationship r : model.relationships()) {
-            if (r.kind() == RelationshipKind.CONTAINS) {
-                continue;
-            }
-            if (r.resolved()) {
-                resolved++;
-            } else if (resolvedTwins.contains(twinKey(r))) {
-                // The Linker kept this original beside the resolved edge it produced;
-                // counting it as unresolved would double-count a reference that
-                // actually resolved.
-                continue;
-            } else if ("true".equals(r.attributes().get(EvidenceKeys.AMBIGUOUS))) {
-                ambiguous++;
-            } else {
-                unresolved++;
-            }
-        }
-        return ToolResult.of(scanId(), new Views.ReferenceCounts(resolved, unresolved, ambiguous));
-    }
-
-    /**
      * Keys of symbolic references the Linker successfully resolved. The Linker copies
      * an original's evidence (including its {@code callName}/{@code typeName}) onto
      * the resolved edge, so a resolved edge and the original it came from share a key.

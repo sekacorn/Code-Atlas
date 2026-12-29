@@ -8,7 +8,6 @@ import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.ScanHealthSummary;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
-import com.codeatlas.tools.Views;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -31,12 +30,13 @@ class PythonOnboardingTest {
 
     private OnboardingResult onboard(List<String> facts, AnalysisCoverage coverage) throws IOException {
         try (AtlasToolApi api = PythonFacts.index(work.resolve("index"), facts)) {
-            return run(api, coverage);
+            return run(api, work.resolve("index"), coverage);
         }
     }
 
-    private static OnboardingResult run(AtlasToolApi api, AnalysisCoverage coverage) {
-        return new OnboardingService(api, OnboardingOptions.forRepository("repo", "test"), coverage).run();
+    private static OnboardingResult run(AtlasToolApi api, Path index, AnalysisCoverage coverage) {
+        return new OnboardingService(api, OnboardingOptions.forRepository("repo", "test"),
+                coverage != null ? coverage : OnboardingTestSupport.savedCoverage(index.resolve("atlas"))).run();
     }
 
     /** A new scan of Flask: about half of its references are linked. */
@@ -65,13 +65,13 @@ class PythonOnboardingTest {
     }
 
     @Test
-    void aSavedPythonScanUsesTheCountOfReferencesAndAJavaScanKeepsTheCountOfEdges() throws IOException {
-        for (String language : List.of("python", "java")) {
+    void aSavedScanUsesTheCountOfReferencesInEveryLanguage() throws IOException {
+        for (String language : List.of("python", "java", "ada")) {
             List<String> facts = List.of("file\ta.x\t" + language, "module\ta\ta.x");
             try (AtlasToolApi api = PythonFacts.index(work.resolve(language), facts)) {
                 ScanHealthSummary health = new OnboardingService(api, OnboardingOptions.forRepository("repo", "test"),
-                        null, () -> new Views.ReferenceCounts(1, 2, 1)).run().scanHealth();
-                assertEquals(language.equals("python") ? 25 : 100, health.resolutionRatePercent(), language);
+                        new AnalysisCoverage(1, 1, 0, 0, 0, -1, 0, 1, 2, 1)).run().scanHealth();
+                assertEquals(25, health.resolutionRatePercent(), language);
             }
         }
     }
@@ -105,7 +105,7 @@ class PythonOnboardingTest {
         var scan = OnboardingTestSupport.scan(work.resolve("repo"), work.resolve("index").resolve("atlas"));
         try (AtlasToolApi api = scan.api()) {
             for (AnalysisCoverage coverage : new AnalysisCoverage[] {scan.coverage(), null}) {
-                OnboardingResult r = run(api, coverage);
+                OnboardingResult r = run(api, work.resolve("index"), coverage);
                 assertEquals("FAILED", r.status());
                 String text = OnboardingReport.toText(r);
                 assertTrue(text.contains("Python was not analyzed: none of the 2 Python file(s) was parsed."), text);
@@ -192,7 +192,7 @@ class PythonOnboardingTest {
                 "call\tpython:namespace:examples.web\tFlask\texamples/web.py:3");
         try (AtlasToolApi api = PythonFacts.index(work.resolve("example"), facts)) {
             assertEquals("examples/web.py (Python web app in an example (inferred))",
-                    answer(run(api, null), "Where does it start?"));
+                    answer(run(api, work.resolve("example"), null), "Where does it start?"));
         }
     }
 
@@ -318,7 +318,7 @@ class PythonOnboardingTest {
                 "Build backend: flit_core.buildapi",
                 "Dependencies: 2 declared: click (>=8.1.3), tzdata (sys_platform == 'win32')",
                 "Console scripts: flask = flask.cli:main"), project(r));
-        assertTrue(answer(r, "What is this system?").startsWith("repo - \"A simple framework.\" (the project's own "
+        assertTrue(answer(r, "What is this system?").startsWith("Flask (folder repo) - \"A simple framework.\" (the project's own "
                 + "description, not checked by Code Atlas). Languages: "), answer(r, "What is this system?"));
         assertEquals("2291 unresolved reference(s); 2 declared dependency(ies) whose code was not scanned: "
                 + "click, tzdata.", answer(r, "What remains unresolved?"));
@@ -366,19 +366,20 @@ class PythonOnboardingTest {
         assertUnknown(with(code, file, "project\tpyproject.toml\tinvalidFile=true"), null,
                 "pyproject.toml is not valid TOML");
         assertUnknown(with(code, file, "project\tpyproject.toml"), null, "pyproject.toml has no [project] table");
-        assertUnknown(with(code, file, "project\tpyproject.toml\tprojectTable=true"), null,
-                "pyproject.toml does not declare this field");
         assertUnknown(with(code, file, "project\tpyproject.toml\tprojectTable=true"
                         + "\tdynamicFields=description,dependencies,scripts,name"), null,
                 "pyproject.toml marks it as dynamic: the build sets it");
         assertUnknown(with(code, file, "project\tpyproject.toml\tprojectTable=true"
                         + "\tinvalidFields=dependencies,projectDescription"), null,
                 "its value in pyproject.toml has the wrong type");
+        assertUnknown(with(code, file, "project\tpyproject.toml\tprojectTable=true\tinvalidFields=dynamicFields"), null,
+                "the list of dynamic fields in pyproject.toml has the wrong type");
     }
 
     private void assertUnknown(List<String> facts, String onlyFact, String reason) throws IOException {
-        try (AtlasToolApi api = PythonFacts.index(Files.createTempDirectory(work, "i"), facts)) {
-            OnboardingResult r = run(api, null);
+        Path index = Files.createTempDirectory(work, "i");
+        try (AtlasToolApi api = PythonFacts.index(index, facts)) {
+            OnboardingResult r = run(api, index, null);
             if (onlyFact != null) {
                 assertEquals(List.of(onlyFact), project(r));
             } else {
@@ -388,6 +389,56 @@ class PythonOnboardingTest {
             assertTrue(answer(r, "What remains unresolved?").endsWith("; dependencies unknown, because " + reason + "."));
             String text = OnboardingReport.toText(r);
             assertFalse(text.contains("0 external"), text);
+        }
+    }
+
+    @Test
+    void aFieldThatAReadableProjectTableDoesNotHaveIsNotDeclared() throws IOException {
+        OnboardingResult r = onboard(with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
+                "project\tpyproject.toml\tprojectTable=true"), null);
+        assertEquals(List.of("Name: none declared", "Description: none declared", "Build backend: none declared",
+                "Dependencies: none declared", "Console scripts: none declared"), project(r));
+        assertTrue(answer(r, "What is this system?").startsWith("repo - purpose: none declared. Languages: "));
+        assertTrue(answer(r, "What remains unresolved?").endsWith("; dependencies: none declared."));
+        assertFalse(OnboardingReport.toText(r).contains("unknown, because"), OnboardingReport.toText(r));
+    }
+
+    @Test
+    void onlyTheDynamicFieldsAreUnknown() throws IOException {
+        OnboardingResult r = onboard(with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
+                "project\tpyproject.toml\tprojectTable=true\tdynamicFields=dependencies"), null);
+        assertTrue(project(r).contains("Dependencies: unknown, because pyproject.toml marks it as dynamic: "
+                + "the build sets it"), project(r).toString());
+        assertTrue(project(r).contains("Console scripts: none declared"), project(r).toString());
+    }
+
+    @Test
+    void theReportUsesTheNameOfTheProjectOrElseOfTheFolder() throws IOException {
+        String table = "project\tpyproject.toml\tprojectTable=true";
+        assertTitle("Shop & Co", "Shop & Co (folder repo)", with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
+                table + "\tprojectName=Shop & Co"));
+        assertTitle("repo", "repo", with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml",
+                table + "\tprojectName=repo"));
+        assertTitle("repo", "repo", with(file("shop/__init__.py"), "file\tpyproject.toml\ttoml", table));
+        assertTitle("repo", "repo", file("shop/__init__.py"));
+        assertTitle("repo", "repo", List.of("file\tApp.java\tjava", "file\tpyproject.toml\ttoml",
+                table + "\tprojectName=helper"));
+    }
+
+    private void assertTitle(String title, String name, List<String> facts) throws IOException {
+        Path index = Files.createTempDirectory(work, "i");
+        try (AtlasToolApi api = PythonFacts.index(index, facts)) {
+            OnboardingResult r = run(api, index, null);
+            assertEquals("  CODE ATLAS ONBOARDING REPORT - " + title, OnboardingReport.toText(r).lines().toList().get(1));
+            String html = OnboardingReport.toHtml(r, "TIME");
+            String escaped = title.replace("&", "&amp;");
+            assertTrue(html.contains("<title>Code Atlas Onboarding - " + escaped + "</title>"), html);
+            assertTrue(html.contains("<p class=\"sub\">" + escaped + " "), html);
+            assertEquals("  Name: " + name, OnboardingReport.toText(r).lines()
+                    .filter(l -> l.startsWith("  Name: ")).findFirst().orElseThrow());
+            assertTrue(html.contains("<th>Name</th><td>" + name.replace("&", "&amp;") + "</td>"), html);
+            assertTrue(answer(r, "What is this system?").startsWith(name + " - "), answer(r, "What is this system?"));
+            assertTrue(r.stages().get(0).output().startsWith(name + " - "), r.stages().get(0).output());
         }
     }
 
@@ -423,10 +474,10 @@ class PythonOnboardingTest {
         List<String> facts = List.of("file\tA.java\tjava", "file\tpyproject.toml\ttoml");
         String expected;
         try (AtlasToolApi api = PythonFacts.index(work.resolve("without"), facts)) {
-            expected = OnboardingReport.toJson(run(api, null));
+            expected = OnboardingReport.toJson(run(api, work.resolve("without"), null));
         }
         try (AtlasToolApi api = PythonFacts.index(work.resolve("with"), with(facts, FLASK_PROJECT))) {
-            assertEquals(expected, OnboardingReport.toJson(run(api, null)));
+            assertEquals(expected, OnboardingReport.toJson(run(api, work.resolve("with"), null)));
         }
     }
 
@@ -434,14 +485,14 @@ class PythonOnboardingTest {
     void pythonIsShownOnlyWhenItHasTheMostFiles() throws IOException {
         List<String> facts = List.of("file\ta.py\tpython", "module\ta\ta.py", "file\tA.java\tjava");
         try (AtlasToolApi api = PythonFacts.index(work.resolve("tie"), facts)) {
-            assertEquals(-1, count(run(api, null), "Python source files"));
+            assertEquals(-1, count(run(api, work.resolve("tie"), null), "Python source files"));
             assertEquals(List.of("1 Python file(s) were found and are not shown in the report, because "
                     + "Python is not the main language."), OnboardingService.languagesNotShown(api));
         }
         List<String> more = new ArrayList<>(facts);
         more.addAll(List.of("file\tb.py\tpython", "module\tb\tb.py"));
         try (AtlasToolApi api = PythonFacts.index(work.resolve("more"), more)) {
-            OnboardingResult r = run(api, null);
+            OnboardingResult r = run(api, work.resolve("more"), null);
             assertEquals(2, count(r, "Python source files"));
             assertTrue(OnboardingReport.toText(r).contains("Java/Ada boundaries:"), "the Java section stays");
             assertEquals(List.of(), OnboardingService.languagesNotShown(api));

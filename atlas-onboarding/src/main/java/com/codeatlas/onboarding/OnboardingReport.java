@@ -51,13 +51,13 @@ public final class OnboardingReport {
         StringBuilder sb = new StringBuilder();
         String bar = "=".repeat(72);
         sb.append(bar).append('\n');
-        sb.append("  CODE ATLAS ONBOARDING REPORT - ").append(SafeText.line(r.intake().displayName())).append('\n');
+        sb.append("  CODE ATLAS ONBOARDING REPORT - ").append(SafeText.line(r.intake().title())).append('\n');
         sb.append("  scan ").append(r.scanId()).append("   status ").append(r.status()).append('\n');
         sb.append(bar).append('\n');
 
         sb.append("\nRepository:\n");
         RepositoryIntake in = r.intake();
-        line(sb, "Name", in.displayName());
+        line(sb, "Name", in.fullName());
         line(sb, "Location", in.sanitizedLocation());
         line(sb, "Languages", String.join(", ", in.languages()));
         line(sb, "Build systems", in.buildSystems().isEmpty() ? "(none detected)"
@@ -354,10 +354,10 @@ public final class OnboardingReport {
         StringBuilder sb = new StringBuilder();
         sb.append("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">")
                 .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
-                .append("<title>Code Atlas Onboarding - ").append(esc(r.intake().displayName()))
+                .append("<title>Code Atlas Onboarding - ").append(esc(r.intake().title()))
                 .append("</title>").append(css()).append("</head><body>");
         sb.append("<header><h1>Code Atlas Onboarding Report</h1>")
-                .append("<p class=\"sub\">").append(esc(r.intake().displayName()))
+                .append("<p class=\"sub\">").append(esc(r.intake().title()))
                 .append(" &middot; scan ").append(esc(r.scanId()))
                 .append(" &middot; status <b class=\"").append(statusClass(r.status())).append("\">")
                 .append(esc(r.status())).append("</b>")
@@ -369,7 +369,7 @@ public final class OnboardingReport {
         // Repository + scan health
         RepositoryIntake in = r.intake();
         sb.append(section("1 · Repository", "<table>"
-                + row("Name", esc(in.displayName())) + row("Location", esc(in.sanitizedLocation()))
+                + row("Name", esc(in.fullName())) + row("Location", esc(in.sanitizedLocation()))
                 + row("Languages", esc(String.join(", ", in.languages())))
                 + row("Build systems", esc(in.buildSystems().isEmpty() ? "(none detected)"
                         : String.join(", ", in.buildSystems())))

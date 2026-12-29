@@ -70,7 +70,7 @@ final class PythonProfile implements LanguageProfile {
                 note += " " + (found - analyzed) + " of " + found + " Python file(s) were not analyzed.";
             }
         }
-        return new LanguageHealth(found, analyzed, 0, note);
+        return new LanguageHealth(found, analyzed, note, "");
     }
 
     @Override

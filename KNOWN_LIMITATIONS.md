@@ -264,9 +264,8 @@ What is **not**:
   Schedulers, message listeners and build-configured mains are **not** detected.
 - **Representative lineage paths are a small deterministic sample** (default 5), never
   the whole system; partial paths are labelled partial.
-- **Scan health for a reused scan is derived from the persisted model** (file buckets
-  and resolution rate are approximate and labelled as derived); exact counts require a
-  fresh scan.
+- **A report from a saved scan has the same scan-health numbers as the report of the scan that
+  made the index.** Only the number of reused files is not saved.
 - **Entry points** are strongest when a build file declares them (a GNAT
   `for Main use (...)` yields a DISCOVERED main); without one, an Ada main falls back
   to the top-level-parameterless-procedure shape and is labelled INFERRED.

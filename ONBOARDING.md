@@ -88,16 +88,22 @@ stage is recorded `FAILED` and the rest continue.
 Deterministic thresholds:
 
 - **FAILED** - no files were analyzed.
-- **POOR** - reference-resolution rate below **60%**, or (with exact counts) more
-  than a quarter of files failed to parse.
+- **POOR** - more than a quarter of files failed to parse.
 - **PARTIAL** - anything was skipped, failed or not scanned, or any reference is unresolved or
   ambiguous.
 - **HEALTHY** - everything analyzed resolved.
 
-Exact file buckets (analyzed/reused/skipped/failed) are only available when
-onboarding ran the scan itself; when **reusing** a persisted scan, file counts and
-the resolution rate are **derived from the model** and labelled as derived. Incomplete
-analysis is never hidden.
+A low link rate does not lower the status. Code Atlas reads only the files of the repository,
+so it cannot link a reference to code outside it, such as a standard library. The report always
+shows the rate.
+
+If Code Atlas links less than **10%** of the references, the report shows a warning: Code Atlas
+may not have read the code correctly. Small repositories often use mostly libraries, so this
+warning needs at least 20 analyzed source files and 100 references.
+
+A saved scan has the same file counts, link rate and status as the scan that made the index.
+Only the number of reused files is not saved. The report says when it uses a saved scan.
+Incomplete analysis is never hidden.
 
 ## Entry-point discovery
 
@@ -162,8 +168,11 @@ then has the health `FAILED` and tells you to use `-Ptreesitter`.
 
 **Project file.** Code Atlas reads the `pyproject.toml` in the root folder. The report shows
 the name, description, build backend, dependencies and console scripts. The description is
-the text of the project. Code Atlas does not check it. When a field is missing, the report
-says why. Code Atlas does not read `setup.py` or `setup.cfg`. It never runs them.
+the text of the project. Code Atlas does not check it. When the `[project]` table does not
+have a field, the report shows `none declared`. When the field is in the `dynamic` list, or
+when the file cannot be read, the report shows `unknown` and the reason. The title of the
+report is the name of the project. If the project declares no name, the title is the name of
+the folder. When the two names are different, the `Name` line and the summary show both. Code Atlas does not read `setup.py` or `setup.cfg`. It never runs them.
 
 **File roles.** The path of a file gives its role: source, test, docs, example or tooling.
 The main lists use only source files.
@@ -190,7 +199,7 @@ the command-line file, and then the related tests. When a class in a file extend
 another source file, the file of the base class comes next.
 
 **Scan health.** Python code usually does not name the type of an object, so many calls
-stay unresolved. A low resolution rate alone does not make the health `POOR` for Python.
+stay unresolved.
 
 **Dead code.** Python dead-code results are experimental. See
 [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md#python).
