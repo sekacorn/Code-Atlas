@@ -74,6 +74,11 @@ final class PythonProfile implements LanguageProfile {
     }
 
     @Override
+    public String whyUnlinked() {
+        return "A low rate is normal for Python, because its code usually does not name the type of an object.";
+    }
+
+    @Override
     public List<SystemInventory.Category> inventory(AtlasToolApi api) {
         PythonCode code = new PythonCode(api);
         return List.of(

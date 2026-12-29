@@ -16,6 +16,7 @@ import com.codeatlas.model.EvidenceKeys;
 import com.codeatlas.model.Relationship;
 import com.codeatlas.model.RelationshipKind;
 import com.codeatlas.model.SoftwareModel;
+import com.codeatlas.model.SourceLocation;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -77,6 +78,11 @@ public final class AtlasToolApi implements AutoCloseable {
             RelationshipKind.MAPS_TO, RelationshipKind.PERSISTS_TO,
             RelationshipKind.READS_FROM, RelationshipKind.WRITES_TO, RelationshipKind.USES);
 
+    private static final Set<EntityKind> DECLARATIONS = EnumSet.of(EntityKind.PACKAGE, EntityKind.CLASS,
+            EntityKind.INTERFACE, EntityKind.ENUM, EntityKind.RECORD, EntityKind.ANNOTATION, EntityKind.TYPE,
+            EntityKind.PROTECTED_TYPE, EntityKind.GENERIC, EntityKind.TASK, EntityKind.METHOD, EntityKind.CONSTRUCTOR,
+            EntityKind.FUNCTION, EntityKind.PROCEDURE, EntityKind.DATABASE_OBJECT);
+
     private static final Pattern ENDPOINT_SHORTHAND =
             Pattern.compile("^(GET|POST|PUT|PATCH|DELETE)\\s+(/\\S*)$", Pattern.CASE_INSENSITIVE);
 
@@ -87,6 +93,7 @@ public final class AtlasToolApi implements AutoCloseable {
     private final ScanRecord scan;
     private final List<Diagnostic> diagnostics;
     private AnalysisResult analysis; // lazy, deterministic, computed at most once
+    private FileLinks fileLinks; // lazy, deterministic, computed at most once
 
     private AtlasToolApi(AtlasStore store, SoftwareModel model, ScanRecord scan, List<Diagnostic> diagnostics) {
         this.store = store;
@@ -377,6 +384,71 @@ public final class AtlasToolApi implements AutoCloseable {
         return limited(all, limit);
     }
 
+    /** The result of every file that the scan read, by path. The diagnostics name the files that it did not read. */
+    public ToolResult<List<Views.FileResult>> getFileResults() {
+        return ToolResult.of(scanId(), store.cacheIndex().values().stream()
+                .map(f -> new Views.FileResult(f.path(),
+                        model.entity("file:" + f.path()).map(Entity::language).orElse("unknown"), f.parseStatus()))
+                .sorted(Comparator.comparing(Views.FileResult::path)).toList());
+    }
+
+    /** What one file declares, by line. The path is relative to the root of the repository. */
+    public ToolResult<List<Views.Declaration>> getDeclarations(String path) {
+        return ToolResult.of(scanId(), model.entities().stream().filter(e -> DECLARATIONS.contains(e.kind()))
+                .map(e -> declaration(e, path)).filter(d -> d != null)
+                .sorted(Comparator.comparingInt(Views.Declaration::startLine)
+                        .thenComparing(Views.Declaration::stableId)).toList());
+    }
+
+    /** The declaration as this file has it, or null: an Ada unit can be in a specification and in a body. */
+    private Views.Declaration declaration(Entity e, String path) {
+        String body = e.attribute(Entity.Attributes.BODY_LOCATION).orElse("");
+        SourceLocation at = e.location().filter(l -> l.filePath().equals(path)).orElse(null);
+        int start = at != null ? at.startLine() : Math.max(lineIn(path, body),
+                lineIn(path, e.attribute(Entity.Attributes.SPEC_LOCATION).orElse("")));
+        if (at == null && start == 0) {
+            return null;
+        }
+        Entity container = model.incoming(e.id()).stream().filter(r -> r.kind() == RelationshipKind.CONTAINS)
+                .flatMap(r -> model.entity(r.fromId()).stream()).filter(c -> DECLARATIONS.contains(c.kind()))
+                .min(Comparator.comparing(Entity::id)).orElse(null);
+        String kind = e.kind() != EntityKind.DATABASE_OBJECT ? e.kind().name()
+                : e.attribute(Entity.Attributes.DB_OBJECT_TYPE).orElse("table").toUpperCase(Locale.ROOT);
+        boolean measuredHere = body.isEmpty() || lineIn(path, body) > 0;
+        return new Views.Declaration(e.id(), kind, e.name(), e.qualifiedName(),
+                container == null ? "" : container.id(), container == null ? "" : container.name(), isPublic(e, container) && (container == null
+                || isPublic(container, null)), measuredHere ? e.intAttribute(
+                Entity.Attributes.CYCLOMATIC_COMPLEXITY, 0) : 0, start,
+                at != null && at.endLine() > at.startLine() ? at.endLine() : 0);
+    }
+
+    /** The line of a {@code path:line} location when it is in this file, or else 0. */
+    private static int lineIn(String path, String location) {
+        int colon = location.lastIndexOf(':');
+        return colon == path.length() && location.startsWith(path) ? Integer.parseInt(location.substring(colon + 1)) : 0;
+    }
+
+    private static boolean isPublic(Entity e, Entity container) {
+        // Java members of an interface are public without the word.
+        boolean inInterface = container != null && container.language().equals("java")
+                && container.kind() == EntityKind.INTERFACE;
+        return e.attribute(Entity.Attributes.VISIBILITY)
+                .map(v -> v.equals("public") || inInterface && !v.equals("private"))
+                .orElseGet(() -> e.boolAttribute(Entity.Attributes.EXTERNALLY_EXPOSED, true));
+    }
+
+    /** Which file uses which other file, from exact names only. A link is a fact, but some can be missing. */
+    public ToolResult<FileLinks> getFileLinks() {
+        return ToolResult.of(scanId(), fileLinks());
+    }
+
+    private synchronized FileLinks fileLinks() {
+        if (fileLinks == null) {
+            fileLinks = FileLinks.of(model);
+        }
+        return fileLinks;
+    }
+
     public ToolResult<List<Diagnostic>> getDiagnostics() {
         return ToolResult.of(scanId(), diagnostics);
     }
@@ -591,7 +663,8 @@ public final class AtlasToolApi implements AutoCloseable {
 
     // ---- helpers ----
 
-    private AnalysisResult analysis() {
+    /** Synchronized, because the explorer prepares its first page in a second thread. */
+    private synchronized AnalysisResult analysis() {
         if (analysis == null) {
             analysis = new AnalysisEngine().analyze(model);
         }

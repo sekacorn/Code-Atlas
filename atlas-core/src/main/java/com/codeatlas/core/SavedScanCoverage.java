@@ -33,16 +33,20 @@ public final class SavedScanCoverage {
      */
     public static AnalysisCoverage of(Path index) {
         try (AtlasStore store = AtlasStore.atPathReadOnly(index)) {
-            Collection<CachedFileMeta> files = store.cacheIndex().values();
-            LinkStats links = references(store.loadModel());
-            return new AnalysisCoverage(files.size(),
-                    count(files, CachedFileMeta.ANALYZED), count(files, CachedFileMeta.SKIPPED),
-                    count(files, CachedFileMeta.FAILED), count(files, CachedFileMeta.UNREADABLE),
-                    REUSED_FILES_UNKNOWN,
-                    (int) files.stream().filter(f -> f.parseStatus().equals(CachedFileMeta.SKIPPED))
-                            .map(f -> CodeAtlasPipeline.extensionOf(f.path())).distinct().count(),
-                    links.resolved(), links.unresolved(), links.ambiguous());
+            return of(store.cacheIndex().values(), store.loadModel());
         }
+    }
+
+    /** The same numbers, for a caller that has already loaded the model. The model does not change. */
+    public static AnalysisCoverage of(Collection<CachedFileMeta> files, SoftwareModel model) {
+        LinkStats links = references(model);
+        return new AnalysisCoverage(files.size(),
+                count(files, CachedFileMeta.ANALYZED), count(files, CachedFileMeta.SKIPPED),
+                count(files, CachedFileMeta.FAILED), count(files, CachedFileMeta.UNREADABLE),
+                REUSED_FILES_UNKNOWN,
+                (int) files.stream().filter(f -> f.parseStatus().equals(CachedFileMeta.SKIPPED))
+                        .map(f -> CodeAtlasPipeline.extensionOf(f.path())).distinct().count(),
+                links.resolved(), links.unresolved(), links.ambiguous());
     }
 
     private static int count(Collection<CachedFileMeta> files, String status) {

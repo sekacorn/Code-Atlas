@@ -84,14 +84,19 @@ be falsifiable - every claim here is checkable against the code or the test suit
   It reuses the tool API and the deterministic agents; per-stage failures never
   abort the workflow. See [ONBOARDING.md](ONBOARDING.md).
 - **Explorer UI** (`atlas-ui`): `atlas serve` starts a local read-only explorer on
-  loopback - search the model, open an entity, and click through callers, callees,
-  dependencies, members, build module, configuration references and data lineage.
+  loopback. The first page shows the status of the scan in plain sentences and the
+  reading path of `atlas onboard`. Each step opens the page of the file. That page answers
+  three questions: what is in the file, what it uses, and what uses it. The map shows
+  links between folders and files, and the same links as a text list. Both use only links
+  from exact names (`FileLinks` in `atlas-tools`). Other pages search the model, open an
+  entity, and click through callers, callees, dependencies, members, build module,
+  configuration references and data lineage.
   Graph pages expose dependency, call, dead-code and architecture SVGs through an
   interactive pan/zoom/reset viewer.
   Built on the read-only tool API and the JDK's built-in HTTP server (no new
-  dependency). Server-rendered HTML with a light/dark/auto theme (remembered in a
-  cookie and applied server-side), live list filtering and a "/" search shortcut. The
-  CSS and script are inline and nothing loads from another host, so it runs offline;
+  dependency). Server-rendered HTML with a light/dark/auto theme and a
+  dyslexia-friendly text spacing (cookies keep both and the server applies them),
+  live list filtering and a "/" search shortcut. The CSS and script are inline and nothing loads from another host, so it runs offline;
   the script is progressive enhancement, so search, navigation and the theme switcher
   all work with scripting disabled. GET-only, single-user by design (no login: the
   socket is loopback-only and the view read-only, so there is no boundary to

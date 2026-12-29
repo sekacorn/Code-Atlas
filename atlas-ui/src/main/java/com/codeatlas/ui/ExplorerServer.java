@@ -1,5 +1,7 @@
 package com.codeatlas.ui;
 
+import com.codeatlas.onboarding.StartHere;
+import com.codeatlas.onboarding.model.OnboardingResult;
 import com.codeatlas.tools.AtlasToolApi;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -11,11 +13,18 @@ import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * A local, read-only explorer for a scanned repository: search the model, open an
@@ -41,7 +50,7 @@ import java.util.function.Function;
  * </ul>
  *
  * <p>The JavaScript is progressive enhancement only — search, navigation and the
- * theme switcher all work with scripting disabled, so a locked-down browser degrades
+ * settings all work with scripting disabled, so a locked-down browser degrades
  * rather than breaks.
  */
 public final class ExplorerServer implements AutoCloseable {
@@ -53,15 +62,26 @@ public final class ExplorerServer implements AutoCloseable {
     }
 
     private static final String THEME_COOKIE = "atlas_theme";
+    private static final String SPACING_COOKIE = "atlas_spacing";
+    private static final Duration FIRST_WAIT = Duration.ofMillis(1500);
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final HttpServer server;
     private final Pages pages;
     private final GraphRenderer graphs;
+    private final FutureTask<StartHere> startHere;
+    private volatile long startedAt;
 
-    public ExplorerServer(AtlasToolApi api, String repository, int port, GraphRenderer graphs) {
+    /**
+     * @param onboarding prepares the data of the first page. It runs one time, in the background,
+     *                   when the server starts, because it can take some seconds. When it fails, the
+     *                   first page shows the reason and all other pages work.
+     */
+    public ExplorerServer(AtlasToolApi api, String repository, int port, GraphRenderer graphs,
+                          Supplier<OnboardingResult> onboarding) {
         this.pages = new Pages(api, repository);
         this.graphs = graphs;
+        this.startHere = new FutureTask<>(() -> StartHere.of(api, onboarding.get()));
         try {
             // Loopback only: never bound to a routable interface.
             server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0);
@@ -72,6 +92,10 @@ public final class ExplorerServer implements AutoCloseable {
     }
 
     public void start() {
+        startedAt = System.nanoTime();
+        Thread preparation = new Thread(startHere, "atlas-start-here");
+        preparation.setDaemon(true);
+        preparation.start();
         server.start();
     }
 
@@ -90,7 +114,8 @@ public final class ExplorerServer implements AutoCloseable {
     }
 
     private void handle(HttpExchange exchange) throws IOException {
-        View view = new View(themeOf(exchange), currentUrl(exchange), newNonce());
+        View view = new View(Theme.from(cookie(exchange, THEME_COOKIE)),
+                Spacing.from(cookie(exchange, SPACING_COOKIE)), currentUrl(exchange), newNonce());
         try {
             if (!allowedHost(exchange.getRequestHeaders().getFirst("Host"))) {
                 send(exchange, 400, "text/plain; charset=utf-8",
@@ -106,12 +131,16 @@ public final class ExplorerServer implements AutoCloseable {
             String path = exchange.getRequestURI().getPath();
             Map<String, String> q = query(exchange.getRequestURI().getRawQuery());
             if ("/theme".equals(path)) {
-                setTheme(exchange, q);
+                remember(exchange, THEME_COOKIE, Theme.from(q.get("set")).id(), q.get("next"));
+                return;
+            }
+            if ("/spacing".equals(path)) {
+                remember(exchange, SPACING_COOKIE, Spacing.from(q.get("set")).id(), q.get("next"));
                 return;
             }
             String html = route(path, q, view);
             send(exchange, html == null ? 404 : 200, "text/html; charset=utf-8",
-                    html == null ? pages.notFound(path, view) : html, view);
+                    html == null ? pages.notFound(currentUrl(exchange), view) : html, view);
         } catch (RuntimeException e) {
             // A rendering failure must not take the explorer down.
             send(exchange, 500, "text/html; charset=utf-8",
@@ -122,7 +151,9 @@ public final class ExplorerServer implements AutoCloseable {
 
     private String route(String path, Map<String, String> q, View view) {
         return switch (path) {
-            case "/" -> pages.overview(view);
+            case "/" -> startHere(view);
+            case "/overview" -> pages.overview(view);
+            case "/file" -> pages.file(q.getOrDefault("path", ""), readyStartHere(), view);
             case "/search" -> pages.search(q.getOrDefault("q", ""), q.getOrDefault("kind", ""),
                     q.getOrDefault("language", ""), view);
             case "/entity" -> pages.entity(q.getOrDefault("id", ""), view);
@@ -131,6 +162,7 @@ public final class ExplorerServer implements AutoCloseable {
             case "/dead-code" -> pages.deadCode(view);
             case "/complexity" -> pages.complexity(view);
             case "/unresolved" -> pages.unresolved(view);
+            case "/map" -> pages.map(q.get("folder"), q.get("file"), view);
             case "/graph" -> {
                 String type = q.getOrDefault("type", "architecture");
                 yield pages.graph(type, graphs.svg(type), view);
@@ -139,22 +171,46 @@ public final class ExplorerServer implements AutoCloseable {
         };
     }
 
-    // ---- theme (server-side, so the switcher works without JavaScript) ----
+    /** Waits a moment after the start, so that a small repository never shows the page in between. */
+    private String startHere(View view) {
+        Duration elapsed = Duration.ofNanos(System.nanoTime() - startedAt);
+        try {
+            return pages.startHere(startHere.get(Math.max(0, FIRST_WAIT.minus(elapsed).toMillis()),
+                    TimeUnit.MILLISECONDS), view);
+        } catch (TimeoutException e) {
+            return pages.preparing(elapsed, view);
+        } catch (ExecutionException e) {
+            return pages.notPrepared(e.getCause(), view);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return pages.preparing(elapsed, view);
+        }
+    }
 
-    /** Remembers the theme in a cookie and returns to the page the visitor was on. */
-    private void setTheme(HttpExchange exchange, Map<String, String> q) throws IOException {
-        Theme theme = Theme.from(q.get("set"));
-        // Only ever one of three fixed literals; and the cookie is re-validated
-        // through Theme.from on the way back in, never trusted as text.
+    /** The data of the first page, or null when it is not ready or could not be prepared. */
+    private StartHere readyStartHere() {
+        return startHere.state() == Future.State.SUCCESS ? startHere.resultNow() : null;
+    }
+
+    // ---- settings (server-side, so they work without JavaScript) ----
+
+    /**
+     * Keeps a setting in a cookie and returns to the page the visitor was on.
+     *
+     * @param value a fixed word from {@link Theme} or {@link Spacing}, never text from the request.
+     *              On the way back in, the same class checks the cookie again.
+     */
+    private static void remember(HttpExchange exchange, String cookie, String value, String next)
+            throws IOException {
         exchange.getResponseHeaders().add("Set-Cookie",
-                THEME_COOKIE + "=" + theme.id() + "; Path=/; Max-Age=31536000; SameSite=Strict; HttpOnly");
-        exchange.getResponseHeaders().set("Location", safeNext(q.get("next")));
+                cookie + "=" + value + "; Path=/; Max-Age=31536000; SameSite=Strict; HttpOnly");
+        exchange.getResponseHeaders().set("Location", safeNext(next));
         exchange.sendResponseHeaders(302, -1);
         exchange.close();
     }
 
     /**
-     * Where a theme switch may return to: a path on this server, and nothing else.
+     * Where a change of a setting may return to: a path on this server, and nothing else.
      * An absolute or protocol-relative target would turn the explorer into an open
      * redirect, so anything unexpected falls back to the root.
      */
@@ -199,16 +255,17 @@ public final class ExplorerServer implements AutoCloseable {
         }
     }
 
-    private Theme themeOf(HttpExchange exchange) {
+    /** The text of a cookie, which is untrusted, or null. */
+    private static String cookie(HttpExchange exchange, String name) {
         for (String header : exchange.getRequestHeaders().getOrDefault("Cookie", List.of())) {
             for (String pair : header.split(";")) {
                 String[] kv = pair.trim().split("=", 2);
-                if (kv.length == 2 && THEME_COOKIE.equals(kv[0].trim())) {
-                    return Theme.from(kv[1]);
+                if (kv.length == 2 && name.equals(kv[0].trim())) {
+                    return kv[1];
                 }
             }
         }
-        return Theme.AUTO;
+        return null;
     }
 
     private static String currentUrl(HttpExchange exchange) {

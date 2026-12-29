@@ -66,6 +66,7 @@ class AtlasToolApiTest {
             api.getComplexity(10);
             api.getUnresolvedReferences(10);
             api.getDiagnostics();
+            api.getFileResults();
             api.getImports(null, 10);
             api.getSourceEvidence(SERVICE_CREATE);
         }
@@ -248,6 +249,23 @@ class AtlasToolApiTest {
 
             var summary = api.getRepositorySummary().value();
             assertTrue(summary.dataSources().contains("console_input"));
+        }
+    }
+
+    @Test
+    void everyFileHasTheResultOfTheScan(@TempDir Path repo, @TempDir Path indexDir) throws IOException {
+        Files.writeString(repo.resolve("Good.java"), "class Good { }\n");
+        Files.writeString(repo.resolve("Broken.java"), "class Broken { void run( }\n");
+        Files.writeString(repo.resolve("notes.md"), "# Notes\n");
+        Files.write(repo.resolve("picture.png"), new byte[] {0, 1, 2, 0});
+        Path index = indexDir.resolve("atlas");
+        CodeAtlasPipeline.withDiscoveredParsers().run(repo, PipelineConfig.builder().indexPath(index).build());
+        try (AtlasToolApi api = AtlasToolApi.open(index)) {
+            assertEquals(List.of(
+                    new Views.FileResult("Broken.java", "java", "FAILED"),
+                    new Views.FileResult("Good.java", "java", "ANALYZED"),
+                    new Views.FileResult("notes.md", "markdown", "SKIPPED"),
+                    new Views.FileResult("picture.png", "unknown", "UNREADABLE")), api.getFileResults().value());
         }
     }
 }

@@ -197,8 +197,9 @@ What is **not**:
   become untrue in either direction.
 - Graphviz renders DOT with its own defaults; the guarantees above cover the colours
   and styles Code Atlas emits, not whatever a downstream `dot` theme overrides.
-- The explorer's own chrome was measured, not adjusted: its accent is blue and its
-  chips are neutral, so nothing there encodes meaning in colour to begin with.
+- The pages of the explorer use text, borders or underlines together with color, so no
+  meaning is in color alone. A test calculates the contrast of the page colors in both
+  themes (WCAG AA). The graph pictures always have a white background.
 
 ## Agent tool API
 
@@ -234,9 +235,30 @@ What is **not**:
   change anything, and it renders only what the persisted index already holds.
 - Its CSS and JavaScript are **inline and self-contained** - nothing is fetched from
   any host, so it runs fully offline. The script is **progressive enhancement only**
-  (theme switching, live list filtering, a "/" shortcut); search, navigation and the
-  theme all work with scripting disabled. It is authorised by a per-response CSP
-  nonce rather than `unsafe-inline`.
+  (theme switching, live list filtering, a "/" shortcut); search, navigation, the
+  theme and the text spacing all work with scripting disabled. It is authorised by a
+  per-response CSP nonce rather than `unsafe-inline`.
+- The first page of the explorer needs the onboarding data. The explorer prepares it one
+  time after the start, which takes some seconds for a large repository. All other pages
+  work during that time. A repository as large as Django (about 7,100 files) needs a Java
+  heap of 1 GB (`-Xmx1g`).
+- The label "test" and the lists of examples and tests come only from the path of a file.
+- The file page and the map show only links that Code Atlas can prove from exact names. Some
+  real links are missing:
+  - **Java:** imports with `*`, types of the same package that occur only in the body of a
+    method without `new`, types with a name of one letter, and types that two files declare.
+    The scan does not keep the line of an import.
+  - **Ada:** `private with` and `limited with` clauses, and units with more than one
+    specification, for example one for each operating system.
+  - **Python:** imports that the code makes while it runs, and names that can mean more than
+    one file.
+  - **Other languages:** no links between files.
+- The page of an entity also shows links that Code Atlas made from a name alone. Such a link
+  can be wrong.
+- The map shows at most 30 boxes for a folder, and at most 8 files on each side of one file.
+  It says when it leaves something out.
+- The page of a file shows no source code, because the scan does not store it. For Ada, the
+  page of a package body cannot say which names are public.
 - Graphs are still rendered from deterministic **static SVG** exports. In
   `atlas serve`, the explorer adds pan/zoom/reset navigation over that SVG; the
   CLI export itself remains script-free and non-interactive.
