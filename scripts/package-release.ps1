@@ -161,7 +161,7 @@ foreach ($target in $Targets) {
     Copy-Item -Path (Join-Path $ImageSource "*") -Destination $ImageDestination
 
     $Docs = @("README.md", "KNOWN_LIMITATIONS.md", "CURRENT_STATE.md", "EVIDENCE_MODEL.md",
-              "STABLE_IDENTIFIERS.md", "DATA_LINEAGE.md", "ONBOARDING.md", "AGENTS.md",
+              "STABLE_IDENTIFIERS.md", "DATA_LINEAGE.md", "ONBOARDING.md", "TOOL_API.md",
               "PERSISTENCE.md", "INCREMENTAL_ANALYSIS.md")
     foreach ($doc in $Docs) {
         $source = Join-Path $RepoRoot $doc

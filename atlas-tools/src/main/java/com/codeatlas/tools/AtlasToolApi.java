@@ -56,7 +56,7 @@ import java.util.regex.Pattern;
  *
  * <p>Deterministic: identical index content yields identical results, including
  * ordering. Dead-code/complexity views are computed with the default analysis
- * thresholds documented in AGENTS.md.
+ * thresholds documented in TOOL_API.md.
  */
 public final class AtlasToolApi implements AutoCloseable {
 
