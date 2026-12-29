@@ -43,8 +43,6 @@ import java.util.concurrent.Callable;
         description = "Guided, deterministic onboarding for an unfamiliar Java/Ada repository.")
 public final class OnboardCommand implements Callable<Integer> {
 
-    private static final String TOOL_VERSION = "Code Atlas 0.3.0";
-
     @ParentCommand
     private AtlasCli parent;
 
@@ -125,7 +123,7 @@ public final class OnboardCommand implements Callable<Integer> {
                     IndexLocations.repositoryDisplayName(repository),
                     IndexLocations.repositoryDisplayName(repository),
                     IndexLocations.repositoryKey(repository), branchOf(repository), "file-backed",
-                    TOOL_VERSION, maxComponents, maxPaths, includeInferred,
+                    ToolVersion.TEXT, maxComponents, maxPaths, includeInferred,
                     Math.max(0, Math.min(100, minConfidence)) / 100.0);
             OnboardingResult result = new OnboardingService(api, options, exactCoverage, () -> savedReferences(index)).run();
 

@@ -52,6 +52,13 @@
 
     <build>
         <finalName>atlas</finalName>
+        <resources>
+            <!-- Maven writes the project version into version.properties. -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
         <plugins>
             <!-- Build a single self-contained runnable jar so the tool runs offline
                  with just `java -jar atlas.jar`, no admin install required. -->

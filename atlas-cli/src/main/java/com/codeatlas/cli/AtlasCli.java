@@ -20,7 +20,7 @@ import java.io.PrintWriter;
  */
 @Command(name = "atlas",
         mixinStandardHelpOptions = true,
-        version = "Code Atlas 0.3.0",
+        versionProvider = ToolVersion.class,
         description = "Offline software intelligence and static analysis.",
         subcommands = {ScanCommand.class, LineageCommand.class, ToolCommand.class,
                 OrientCommand.class, SummarizeCommand.class, InvestigateCommand.class,
