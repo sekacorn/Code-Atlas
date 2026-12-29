@@ -38,16 +38,7 @@ class AdaLineageIncrementalTest {
                 "reused Ada facts must yield byte-identical lineage JSON");
     }
 
-    @Test
-    void editingTheBodyUpdatesStateLineage(@TempDir Path repo, @TempDir Path indexDir) throws IOException {
-        AdaLineageFixtures.writeMissionApp(repo);
-        Path index = indexDir.resolve("atlas");
-        CodeAtlasPipeline pipeline = CodeAtlasPipeline.withDiscoveredParsers();
-        PipelineResult before = pipeline.run(repo, config(index));
-        assertTrue(hasWrite(before, "ada:variable:Mission_Data.Status",
-                "ada:procedure:Operations.Reset_Mission"));
-
-        // Reset_Mission no longer touches Mission_Data.Status.
+    static void editOperations(Path repo) throws IOException {
         Files.writeString(repo.resolve("src/operations.adb"), """
                 with Mission_Data;
 
@@ -60,6 +51,19 @@ class AdaLineageIncrementalTest {
 
                 end Operations;
                 """);
+    }
+
+    @Test
+    void editingTheBodyUpdatesStateLineage(@TempDir Path repo, @TempDir Path indexDir) throws IOException {
+        AdaLineageFixtures.writeMissionApp(repo);
+        Path index = indexDir.resolve("atlas");
+        CodeAtlasPipeline pipeline = CodeAtlasPipeline.withDiscoveredParsers();
+        PipelineResult before = pipeline.run(repo, config(index));
+        assertTrue(hasWrite(before, "ada:variable:Mission_Data.Status",
+                "ada:procedure:Operations.Reset_Mission"));
+
+        // Reset_Mission no longer touches Mission_Data.Status.
+        editOperations(repo);
         PipelineResult after = pipeline.run(repo, config(index));
         assertEquals(4, after.coverage().filesReused(), "only the edited body is re-parsed");
         assertFalse(hasWrite(after, "ada:variable:Mission_Data.Status",

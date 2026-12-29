@@ -27,21 +27,31 @@ class OnboardingEdgeCasesTest {
         }
     }
 
-    @Test
-    void nameSimilarityAloneDoesNotCreateABoundary(@TempDir Path work) throws IOException {
-        // A Java class and an Ada package share the name "Router" with no crossing
-        // edge (no native method, no process/message call, no shared store). No
-        // boundary must be produced from the coincidental name alone.
-        Path repo = work.resolve("repo");
+    static void writeTwoRouters(Path repo) throws IOException {
         Files.createDirectories(repo.resolve("java"));
         Files.createDirectories(repo.resolve("ada"));
         Files.writeString(repo.resolve("java/Router.java"),
                 "public class Router { void route() {} }");
         Files.writeString(repo.resolve("ada/router.ads"),
                 "package Router is\n   procedure Start;\nend Router;\n");
+    }
+
+    @Test
+    void nameSimilarityAloneDoesNotCreateABoundary(@TempDir Path work) throws IOException {
+        // A Java class and an Ada package share the name "Router" with no crossing
+        // edge (no native method, no process/message call, no shared store). No
+        // boundary must be produced from the coincidental name alone.
+        Path repo = work.resolve("repo");
+        writeTwoRouters(repo);
         OnboardingResult result = onboard(repo, work.resolve("index").resolve("atlas"));
         assertTrue(result.boundaries().isEmpty(),
                 "two same-named entities with no crossing evidence must not form a boundary");
+    }
+
+    static void writeMainWithoutBuildFile(Path repo) throws IOException {
+        Files.createDirectories(repo.resolve("ada"));
+        Files.writeString(repo.resolve("ada/mission_main.adb"),
+                "procedure Mission_Main is\nbegin\n   null;\nend Mission_Main;\n");
     }
 
     @Test
@@ -50,9 +60,7 @@ class OnboardingEdgeCasesTest {
         // No .gpr declares an entry point here, so the top-level parameterless
         // procedure is still surfaced — but honestly labelled as an inference.
         Path repo = work.resolve("repo");
-        Files.createDirectories(repo.resolve("ada"));
-        Files.writeString(repo.resolve("ada/mission_main.adb"),
-                "procedure Mission_Main is\nbegin\n   null;\nend Mission_Main;\n");
+        writeMainWithoutBuildFile(repo);
         OnboardingResult result = onboard(repo, work.resolve("index").resolve("atlas"));
 
         var main = result.entryPoints().stream()

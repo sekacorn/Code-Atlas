@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BuildMembershipTest {
 
     /** A two-module Maven build plus a GNAT project that declares an Ada main. */
-    private static void writeFixture(Path repo) throws IOException {
+    static void writeFixture(Path repo) throws IOException {
         Files.createDirectories(repo.resolve("core/src"));
         Files.createDirectories(repo.resolve("app/src"));
         Files.createDirectories(repo.resolve("ada"));

@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A file that a parser cannot handle must fail on its own and leave the rest of the scan complete. */
 class BadFileTest {
 
+    static final String GOOD_ADA = "package Good is\n   procedure Run;\nend Good;\n";
+
     @TempDir
     Path repo;
 
@@ -35,7 +37,7 @@ class BadFileTest {
 
     private void writeGoodFiles() throws IOException {
         write("good/Good.java", "package good; class Good { int twice(int a) { return a > 1 ? a * 2 : 0; } }\n");
-        write("good/good.ads", "package Good is\n   procedure Run;\nend Good;\n");
+        write("good/good.ads", GOOD_ADA);
         write("good/good.properties", "handler=com.example.Handler\n");
         write("good/good.sql", "CREATE TABLE good (id INT);\n");
         write("good/pom.xml", "<project><artifactId>good</artifactId></project>\n");

@@ -90,6 +90,15 @@ class LinkerSymbolTest {
         assertEquals(List.of("app.Service._run"), targets(RelationshipKind.REFERENCES, "app.Service._run"));
     }
 
+    static void writeJavaAndAda(Path repo) throws IOException {
+        Files.writeString(repo.resolve("Types.java"), "package com.x;\nclass Job { }\nclass JOB { }\n");
+        Files.writeString(repo.resolve("Use.java"), "package com.y;\nimport com.x.Job;\nclass Use { }\n");
+        Files.writeString(repo.resolve("tools.ads"),
+                "package Tools is\n   generic\n   procedure Gen;\nend Tools;\n");
+        Files.writeString(repo.resolve("main.adb"),
+                "with Tools;\nprocedure Main is\n   procedure Mine is new Tools.Gen;\nbegin\n   Mine;\nend Main;\n");
+    }
+
     /**
      * Java names ignore case, and an Ada instantiation of a generic subprogram stays
      * unresolved. Both would change if these relationships went through the symbol lookup,
@@ -97,12 +106,7 @@ class LinkerSymbolTest {
      */
     @Test
     void javaAndAdaDoNotUseTheSymbolLookup(@TempDir Path repo) throws IOException {
-        Files.writeString(repo.resolve("Types.java"), "package com.x;\nclass Job { }\nclass JOB { }\n");
-        Files.writeString(repo.resolve("Use.java"), "package com.y;\nimport com.x.Job;\nclass Use { }\n");
-        Files.writeString(repo.resolve("tools.ads"),
-                "package Tools is\n   generic\n   procedure Gen;\nend Tools;\n");
-        Files.writeString(repo.resolve("main.adb"),
-                "with Tools;\nprocedure Main is\n   procedure Mine is new Tools.Gen;\nbegin\n   Mine;\nend Main;\n");
+        writeJavaAndAda(repo);
 
         SoftwareModel scanned = CodeAtlasPipeline.withDiscoveredParsers()
                 .run(repo, PipelineConfig.defaults()).model();
