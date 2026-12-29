@@ -52,9 +52,17 @@ public final class AdaLanguageParser implements RepositoryParser {
     private static final Pattern EXCEPTION = Pattern.compile("^\\s*(\\w+)\\s*:\\s*exception\\s*;", CI);
     private static final Pattern RENAMES = Pattern.compile("\\brenames\\s+([\\w.]+)", CI);
     private static final Pattern END_SCOPE = Pattern.compile("^\\s*end\\s+(\\w+)\\s*;", CI);
-    private static final Pattern SPARK_PRE = Pattern.compile("\\bPre\\s*=>\\s*(.+?)(?:,\\s*(?:Post|Global|Depends|Contract_Cases)\\b|;|$)", CI);
-    private static final Pattern SPARK_POST = Pattern.compile("\\bPost\\s*=>\\s*(.+?)(?:,\\s*(?:Pre|Global|Depends|Contract_Cases)\\b|;|$)", CI);
-    private static final Pattern CALL = Pattern.compile("\\b([A-Za-z]\\w*(?:\\.[A-Za-z]\\w*)*)\\s*\\(");
+    private static final Pattern PRE_START = Pattern.compile("\\bPre\\s*=>\\s*+", CI);
+    private static final Pattern PRE_CONDITION = Pattern.compile("(.+?)(?:,\\s*(?:Post|Global|Depends|Contract_Cases)\\b|;|$)", CI);
+    private static final Pattern POST_START = Pattern.compile("\\bPost\\s*=>\\s*+", CI);
+    private static final Pattern POST_CONDITION = Pattern.compile("(.+?)(?:,\\s*(?:Pre|Global|Depends|Contract_Cases)\\b|;|$)", CI);
+    private static final Pattern LINE_BREAK = Pattern.compile("[\\n\\r\\x{85}\\x{2028}\\x{2029}]");
+    private static final Pattern SPACE_AT_END = Pattern.compile("[ \\t\\x0B\\f]$");
+    private static final Pattern IS = Pattern.compile("\\bis\\b");
+    private static final Pattern IS_NEW = Pattern.compile("\\bis\\s+new\\b");
+    /** A name, and group 2 if it is a call. It matches each name as a whole, so no part is read again. */
+    private static final Pattern CALL =
+            Pattern.compile("\\b([A-Za-z]\\w*+(?:\\.[A-Za-z]\\w*+)*+)(\\s*+\\()?+");
     // A statement that is just an identifier and a semicolon is a parameterless call.
     private static final Pattern BARE_CALL = Pattern.compile("^\\s*([A-Za-z]\\w*(?:\\.[A-Za-z]\\w*)*)\\s*;\\s*$");
     // Object declaration: "Name, Name2 : [constant] Type ..." (package state or subprogram local).
@@ -336,7 +344,8 @@ public final class AdaLanguageParser implements RepositoryParser {
         out.relationship(Relationship.builder(RelationshipKind.CONTAINS, containerId, id).build());
 
         String paramTypes = profile.isEmpty() ? null : profile.substring(1, profile.length() - 1);
-        boolean isBodyDefinition = isBody && line.matches(".*\\bis\\b.*") && !line.matches(".*\\bis\\s+new\\b.*");
+        boolean isBodyDefinition = isBody && !LINE_BREAK.matcher(line).find()
+                && IS.matcher(line).find() && !IS_NEW.matcher(line).find();
         if (isBodyDefinition) {
             Scope scope = new Scope(kind, name, qn, id, lineNo);
             // A subprogram defined in a package body (no matching spec seen) is a
@@ -490,9 +499,31 @@ public final class AdaLanguageParser implements RepositoryParser {
             }
         }
         String text = joined.toString();
-        Matcher pre = SPARK_PRE.matcher(text);
-        Matcher post = SPARK_POST.matcher(text);
-        return new Contracts(pre.find() ? pre.group(1) : null, post.find() ? post.group(1) : null);
+        return new Contracts(condition(PRE_START, PRE_CONDITION, text),
+                condition(POST_START, POST_CONDITION, text));
+    }
+
+    /** The first condition that has an end, or null. A condition does not go past the end of its line. */
+    private static String condition(Pattern start, Pattern condition, String text) {
+        Matcher from = start.matcher(text);
+        Matcher lineBreak = LINE_BREAK.matcher(text);
+        int withoutEnd = 0; // a condition that starts before this position has no end
+        while (from.find()) {
+            if (from.end() < withoutEnd) {
+                continue;
+            }
+            Matcher m = condition.matcher(text).region(from.end(), text.length());
+            // The second check finds an empty condition: a space, and then directly the end.
+            if (m.lookingAt() || " \t\f\u000B".indexOf(text.charAt(from.end() - 1)) >= 0
+                    && m.region(from.end() - 1, text.length()).lookingAt()) {
+                return m.group(1);
+            }
+            if (from.end() == text.length() && SPACE_AT_END.matcher(text).find(from.start())) {
+                return "";
+            }
+            withoutEnd = lineBreak.find(from.end()) ? lineBreak.start() : text.length();
+        }
+        return null;
     }
 
     private static final Set<String> PARAM_MODES = Set.of("in", "out", "aliased", "constant");
@@ -694,7 +725,9 @@ public final class AdaLanguageParser implements RepositoryParser {
         }
         Matcher m = CALL.matcher(line);
         while (m.find()) {
-            emitCall(out, sub, m.group(1), file, lineNo);
+            if (m.group(2) != null) {
+                emitCall(out, sub, m.group(1), file, lineNo);
+            }
         }
     }
 

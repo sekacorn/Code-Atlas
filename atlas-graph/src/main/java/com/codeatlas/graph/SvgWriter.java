@@ -1,5 +1,7 @@
 package com.codeatlas.graph;
 
+import com.codeatlas.model.SafeText;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -123,7 +125,7 @@ public final class SvgWriter {
     }
 
     private static String truncate(String s, int max) {
-        return s.length() <= max ? s : s.substring(0, max - 1) + "…";
+        return s.length() <= max ? s : SafeText.start(s, max - 1) + "…";
     }
 
     private static String num(double d) {
@@ -131,6 +133,6 @@ public final class SvgWriter {
     }
 
     private static String esc(String s) {
-        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        return SafeText.block(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 }

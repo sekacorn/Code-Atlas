@@ -26,10 +26,10 @@ final class GnatProjectExtractor {
     private static final Pattern WITH =
             Pattern.compile("^\\s*with\\s+\"([^\"]+)\"\\s*;", Pattern.CASE_INSENSITIVE);
     private static final Pattern FOR_MAIN =
-            Pattern.compile("\\bfor\\s+Main\\s+use\\s*\\((.*?)\\)\\s*;", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+            Pattern.compile("\\bfor\\s+Main\\s+use\\s*\\(", Pattern.CASE_INSENSITIVE);
     private static final Pattern FOR_SOURCE_DIRS =
-            Pattern.compile("\\bfor\\s+Source_Dirs\\s+use\\s*\\((.*?)\\)\\s*;",
-                    Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+            Pattern.compile("\\bfor\\s+Source_Dirs\\s+use\\s*\\(", Pattern.CASE_INSENSITIVE);
+    private static final Pattern LIST_END = Pattern.compile("\\)\\s*;");
     private static final Pattern QUOTED = Pattern.compile("\"([^\"]+)\"");
 
     private GnatProjectExtractor() {
@@ -62,17 +62,14 @@ final class GnatProjectExtractor {
         // stripped) text and map each hit back to its line for evidence.
         String stripped = stripComments(content);
         List<Main> mains = new ArrayList<>();
-        Matcher mainMatcher = FOR_MAIN.matcher(stripped);
-        while (mainMatcher.find()) {
-            int lineNo = lineOf(stripped, mainMatcher.start());
-            for (String unit : quoted(mainMatcher.group(1))) {
-                mains.add(new Main(unitName(unit), lineNo));
+        for (DeclaredList list : lists(FOR_MAIN, stripped)) {
+            for (String unit : quoted(list.text())) {
+                mains.add(new Main(unitName(unit), list.line()));
             }
         }
         Set<String> sourceDirs = new LinkedHashSet<>();
-        Matcher dirs = FOR_SOURCE_DIRS.matcher(stripped);
-        while (dirs.find()) {
-            sourceDirs.addAll(quoted(dirs.group(1)));
+        for (DeclaredList list : lists(FOR_SOURCE_DIRS, stripped)) {
+            sourceDirs.addAll(quoted(list.text()));
         }
         return new GnatProject(name, List.copyOf(mains), withed, sourceDirs);
     }
@@ -99,14 +96,31 @@ final class GnatProjectExtractor {
         return out;
     }
 
-    private static int lineOf(String text, int offset) {
+    /** The text between the parentheses of a declared list, and the line where the declaration starts. */
+    private record DeclaredList(String text, int line) {
+    }
+
+    /**
+     * Finds the start and the end of each list in separate steps. When one list has no end,
+     * the lists after it have none either, so the text is read only once.
+     */
+    private static List<DeclaredList> lists(Pattern start, String text) {
+        List<DeclaredList> out = new ArrayList<>();
+        Matcher from = start.matcher(text);
+        Matcher end = LIST_END.matcher(text);
+        int position = 0;
+        int counted = 0;
         int line = 1;
-        for (int i = 0; i < offset && i < text.length(); i++) {
-            if (text.charAt(i) == '\n') {
-                line++;
+        while (from.find(position) && end.find(from.end())) {
+            for (; counted < from.start(); counted++) {
+                if (text.charAt(counted) == '\n') {
+                    line++;
+                }
             }
+            out.add(new DeclaredList(text.substring(from.end(), end.start()), line));
+            position = end.end();
         }
-        return line;
+        return out;
     }
 
     /** Removes "--" comments while preserving line structure (offsets stay valid). */

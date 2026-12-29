@@ -1,5 +1,7 @@
 package com.codeatlas.graph;
 
+import com.codeatlas.model.SafeText;
+
 import java.util.Locale;
 
 /**
@@ -57,7 +59,7 @@ public final class DotWriter {
 
     static String quote(String s) {
         // Escape backslashes first so later escape sequences are not doubled.
-        return "\"" + s.replace("\\", "\\\\")
+        return "\"" + SafeText.block(s).replace("\\", "\\\\")
                 .replace("\"", "\\\"")
                 .replace("\r", "\\r")
                 .replace("\n", "\\n")

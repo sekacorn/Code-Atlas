@@ -64,7 +64,7 @@ class BadFileTest {
         write("bad/call.adb", "procedure A is\nbegin\n   " + list("a", ".", 200_000) + "(1);\nend A;\n");
         write("bad/with.adb", "with " + list("a", ",", 200_000) + ";\nprocedure A is\nbegin\n null;\nend A;\n");
         write("bad/variables.ads", "package A is\n   " + list("a", ",", 200_000) + " : Integer;\nend A;\n");
-        write("bad/dots.properties", "x=" + list("a", ".", 200_000) + "\n");
+        write("bad/dots.properties", "x=" + list("a", ".", 200_000) + ".Name\n");
         assertOnlyBadFilesFail("-Xmx256m");
     }
 

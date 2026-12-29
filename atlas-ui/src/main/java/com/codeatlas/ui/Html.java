@@ -1,5 +1,7 @@
 package com.codeatlas.ui;
 
+import com.codeatlas.model.SafeText;
+
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
@@ -27,6 +29,7 @@ final class Html {
         if (s == null) {
             return "";
         }
+        s = SafeText.block(s);
         StringBuilder b = new StringBuilder(s.length() + 16);
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);

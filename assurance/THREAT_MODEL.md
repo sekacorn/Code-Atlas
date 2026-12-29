@@ -48,7 +48,7 @@ facts and should inherit the repository's handling controls.
 
 | ID | Threat | Existing controls | Residual risk and review action |
 |---|---|---|---|
-| TM-01 | Crafted source triggers parser crash or excessive work | File-size, file-count, total-byte, duration, and worker limits; parser robustness tests; no source execution | Parser complexity varies. Use hardened limits and isolate scans of untrusted repositories. |
+| TM-01 | Crafted source triggers parser crash or excessive work | File-size, file-count, total-byte, duration, and worker limits; patterns whose time grows with the file size and not faster; parser robustness tests; no source execution | Parser complexity varies. Use hardened limits and isolate scans of untrusted repositories. |
 | TM-02 | Links expose files outside the repository | Symbolic links and Windows junctions are not followed. A link that hides something from the scan is reported as not scanned | No command enables link following. Code that uses the scanner as a library can enable it, and then links that leave the repository are still refused. |
 | TM-03 | Repository content causes output path traversal | Reports use application-selected output roots; parsers emit model facts, not repository paths to write | New exporters must preserve root confinement and receive security review. |
 | TM-04 | Generated HTML executes repository-supplied script | Model text is HTML-escaped; explorer uses a restrictive CSP with per-response nonce | Browser defects and future rendering changes remain possible. Keep tests and browser updates current. |
@@ -60,6 +60,7 @@ facts and should inherit the repository's handling controls.
 | TM-10 | Artifact substitution after publication | SHA-256 checksums, release manifest, provenance attestation, optional GPG signatures | A checksum from the same compromised channel is insufficient by itself. Verify an independent signature or attestation identity. |
 | TM-11 | Malicious arguments or paths target unintended local data | Explicit repository, index, and output paths; no administrative privileges required | The process has the rights of the invoking user. Run under a least-privilege account and validate automation inputs. |
 | TM-12 | Sensitive values appear in logs or reports | Logs focus on paths, counts, diagnostics, stable identifiers, and evidence locations rather than full source text | Names, paths, SQL identifiers, and configuration keys can still be sensitive. Handle output like source metadata. |
+| TM-13 | Repository text sends commands to a terminal or changes how a line reads | Control characters and characters for the text direction become visible escapes in console, text, CSV, DOT, SVG, HTML, and JSON output | A new output format must use the same escaping. |
 
 ## Abuse cases
 

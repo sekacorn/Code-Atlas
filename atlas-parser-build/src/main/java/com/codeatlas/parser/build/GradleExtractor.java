@@ -19,25 +19,28 @@ import java.util.regex.Pattern;
  */
 final class GradleExtractor {
 
+    // "\s*+" never gives a space back. Without it, two parts of a pattern can share a long
+    // run of spaces in very many ways, and one line can take minutes.
+
     // group = 'com.example'   |   group "com.example"
     private static final Pattern GROUP =
-            Pattern.compile("^\\s*group\\s*[=(]?\\s*[\"']([^\"']+)[\"']");
+            Pattern.compile("^\\s*group\\s*+(?:[=(]\\s*+)?+[\"']([^\"']+)[\"']");
     private static final Pattern VERSION =
-            Pattern.compile("^\\s*version\\s*[=(]?\\s*[\"']([^\"']+)[\"']");
+            Pattern.compile("^\\s*version\\s*+(?:[=(]\\s*+)?+[\"']([^\"']+)[\"']");
     // rootProject.name = 'mission'
     private static final Pattern ROOT_NAME =
             Pattern.compile("^\\s*rootProject\\.name\\s*=\\s*[\"']([^\"']+)[\"']");
     // include 'core', 'app'   |   include(":core")
     private static final Pattern INCLUDE =
-            Pattern.compile("^\\s*include\\s*\\(?\\s*(.+)$");
+            Pattern.compile("^\\s*include\\s*+(?:\\(\\s*+)?+(.+)$");
     // implementation 'g:a:v'  |  testImplementation("g:a:v")  |  api 'g:a'
     private static final Pattern DEP_COORD = Pattern.compile(
             "^\\s*(implementation|api|compileOnly|runtimeOnly|testImplementation|testCompileOnly"
-                    + "|testRuntimeOnly|annotationProcessor|kapt)\\s*\\(?\\s*[\"']([^\"':]+:[^\"']+)[\"']");
+                    + "|testRuntimeOnly|annotationProcessor|kapt)\\s*+(?:\\(\\s*+)?+[\"']([^\"':]+:[^\"']+)[\"']");
     // implementation project(':core')
     private static final Pattern DEP_PROJECT = Pattern.compile(
             "^\\s*(implementation|api|compileOnly|runtimeOnly|testImplementation|testCompileOnly"
-                    + "|testRuntimeOnly)\\s*\\(?\\s*project\\s*\\(\\s*[\"':]*([^\"')]+)[\"']?\\s*\\)");
+                    + "|testRuntimeOnly)\\s*+(?:\\(\\s*+)?+project\\s*+\\(\\s*+[\"':]*+([^\"')]++)[\"']?+\\s*+\\)");
     private static final Pattern QUOTED = Pattern.compile("[\"']([^\"']+)[\"']");
 
     private GradleExtractor() {

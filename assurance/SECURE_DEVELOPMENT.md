@@ -27,7 +27,7 @@ The repository workflows provide:
 - Linux and Windows build and test execution on Java 21
 - SpotBugs static analysis at medium confidence or higher
 - JaCoCo coverage reports
-- CodeQL analysis
+- CodeQL analysis of all modules, also the optional Python parser
 - Dependency review and OSV vulnerability scanning
 - Gitleaks secret scanning
 - CycloneDX SBOM generation

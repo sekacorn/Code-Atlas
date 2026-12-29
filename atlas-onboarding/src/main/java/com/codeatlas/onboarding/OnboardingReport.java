@@ -1,5 +1,6 @@
 package com.codeatlas.onboarding;
 
+import com.codeatlas.model.SafeText;
 import com.codeatlas.onboarding.model.ArchitectureOrientation;
 import com.codeatlas.onboarding.model.BoundarySummary;
 import com.codeatlas.onboarding.model.CentralComponentSummary;
@@ -50,7 +51,7 @@ public final class OnboardingReport {
         StringBuilder sb = new StringBuilder();
         String bar = "=".repeat(72);
         sb.append(bar).append('\n');
-        sb.append("  CODE ATLAS ONBOARDING REPORT - ").append(r.intake().displayName()).append('\n');
+        sb.append("  CODE ATLAS ONBOARDING REPORT - ").append(SafeText.line(r.intake().displayName())).append('\n');
         sb.append("  scan ").append(r.scanId()).append("   status ").append(r.status()).append('\n');
         sb.append(bar).append('\n');
 
@@ -71,14 +72,14 @@ public final class OnboardingReport {
 
         ScanHealthSummary h = r.scanHealth();
         sb.append("\nScan health: ").append(h.status()).append('\n');
-        h.reasons().forEach(x -> sb.append("  - ").append(x).append('\n'));
+        h.reasons().forEach(x -> sb.append("  - ").append(SafeText.line(x)).append('\n'));
 
         sb.append("\nPrimary entry points:\n");
         if (r.entryPoints().isEmpty()) {
             sb.append("  (none detected within analyzed evidence)\n");
         }
         r.entryPoints().forEach(e -> sb.append("  - ").append(e.language().toUpperCase())
-                .append(": ").append(e.displayName()).append(" [").append(e.type()).append("]\n"));
+                .append(": ").append(SafeText.line(e.displayName())).append(" [").append(SafeText.line(e.type())).append("]\n"));
 
         if (hasJavaAdaSection(r)) {
             sb.append("\nJava/Ada boundaries:\n");
@@ -86,8 +87,8 @@ public final class OnboardingReport {
                 sb.append("  (none detected from crossing evidence)\n");
             }
             r.boundaries().forEach(b -> sb.append("  - ").append(b.type()).append(": ")
-                    .append(b.javaSideLabel()).append(" -> ").append(b.adaSideLabel())
-                    .append("  via ").append(b.sharedArtifact()).append('\n'));
+                    .append(SafeText.line(b.javaSideLabel())).append(" -> ").append(SafeText.line(b.adaSideLabel()))
+                    .append("  via ").append(SafeText.line(b.sharedArtifact())).append('\n'));
         }
 
         sb.append("\nRepresentative data paths:\n");
@@ -95,8 +96,8 @@ public final class OnboardingReport {
             sb.append("  (none sampled)\n");
         }
         r.lineagePaths().forEach(p -> {
-            sb.append("  - ").append(p.title()).append(p.partial() ? "  [PARTIAL]" : "").append('\n');
-            p.orderedEdges().forEach(e -> sb.append("      ").append(e).append('\n'));
+            sb.append("  - ").append(SafeText.line(p.title())).append(p.partial() ? "  [PARTIAL]" : "").append('\n');
+            p.orderedEdges().forEach(e -> sb.append("      ").append(SafeText.line(e)).append('\n'));
         });
 
         sb.append("\nTop components to read:\n");
@@ -105,29 +106,29 @@ public final class OnboardingReport {
         }
         int[] n = {1};
         r.centralComponents().forEach(c -> sb.append("  ").append(n[0]++).append(". ")
-                .append(c.displayName()).append("  - ").append(c.purpose())
+                .append(SafeText.line(c.displayName())).append("  - ").append(SafeText.line(c.purpose()))
                 .append("  (score ").append(c.score()).append(")\n"));
 
         sb.append("\nSuggested reading order:\n");
         r.readingOrder().forEach(rr -> sb.append("  ").append(rr.order()).append(". ")
-                .append(rr.displayName()).append("  - ").append(rr.reason()).append('\n'));
+                .append(SafeText.line(rr.displayName())).append("  - ").append(SafeText.line(rr.reason())).append('\n'));
 
         sb.append("\nUnresolved / risks:\n");
         r.risks().stream().filter(x -> x.category() != com.codeatlas.onboarding.model.RiskCategory.ANALYSIS_LIMITATION)
                 .forEach(x -> sb.append("  - [").append(x.category()).append("] ")
-                        .append(x.title()).append('\n'));
+                        .append(SafeText.line(x.title())).append('\n'));
 
         sb.append("\nQuestions for subject-matter experts:\n");
         r.expertQuestions().forEach(q -> sb.append("  - (").append(q.role()).append(") ")
-                .append(q.question()).append('\n'));
+                .append(SafeText.line(q.question())).append('\n'));
 
         sb.append("\nFinal summary:\n");
-        r.summary().answers().forEach(qa -> sb.append("  ").append(qa.question()).append('\n')
-                .append("      ").append(qa.answer()).append('\n'));
+        r.summary().answers().forEach(qa -> sb.append("  ").append(SafeText.line(qa.question())).append('\n')
+                .append("      ").append(SafeText.line(qa.answer())).append('\n'));
 
         sb.append('\n').append(performanceText(r));
         sb.append("\nKnown limitations:\n");
-        r.knownLimitations().forEach(x -> sb.append("  - ").append(x).append('\n'));
+        r.knownLimitations().forEach(x -> sb.append("  - ").append(SafeText.line(x)).append('\n'));
         return sb.toString();
     }
 
@@ -150,7 +151,7 @@ public final class OnboardingReport {
     }
 
     private static void line(StringBuilder sb, String label, String value) {
-        sb.append("  ").append(label).append(": ").append(value).append('\n');
+        sb.append("  ").append(label).append(": ").append(SafeText.line(value)).append('\n');
     }
 
     // ============================ JSON ============================
@@ -540,7 +541,7 @@ public final class OnboardingReport {
         if (s == null) {
             return "";
         }
-        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+        return SafeText.block(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 
     private static String css() {

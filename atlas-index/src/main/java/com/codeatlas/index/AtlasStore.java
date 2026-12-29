@@ -90,7 +90,7 @@ public final class AtlasStore implements AutoCloseable {
 
     /** Opens (or creates) a file-backed index at {@code dbPath} — no server, no admin. */
     public static AtlasStore atPath(Path dbPath) {
-        return new AtlasStore("jdbc:h2:file:" + dbPath.toAbsolutePath() + ";AUTO_SERVER=FALSE", false);
+        return new AtlasStore(fileUrl(dbPath) + ";AUTO_SERVER=FALSE", false);
     }
 
     /**
@@ -100,8 +100,23 @@ public final class AtlasStore implements AutoCloseable {
      * the current schema version — a read-only handle never migrates or reindexes.
      */
     public static AtlasStore atPathReadOnly(Path dbPath) {
-        return new AtlasStore("jdbc:h2:file:" + dbPath.toAbsolutePath()
-                + ";AUTO_SERVER=FALSE;ACCESS_MODE_DATA=r", true);
+        return new AtlasStore(fileUrl(dbPath) + ";AUTO_SERVER=FALSE;ACCESS_MODE_DATA=r", true);
+    }
+
+    /**
+     * Refuses a path that the database cannot use as a path only. In a database URL, the
+     * options start at the first semicolon, and there is no way to escape one.
+     */
+    public static void requireUsablePath(Path dbPath) {
+        if (dbPath.toAbsolutePath().toString().indexOf(';') >= 0) {
+            throw new IndexException("The index path must not contain a semicolon: " + dbPath.toAbsolutePath(), null);
+        }
+    }
+
+    /** The only place that puts a path into a database URL. */
+    private static String fileUrl(Path dbPath) {
+        requireUsablePath(dbPath);
+        return "jdbc:h2:file:" + dbPath.toAbsolutePath();
     }
 
     /** Whether this handle was opened read-only (agent tool boundary). */

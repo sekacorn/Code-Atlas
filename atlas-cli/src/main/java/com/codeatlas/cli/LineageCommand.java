@@ -6,6 +6,7 @@ import com.codeatlas.analysis.lineage.LineageService;
 import com.codeatlas.index.AtlasStore;
 import com.codeatlas.index.ScanRecord;
 import com.codeatlas.model.Entity;
+import com.codeatlas.model.SafeText;
 import com.codeatlas.model.SoftwareModel;
 import com.codeatlas.reporting.LineageJsonWriter;
 import picocli.CommandLine.Command;
@@ -108,6 +109,9 @@ public final class LineageCommand implements Callable<Integer> {
                 printText(model, latest, query, result);
             }
             return 0;
+        } catch (com.codeatlas.index.IndexException e) {
+            System.err.println(e.getMessage());
+            return 4;
         }
     }
 
@@ -127,7 +131,7 @@ public final class LineageCommand implements Callable<Integer> {
             if (model.entity(start).isPresent()) {
                 return start;
             }
-            System.err.println("No entity with stable id '" + start + "' in the latest scan.");
+            System.err.println("No entity with stable id '" + SafeText.line(start) + "' in the latest scan.");
             return null;
         }
         List<Entity> matches = model.entities().stream()
@@ -139,10 +143,10 @@ public final class LineageCommand implements Callable<Integer> {
             return matches.get(0).id();
         }
         if (matches.isEmpty()) {
-            System.err.println("No entity matches '" + start + "'.");
+            System.err.println("No entity matches '" + SafeText.line(start) + "'.");
         } else {
-            System.err.println("'" + start + "' is ambiguous; candidates:");
-            matches.stream().limit(10).forEach(e -> System.err.println("  " + e.id()));
+            System.err.println("'" + SafeText.line(start) + "' is ambiguous; candidates:");
+            matches.stream().limit(10).forEach(e -> System.err.println("  " + SafeText.line(e.id())));
         }
         return null;
     }
@@ -150,7 +154,7 @@ public final class LineageCommand implements Callable<Integer> {
     private void printText(SoftwareModel model, ScanRecord latest, LineageQuery query, LineageResult result) {
         String bar = "-".repeat(64);
         System.out.println(bar);
-        System.out.println("  Lineage: " + result.startId());
+        System.out.println("  Lineage: " + SafeText.line(result.startId()));
         System.out.printf("  Direction: %s   Scan: %s   Max depth: %d%n",
                 query.direction(), latest.scanKey(), query.maxDepth());
         System.out.printf("  Filters: min confidence %.2f, inferred edges %s%n",
@@ -169,6 +173,7 @@ public final class LineageCommand implements Callable<Integer> {
                         .map(e -> e.kind() + "  " + (e.kind().name().equals("DATABASE_OBJECT")
                                 ? "table: " + e.name() : e.qualifiedName()))
                         .orElse(nodes.get(i));
+                label = SafeText.line(label);
                 if (i == 0) {
                     System.out.println("    " + label);
                 } else {
@@ -177,7 +182,7 @@ public final class LineageCommand implements Callable<Integer> {
                             edge.kind().toLowerCase(Locale.ROOT), edge.confidence(),
                             edge.status().toLowerCase(Locale.ROOT), label);
                     if (!edge.location().isBlank()) {
-                        System.out.println("         evidence: " + edge.location()
+                        System.out.println("         evidence: " + SafeText.line(edge.location())
                                 + (edge.ruleId().isBlank() ? "" : "  rule: " + edge.ruleId()));
                     }
                 }
@@ -188,7 +193,7 @@ public final class LineageCommand implements Callable<Integer> {
         if (!result.gaps().isEmpty()) {
             System.out.println("  Unresolved:");
             for (LineageResult.Gap gap : result.gaps()) {
-                System.out.println("    - [" + gap.kind() + "] " + gap.description());
+                System.out.println("    - [" + gap.kind() + "] " + SafeText.line(gap.description()));
             }
         }
         if (result.cyclesDetected()) {

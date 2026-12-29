@@ -92,8 +92,9 @@ public final class OnboardCommand implements Callable<Integer> {
         Path index = indexPath != null ? indexPath : IndexLocations.defaultIndexFor(repository);
         Path reportDir;
         try {
+            AtlasStore.requireUsablePath(index);
             reportDir = resolveOutputDir(repository);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | com.codeatlas.index.IndexException e) {
             System.err.println(e.getMessage());
             return 2;
         }

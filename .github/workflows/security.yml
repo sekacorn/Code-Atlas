@@ -35,7 +35,7 @@ jobs:
           languages: java-kotlin
           build-mode: manual
       - name: Compile
-        run: mvn -B -ntp clean compile
+        run: mvn -B -ntp -Ptreesitter clean compile
       - name: Analyze
         uses: github/codeql-action/analyze@cdefb33c0f6224e58673d9004f47f7cb3e328b89 # v4.31.10
 

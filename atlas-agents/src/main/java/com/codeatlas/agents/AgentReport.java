@@ -1,5 +1,6 @@
 package com.codeatlas.agents;
 
+import com.codeatlas.model.SafeText;
 import com.codeatlas.reporting.Json;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public record AgentReport(String scanId, String title, List<AgentAnswer> answers
         StringBuilder sb = new StringBuilder();
         String bar = "=".repeat(72);
         sb.append(bar).append('\n');
-        sb.append("  ").append(title).append(" - scan ").append(scanId).append('\n');
+        sb.append("  ").append(SafeText.line(title)).append(" - scan ").append(scanId).append('\n');
         sb.append(bar).append('\n');
         for (AgentAnswer a : answers) {
             sb.append('\n').append(a.toText());

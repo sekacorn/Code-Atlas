@@ -16,8 +16,12 @@ import java.util.regex.Pattern;
  */
 public final class ClassNames {
 
-    private static final Pattern CANDIDATE =
-            Pattern.compile("[A-Za-z_][A-Za-z0-9_$]*(?:\\.[A-Za-z_][A-Za-z0-9_$]*)+");
+    /**
+     * A name, and in group 1 its dotted rest if there is one. It also matches a name without
+     * dots, so that the search goes on after that name and not at its second letter.
+     */
+    private static final Pattern NAME =
+            Pattern.compile("[A-Za-z_][A-Za-z0-9_$]*+((?:\\.[A-Za-z_][A-Za-z0-9_$]*+)++)?+");
 
     private ClassNames() {
     }
@@ -49,10 +53,10 @@ public final class ClassNames {
         if (text == null) {
             return null;
         }
-        Matcher m = CANDIDATE.matcher(text);
+        Matcher m = NAME.matcher(text);
         while (m.find()) {
             String candidate = m.group();
-            if (looksLikeClassName(candidate)) {
+            if (m.group(1) != null && looksLikeClassName(candidate)) {
                 return candidate;
             }
         }
