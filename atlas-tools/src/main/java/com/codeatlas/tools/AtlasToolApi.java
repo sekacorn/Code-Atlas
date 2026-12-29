@@ -87,6 +87,7 @@ public final class AtlasToolApi implements AutoCloseable {
     private final ScanRecord scan;
     private final List<Diagnostic> diagnostics;
     private AnalysisResult analysis; // lazy, deterministic, computed at most once
+    private FileLinks fileLinks; // lazy, deterministic, computed at most once
 
     private AtlasToolApi(AtlasStore store, SoftwareModel model, ScanRecord scan, List<Diagnostic> diagnostics) {
         this.store = store;
@@ -383,6 +384,18 @@ public final class AtlasToolApi implements AutoCloseable {
                 .map(f -> new Views.FileResult(f.path(),
                         model.entity("file:" + f.path()).map(Entity::language).orElse("unknown"), f.parseStatus()))
                 .sorted(Comparator.comparing(Views.FileResult::path)).toList());
+    }
+
+    /** Which file uses which other file, from exact names only. A link is a fact, but some can be missing. */
+    public ToolResult<FileLinks> getFileLinks() {
+        return ToolResult.of(scanId(), fileLinks());
+    }
+
+    private synchronized FileLinks fileLinks() {
+        if (fileLinks == null) {
+            fileLinks = FileLinks.of(model);
+        }
+        return fileLinks;
     }
 
     public ToolResult<List<Diagnostic>> getDiagnostics() {
