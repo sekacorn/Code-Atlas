@@ -1,6 +1,8 @@
 # Build output
 target/
 *.class
+# The shade plugin writes this file in each build
+dependency-reduced-pom.xml
 
 # Generated reports and local indexes
 atlas-report/
