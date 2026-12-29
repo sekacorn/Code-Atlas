@@ -136,7 +136,7 @@ be falsifiable - every claim here is checkable against the code or the test suit
   main is an entry point rather than a dead-code candidate. Build membership does not
   yet feed `calculate_change_impact`.
 - ~~Read-only agent tool API~~ ~~Orientation Agent + summaries~~ ~~Data-Lineage
-  Investigator Agent~~ **All done** (see TOOL_API.md). A dedicated Impact agent
+  Investigator Agent~~ **All done**. A dedicated Impact agent
   remains optional future work (the `calculate_change_impact` tool op exists).
 - Unused-package detection; PDF reports. (Deterministic change impact exists as
   the `calculate_change_impact` tool operation; a dedicated Impact agent is future.)
@@ -178,7 +178,7 @@ Linker resolves cross-refs -> persist to H2 -> AnalysisEngine -> assemble Report
   progressive enhancement, including pan/zoom/reset graph navigation over the
   generated SVGs.
 - **AI / agents:** the Repository Orientation Agent and entity summaries run in
-  deterministic mode over the read-only tool API (`atlas-agents`, see TOOL_API.md).
+  deterministic mode over the read-only tool API (`atlas-agents`).
   No AI anywhere; local-AI mode remains future and optional.
 
 ## Current build health

@@ -3,7 +3,7 @@
 Every entity in the model has a **deterministic, location-independent** stable
 identifier. It is the authoritative handle for external references - report links,
 saved searches, suppressions, cross-scan comparison, and every agent tool call
-(`atlas tool <op> --id <stable-id>`; see [TOOL_API.md](TOOL_API.md)).
+(`atlas tool <op> --id <stable-id>`).
 `Entity.id()` **is** the stable id; `Entity.stableId()` returns the same value.
 
 ## Why
