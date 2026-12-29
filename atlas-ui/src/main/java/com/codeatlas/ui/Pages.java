@@ -58,7 +58,7 @@ final class Pages {
         b.append("</table>");
 
         b.append("<h2>Entities</h2><table>");
-        s.entityCounts().forEach((kind, n) -> b.append("<tr><th>")
+        s.entityCounts().forEach((kind, n) -> b.append("<tr><th scope=\"row\">")
                 .append("<a href=\"/search?kind=").append(urlEncode(kind)).append("\">")
                 .append(esc(kind)).append("</a></th><td>").append(n).append("</td></tr>"));
         b.append("</table>");
@@ -104,7 +104,7 @@ final class Pages {
         b.append("<p class=\"meta\">").append(r.totalMatches()).append(" match(es)")
                 .append(r.truncated() ? ", showing the first " + LIMIT : "").append("</p>");
         b.append(Html.filterBox("results", "Filter these results…"));
-        b.append("<table id=\"results\"><thead><tr><th>Kind</th><th>Name</th><th>Where</th></tr></thead><tbody>");
+        b.append("<table id=\"results\"><thead><tr><th scope=\"col\">Kind</th><th scope=\"col\">Name</th><th scope=\"col\">Where</th></tr></thead><tbody>");
         for (Views.EntityView e : hits) {
             b.append("<tr><td><span class=\"chip\">").append(esc(e.kind())).append("</span></td>")
                     .append("<td>").append(entityLink(e.stableId(), e.qualifiedName())).append("</td>")
@@ -254,7 +254,7 @@ final class Pages {
             return page("Dead code", b.append(Html.empty("None reported at the default threshold.")).toString(), view);
         }
         b.append(Html.filterBox("dead", "Filter candidates…"));
-        b.append("<table id=\"dead\"><thead><tr><th>Confidence</th><th>Entity</th><th>Where</th></tr></thead><tbody>");
+        b.append("<table id=\"dead\"><thead><tr><th scope=\"col\">Confidence</th><th scope=\"col\">Entity</th><th scope=\"col\">Where</th></tr></thead><tbody>");
         for (DeadCodeCandidate c : all) {
             b.append("<tr><td>").append(c.confidence()).append("%</td><td>")
                     .append(entityLink(c.stableId(), c.qualifiedName())).append("</td>")
@@ -271,7 +271,7 @@ final class Pages {
             return page("Complexity", b.append(Html.empty("None above the default threshold.")).toString(), view);
         }
         b.append(Html.filterBox("hot", "Filter hotspots…"));
-        b.append("<table id=\"hot\"><thead><tr><th>Complexity</th><th>Entity</th><th>Where</th></tr></thead><tbody>");
+        b.append("<table id=\"hot\"><thead><tr><th scope=\"col\">Complexity</th><th scope=\"col\">Entity</th><th scope=\"col\">Where</th></tr></thead><tbody>");
         for (ComplexityHotspot h : all) {
             b.append("<tr><td>").append(h.complexity()).append("</td><td>").append(esc(h.qualifiedName()))
                     .append("</td><td class=\"loc\">").append(esc(String.valueOf(h.location())))
@@ -289,7 +289,7 @@ final class Pages {
             return page("Unresolved", b.append(Html.empty("Everything resolved in this scan.")).toString(), view);
         }
         b.append(Html.filterBox("unres", "Filter unresolved…"));
-        b.append("<table id=\"unres\"><thead><tr><th>From</th><th>Target</th><th>Kind</th><th>Where</th></tr></thead><tbody>");
+        b.append("<table id=\"unres\"><thead><tr><th scope=\"col\">From</th><th scope=\"col\">Target</th><th scope=\"col\">Kind</th><th scope=\"col\">Where</th></tr></thead><tbody>");
         for (Views.UnresolvedReference u : all) {
             b.append("<tr><td>").append(entityLink(u.fromId(), shortId(u.fromId()))).append("</td>")
                     .append("<td>").append(esc(u.targetName())).append("</td>")

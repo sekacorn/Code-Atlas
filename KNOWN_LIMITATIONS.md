@@ -197,8 +197,9 @@ What is **not**:
   become untrue in either direction.
 - Graphviz renders DOT with its own defaults; the guarantees above cover the colours
   and styles Code Atlas emits, not whatever a downstream `dot` theme overrides.
-- The explorer's own chrome was measured, not adjusted: its accent is blue and its
-  chips are neutral, so nothing there encodes meaning in colour to begin with.
+- The pages of the explorer use text, borders or underlines together with color, so no
+  meaning is in color alone. A test calculates the contrast of the page colors in both
+  themes (WCAG AA). The graph pictures always have a white background.
 
 ## Agent tool API
 

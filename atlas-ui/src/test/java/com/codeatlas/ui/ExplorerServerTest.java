@@ -7,6 +7,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.IOException;
 import java.net.URI;
@@ -147,6 +149,41 @@ class ExplorerServerTest {
         assertEquals(200, missing.statusCode());
         assertTrue(missing.body().contains("Not found"));
         assertEquals(404, get("/nope").statusCode());
+    }
+
+    // ---- page frame ----
+
+    @ParameterizedTest
+    @CsvSource({
+        "/, Overview", "/search?q=Dao, Explore", "/entity?id=sql:table:customer, Explore",
+        "/lineage?id=sql:table:customer, Explore", "/graph?type=call, Graph", "/complexity, Complexity",
+        "/dead-code, Dead code", "/unresolved, Unresolved"})
+    void theMenuMarksThePageThatIsOpen(String url, String label) throws Exception {
+        String menu = between(get(url).body(), "<nav", "</nav>");
+        assertEquals(1, menu.split("aria-current=\"page\"", -1).length - 1, "one entry is marked");
+        String marked = between(menu, "aria-current=\"page\"", "</a>");
+        assertTrue(marked.endsWith(label), marked);
+    }
+
+    @Test
+    void theKeyboardCanSkipTheMenuAndOpenItInANarrowWindow() throws Exception {
+        String body = get("/").body();
+        assertTrue(body.indexOf("href=\"#content\"") < body.indexOf("<header"), "the skip link comes first");
+        assertTrue(body.contains("<main id=\"content\" tabindex=\"-1\">"));
+        assertTrue(body.contains("href=\"#menu\"") && body.contains("id=\"menu\" tabindex=\"-1\""),
+                "the menu link needs no script");
+    }
+
+    @Test
+    void everyIconIsHiddenFromAssistiveTechnology() throws Exception {
+        String body = get("/").body();
+        assertTrue(body.contains("<svg class=\"icon\""));
+        assertEquals(body.split("<svg ", -1).length, body.split("aria-hidden=\"true\"", -1).length);
+    }
+
+    private static String between(String text, String from, String to) {
+        int start = text.indexOf(from);
+        return text.substring(start, text.indexOf(to, start));
     }
 
     // ---- guarantees ----
