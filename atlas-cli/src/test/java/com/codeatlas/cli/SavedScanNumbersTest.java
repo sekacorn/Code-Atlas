@@ -2,6 +2,7 @@ package com.codeatlas.cli;
 
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.io.IOException;
@@ -92,6 +93,34 @@ class SavedScanNumbersTest {
             assertEquals(0, run.exit(), run.output());
             assertEquals(mode.equals("reused"), run.output().contains("Reusing the latest"), run.output());
             assertEquals(repository.counts, counts(Files.readString(temp.resolve(mode + "/onboarding-report.json"))),
+                    mode + " scan");
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1, PARTIAL", "4, POOR"})
+    void theFilesAndTheStatusAreTheSame(int brokenFiles, String status) throws IOException {
+        Path repo = Files.createDirectories(temp.resolve("repo"));
+        Files.writeString(repo.resolve("App.java"), "class App {\n    void run() { }\n}\n");
+        Files.writeString(repo.resolve("orders.sql"), "CREATE TABLE orders (id INT);\n");
+        Files.writeString(repo.resolve("pom.xml"),
+                "<project><groupId>g</groupId><artifactId>a</artifactId><version>1</version></project>\n");
+        Files.writeString(repo.resolve("notes.xyz"), "no parser reads this\n");
+        Files.write(repo.resolve("Binary.java"), new byte[] {0, 1, 2, 0, 3});
+        for (int i = 0; i < brokenFiles; i++) {
+            Files.writeString(repo.resolve("Broken" + i + ".java"), "class Broken" + i + " { void ( }\n");
+        }
+        String expected = "\"status\": \"" + status + "\", \"filesDiscovered\": " + (5 + brokenFiles)
+                + ", \"filesAnalyzed\": 3, \"filesReused\": N, \"filesSkipped\": 1, \"filesFailed\": " + brokenFiles
+                + ", \"unsupportedFileTypes\": 1";
+        for (String mode : List.of("new", "reused")) {
+            CliRun run = CliRun.atlas("onboard", repo, "--index", temp.resolve("index/atlas"),
+                    "--output", temp.resolve(mode));
+            assertEquals(mode.equals("reused"), run.output().contains("Reusing the latest"), run.output());
+            String json = Files.readString(temp.resolve(mode + "/onboarding-report.json"));
+            var health = Pattern.compile("\"scanHealth\": \\{(.*?), \"referencesResolved").matcher(json);
+            assertTrue(health.find(), json);
+            assertEquals(expected, health.group(1).replaceAll("\"filesReused\": -?\\d+", "\"filesReused\": N"),
                     mode + " scan");
         }
     }

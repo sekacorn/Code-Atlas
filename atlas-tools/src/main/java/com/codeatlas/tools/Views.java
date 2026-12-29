@@ -87,17 +87,6 @@ public final class Views {
         }
     }
 
-    /** The references of a saved scan. Each one is counted once, however many targets it has. */
-    public record ReferenceCounts(int resolved, int unresolved, int ambiguous) {
-        public int total() {
-            return resolved + unresolved + ambiguous;
-        }
-
-        public int resolutionRatePercent() {
-            return total() == 0 ? 100 : (int) Math.round(100.0 * resolved / total());
-        }
-    }
-
     /** Headline repository facts for orientation. */
     public record RepositorySummaryView(int totalFiles,
                                         long totalLines,

@@ -13,8 +13,8 @@ import java.util.List;
  * @param status              HEALTHY / PARTIAL / POOR / FAILED
  * @param filesDiscovered     files found by the scanner (after exclusions)
  * @param filesAnalyzed       files a parser understood
- * @param filesReused         files reused from the parse cache (-1 when not known)
- * @param filesSkipped        files with no parser (-1 when not known from a reused scan)
+ * @param filesReused         files reused from the parse cache (-1 for a saved scan)
+ * @param filesSkipped        files with no parser (-1 when not known)
  * @param filesFailed         files that failed parsing (-1 when not known)
  * @param unsupportedFileTypes distinct unparsed extensions (-1 when not known)
  * @param referencesResolved  references linked to a target
@@ -22,8 +22,8 @@ import java.util.List;
  * @param referencesAmbiguous references with too many candidates
  * @param resolutionRatePercent percent of references resolved (100 when none)
  * @param reasons             the human-readable reasons behind the classification
- * @param exactFileCounts     true when file buckets came from a fresh scan (exact);
- *                            false when derived from a reused scan's model
+ * @param exactFileCounts     true when the file numbers come from the scan, new or saved;
+ *                            false when they are not known
  */
 public record ScanHealthSummary(String status,
                                 int filesDiscovered,

@@ -60,26 +60,13 @@ public final class OnboardingService {
 
     private final AtlasToolApi api;
     private final OnboardingOptions options;
-    private final AnalysisCoverage exactCoverage; // present only when onboarding ran the scan itself
-    private final Supplier<Views.ReferenceCounts> savedReferences;
+    private final AnalysisCoverage coverage;
 
-    /** A report about a scan that has just run. */
-    public OnboardingService(AtlasToolApi api, OnboardingOptions options, AnalysisCoverage exactCoverage) {
-        this(api, options, Objects.requireNonNull(exactCoverage), () -> {
-            throw new IllegalStateException("a new scan has its own reference counts");
-        });
-    }
-
-    /**
-     * @param exactCoverage   the numbers of the scan that has just run, or null for a saved scan
-     * @param savedReferences counts the references of a saved scan one by one, as a new scan does
-     */
-    public OnboardingService(AtlasToolApi api, OnboardingOptions options, AnalysisCoverage exactCoverage,
-                             Supplier<Views.ReferenceCounts> savedReferences) {
-        this.savedReferences = savedReferences;
+    /** @param coverage the numbers of the scan, new or saved */
+    public OnboardingService(AtlasToolApi api, OnboardingOptions options, AnalysisCoverage coverage) {
         this.api = api;
         this.options = options;
-        this.exactCoverage = exactCoverage;
+        this.coverage = Objects.requireNonNull(coverage);
     }
 
     public OnboardingResult run() {
@@ -97,7 +84,7 @@ public final class OnboardingService {
         });
 
         ScanHealthSummary health = stage(stages, "Scan Health", scanInput, fallbackHealth(), () -> {
-            ScanHealthSummary h = new ScanHealthAssessor(api, active, savedReferences).assess(exactCoverage);
+            ScanHealthSummary h = new ScanHealthAssessor(api, active).assess(coverage);
             Completeness comp = h.status().equals(ScanHealthSummary.FAILED) ? Completeness.UNAVAILABLE
                     : h.exactFileCounts() ? Completeness.COMPLETE : Completeness.PARTIAL;
             String rate = comp == Completeness.UNAVAILABLE && !LanguageProfiles.includesJavaAndAda(active) ? ""

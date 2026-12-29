@@ -8,7 +8,6 @@ import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.ScanHealthSummary;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
-import com.codeatlas.tools.Views;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -36,8 +35,8 @@ class PythonOnboardingTest {
     }
 
     private static OnboardingResult run(AtlasToolApi api, Path index, AnalysisCoverage coverage) {
-        return new OnboardingService(api, OnboardingOptions.forRepository("repo", "test"), coverage,
-                OnboardingTestSupport.savedReferences(index.resolve("atlas"))).run();
+        return new OnboardingService(api, OnboardingOptions.forRepository("repo", "test"),
+                coverage != null ? coverage : OnboardingTestSupport.savedCoverage(index.resolve("atlas"))).run();
     }
 
     /** A new scan of Flask: about half of its references are linked. */
@@ -71,7 +70,7 @@ class PythonOnboardingTest {
             List<String> facts = List.of("file\ta.x\t" + language, "module\ta\ta.x");
             try (AtlasToolApi api = PythonFacts.index(work.resolve(language), facts)) {
                 ScanHealthSummary health = new OnboardingService(api, OnboardingOptions.forRepository("repo", "test"),
-                        null, () -> new Views.ReferenceCounts(1, 2, 1)).run().scanHealth();
+                        new AnalysisCoverage(1, 1, 0, 0, 0, -1, 0, 1, 2, 1)).run().scanHealth();
                 assertEquals(25, health.resolutionRatePercent(), language);
             }
         }

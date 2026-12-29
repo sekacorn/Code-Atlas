@@ -88,7 +88,7 @@ stage is recorded `FAILED` and the rest continue.
 Deterministic thresholds:
 
 - **FAILED** - no files were analyzed.
-- **POOR** - (with exact counts) more than a quarter of files failed to parse.
+- **POOR** - more than a quarter of files failed to parse.
 - **PARTIAL** - anything was skipped, failed or not scanned, or any reference is unresolved or
   ambiguous.
 - **HEALTHY** - everything analyzed resolved.
@@ -101,10 +101,9 @@ If Code Atlas links less than **10%** of the references, the report shows a warn
 may not have read the code correctly. Small repositories often use mostly libraries, so this
 warning needs at least 20 analyzed source files and 100 references.
 
-Exact file buckets (analyzed/reused/skipped/failed) are only available when
-onboarding ran the scan itself; when **reusing** a persisted scan, file counts and
-the resolution rate are **derived from the model** and labelled as derived. Incomplete
-analysis is never hidden.
+A saved scan has the same file counts, link rate and status as the scan that made the index.
+Only the number of reused files is not saved. The report says when it uses a saved scan.
+Incomplete analysis is never hidden.
 
 ## Entry-point discovery
 

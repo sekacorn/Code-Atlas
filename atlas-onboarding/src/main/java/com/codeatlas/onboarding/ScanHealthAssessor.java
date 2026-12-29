@@ -4,11 +4,9 @@ import com.codeatlas.analysis.AnalysisCoverage;
 import com.codeatlas.model.Diagnostic;
 import com.codeatlas.onboarding.model.ScanHealthSummary;
 import com.codeatlas.tools.AtlasToolApi;
-import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
 
@@ -16,14 +14,12 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
  * Stage 2: classify how well the scan understood the repository, with documented,
  * deterministic thresholds (never hiding incomplete analysis).
  *
- * <p>Exact file buckets (analyzed/reused/skipped/failed) are only available when
- * onboarding ran the scan itself; when reusing a persisted scan, file counts are
- * derived from the model and labelled as derived, never presented as exact. The
- * references are counted again from the saved ones, with the same result as in the scan.
+ * <p>A saved scan has the same numbers as a new one, except the number of reused files,
+ * which is not saved.
  *
  * <p>Thresholds: {@code FAILED} when no files were analyzed, or none of a described
- * language; {@code POOR} when (with exact counts) more than a quarter of files
- * failed to parse; {@code PARTIAL} when anything was skipped/failed/not scanned or any
+ * language; {@code POOR} when more than a quarter of files failed to parse;
+ * {@code PARTIAL} when anything was skipped/failed/not scanned or any
  * reference is unresolved/ambiguous; otherwise {@code HEALTHY}. A low resolution rate does not
  * lower the status, but a very low one adds a warning.
  */
@@ -43,13 +39,10 @@ final class ScanHealthAssessor {
             + "references to code outside it, such as standard and third-party libraries.";
 
     private final AtlasToolApi api;
-    private final Supplier<Views.ReferenceCounts> savedReferences;
     private final List<LanguageHealth> languages;
 
-    ScanHealthAssessor(AtlasToolApi api, List<LanguageProfile> active,
-                       Supplier<Views.ReferenceCounts> savedReferences) {
+    ScanHealthAssessor(AtlasToolApi api, List<LanguageProfile> active) {
         this.api = api;
-        this.savedReferences = savedReferences;
         this.languages = active.stream().map(p -> p.health(api)).toList();
     }
 
@@ -60,11 +53,18 @@ final class ScanHealthAssessor {
         return new LanguageHealth(files, files, "", OUTSIDE_CODE);
     }
 
-    ScanHealthSummary assess(AnalysisCoverage exactCoverage) {
-        if (exactCoverage != null) {
-            return fromExact(exactCoverage);
+    ScanHealthSummary assess(AnalysisCoverage c) {
+        List<String> reasons = new ArrayList<>();
+        if (c.filesReused() < 0) {
+            reasons.add("this report uses a saved scan; the numbers are from that scan");
         }
-        return derived();
+        List<String> gaps = fileGaps();
+        String status = classify(c, c.isPartial() || !gaps.isEmpty(), reasons);
+        reasons.addAll(gaps);
+        return new ScanHealthSummary(status, c.filesDiscovered(), c.filesAnalyzed(), c.filesReused(),
+                c.filesSkipped(), c.filesFailed(), c.unsupportedFileTypes(),
+                c.referencesResolved(), c.referencesUnresolved(), c.referencesAmbiguous(),
+                c.resolutionRatePercent(), reasons, true);
     }
 
     /** What the scan recorded about files that are missing from the model, in one line for each kind. */
@@ -73,37 +73,8 @@ final class ScanHealthAssessor {
                 .map(d -> d.message()).toList();
     }
 
-    private ScanHealthSummary fromExact(AnalysisCoverage c) {
-        List<String> reasons = new ArrayList<>();
-        String status = classify(c.filesAnalyzed(), c.resolutionRatePercent(), c.filesDiscovered(),
-                c.filesFailed(), c.isPartial(), c.referencesUnresolved(), c.referencesAmbiguous(), c.totalReferences(), reasons, true);
-        reasons.addAll(fileGaps());
-        return new ScanHealthSummary(status, c.filesDiscovered(), c.filesAnalyzed(), c.filesReused(),
-                c.filesSkipped(), c.filesFailed(), c.unsupportedFileTypes(),
-                c.referencesResolved(), c.referencesUnresolved(), c.referencesAmbiguous(),
-                c.resolutionRatePercent(), reasons, true);
-    }
-
-    private ScanHealthSummary derived() {
-        Views.ReferenceCounts refs = savedReferences.get();
-        int filesDiscovered = api.searchEntities("", "FILE", null, CANDIDATE_CAP).totalMatches();
-        int filesAnalyzed = languages.stream().mapToInt(LanguageHealth::filesAnalyzed).sum();
-        List<String> gaps = fileGaps();
-        boolean partialish = !gaps.isEmpty() || refs.unresolved() > 0 || refs.ambiguous() > 0 || filesAnalyzed < filesDiscovered;
-        List<String> reasons = new ArrayList<>();
-        reasons.add("file counts and resolution rate derived from the persisted model (reused scan)");
-        String status = classify(filesAnalyzed, refs.resolutionRatePercent(), filesDiscovered,
-                -1, partialish, refs.unresolved(), refs.ambiguous(), refs.total(), reasons, false);
-        reasons.addAll(gaps);
-        return new ScanHealthSummary(status, filesDiscovered, filesAnalyzed, -1, -1, -1, -1,
-                refs.resolved(), refs.unresolved(), refs.ambiguous(), refs.resolutionRatePercent(),
-                reasons, false);
-    }
-
-    private String classify(int filesAnalyzed, int resolutionPercent, int filesDiscovered,
-                            int filesFailed, boolean partial, int unresolved, int ambiguous, int references,
-                            List<String> reasons, boolean exact) {
-        if (filesAnalyzed <= 0) {
+    private String classify(AnalysisCoverage c, boolean partial, List<String> reasons) {
+        if (c.filesAnalyzed() <= 0) {
             reasons.add("no files were analyzed");
             languages.stream().map(LanguageHealth::note).filter(n -> !n.isEmpty()).forEach(reasons::add);
             return ScanHealthSummary.FAILED;
@@ -114,32 +85,31 @@ final class ScanHealthAssessor {
             reasons.addAll(notes);
             return ScanHealthSummary.FAILED;
         }
-        reasons.add(resolutionPercent + "% of references resolved");
-        if (resolutionPercent < WARNING_RESOLUTION_PERCENT && references >= WARNING_MIN_REFERENCES
+        reasons.add(c.resolutionRatePercent() + "% of references resolved");
+        if (c.resolutionRatePercent() < WARNING_RESOLUTION_PERCENT && c.totalReferences() >= WARNING_MIN_REFERENCES
                 && languages.stream().mapToInt(LanguageHealth::filesAnalyzed).sum() >= WARNING_MIN_FILES) {
             reasons.add("WARNING: Code Atlas may not have read this code correctly, because it linked only "
-                    + resolutionPercent + "% of the references.");
+                    + c.resolutionRatePercent() + "% of the references.");
         }
         reasons.addAll(notes);
-        if (unresolved > 0) {
+        if (c.referencesUnresolved() > 0) {
             languages.stream().map(LanguageHealth::unlinkedNote).filter(n -> !n.isEmpty()).distinct()
                     .forEach(reasons::add);
         }
-        boolean poorFailed = exact && filesDiscovered > 0
-                && filesFailed * POOR_FAILED_FILES_RATIO > filesDiscovered;
+        boolean poorFailed = c.filesFailed() * POOR_FAILED_FILES_RATIO > c.filesDiscovered();
         if (poorFailed) {
-            reasons.add(filesFailed + " of " + filesDiscovered + " files failed to parse (>25%)");
+            reasons.add(c.filesFailed() + " of " + c.filesDiscovered() + " files failed to parse (>25%)");
             return ScanHealthSummary.POOR;
         }
         if (partial) {
-            if (unresolved > 0) {
-                reasons.add(unresolved + " unresolved reference(s)");
+            if (c.referencesUnresolved() > 0) {
+                reasons.add(c.referencesUnresolved() + " unresolved reference(s)");
             }
-            if (ambiguous > 0) {
-                reasons.add(ambiguous + " ambiguous reference(s)");
+            if (c.referencesAmbiguous() > 0) {
+                reasons.add(c.referencesAmbiguous() + " ambiguous reference(s)");
             }
-            if (exact && filesFailed > 0) {
-                reasons.add(filesFailed + " file(s) failed parsing");
+            if (c.filesFailed() > 0) {
+                reasons.add(c.filesFailed() + " file(s) failed parsing");
             }
             return ScanHealthSummary.PARTIAL;
         }

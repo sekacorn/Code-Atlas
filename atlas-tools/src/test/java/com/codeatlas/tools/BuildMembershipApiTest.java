@@ -1,9 +1,9 @@
 package com.codeatlas.tools;
 
 import com.codeatlas.core.CodeAtlasPipeline;
-import com.codeatlas.core.LinkStats;
+import com.codeatlas.analysis.AnalysisCoverage;
 import com.codeatlas.core.PipelineConfig;
-import com.codeatlas.core.SavedScanReferences;
+import com.codeatlas.core.SavedScanCoverage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -82,9 +82,9 @@ class BuildMembershipApiTest {
             assertTrue(unresolved.contains("org.slf4j:slf4j-api"),
                     "a genuinely third-party coordinate stays visible as unresolved");
 
-            LinkStats counts = SavedScanReferences.count(index);
-            assertTrue(counts.resolved() > 0, "the resolved module dependency is counted resolved");
-            assertTrue(counts.unresolved() > 0, "the third-party coordinate is counted unresolved");
+            AnalysisCoverage counts = SavedScanCoverage.of(index);
+            assertTrue(counts.referencesResolved() > 0, "the resolved module dependency is counted resolved");
+            assertTrue(counts.referencesUnresolved() > 0, "the third-party coordinate is counted unresolved");
         }
     }
 }

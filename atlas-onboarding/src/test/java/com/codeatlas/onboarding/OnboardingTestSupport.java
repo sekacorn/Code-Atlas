@@ -2,12 +2,10 @@ package com.codeatlas.onboarding;
 
 import com.codeatlas.analysis.AnalysisCoverage;
 import com.codeatlas.core.CodeAtlasPipeline;
-import com.codeatlas.core.LinkStats;
 import com.codeatlas.core.PipelineConfig;
 import com.codeatlas.core.PipelineResult;
-import com.codeatlas.core.SavedScanReferences;
+import com.codeatlas.core.SavedScanCoverage;
 import com.codeatlas.tools.AtlasToolApi;
-import com.codeatlas.tools.Views;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,7 +13,6 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.List;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
@@ -39,11 +36,8 @@ final class OnboardingTestSupport {
     }
 
     /** What {@code atlas onboard} passes for a saved scan. */
-    static Supplier<Views.ReferenceCounts> savedReferences(Path indexBase) {
-        return () -> {
-            LinkStats stats = SavedScanReferences.count(indexBase);
-            return new Views.ReferenceCounts(stats.resolved(), stats.unresolved(), stats.ambiguous());
-        };
+    static AnalysisCoverage savedCoverage(Path indexBase) {
+        return SavedScanCoverage.of(indexBase);
     }
 
     /** A content hash of every file under {@code root} (path + bytes), order-independent. */
