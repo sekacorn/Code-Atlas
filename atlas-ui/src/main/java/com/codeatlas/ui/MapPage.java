@@ -2,6 +2,7 @@ package com.codeatlas.ui;
 
 import com.codeatlas.onboarding.StartHere;
 import com.codeatlas.tools.FileLinks;
+import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
@@ -57,7 +58,7 @@ final class MapPage {
      */
     String mainFolder() {
         List<String> main = files.keySet().stream()
-                .filter(f -> !StartHere.isTest(f) && !StartHere.isExample(f)).toList();
+                .filter(f -> !FileRole.isTest(f) && !FileRole.isExample(f)).toList();
         List<String> all = main.isEmpty() ? List.copyOf(files.keySet()) : main;
         String folder = "";
         while (true) {
@@ -138,7 +139,7 @@ final class MapPage {
         String target = isFolder ? skipSingle(path) : path;
         String name = target.substring(folder.length());
         String first = isFolder ? files.keySet().stream().filter(f -> f.startsWith(path)).findFirst().orElse(path) : path;
-        String label = StartHere.isTest(first) ? "test" : StartHere.isExample(first) ? "example" : "";
+        String label = FileRole.isTest(first) ? "test" : FileRole.isExample(first) ? "example" : "";
         String detail = isFolder ? String.format(Locale.ROOT, "%,d %s", size, size == 1 ? "file" : "files") : "file";
         return new MapDrawing.Box(path, name, label.isEmpty() ? detail : detail + ", " + label,
                 isFolder ? folderUrl(target) : fileUrl(path));
@@ -231,7 +232,7 @@ final class MapPage {
 
     /** Source files first, then tests and examples. */
     private static List<String> byImportance(List<String> paths) {
-        return paths.stream().sorted(Comparator.comparing((String f) -> StartHere.isTest(f) || StartHere.isExample(f))
+        return paths.stream().sorted(Comparator.comparing((String f) -> FileRole.isTest(f) || FileRole.isExample(f))
                 .thenComparing(Comparator.naturalOrder())).toList();
     }
 
@@ -241,7 +242,7 @@ final class MapPage {
 
     private static MapDrawing.Box fileBox(String path) {
         String folder = path.substring(0, path.lastIndexOf('/') + 1);
-        String label = StartHere.isTest(path) ? "test, " : StartHere.isExample(path) ? "example, " : "";
+        String label = FileRole.isTest(path) ? "test, " : FileRole.isExample(path) ? "example, " : "";
         return new MapDrawing.Box(path, FilePage.name(path), label + (folder.isEmpty() ? "repository" : folder),
                 fileUrl(path));
     }

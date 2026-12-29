@@ -10,6 +10,7 @@ import com.codeatlas.onboarding.model.ProjectDescription;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;

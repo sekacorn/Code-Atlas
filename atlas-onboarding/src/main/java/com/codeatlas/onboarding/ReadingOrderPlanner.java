@@ -5,6 +5,7 @@ import com.codeatlas.onboarding.model.EntryPointSummary;
 import com.codeatlas.onboarding.model.EvidenceRef;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;

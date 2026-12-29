@@ -3,6 +3,7 @@ package com.codeatlas.ui;
 import com.codeatlas.onboarding.StartHere;
 import com.codeatlas.tools.AtlasToolApi;
 import com.codeatlas.tools.FileLinks;
+import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
@@ -67,8 +68,8 @@ final class FilePage {
     }
 
     private static String label(String path) {
-        return StartHere.isTest(path) ? " <span class=\"chip\">test</span>"
-                : StartHere.isExample(path) ? " <span class=\"chip\">example</span>" : "";
+        return FileRole.isTest(path) ? " <span class=\"chip\">test</span>"
+                : FileRole.isExample(path) ? " <span class=\"chip\">example</span>" : "";
     }
 
     // ---- the reading path ----
@@ -181,7 +182,7 @@ final class FilePage {
 
     private String usedBy(List<FileLinks.Link> links) {
         List<FileLinks.Link> sorted = links.stream().sorted(Comparator.comparing((FileLinks.Link l) ->
-                StartHere.isTest(l.from()) || StartHere.isExample(l.from()))).toList();
+                FileRole.isTest(l.from()) || FileRole.isExample(l.from()))).toList();
         return links.isEmpty() ? none("Code Atlas can prove no other file that uses it.")
                 : "<p>" + number(links.size(), "file") + (links.size() == 1 ? " uses it:</p>" : " use it:</p>")
                         + folded(sorted, SHOWN, l -> link(l, l.from()));

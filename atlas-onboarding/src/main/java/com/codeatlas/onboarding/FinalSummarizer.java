@@ -12,6 +12,7 @@ import com.codeatlas.onboarding.model.RepresentativeLineagePath;
 import com.codeatlas.onboarding.model.RiskCategory;
 import com.codeatlas.onboarding.model.ScanHealthSummary;
 import com.codeatlas.onboarding.model.SystemInventory;
+import com.codeatlas.tools.FileRole;
 
 import java.util.ArrayList;
 import java.util.List;
