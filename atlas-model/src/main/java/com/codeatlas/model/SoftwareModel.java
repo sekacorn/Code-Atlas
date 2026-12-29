@@ -114,6 +114,10 @@ public final class SoftwareModel {
         return e.location().map(SourceLocation::toString).orElse("unknown");
     }
 
+    public void addDiagnostic(Diagnostic diagnostic) {
+        diagnostics.add(diagnostic);
+    }
+
     public List<Diagnostic> diagnostics() {
         synchronized (diagnostics) {
             return List.copyOf(diagnostics);

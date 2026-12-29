@@ -15,9 +15,10 @@ be falsifiable - every claim here is checkable against the code or the test suit
 ## Implemented (works today)
 
 - **Repository scanner** (`atlas-scanner`): recursive walk, default directory
-  exclusions (`.git`, `target`, `build`, `out`, `node_modules`, `bin`, `obj`, ...),
+  exclusions (`.git`, `node_modules`, ..., and output folders such as `target` and
+  `build` outside a source tree),
   extension-based language/category detection, SHA-256 content hashing, parallel
-  hashing, size cap, symlink-skip by default. Verified: excluded dirs are skipped;
+  hashing, size cap, links not followed. Verified: excluded dirs are skipped;
   identical bytes -> identical hash.
 - **Java parser** (`atlas-parser-java`, JavaParser): packages, classes, interfaces,
   enums, records, methods, constructors, fields, imports, inheritance/implements,
@@ -231,7 +232,7 @@ Linker resolves cross-refs -> persist to H2 -> AnalysisEngine -> assemble Report
    is still held in memory and every candidate file is hashed on each scan; revisit
    those costs for very large repositories.
 9. **Security posture (good, to keep):** offline, no admin, no code execution, no
-   build-script execution, repo read-only, symlinks not followed by default. No
+   build-script execution, repo read-only, links not followed. No
    routable server: the optional explorer is GET-only, database-level read-only and
    bound to loopback. No certification claims are made.
 

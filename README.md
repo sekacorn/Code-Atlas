@@ -137,14 +137,14 @@ It directly answers the platform's core questions on a real repository:
 risky, how large the system is, where data comes from and who consumes it, and -
 for a developer arriving cold - where to start.**
 
-**18 Maven modules | 298 tests with 0 failures or errors | `mvn clean verify` green |
+**18 Maven modules | 332 tests with 0 failures or errors | `mvn clean verify` green |
 no AI, no network, no writes into the analyzed repository.**
 
 ### What works today
 
 | Capability | Detail |
 |---|---|
-| **Repository scanner** | Recursive walk, default exclusions (`.git`, `target`, `build`, `out`, `node_modules`, `bin`, `obj`, ...), language/type detection, SHA-256 hashing, parallel processing |
+| **Repository scanner** | Recursive walk, default exclusions (`.git`, `node_modules`, ..., and output folders such as `target` and `build` outside a source tree), language/type detection, SHA-256 hashing, parallel processing |
 | **Java parser** | Packages, classes, interfaces, enums, records, methods, constructors, fields, imports, inheritance/implements, method calls, instantiations, type references, cyclomatic complexity, exposure heuristics (annotations, `main`, visibility) - built on [JavaParser] |
 | **Configuration parser** | XML (Spring/JEE beans, XXE-safe), `.properties` and YAML -> `CONFIGURATION` entities and `CONFIGURES` references to the classes they wire up; framework-wired classes are no longer flagged as dead code; likely secrets are masked and never stored |
 | **Build-file parser** | Maven `pom.xml` (XXE-safe), Gradle `build.gradle[.kts]`/`settings.gradle[.kts]` and GNAT `.gpr` -> **modules** with coordinates, declared **dependencies** (linked module->module inside the repo; third-party coordinates stay honestly unresolved, never fabricated as nodes) and **declared main units**. Every file is assigned to the module that owns it, so `get_build_membership` answers and a **GNAT-declared main is an entry point, not dead code**. Read literally - nothing is resolved, fetched or executed |
@@ -158,7 +158,7 @@ no AI, no network, no writes into the analyzed repository.**
 | **Local index** | **File-backed H2 by default** (`~/.code-atlas/index/...`, never inside the analyzed repo) with scan versioning, atomic snapshot replacement (a failed scan never clobbers the last good one), and full relationship metadata - see [PERSISTENCE.md](PERSISTENCE.md) |
 | **Incremental scanning** | Per-file SHA-256 change detection plus **conservative reuse of unchanged parser results** (same content + same parser version), verified byte-identical to re-parsing - see [INCREMENTAL_ANALYSIS.md](INCREMENTAL_ANALYSIS.md) |
 | **Data lineage (Java + Ada)** | Deterministic tracing with a rule id, confidence and source evidence on every edge - Java: endpoint->controller->service->transformation->repository->**table**; Ada: **console input->procedure->transformation->package state->output**; ambiguity and unresolvable calls surface as explicit gaps; `atlas lineage` queries the persisted index up- or downstream - see [DATA_LINEAGE.md](DATA_LINEAGE.md) |
-| **Analysis coverage** | Every scan reports files analyzed/skipped/failed and reference resolution rate, and is labelled **PARTIAL** when coverage is incomplete - incomplete analysis is never presented as complete |
+| **Analysis coverage** | Every scan reports files analyzed/skipped/failed/not scanned and reference resolution rate, and is labelled **PARTIAL** when coverage is incomplete - incomplete analysis is never presented as complete |
 | **Resolution status** | Relationships expose `DISCOVERED` / `RESOLVED` / `INFERRED` / `UNRESOLVED` so uncertainty is explicit (see [EVIDENCE_MODEL.md](EVIDENCE_MODEL.md)) |
 | **Reports** | Self-contained **HTML** dashboard (offline, no CDN/scripts), plus **JSON** and **CSV** |
 | **Graph exports** | `atlas graph --type <dependency\|call\|dead-code\|architecture> --format <dot\|svg>` - deterministic Graphviz DOT and self-contained SVG views over the persisted model (risk-coloured coupling, call graph, active-vs-dead, role layers). Colour-vision-deficiency safe by default: an Okabe-Ito palette verified against simulated protanopia, deuteranopia and tritanopia in the build, with dead and high-risk nodes also marked by border treatment so the graphs read in greyscale ([limits](KNOWN_LIMITATIONS.md#graph-colour-and-colour-vision-deficiency)) |

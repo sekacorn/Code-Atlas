@@ -1,6 +1,7 @@
 package com.codeatlas.onboarding;
 
 import com.codeatlas.analysis.ComplexityHotspot;
+import com.codeatlas.model.Diagnostic;
 import com.codeatlas.onboarding.model.CentralComponentSummary;
 import com.codeatlas.onboarding.model.EvidenceRef;
 import com.codeatlas.onboarding.model.OnboardingRisk;
@@ -53,7 +54,11 @@ final class RiskReviewer {
                     health.filesFailed() + " file(s) failed to parse; their contents are not in the model.",
                     List.of()));
         }
-        int diagnostics = api.getDiagnostics().value().size();
+        var recorded = api.getDiagnostics().value();
+        recorded.stream().filter(d -> d.code().equals(Diagnostic.FILES_NOT_SCANNED)).forEach(d ->
+                out.add(new OnboardingRisk(RiskCategory.REPOSITORY_PROBLEM, "Files not scanned",
+                        d.message(), List.of())));
+        long diagnostics = recorded.stream().filter(d -> !Diagnostic.isFileGap(d.code())).count();
         if (diagnostics > 0) {
             out.add(new OnboardingRisk(RiskCategory.REPOSITORY_PROBLEM, "Scan diagnostics",
                     diagnostics + " diagnostic(s) recorded (e.g. duplicate qualified names / stable-id "

@@ -14,6 +14,8 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HexFormat;
 import java.util.List;
@@ -23,6 +25,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.Collectors;
 
 import static java.nio.file.FileVisitOption.FOLLOW_LINKS;
 
@@ -47,15 +50,26 @@ public final class RepositoryScanner {
         long start = System.currentTimeMillis();
         long deadlineNanos = deadlineFrom(options.maxDurationMillis());
 
-        List<Candidate> candidates = walk(root, options, deadlineNanos);
+        List<SkippedFile> skipped = new ArrayList<>();
+        List<String> excluded = new ArrayList<>();
+        // The folder that the user passes can be a link. From its real path on, each path
+        // is also a real path until the walk finds the next link.
+        Path realRoot = realPath(root);
+        Links links = new Links(realRoot, options.followSymlinks(), skipped);
+        List<Candidate> candidates = walk(realRoot, options, deadlineNanos, skipped, excluded, links);
+        Collections.sort(excluded);
         log.info("Discovered {} candidate files under {}", candidates.size(), root);
 
-        List<ScannedFile> files = hashInParallel(candidates, options, deadlineNanos);
+        List<ScannedFile> files = hashInParallel(candidates, options, deadlineNanos, skipped);
+        List<String> linksToScannedFiles = links.toScannedFiles(
+                files.stream().map(ScannedFile::absolutePath).collect(Collectors.toSet()));
+        skipped.sort(Comparator.comparing(SkippedFile::relativePath));
 
         long totalSize = files.stream().mapToLong(ScannedFile::sizeBytes).sum();
         long duration = System.currentTimeMillis() - start;
         log.info("Scan complete: {} files, {} bytes, {} ms", files.size(), totalSize, duration);
-        return new ScanResult(root, List.copyOf(files), totalSize, duration);
+        return new ScanResult(root, List.copyOf(files), totalSize, duration, skipped, excluded,
+                linksToScannedFiles);
     }
 
     // A file found during the walk, before its (expensive) content hash is computed.
@@ -63,7 +77,8 @@ public final class RepositoryScanner {
                              LanguageDetector.Detection detection) {
     }
 
-    private List<Candidate> walk(Path root, ScanOptions options, long deadlineNanos) {
+    private List<Candidate> walk(Path root, ScanOptions options, long deadlineNanos,
+                                 List<SkippedFile> skipped, List<String> excluded, Links links) {
         List<Candidate> candidates = new ArrayList<>();
         long[] acceptedBytes = {0L};
         try {
@@ -74,6 +89,7 @@ public final class RepositoryScanner {
                 public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
                     checkDeadline(deadlineNanos, "walking the repository");
                     if (dir.equals(root)) {
+                        links.entered(dir);
                         return FileVisitResult.CONTINUE;
                     }
                     Path fileName = dir.getFileName();
@@ -81,26 +97,35 @@ public final class RepositoryScanner {
                         return FileVisitResult.CONTINUE;
                     }
                     String name = fileName.toString();
-                    if (options.excludedDirs().contains(name)) {
+                    if (options.excludedDirs().contains(name) && !isSourceFolder(root, dir, name)) {
+                        if (!ScanOptions.METADATA_DIRS.contains(name)) {
+                            excluded.add(relative(root, dir));
+                        }
                         return FileVisitResult.SKIP_SUBTREE;
                     }
-                    if (!options.followSymlinks() && Files.isSymbolicLink(dir)) {
+                    if (!links.mayRead(dir, attrs)) {
                         return FileVisitResult.SKIP_SUBTREE;
                     }
+                    links.entered(dir);
                     return FileVisitResult.CONTINUE;
                 }
 
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
                     checkDeadline(deadlineNanos, "walking the repository");
+                    if (!links.mayRead(file, attrs)) {
+                        return FileVisitResult.CONTINUE;
+                    }
                     if (!attrs.isRegularFile()) {
+                        skipped.add(new SkippedFile(relative(root, file), "it is not a regular file"));
                         return FileVisitResult.CONTINUE;
                     }
                     if (attrs.size() > options.maxFileSizeBytes()) {
-                        log.debug("Skipping oversized file ({} bytes): {}", attrs.size(), file);
+                        skipped.add(new SkippedFile(relative(root, file), "it has " + attrs.size()
+                                + " bytes, and the limit is " + options.maxFileSizeBytes()));
                         return FileVisitResult.CONTINUE;
                     }
-                    String relative = root.relativize(file).toString().replace('\\', '/');
+                    String relative = relative(root, file);
                     Path fileName = file.getFileName();
                     if (fileName == null) {
                         log.warn("Skipping file with no file name: {}", file);
@@ -122,7 +147,16 @@ public final class RepositoryScanner {
 
                 @Override
                 public FileVisitResult visitFileFailed(Path file, IOException exc) {
-                    log.warn("Cannot access {}: {}", file, exc.getMessage());
+                    skipped.add(unreadable(relative(root, file), exc));
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult postVisitDirectory(Path dir, IOException exc) {
+                    if (exc != null) {
+                        links.failed(dir);
+                        skipped.add(unreadable(relative(root, dir), exc));
+                    }
                     return FileVisitResult.CONTINUE;
                 }
             });
@@ -132,8 +166,50 @@ public final class RepositoryScanner {
         return candidates;
     }
 
+    private static Path realPath(Path root) {
+        try {
+            return root.toRealPath();
+        } catch (IOException e) {
+            throw new ScanException("Cannot open the folder " + root, e);
+        }
+    }
+
+    /**
+     * Whether a folder with the name of an output folder belongs to a source tree: it is
+     * below a folder named {@code src}. A Maven or Gradle module can itself be below
+     * {@code src}, and then the folder next to its build file is still output.
+     */
+    private static boolean isSourceFolder(Path root, Path dir, String name) {
+        if (!ScanOptions.OUTPUT_DIRS.contains(name)) {
+            return false;
+        }
+        Path parent = dir.getParent();
+        if (name.equals("target") && Files.exists(parent.resolve("pom.xml"))
+                || name.equals("build") && (Files.exists(parent.resolve("build.gradle"))
+                        || Files.exists(parent.resolve("build.gradle.kts")))) {
+            return false;
+        }
+        for (Path p = parent; p != null && p.startsWith(root); p = p.getParent()) {
+            Path folder = p.getFileName();
+            if (folder != null && folder.toString().equalsIgnoreCase("src")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static String relative(Path root, Path path) {
+        String relative = root.relativize(path).toString().replace('\\', '/');
+        return relative.isEmpty() ? "." : relative;
+    }
+
+    /** Names the kind of error only: its message holds the absolute path and depends on the system language. */
+    private static SkippedFile unreadable(String relative, Throwable cause) {
+        return new SkippedFile(relative, "it could not be read (" + cause.getClass().getSimpleName() + ")");
+    }
+
     private List<ScannedFile> hashInParallel(List<Candidate> candidates, ScanOptions options,
-                                             long deadlineNanos) {
+                                             long deadlineNanos, List<SkippedFile> skipped) {
         if (candidates.isEmpty()) {
             return List.of();
         }
@@ -146,16 +222,13 @@ public final class RepositoryScanner {
             }
             List<ScannedFile> results = new ArrayList<>(candidates.size());
             // Preserve walk order; task completion timing must not change scan output.
-            for (Future<ScannedFile> f : futures) {
+            for (int i = 0; i < futures.size(); i++) {
                 try {
                     long remaining = deadlineNanos - System.nanoTime();
                     if (remaining <= 0) {
                         throw new TimeoutException("scan deadline reached");
                     }
-                    ScannedFile sf = f.get(remaining, TimeUnit.NANOSECONDS);
-                    if (sf != null) {
-                        results.add(sf);
-                    }
+                    results.add(futures.get(i).get(remaining, TimeUnit.NANOSECONDS));
                 } catch (InterruptedException e) {
                     pool.shutdownNow();
                     Thread.currentThread().interrupt();
@@ -166,7 +239,7 @@ public final class RepositoryScanner {
                         pool.shutdownNow();
                         throw scanException;
                     }
-                    log.warn("Hashing failed: {}", cause.getMessage());
+                    skipped.add(unreadable(candidates.get(i).relative(), cause));
                 } catch (TimeoutException e) {
                     pool.shutdownNow();
                     throw new ScanException("Scan duration limit exceeded while hashing repository files", e);
@@ -178,16 +251,11 @@ public final class RepositoryScanner {
         }
     }
 
-    private ScannedFile toScannedFile(Candidate c, long deadlineNanos) {
-        try {
-            String hash = sha256(c.absolute(), c.size(), deadlineNanos);
-            return new ScannedFile(c.relative(), c.absolute(),
-                    c.detection().languageId(), c.detection().category(),
-                    c.size(), hash);
-        } catch (IOException e) {
-            log.warn("Cannot hash {}: {}", c.absolute(), e.getMessage());
-            return null;
-        }
+    private ScannedFile toScannedFile(Candidate c, long deadlineNanos) throws IOException {
+        String hash = sha256(c.absolute(), c.size(), deadlineNanos);
+        return new ScannedFile(c.relative(), c.absolute(),
+                c.detection().languageId(), c.detection().category(),
+                c.size(), hash);
     }
 
     static String sha256(Path file, long expectedSize, long deadlineNanos) throws IOException {

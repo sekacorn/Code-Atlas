@@ -7,9 +7,11 @@ import com.codeatlas.analysis.DeadCodeCandidate;
 import com.codeatlas.analysis.RepositoryMetrics;
 import com.codeatlas.analysis.lineage.LineageSummary;
 
+import java.util.List;
 import java.util.Locale;
 
 import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 /**
  * Serialises the analysis to JSON for machine consumption (CI gates, dashboards,
@@ -46,6 +48,10 @@ public final class JsonReporter {
         return sb.toString();
     }
 
+    private static String strings(List<String> values) {
+        return values.stream().map(Json::quote).collect(Collectors.joining(", ", "[", "]"));
+    }
+
     private String coverage(AnalysisCoverage c) {
         return "{"
                 + "\"filesDiscovered\": " + c.filesDiscovered()
@@ -58,6 +64,11 @@ public final class JsonReporter {
                 + ", \"referencesResolved\": " + c.referencesResolved()
                 + ", \"referencesUnresolved\": " + c.referencesUnresolved()
                 + ", \"referencesAmbiguous\": " + c.referencesAmbiguous()
+                + (c.filesNotScanned() == 0 ? "" : ", \"filesNotScanned\": " + c.filesNotScanned()
+                        + ", \"notScanned\": " + strings(c.notScanned()))
+                + (c.excludedFolders().isEmpty() ? "" : ", \"excludedFolders\": " + strings(c.excludedFolders()))
+                + (c.linksToScannedFiles().isEmpty() ? ""
+                        : ", \"linksToScannedFiles\": " + strings(c.linksToScannedFiles()))
                 + ", \"resolutionRatePercent\": " + c.resolutionRatePercent()
                 + ", \"partial\": " + c.isPartial()
                 + "}";

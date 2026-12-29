@@ -1,6 +1,7 @@
 package com.codeatlas.onboarding;
 
 import com.codeatlas.analysis.AnalysisCoverage;
+import com.codeatlas.model.Diagnostic;
 import com.codeatlas.onboarding.model.ScanHealthSummary;
 import com.codeatlas.tools.AtlasToolApi;
 import com.codeatlas.tools.Views;
@@ -23,7 +24,7 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
  * <p>Thresholds: {@code FAILED} when no files were analyzed, or none of a described
  * language; {@code POOR} when the resolution rate is below the limit of the described
  * languages (60%, except for Python, which has no limit) or (with exact counts) more than a quarter of files
- * failed to parse; {@code PARTIAL} when anything was skipped/failed or any
+ * failed to parse; {@code PARTIAL} when anything was skipped/failed/not scanned or any
  * reference is unresolved/ambiguous; otherwise {@code HEALTHY}.
  */
 final class ScanHealthAssessor {
@@ -59,10 +60,17 @@ final class ScanHealthAssessor {
         return derived();
     }
 
+    /** What the scan recorded about files that are missing from the model, in one line for each kind. */
+    private List<String> fileGaps() {
+        return api.getDiagnostics().value().stream().filter(d -> Diagnostic.isFileGap(d.code()))
+                .map(d -> d.message()).toList();
+    }
+
     private ScanHealthSummary fromExact(AnalysisCoverage c) {
         List<String> reasons = new ArrayList<>();
         String status = classify(c.filesAnalyzed(), c.resolutionRatePercent(), c.filesDiscovered(),
                 c.filesFailed(), c.isPartial(), c.referencesUnresolved(), c.referencesAmbiguous(), reasons, true);
+        reasons.addAll(fileGaps());
         return new ScanHealthSummary(status, c.filesDiscovered(), c.filesAnalyzed(), c.filesReused(),
                 c.filesSkipped(), c.filesFailed(), c.unsupportedFileTypes(),
                 c.referencesResolved(), c.referencesUnresolved(), c.referencesAmbiguous(),
@@ -73,11 +81,13 @@ final class ScanHealthAssessor {
         Views.ReferenceCounts refs = savedReferences.get();
         int filesDiscovered = api.searchEntities("", "FILE", null, CANDIDATE_CAP).totalMatches();
         int filesAnalyzed = languages.stream().mapToInt(LanguageHealth::filesAnalyzed).sum();
-        boolean partialish = refs.unresolved() > 0 || refs.ambiguous() > 0 || filesAnalyzed < filesDiscovered;
+        List<String> gaps = fileGaps();
+        boolean partialish = !gaps.isEmpty() || refs.unresolved() > 0 || refs.ambiguous() > 0 || filesAnalyzed < filesDiscovered;
         List<String> reasons = new ArrayList<>();
         reasons.add("file counts and resolution rate derived from the persisted model (reused scan)");
         String status = classify(filesAnalyzed, refs.resolutionRatePercent(), filesDiscovered,
                 -1, partialish, refs.unresolved(), refs.ambiguous(), reasons, false);
+        reasons.addAll(gaps);
         return new ScanHealthSummary(status, filesDiscovered, filesAnalyzed, -1, -1, -1, -1,
                 refs.resolved(), refs.unresolved(), refs.ambiguous(), refs.resolutionRatePercent(),
                 reasons, false);

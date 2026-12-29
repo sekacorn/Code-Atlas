@@ -33,7 +33,8 @@ Use hardened mode for unattended runs and restricted workstations:
 
 Hardened mode disables the loopback explorer and applies conservative defaults for
 file size, file count, total accepted bytes, worker threads, and scan duration.
-Explicit resource options may reduce those values further.
+`atlas --hardened scan` and `atlas --hardened onboard` use the same limits. The explicit
+resource options of `scan` may reduce those values further.
 
 ## Operating controls
 
@@ -57,7 +58,7 @@ Use generated HTML reports where a listener is not acceptable.
 ## Repository input precautions
 
 - Treat every repository as untrusted input.
-- Keep symbolic-link following disabled unless the link targets have been reviewed.
+- Links in the repository are not followed. Scan the target of a link separately if you need it.
 - Use explicit limits for unusually large or generated repositories.
 - Do not scan mounted secrets directories, home directories, or system roots.
 - Review parser diagnostics and partial-coverage indicators before relying on a

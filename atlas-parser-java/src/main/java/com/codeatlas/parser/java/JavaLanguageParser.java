@@ -86,6 +86,16 @@ public final class JavaLanguageParser implements RepositoryParser {
     }
 
     @Override
+    public long maxMemory(long sizeBytes) {
+        return JavaMemory.max(sizeBytes);
+    }
+
+    @Override
+    public long estimateMemory(ParseRequest request) {
+        return JavaMemory.estimate(request.content());
+    }
+
+    @Override
     public ParseResult parse(ParseRequest request) {
         ParseResult.Builder out = ParseResult.builder(LANGUAGE, request.relativePath());
         JavaParser parser = new JavaParser(new ParserConfiguration()

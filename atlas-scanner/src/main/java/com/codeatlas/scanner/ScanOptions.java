@@ -31,6 +31,16 @@ public final class ScanOptions {
             ".idea", ".vscode", ".gradle", ".mvn"
     );
 
+    /**
+     * Excluded names that are also usual names for source folders, for example the Java
+     * package {@code com.example.build}. They are not excluded inside a source tree.
+     */
+    static final Set<String> OUTPUT_DIRS = Set.of("target", "build", "out", "dist", "bin", "obj");
+
+    /** Excluded folders that hold settings or history but no code. A scan does not list them. */
+    static final Set<String> METADATA_DIRS = Set.of(
+            ".git", ".svn", ".hg", ".idea", ".vscode", ".gradle", ".mvn", "__pycache__");
+
     private final Set<String> excludedDirs;
     private final long maxFileSizeBytes;
     private final int maxFiles;
@@ -79,6 +89,16 @@ public final class ScanOptions {
 
     public boolean followSymlinks() {
         return followSymlinks;
+    }
+
+    /** The options of hardened mode. Every command that scans must start from these limits. */
+    public static Builder hardened() {
+        return builder()
+                .maxFileSizeBytes(HARDENED_MAX_FILE_SIZE_BYTES)
+                .maxFiles(HARDENED_MAX_FILES)
+                .maxTotalBytes(HARDENED_MAX_TOTAL_BYTES)
+                .maxDurationMillis(HARDENED_MAX_DURATION_MILLIS)
+                .threads(HARDENED_MAX_THREADS);
     }
 
     public static Builder builder() {

@@ -49,7 +49,7 @@ facts and should inherit the repository's handling controls.
 | ID | Threat | Existing controls | Residual risk and review action |
 |---|---|---|---|
 | TM-01 | Crafted source triggers parser crash or excessive work | File-size, file-count, total-byte, duration, and worker limits; parser robustness tests; no source execution | Parser complexity varies. Use hardened limits and isolate scans of untrusted repositories. |
-| TM-02 | Symbolic links expose files outside the repository | Links are not followed by default | Enabling link following expands scope. Review repository links before using that option. |
+| TM-02 | Links expose files outside the repository | Symbolic links and Windows junctions are not followed. A link that hides something from the scan is reported as not scanned | No command enables link following. Code that uses the scanner as a library can enable it, and then links that leave the repository are still refused. |
 | TM-03 | Repository content causes output path traversal | Reports use application-selected output roots; parsers emit model facts, not repository paths to write | New exporters must preserve root confinement and receive security review. |
 | TM-04 | Generated HTML executes repository-supplied script | Model text is HTML-escaped; explorer uses a restrictive CSP with per-response nonce | Browser defects and future rendering changes remain possible. Keep tests and browser updates current. |
 | TM-05 | Local web interface is reached through host-header or browser routing tricks | Loopback bind, GET-only routing, Host allowlist, no file serving, read-only index | Other local users or processes may access the port. Hardened mode disables the listener. |

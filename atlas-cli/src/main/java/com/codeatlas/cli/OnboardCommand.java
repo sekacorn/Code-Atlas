@@ -12,12 +12,12 @@ import com.codeatlas.onboarding.OnboardingReportWriter;
 import com.codeatlas.onboarding.OnboardingService;
 import com.codeatlas.onboarding.model.OnboardingOptions;
 import com.codeatlas.onboarding.model.OnboardingResult;
-import com.codeatlas.scanner.ScanOptions;
 import com.codeatlas.tools.AtlasToolApi;
 import com.codeatlas.tools.Views;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -44,6 +44,9 @@ import java.util.concurrent.Callable;
 public final class OnboardCommand implements Callable<Integer> {
 
     private static final String TOOL_VERSION = "Code Atlas 0.3.0";
+
+    @ParentCommand
+    private AtlasCli parent;
 
     @Parameters(index = "0", description = "Path to the repository root to onboard.")
     private Path repository;
@@ -105,9 +108,9 @@ public final class OnboardCommand implements Callable<Integer> {
                 System.out.println("Scanning " + repository.toAbsolutePath() + " ...");
                 PipelineResult result = runScan(repository, index);
                 exactCoverage = result.coverage();
-                System.out.println("Scan " + result.scanId() + " complete; "
+                System.out.println("Scan " + result.scanId() + (exactCoverage.isPartial() ? " finished as PARTIAL; " : " complete; ")
                         + result.coverage().filesAnalyzed() + " file(s) analyzed.");
-                FailedFiles.print(result.failures());
+                FailedFiles.print(result);
             } else {
                 System.out.println("Reusing the latest completed scan for " + repository.toAbsolutePath());
             }
@@ -184,12 +187,12 @@ public final class OnboardCommand implements Callable<Integer> {
     }
 
     private PipelineResult runScan(Path repository, Path index) throws IOException {
-        Path parent = index.toAbsolutePath().getParent();
-        if (parent != null) {
-            Files.createDirectories(parent);
+        Path folder = index.toAbsolutePath().getParent();
+        if (folder != null) {
+            Files.createDirectories(folder);
         }
         PipelineConfig config = PipelineConfig.builder()
-                .scanOptions(ScanOptions.builder().build())
+                .scanOptions(AtlasCli.scanOptions(parent).build())
                 .indexPath(index)
                 .build();
         return CodeAtlasPipeline.withDiscoveredParsers().run(repository, config);
@@ -206,7 +209,7 @@ public final class OnboardCommand implements Callable<Integer> {
     private static String branchOf(Path repository) {
         try {
             Path head = repository.resolve(".git").resolve("HEAD");
-            if (!Files.isRegularFile(head)) {
+            if (!Files.isRegularFile(head) || !head.toRealPath().startsWith(repository.toRealPath())) {
                 return "";
             }
             String content = Files.readString(head, StandardCharsets.UTF_8).trim();

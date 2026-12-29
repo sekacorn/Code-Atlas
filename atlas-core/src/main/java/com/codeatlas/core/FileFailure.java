@@ -18,7 +18,7 @@ public record FileFailure(String path, String reason) {
         }
     }
 
-    private static String clean(String text) {
+    static String clean(String text) {
         return String.valueOf(text).replaceAll("[\\p{C}\\p{Z}]+", " ").trim();
     }
 }

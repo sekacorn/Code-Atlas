@@ -7,6 +7,7 @@ import com.codeatlas.analysis.RepositoryMetrics;
 import com.codeatlas.core.CodeAtlasPipeline;
 import com.codeatlas.core.PipelineConfig;
 import com.codeatlas.core.PipelineResult;
+import com.codeatlas.model.Diagnostic;
 import com.codeatlas.reporting.ReportBundle;
 import com.codeatlas.scanner.ScanOptions;
 import picocli.CommandLine.Command;
@@ -72,14 +73,7 @@ public final class ScanCommand implements Callable<Integer> {
         }
 
         boolean hardened = parent != null && parent.hardened();
-        ScanOptions.Builder scan = ScanOptions.builder();
-        if (hardened) {
-            scan.maxFileSizeBytes(ScanOptions.HARDENED_MAX_FILE_SIZE_BYTES)
-                    .maxFiles(ScanOptions.HARDENED_MAX_FILES)
-                    .maxTotalBytes(ScanOptions.HARDENED_MAX_TOTAL_BYTES)
-                    .maxDurationMillis(ScanOptions.HARDENED_MAX_DURATION_MILLIS)
-                    .threads(ScanOptions.HARDENED_MAX_THREADS);
-        }
+        ScanOptions.Builder scan = AtlasCli.scanOptions(parent);
         try {
             applyResourceOptions(scan, hardened);
         } catch (IllegalArgumentException | ArithmeticException e) {
@@ -203,10 +197,12 @@ public final class ScanCommand implements Callable<Integer> {
                 cov.resolutionRatePercent(), cov.referencesResolved(),
                 cov.referencesUnresolved(), cov.referencesAmbiguous());
         System.out.printf("    Scan status ....... %s%n", cov.isPartial() ? "PARTIAL" : "COMPLETE");
-        FailedFiles.print(result.failures());
+        FailedFiles.print(result);
+        FailedFiles.printInformation(result);
         var diagnostics = result.model().diagnostics();
-        if (!diagnostics.isEmpty()) {
-            System.out.printf("    Diagnostics ....... %,d (e.g. stable-id collisions)%n", diagnostics.size());
+        long other = diagnostics.stream().filter(d -> !Diagnostic.isFileGap(d.code())).count();
+        if (other > 0) {
+            System.out.printf("    Diagnostics ....... %,d (e.g. stable-id collisions)%n", other);
         }
         System.out.println(bar);
 

@@ -26,6 +26,47 @@ expectations. It is updated as limitations are addressed.
   files are reported as `STABLE_ID_COLLISION` diagnostics rather than resolved.
   See [STABLE_IDENTIFIERS.md](STABLE_IDENTIFIERS.md).
 
+## Files that fail
+
+- A file that has one of the problems below does not stop the scan. That file counts as failed,
+  its facts are not used, and the scan is `PARTIAL`.
+- `atlas scan` and `atlas onboard` show the reason for each failed file, for at most 10 files.
+- A file fails when its code is nested too deeply, or when one name or expression has too many
+  parts. The depth that is possible depends on the computer.
+- A file also fails when a name in it is longer than 1,000 characters, when one text in its facts
+  is longer than 500,000 characters, or when all its facts need more than 32,000,000 characters.
+  Usual source files are far below these limits.
+- A Java file fails when Java does not have enough memory to parse it. Code Atlas estimates the
+  memory before it parses a large file. The reason names a heap size that is large enough, for
+  example `-Xmx2g`. Run `java -Xmx2g -jar atlas.jar scan <repository>` to analyze the file.
+- The estimate is higher than the real need, by a factor of about 2.5 for usual code. A file can
+  therefore fail although it would just fit. Large Java files are parsed one at a time, after the
+  other files.
+
+## Files that are not scanned
+
+- Code Atlas does not read a file that is larger than the size limit (8 MB, or 4 MB with
+  `atlas --hardened`). It also cannot read a file or folder without the permission to do so.
+- Code Atlas does not follow links in the repository: symbolic links, and on Windows also junctions
+  and mounted folders. This keeps the scan inside the repository. The folder that you give to
+  Code Atlas can be a link.
+- A link to a file or folder that the scan reads at its own place hides nothing. The scan lists it
+  as information. It does not make the scan `PARTIAL`, and nothing is read twice.
+- A link is not scanned, and the scan is `PARTIAL`, when it points outside the repository, is
+  broken, leads into a loop, or leads to something that was not scanned.
+- `atlas scan`, `atlas onboard`, `report.json`, `report.html` and the onboarding report count the
+  files and folders that were not scanned. They name at most 10 of them, with the reason. The scan is `PARTIAL`.
+- The index keeps this information. A later `atlas onboard` that reuses the scan shows it too.
+- Code Atlas does not enter folders that have the name of an output folder: `target`, `build`,
+  `out`, `dist`, `bin` and `obj`. It does enter them below a folder named `src`, because source
+  folders can have the same names. The exceptions are `target` next to a `pom.xml` and `build` next
+  to a `build.gradle` or `build.gradle.kts`. These folders are always output.
+- Code Atlas never enters `node_modules`, `.venv`, `venv`, `.tox` and `site-packages`.
+- `atlas scan`, `report.json` and `report.html` list the folders that were excluded by name. Such a
+  folder does not make the scan `PARTIAL`. Check the list if you miss source code in a report.
+- Folders that hold only settings, history or caches, such as `.git`, `.idea`, `.mvn` and
+  `__pycache__`, are excluded but not listed.
+
 ## Language coverage
 
 - First-class parsers: **Java** and **Ada/SPARK** only. **Python** has an optional
@@ -88,10 +129,9 @@ expectations. It is updated as limitations are addressed.
 - There is no data lineage for Python.
 - A file with a syntax error counts as failed, and the scan is `PARTIAL`. The parser keeps
   the parts that it can read.
-- A Python file fails when a name or a dotted reference in it is longer than 1,000 bytes, or
-  when its facts need more than 32,000,000 characters. Real files are far below these limits.
+- A name or a dotted reference in a Python file can have at most 1,000 bytes. See
+  [Files that fail](#files-that-fail) for the limits of all languages.
 - `pyproject.toml` fails when it is larger than 1 MB. Code Atlas does not read it into memory.
-- `atlas scan` and `atlas onboard` show the reason for each failed file, for at most 10 files.
 
 ## Analysis
 

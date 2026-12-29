@@ -1,5 +1,6 @@
 package com.codeatlas.cli;
 
+import com.codeatlas.scanner.ScanOptions;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
@@ -27,6 +28,11 @@ public final class AtlasCli implements Runnable {
 
     boolean hardened() {
         return hardened;
+    }
+
+    /** Where every command that scans gets its limits. */
+    static ScanOptions.Builder scanOptions(AtlasCli parent) {
+        return parent != null && parent.hardened ? ScanOptions.hardened() : ScanOptions.builder();
     }
 
     @Override
