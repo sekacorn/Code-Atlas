@@ -44,6 +44,17 @@ To package a specific version label:
 
 Artifacts are written to `dist/`.
 
+A tag that starts with `v` starts the release workflow. The workflow has two jobs:
+
+- The first job builds, tests, and verifies the packages. It can only read the
+  repository.
+- The second job checks the checksums, adds the attestations, and publishes the
+  release. It does not run Maven, and it does not check out the source.
+
+For a dry run, start the "Publish Release" workflow manually. It builds and
+verifies all packages, and keeps them for seven days as a workflow artifact. It
+publishes nothing.
+
 ## Verify artifacts
 
 Each archive and SBOM is accompanied by a `.sha256` file. The distribution also
