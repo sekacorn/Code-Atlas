@@ -63,7 +63,8 @@ final class Html {
     }
 
     private static final List<MenuItem> MENU = List.of(
-            new MenuItem("/", Icon.OVERVIEW, "Overview", List.of("/")),
+            new MenuItem("/", Icon.START, "Start here", List.of("/")),
+            new MenuItem("/overview", Icon.OVERVIEW, "Overview", List.of("/overview")),
             new MenuItem("/search", Icon.EXPLORE, "Explore", List.of("/search", "/entity", "/lineage")),
             new MenuItem("/graph?type=architecture", Icon.GRAPH, "Graph", List.of("/graph")),
             new MenuItem("/complexity", Icon.COMPLEXITY, "Complexity", List.of("/complexity")),
@@ -75,10 +76,16 @@ final class Html {
      * names and a link that opens the menu. The link needs no JavaScript.
      */
     static String page(String title, String repository, String scanId, String body, View view) {
+        return page(title, repository, scanId, body, 0, view);
+    }
+
+    /** @param reloadSeconds after how many seconds the browser loads the page again, or 0 for never */
+    static String page(String title, String repository, String scanId, String body, int reloadSeconds, View view) {
         return "<!DOCTYPE html>\n<html lang=\"en\"" + view.theme().htmlAttribute()
                 + view.spacing().htmlAttribute() + "><head>"
                 + "<meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+                + (reloadSeconds > 0 ? "<meta http-equiv=\"refresh\" content=\"" + reloadSeconds + "\">" : "")
                 + "<title>" + esc(title) + " · Code Atlas</title><style>" + Style.CSS + "</style></head><body>"
                 + "<a class=\"skip\" href=\"#content\">Skip to the content</a>"
                 + "<header><a class=\"brand\" href=\"/\">" + Icon.ATLAS.svg() + "Code Atlas</a>"

@@ -1,5 +1,7 @@
 package com.codeatlas.ui;
 
+import com.codeatlas.onboarding.StartHere;
+import com.codeatlas.onboarding.model.OnboardingResult;
 import com.codeatlas.tools.AtlasToolApi;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -11,11 +13,17 @@ import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * A local, read-only explorer for a scanned repository: search the model, open an
@@ -54,15 +62,25 @@ public final class ExplorerServer implements AutoCloseable {
 
     private static final String THEME_COOKIE = "atlas_theme";
     private static final String SPACING_COOKIE = "atlas_spacing";
+    private static final Duration FIRST_WAIT = Duration.ofMillis(1500);
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final HttpServer server;
     private final Pages pages;
     private final GraphRenderer graphs;
+    private final FutureTask<StartHere> startHere;
+    private volatile long startedAt;
 
-    public ExplorerServer(AtlasToolApi api, String repository, int port, GraphRenderer graphs) {
+    /**
+     * @param onboarding prepares the data of the first page. It runs one time, in the background,
+     *                   when the server starts, because it can take some seconds. When it fails, the
+     *                   first page shows the reason and all other pages work.
+     */
+    public ExplorerServer(AtlasToolApi api, String repository, int port, GraphRenderer graphs,
+                          Supplier<OnboardingResult> onboarding) {
         this.pages = new Pages(api, repository);
         this.graphs = graphs;
+        this.startHere = new FutureTask<>(() -> StartHere.of(api, onboarding.get()));
         try {
             // Loopback only: never bound to a routable interface.
             server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0);
@@ -73,6 +91,10 @@ public final class ExplorerServer implements AutoCloseable {
     }
 
     public void start() {
+        startedAt = System.nanoTime();
+        Thread preparation = new Thread(startHere, "atlas-start-here");
+        preparation.setDaemon(true);
+        preparation.start();
         server.start();
     }
 
@@ -128,7 +150,8 @@ public final class ExplorerServer implements AutoCloseable {
 
     private String route(String path, Map<String, String> q, View view) {
         return switch (path) {
-            case "/" -> pages.overview(view);
+            case "/" -> startHere(view);
+            case "/overview" -> pages.overview(view);
             case "/search" -> pages.search(q.getOrDefault("q", ""), q.getOrDefault("kind", ""),
                     q.getOrDefault("language", ""), view);
             case "/entity" -> pages.entity(q.getOrDefault("id", ""), view);
@@ -143,6 +166,22 @@ public final class ExplorerServer implements AutoCloseable {
             }
             default -> null;
         };
+    }
+
+    /** Waits a moment after the start, so that a small repository never shows the page in between. */
+    private String startHere(View view) {
+        Duration elapsed = Duration.ofNanos(System.nanoTime() - startedAt);
+        try {
+            return pages.startHere(startHere.get(Math.max(0, FIRST_WAIT.minus(elapsed).toMillis()),
+                    TimeUnit.MILLISECONDS), view);
+        } catch (TimeoutException e) {
+            return pages.preparing(elapsed, view);
+        } catch (ExecutionException e) {
+            return pages.notPrepared(e.getCause(), view);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return pages.preparing(elapsed, view);
+        }
     }
 
     // ---- settings (server-side, so they work without JavaScript) ----

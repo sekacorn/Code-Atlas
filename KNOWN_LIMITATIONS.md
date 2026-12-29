@@ -236,8 +236,13 @@ What is **not**:
 - Its CSS and JavaScript are **inline and self-contained** - nothing is fetched from
   any host, so it runs fully offline. The script is **progressive enhancement only**
   (theme switching, live list filtering, a "/" shortcut); search, navigation, the
-  theme and the text spacing all work with scripting disabled. It is authorised by a per-response CSP
-  nonce rather than `unsafe-inline`.
+  theme and the text spacing all work with scripting disabled. It is authorised by a
+  per-response CSP nonce rather than `unsafe-inline`.
+- The first page of the explorer needs the onboarding data. The explorer prepares it one
+  time after the start, which takes some seconds for a large repository. All other pages
+  work during that time. A repository as large as Django (about 7,100 files) needs a Java
+  heap of 1 GB (`-Xmx1g`).
+- The label "test" and the lists of examples and tests come only from the path of a file.
 - Graphs are still rendered from deterministic **static SVG** exports. In
   `atlas serve`, the explorer adds pan/zoom/reset navigation over that SVG; the
   CLI export itself remains script-free and non-interactive.

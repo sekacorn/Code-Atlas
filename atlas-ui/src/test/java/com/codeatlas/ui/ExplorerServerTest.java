@@ -1,7 +1,15 @@
 package com.codeatlas.ui;
 
+import com.codeatlas.analysis.AnalysisCoverage;
 import com.codeatlas.core.CodeAtlasPipeline;
 import com.codeatlas.core.PipelineConfig;
+import com.codeatlas.core.SavedScanCoverage;
+import com.codeatlas.onboarding.OnboardingService;
+import com.codeatlas.onboarding.ScanStatus;
+import com.codeatlas.onboarding.StartHere;
+import com.codeatlas.onboarding.model.OnboardingOptions;
+import com.codeatlas.onboarding.model.OnboardingResult;
+import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.tools.AtlasToolApi;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -19,6 +27,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,6 +46,7 @@ class ExplorerServerTest {
     static Path work;
     static AtlasToolApi api;
     static ExplorerServer server;
+    static OnboardingResult onboarding;
     static HttpClient client;
 
     @BeforeAll
@@ -60,9 +73,15 @@ class ExplorerServerTest {
                 .run(repo, PipelineConfig.builder().indexPath(index).build());
 
         api = AtlasToolApi.open(index);
-        server = new ExplorerServer(api, "repo", 0, ExplorerServer.noGraphs("no graphs in this test"));
+        AnalysisCoverage coverage = SavedScanCoverage.of(index);
+        onboarding = new OnboardingService(api, OnboardingOptions.forRepository("repo", "test"), coverage).run();
+        server = server(() -> onboarding);
         server.start();
         client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    }
+
+    private static ExplorerServer server(Supplier<OnboardingResult> onboarding) {
+        return new ExplorerServer(api, "repo", 0, ExplorerServer.noGraphs("no graphs in this test"), onboarding);
     }
 
     @AfterAll
@@ -76,6 +95,10 @@ class ExplorerServerTest {
     }
 
     private HttpResponse<String> get(String path) throws Exception {
+        return get(server, path);
+    }
+
+    private static HttpResponse<String> get(ExplorerServer server, String path) throws Exception {
         return client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + path))
                 .GET().build(), HttpResponse.BodyHandlers.ofString());
     }
@@ -88,9 +111,9 @@ class ExplorerServerTest {
 
     @Test
     void overviewRenders() throws Exception {
-        HttpResponse<String> r = get("/");
+        HttpResponse<String> r = get("/overview");
         assertEquals(200, r.statusCode());
-        assertTrue(r.body().contains("Overview"));
+        assertTrue(r.body().contains("<h1>Overview</h1>"));
         assertTrue(r.body().contains("Search entities"), "the search box is always available");
     }
 
@@ -152,11 +175,137 @@ class ExplorerServerTest {
         assertEquals(404, get("/nope").statusCode());
     }
 
+    // ---- start here ----
+
+    @Test
+    void startHereShowsTheReadingOrderOfTheOnboardingReport() throws Exception {
+        String body = get("/").body();
+        int from = body.indexOf("<h1>repo</h1>");
+        assertTrue(from > 0);
+        assertFalse(onboarding.readingOrder().isEmpty());
+        for (ReadingRecommendation r : onboarding.readingOrder()) {
+            int next = body.indexOf("<li value=\"" + r.order() + "\">", from);
+            assertTrue(next > from, "step " + r.order() + " comes after the one before it");
+            assertTrue(body.startsWith(Html.esc(r.displayName()), body.indexOf("\">",
+                    body.indexOf("<a ", next)) + 2), r.displayName());
+            from = next;
+        }
+    }
+
+    @Test
+    void theNameTheStatusAndThePathComeBeforeEverythingElse() throws Exception {
+        String main = between(get("/").body(), "<main", "</main>");
+        int[] at = {main.indexOf("<h1>"), main.indexOf("The only Java file was read. No file failed."),
+            main.indexOf("of references are linked"), main.indexOf("Reading path"), main.indexOf("About this project")};
+        for (int i = 1; i < at.length; i++) {
+            assertTrue(at[i] > at[i - 1], "part " + i + " of " + main);
+        }
+        assertFalse(main.matches("(?s).*\\b(PARTIAL|POOR|HEALTHY)\\b.*"));
+        assertFalse(get("/").body().contains("http-equiv=\"refresh\""), "a finished page does not load itself again");
+    }
+
+    @Test
+    void aLongGroupShowsThreeStepsAndFoldsTheRest() {
+        List<StartHere.Step> steps = IntStream.rangeClosed(5, 9).mapToObj(i -> new StartHere.Step(i, "file:a" + i,
+                "a" + i, i == 6 ? "src/test/A6.java" : "", "<why>", i == 6)).toList();
+        String body = page(new StartHere(onboarding.intake(), status(), List.of(new StartHere.Group("How?", steps),
+                new StartHere.Group("Why?", steps.subList(0, 3))), List.of(), List.of(), List.of()));
+        String shown = between(body, "<h3>How?", "<details");
+        String folded = between(body, "<summary>Show all 5</summary>", "</details>");
+        assertEquals(List.of(true, true, true, false, false), steps.stream()
+                .map(s -> shown.contains("<li value=\"" + s.number() + "\">")).toList());
+        assertTrue(folded.contains("start=\"8\"") && folded.contains("value=\"8\"") && folded.contains("value=\"9\""));
+        assertEquals(1, body.split("Show all", -1).length - 1, "three steps need no fold");
+        assertEquals(1, shown.split("<span class=\"chip\">test</span>", -1).length - 1);
+        assertTrue(between(body, "value=\"6\"", "</li>").contains(">test</span>"));
+        assertFalse(body.contains("<why>"), "text of the repository is escaped");
+    }
+
+    private static ScanStatus status() {
+        return new ScanStatus(true, "<files>", "<links>", Map.of("<type>", 2), List.of("<problem>"));
+    }
+
+    private static String page(StartHere start) {
+        return new Pages(api, "repo").startHere(start, new View(Theme.AUTO, Spacing.STANDARD, "/", "n"));
+    }
+
+    @Test
+    void theStatusAndTheFilesAreEscapedAndCanBeEmpty() {
+        String body = page(new StartHere(onboarding.intake(), status(), List.of(), List.of("<example>"),
+                List.of("1", "2", "3", "4", "5", "6"), List.of("<other>")));
+        assertTrue(body.contains("The scan found nothing to recommend here."));
+        assertTrue(body.contains("and 1 more"));
+        for (String text : List.of("files", "links", "type", "problem", "example", "other")) {
+            assertTrue(body.contains("&lt;" + text + "&gt;"), text);
+            assertFalse(body.contains("<" + text + ">"), text);
+        }
+    }
+
+    @Test
+    void whileThePathIsPreparedThePageSaysSoAndTheOtherPagesWork() throws Exception {
+        CountDownLatch finish = new CountDownLatch(1);
+        try (ExplorerServer slow = server(() -> {
+            try {
+                finish.await();
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+            return onboarding;
+        })) {
+            slow.start();
+            HttpResponse<String> waiting = get(slow, "/");
+            assertEquals(200, waiting.statusCode());
+            assertTrue(waiting.body().contains("Code Atlas prepares the reading path."));
+            assertTrue(waiting.body().contains("<meta http-equiv=\"refresh\" content=\"3\">"));
+            assertTrue(get(slow, "/overview").body().contains("<h1>Overview</h1>"));
+            finish.countDown();
+            assertTrue(untilReady(slow).contains("Reading path</h2>"));
+        }
+    }
+
+    private static String untilReady(ExplorerServer server) throws Exception {
+        String body = get(server, "/").body();
+        for (int i = 0; i < 100 && body.contains("prepares the reading path"); i++) {
+            Thread.sleep(50);
+            body = get(server, "/").body();
+        }
+        return body;
+    }
+
+    @Test
+    void thePageStopsLoadingItselfAgainAfterTwoMinutes() {
+        View view = new View(Theme.AUTO, Spacing.STANDARD, "/", "n");
+        Pages pages = new Pages(api, "repo");
+        assertTrue(pages.preparing(Duration.ofSeconds(119), view).contains("http-equiv=\"refresh\""));
+        String late = pages.preparing(Duration.ofSeconds(120), view);
+        assertFalse(late.contains("http-equiv=\"refresh\""));
+        assertTrue(late.contains("<a href=\"/\">Load this page again</a>"));
+    }
+
+    @Test
+    void aFailedPreparationShowsTheReasonAndTheOtherPagesWork() throws Exception {
+        try (ExplorerServer broken = server(() -> {
+            throw new IllegalStateException("<broken> index");
+        }); ExplorerServer full = server(() -> {
+            throw new OutOfMemoryError("Java heap space");
+        })) {
+            broken.start();
+            full.start();
+            String body = get(broken, "/").body();
+            assertTrue(body.contains("could not prepare the reading path"));
+            assertTrue(body.contains("Reason: &lt;broken&gt; index"));
+            assertFalse(body.contains("http-equiv=\"refresh\""));
+            assertTrue(get(full, "/").body().contains("Java has not enough memory."));
+            assertEquals(200, get(broken, "/overview").statusCode());
+            assertEquals(200, get(broken, "/search?q=Dao").statusCode());
+        }
+    }
+
     // ---- page frame ----
 
     @ParameterizedTest
     @CsvSource({
-        "/, Overview", "/search?q=Dao, Explore", "/entity?id=sql:table:customer, Explore",
+        "/, Start here", "/overview, Overview", "/search?q=Dao, Explore", "/entity?id=sql:table:customer, Explore",
         "/lineage?id=sql:table:customer, Explore", "/graph?type=call, Graph", "/complexity, Complexity",
         "/dead-code, Dead code", "/unresolved, Unresolved"})
     void theMenuMarksThePageThatIsOpen(String url, String label) throws Exception {
@@ -300,7 +449,7 @@ class ExplorerServerTest {
 
     @Test
     void theSpacingAndTheThemeWorkTogetherOnEveryPageWithoutJavaScript() throws Exception {
-        for (String page : List.of("/", "/search?q=Dao", "/complexity", "/graph?type=call")) {
+        for (String page : List.of("/", "/overview", "/search?q=Dao", "/complexity", "/graph?type=call")) {
             String body = getWithCookie(page, "atlas_theme=dark; atlas_spacing=wide").body();
             assertTrue(body.contains("<html lang=\"en\" data-theme=\"dark\" data-spacing=\"wide\">"), page);
             assertTrue(body.contains(":root[data-spacing=\"wide\"]"), page);

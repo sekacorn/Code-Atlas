@@ -117,11 +117,7 @@ public final class OnboardCommand implements Callable<Integer> {
         }
 
         try (AtlasToolApi api = AtlasToolApi.open(index)) {
-            OnboardingOptions options = new OnboardingOptions(
-                    IndexLocations.repositoryDisplayName(repository),
-                    IndexLocations.repositoryDisplayName(repository),
-                    IndexLocations.repositoryKey(repository), branchOf(repository), "file-backed",
-                    ToolVersion.TEXT, maxComponents, maxPaths, includeInferred,
+            OnboardingOptions options = options(repository, maxComponents, maxPaths, includeInferred,
                     Math.max(0, Math.min(100, minConfidence)) / 100.0);
             OnboardingResult result = new OnboardingService(api, options,
                     coverage != null ? coverage : SavedScanCoverage.of(index)).run();
@@ -146,6 +142,19 @@ public final class OnboardCommand implements Callable<Integer> {
             System.err.println(e.getMessage());
             return 4;
         }
+    }
+
+    /** What the explorer uses, so that it shows the same as this command without options. */
+    static OnboardingOptions defaultOptions(Path repository) {
+        return options(repository, OnboardingOptions.DEFAULT_MAX_COMPONENTS, OnboardingOptions.DEFAULT_MAX_PATHS,
+                false, OnboardingOptions.DEFAULT_MIN_CONFIDENCE);
+    }
+
+    private static OnboardingOptions options(Path repository, int maxComponents, int maxPaths,
+                                             boolean includeInferred, double minConfidence) {
+        String name = IndexLocations.repositoryDisplayName(repository);
+        return new OnboardingOptions(name, name, IndexLocations.repositoryKey(repository), branchOf(repository),
+                "file-backed", ToolVersion.TEXT, maxComponents, maxPaths, includeInferred, minConfidence);
     }
 
     /**

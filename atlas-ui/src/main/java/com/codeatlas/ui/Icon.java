@@ -6,6 +6,8 @@ package com.codeatlas.ui;
  */
 enum Icon {
     ATLAS("<rect x=\"3\" y=\"3\" width=\"14\" height=\"14\" rx=\"2\"/><path d=\"M3 8h14M8 8v9M11 12h3\"/>"),
+    START("<path d=\"M5 18V2.5M5 3.5h10l-2.5 3.5 2.5 3.5H5\"/>"),
+    WARNING("<path d=\"M10 2.5L18.5 17h-17zM10 8v4M10 14.4v.1\"/>"),
     OVERVIEW("<path d=\"M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z\"/>"),
     EXPLORE("<path d=\"M2 16V5h6l2 2h8v9z\"/>"),
     GRAPH("<circle cx=\"5\" cy=\"5\" r=\"2\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"15\" r=\"2\"/>"

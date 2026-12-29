@@ -70,7 +70,8 @@ final class Style {
             .menu-link,.menu-close{display:none;}
 
             .frame{flex:1;display:flex;align-items:stretch;}
-            aside{width:14rem;flex:none;display:flex;flex-direction:column;padding:1rem;background:var(--side);
+            aside{position:sticky;top:3.5rem;align-self:flex-start;height:calc(100vh - 3.5rem);overflow-y:auto;
+             width:14rem;flex:none;display:flex;flex-direction:column;padding:1rem;background:var(--side);
              border-right:1px solid var(--line);}
             nav ul{list-style:none;margin:0;padding:0;}
             nav li{margin:0 0 .25rem;}
@@ -106,6 +107,31 @@ final class Style {
             .chip{display:inline-block;padding:0 .4rem;margin-right:.35rem;border:1px solid var(--line);border-radius:3px;
              background:var(--side);color:var(--fg);font-size:.8rem;font-weight:600;overflow-wrap:normal;white-space:nowrap;}
 
+            .status{display:flex;gap:.75rem;padding:.75rem 1rem;background:var(--surface);
+             border:1px solid var(--line);border-left:4px solid var(--link);border-radius:4px;overflow-wrap:anywhere;}
+            .status p{margin:0;}
+            .status .meta{margin-top:.25rem;}
+            .status.attention{background:var(--warn);color:var(--warn-fg);border-color:var(--warn-edge);}
+            .status.attention .meta{color:var(--warn-fg);}
+            main>.status,main>.start{max-width:80rem;}
+            main>.start{display:grid;grid-template-columns:minmax(0,1fr) 20rem;gap:0 2rem;}
+            .start h2{margin-top:1.5rem;}
+            .beside{padding-top:1.5rem;font-size:.95rem;}
+            .beside .card{margin:0 0 1rem;overflow-wrap:anywhere;}
+            .beside .card h2{margin:0 0 .5rem;font-size:1rem;}
+            .steps{list-style:none;margin:0;padding:0;}
+            .steps li{display:flex;gap:.9rem;margin:0;padding:.7rem 0;border-top:1px solid var(--line);}
+            .steps li::before{content:attr(value);flex:none;min-width:1.9rem;height:1.9rem;padding:0 .3rem;
+             border:1px solid var(--edge);border-radius:4px;text-align:center;line-height:1.8rem;font-weight:700;
+             font-size:.9rem;letter-spacing:0;}
+            .steps p{margin:.1rem 0;}
+            .what{font-weight:600;}
+            summary{cursor:pointer;color:var(--link);font-weight:600;padding:.4rem 0;}
+            .more{border-top:1px solid var(--line);}
+            dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem .9rem;margin:.6rem 0;}
+            dt{color:var(--muted);}
+            dd{margin:0;}
+
             table{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);}
             th,td{text-align:left;vertical-align:top;padding:.5rem .8rem;border-bottom:1px solid var(--line);
              font-size:.92rem;overflow-wrap:anywhere;}
@@ -128,14 +154,14 @@ final class Style {
             :root[data-spacing="wide"] aside{width:17rem;}
             :root[data-spacing="wide"] .graph-stage{letter-spacing:0;word-spacing:0;}
 
-            @media(max-width:64rem){.search{max-width:none;}}
+            @media(max-width:64rem){.search{max-width:none;}main>.start{display:block;}}
             @media(max-width:48rem){
              header{position:static;flex-wrap:wrap;gap:.5rem .75rem;}
              html{scroll-padding-top:0;}
              .search,header .choice,aside{display:none;}
              .menu-link{display:flex;align-items:center;gap:.4rem;margin-left:auto;padding:.25rem .5rem;}
              .frame{flex-direction:column;}
-             :root aside:target{display:block;scroll-margin-top:12rem;width:auto;border-right:0;border-bottom:1px solid var(--line);}
+             :root aside:target{display:block;position:static;height:auto;align-self:auto;scroll-margin-top:12rem;width:auto;border-right:0;border-bottom:1px solid var(--line);}
              aside:target .menu-close{display:inline-block;padding:.4rem 0;}
              body:has(#menu:target) .search{display:flex;order:3;flex-basis:100%;}
              body:has(#menu:target) header .choice{display:flex;order:4;}

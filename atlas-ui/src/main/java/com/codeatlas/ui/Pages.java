@@ -4,11 +4,16 @@ import com.codeatlas.analysis.ComplexityHotspot;
 import com.codeatlas.analysis.DeadCodeCandidate;
 import com.codeatlas.analysis.lineage.LineageQuery;
 import com.codeatlas.analysis.lineage.LineageResult;
+import com.codeatlas.onboarding.ScanStatus;
+import com.codeatlas.onboarding.StartHere;
+import com.codeatlas.onboarding.model.RepositoryIntake;
 import com.codeatlas.tools.AtlasToolApi;
 import com.codeatlas.tools.ToolResult;
 import com.codeatlas.tools.Views;
 
+import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static com.codeatlas.ui.Html.entityLink;
@@ -38,6 +43,125 @@ final class Pages {
 
     private String page(String title, String body, View view) {
         return Html.page(title, repository, api.scanId(), body, view);
+    }
+
+    // ---- start here ----
+
+    private static final int SHOWN = 3;
+    private static final int SHOWN_FILES = 5;
+    private static final int RELOAD_SECONDS = 3;
+    private static final Duration RELOAD_LIMIT = Duration.ofMinutes(2);
+
+    /**
+     * The name, the status and the reading path come first in the document. A wide window shows
+     * the rest next to the path, and a narrow window shows it below.
+     */
+    String startHere(StartHere start, View view) {
+        StringBuilder b = new StringBuilder("<h1>").append(esc(start.project().fullName())).append("</h1>");
+        ScanStatus status = start.status();
+        b.append("<div class=\"status").append(status.needsAttention() ? " attention\">" + Icon.WARNING.svg() : "\">")
+                .append("<div><p>").append(esc(status.files())).append("</p><p class=\"meta\">")
+                .append(esc(status.links())).append("</p></div></div>");
+        b.append("<div class=\"start\"><section aria-labelledby=\"path\"><h2 id=\"path\">Reading path</h2>");
+        if (start.path().isEmpty()) {
+            b.append(Html.empty("The scan found nothing to recommend here. Use the search or the overview."));
+        }
+        start.path().forEach(group -> b.append(group(group)));
+        b.append("</section><div class=\"beside\">").append(about(start))
+                .append(files("Examples", start.examples())).append(files("Tests", start.tests()))
+                .append("</div></div>");
+        return page("Start here", b.toString(), view);
+    }
+
+    private static String group(StartHere.Group group) {
+        List<StartHere.Step> steps = group.steps();
+        StringBuilder b = new StringBuilder("<h3>").append(esc(group.question())).append("</h3>")
+                .append(steps(steps.subList(0, Math.min(SHOWN, steps.size()))));
+        if (steps.size() > SHOWN) {
+            b.append("<details class=\"more\"><summary>Show all ").append(steps.size()).append("</summary>")
+                    .append(steps(steps.subList(SHOWN, steps.size()))).append("</details>");
+        }
+        return b.toString();
+    }
+
+    private static String steps(List<StartHere.Step> steps) {
+        StringBuilder b = new StringBuilder("<ol class=\"steps\" start=\"").append(steps.get(0).number()).append("\">");
+        for (StartHere.Step s : steps) {
+            b.append("<li value=\"").append(s.number()).append("\"><div><p class=\"what\">")
+                    .append(s.targetId().isEmpty() ? esc(s.name()) : entityLink(s.targetId(), s.name()))
+                    .append(s.test() ? " <span class=\"chip\">test</span>" : "").append("</p>");
+            if (!s.file().isEmpty() && !s.file().equals(s.name())) {
+                b.append("<p class=\"loc\">").append(esc(s.file())).append("</p>");
+            }
+            b.append("<p class=\"meta\">").append(esc(s.reason())).append("</p></div></li>");
+        }
+        return b.append("</ol>").toString();
+    }
+
+    private static String about(StartHere start) {
+        RepositoryIntake p = start.project();
+        StringBuilder b = new StringBuilder("<section class=\"card\"><h2>About this project</h2>");
+        if (!p.project().purpose().isEmpty()) {
+            b.append("<p>").append(esc(p.project().purpose())).append("</p>");
+        }
+        b.append("<dl>").append(fact("Languages", String.join(", ",
+                        p.languages().stream().filter(l -> !l.equals("unknown")).toList())))
+                .append(fact("Build", String.join(", ", p.buildSystems())))
+                .append(fact("Files", String.format(Locale.ROOT, "%,d", p.totalFiles()))).append("</dl>");
+        start.notShown().forEach(line -> b.append("<p class=\"meta\">").append(esc(line)).append("</p>"));
+        ScanStatus status = start.status();
+        if (!status.notAnalyzed().isEmpty() || !status.problems().isEmpty()) {
+            b.append("<details><summary>Files that were not analyzed</summary>");
+            status.problems().forEach(line -> b.append("<p>").append(esc(line)).append("</p>"));
+            if (!status.notAnalyzed().isEmpty()) {
+                b.append("<p>Code Atlas has no parser for these files, or they are not text:</p><ul>");
+                status.notAnalyzed().forEach((type, n) -> b.append("<li>").append(esc(type)).append(": ")
+                        .append(String.format(Locale.ROOT, "%,d", n)).append("</li>"));
+                b.append("</ul>");
+            }
+            b.append("</details>");
+        }
+        return b.append("</section>").toString();
+    }
+
+    private static String fact(String label, String value) {
+        return value.isEmpty() ? "" : "<dt>" + esc(label) + "</dt><dd>" + esc(value) + "</dd>";
+    }
+
+    private static String files(String title, List<String> files) {
+        if (files.isEmpty()) {
+            return "";
+        }
+        StringBuilder b = new StringBuilder("<section class=\"card\"><h2>").append(esc(title)).append("</h2><ul>");
+        files.stream().limit(SHOWN_FILES)
+                .forEach(f -> b.append("<li>").append(entityLink("file:" + f, f)).append("</li>"));
+        int more = files.size() - SHOWN_FILES;
+        return b.append("</ul>").append(more > 0
+                ? "<p class=\"meta\">and " + String.format(Locale.ROOT, "%,d", more) + " more</p>" : "")
+                .append("</section>").toString();
+    }
+
+    /** The page loads itself again, but only for a limited time. After that the reader decides. */
+    String preparing(Duration elapsed, View view) {
+        boolean reload = elapsed.compareTo(RELOAD_LIMIT) < 0;
+        String body = "<h1>" + esc(repository) + "</h1><p>Code Atlas prepares the reading path. "
+                + "A large repository can take some seconds.</p><p>" + (reload
+                ? "This page loads itself again every " + RELOAD_SECONDS + " seconds, for at most "
+                        + RELOAD_LIMIT.toMinutes() + " minutes."
+                : "This takes longer than usual, so this page does not load itself again.")
+                + "</p><p>" + Html.link("/", "Load this page again") + "</p><p>All other pages are ready. You can start with the "
+                + Html.link("/overview", "overview") + ".</p>";
+        return Html.page("Start here", repository, api.scanId(), body, reload ? RELOAD_SECONDS : 0, view);
+    }
+
+    String notPrepared(Throwable reason, View view) {
+        String text = reason instanceof OutOfMemoryError
+                ? "Java has not enough memory. Stop the explorer and start it with more, for example java -Xmx2g."
+                : reason.getMessage() == null ? reason.getClass().getSimpleName() : reason.getMessage();
+        return page("Start here", "<h1>" + esc(repository) + "</h1><div class=\"status attention\">" + Icon.WARNING.svg()
+                + "<div><p>Code Atlas could not prepare the reading path.</p><p class=\"meta\">Reason: " + esc(text)
+                + "</p></div></div><p>All other pages work. You can start with the "
+                + Html.link("/overview", "overview") + ".</p>", view);
     }
 
     // ---- overview ----

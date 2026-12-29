@@ -599,7 +599,8 @@ public final class AtlasToolApi implements AutoCloseable {
 
     // ---- helpers ----
 
-    private AnalysisResult analysis() {
+    /** Synchronized, because the explorer prepares its first page in a second thread. */
+    private synchronized AnalysisResult analysis() {
         if (analysis == null) {
             analysis = new AnalysisEngine().analyze(model);
         }
