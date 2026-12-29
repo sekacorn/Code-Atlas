@@ -88,11 +88,18 @@ stage is recorded `FAILED` and the rest continue.
 Deterministic thresholds:
 
 - **FAILED** - no files were analyzed.
-- **POOR** - reference-resolution rate below **60%**, or (with exact counts) more
-  than a quarter of files failed to parse.
+- **POOR** - (with exact counts) more than a quarter of files failed to parse.
 - **PARTIAL** - anything was skipped, failed or not scanned, or any reference is unresolved or
   ambiguous.
 - **HEALTHY** - everything analyzed resolved.
+
+A low link rate does not lower the status. Code Atlas reads only the files of the repository,
+so it cannot link a reference to code outside it, such as a standard library. The report always
+shows the rate.
+
+If Code Atlas links less than **10%** of the references, the report shows a warning: Code Atlas
+may not have read the code correctly. Small repositories often use mostly libraries, so this
+warning needs at least 20 analyzed source files and 100 references.
 
 Exact file buckets (analyzed/reused/skipped/failed) are only available when
 onboarding ran the scan itself; when **reusing** a persisted scan, file counts and
@@ -193,7 +200,7 @@ the command-line file, and then the related tests. When a class in a file extend
 another source file, the file of the base class comes next.
 
 **Scan health.** Python code usually does not name the type of an object, so many calls
-stay unresolved. A low resolution rate alone does not make the health `POOR` for Python.
+stay unresolved.
 
 **Dead code.** Python dead-code results are experimental. See
 [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md#python).

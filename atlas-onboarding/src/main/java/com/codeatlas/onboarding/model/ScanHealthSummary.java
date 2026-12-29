@@ -7,8 +7,7 @@ import java.util.List;
  * classified with documented, deterministic thresholds.
  *
  * <p>Classification (see ONBOARDING.md): {@code FAILED} when no completed scan or no
- * files analyzed; {@code POOR} when the reference-resolution rate is below 60% or
- * more than a quarter of files failed; {@code PARTIAL} when anything was skipped or
+ * files analyzed; {@code POOR} when more than a quarter of files failed; {@code PARTIAL} when anything was skipped or
  * failed or any reference is unresolved; otherwise {@code HEALTHY}.
  *
  * @param status              HEALTHY / PARTIAL / POOR / FAILED
