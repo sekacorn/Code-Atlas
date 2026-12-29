@@ -3,6 +3,7 @@ package com.codeatlas.onboarding;
 import com.codeatlas.index.AtlasStore;
 import com.codeatlas.index.CacheEntry;
 import com.codeatlas.index.CachedFileMeta;
+import com.codeatlas.model.Diagnostic;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.EvidenceKeys;
@@ -60,17 +61,23 @@ final class PythonFacts {
                 .collect(Collectors.toSet());
     }
 
-    /** A file with a module line was parsed. */
+    /** A file with a module line was parsed. A "failed" or "unreadable" line sets another result. */
     private static List<CacheEntry> fileResults(List<String> facts) {
         Set<String> parsed = facts.stream().map(f -> f.split("\t")).filter(f -> f[0].equals("module")).map(f -> f[2])
                 .collect(Collectors.toSet());
         return paths(facts).stream().map(path -> new CacheEntry(new CachedFileMeta(path, "hash", null, null,
-                parsed.contains(path) ? CachedFileMeta.ANALYZED : CachedFileMeta.SKIPPED, 1, 0, 0),
+                facts.contains("failed\t" + path) ? CachedFileMeta.FAILED
+                        : facts.contains("unreadable\t" + path) ? CachedFileMeta.UNREADABLE
+                        : parsed.contains(path) ? CachedFileMeta.ANALYZED : CachedFileMeta.SKIPPED, 1, 0, 0),
                 List.of(), List.of())).toList();
     }
 
     private static void add(SoftwareModel model, String[] f) {
         switch (f[0]) {
+            case "failed", "unreadable" -> {
+                // Only the file result says this, see fileResults.
+            }
+            case "gap" -> model.addDiagnostic(new Diagnostic(f[1], f[2]));
             case "file" -> model.addEntity(Entity.builder(EntityKind.FILE, f[1].substring(f[1].lastIndexOf('/') + 1))
                     .qualifiedName(f[1]).language(f[2]).location(SourceLocation.ofFile(f[1])).build());
             case "module" -> {

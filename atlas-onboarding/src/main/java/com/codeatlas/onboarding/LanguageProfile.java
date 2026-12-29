@@ -39,6 +39,11 @@ interface LanguageProfile {
 
     LanguageHealth health(AtlasToolApi api);
 
+    /** One short sentence on why some references of this language have no link. */
+    default String whyUnlinked() {
+        return "Code outside this repository, such as libraries, cannot be linked.";
+    }
+
     /**
      * What the project file says about the project. Java and Ada give {@link ProjectDescription#NONE}:
      * the scan already reads their build files as modules, and their reports must not change.

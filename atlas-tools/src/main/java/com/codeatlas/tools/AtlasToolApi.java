@@ -377,6 +377,14 @@ public final class AtlasToolApi implements AutoCloseable {
         return limited(all, limit);
     }
 
+    /** The result of every file that the scan read, by path. The diagnostics name the files that it did not read. */
+    public ToolResult<List<Views.FileResult>> getFileResults() {
+        return ToolResult.of(scanId(), store.cacheIndex().values().stream()
+                .map(f -> new Views.FileResult(f.path(),
+                        model.entity("file:" + f.path()).map(Entity::language).orElse("unknown"), f.parseStatus()))
+                .sorted(Comparator.comparing(Views.FileResult::path)).toList());
+    }
+
     public ToolResult<List<Diagnostic>> getDiagnostics() {
         return ToolResult.of(scanId(), diagnostics);
     }

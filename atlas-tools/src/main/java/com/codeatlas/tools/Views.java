@@ -87,6 +87,15 @@ public final class Views {
         }
     }
 
+    /**
+     * What the scan did with one file.
+     *
+     * @param language the language of the file, or "unknown"
+     * @param status   ANALYZED, FAILED, SKIPPED (no parser for this type) or UNREADABLE (not text)
+     */
+    public record FileResult(String path, String language, String status) {
+    }
+
     /** Headline repository facts for orientation. */
     public record RepositorySummaryView(int totalFiles,
                                         long totalLines,
