@@ -4,6 +4,7 @@ import com.codeatlas.onboarding.model.EntryPointCategory;
 import com.codeatlas.onboarding.model.EntryPointSummary;
 import com.codeatlas.onboarding.model.EvidenceRef;
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
@@ -19,7 +20,8 @@ import static com.codeatlas.onboarding.OnboardingText.ref;
  * Stage 4: probable application entry points, discovered from structural markers
  * only - never from a method's name. This stage reads the mains that build files
  * declare; each {@link LanguageProfile} supplies the markers of its language.
- * Everything is cited; naming-only guesses are excluded.
+ * Everything is cited; naming-only guesses are excluded. An entry point in an example or in
+ * a test comes after those of the product, and its type says where it is.
  */
 final class EntryPointFinder {
 
@@ -39,10 +41,39 @@ final class EntryPointFinder {
         for (LanguageProfile profile : active) {
             out.addAll(profile.entryPoints(api, declared));
         }
-        out.sort(Comparator.comparing(EntryPointSummary::language)
+        out.replaceAll(EntryPointFinder::withPlace);
+        out.sort(Comparator.comparingInt(EntryPointFinder::place).thenComparing(EntryPointSummary::language)
                 .thenComparing(EntryPointSummary::type)
                 .thenComparing(EntryPointSummary::stableId));
         return List.copyOf(out);
+    }
+
+    private static final int PRODUCT = 0;
+    private static final int EXAMPLE = 1;
+    private static final int TEST = 2;
+
+    /** Languages whose entry points in tests and examples are marked here. Python marks its own. */
+    private static final Set<String> MARKED_LANGUAGES = Set.of("java");
+
+    private static int place(EntryPointSummary e) {
+        String file = OnboardingText.fileOf(e.location());
+        return !MARKED_LANGUAGES.contains(e.language()) ? PRODUCT
+                : FileRole.isTest(file) ? TEST : FileRole.isExample(file) ? EXAMPLE : PRODUCT;
+    }
+
+    static boolean isInTest(EntryPointSummary e) {
+        return place(e) == TEST;
+    }
+
+    static boolean isInExample(EntryPointSummary e) {
+        return place(e) == EXAMPLE;
+    }
+
+    /** The type of an entry point in a test or an example says so. */
+    private static EntryPointSummary withPlace(EntryPointSummary e) {
+        return place(e) == PRODUCT ? e : new EntryPointSummary(e.stableId(), e.displayName(), e.language(),
+                e.category(), e.type() + (isInTest(e) ? " in a test" : " in an example"), e.location(),
+                e.evidence(), e.confidence(), e.resolutionStatus());
     }
 
     /**

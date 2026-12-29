@@ -304,21 +304,7 @@ final class PythonFrontDoors {
     }
 
     private Door door(String file) {
-        Set<String> by = users.get(file);
-        Set<FileRole> roles = by.stream().map(FileRole::of).collect(Collectors.toCollection(TreeSet::new));
-        List<String> kinds = new ArrayList<>();
-        if (roles.contains(FileRole.TEST)) {
-            kinds.add("test");
-        }
-        if (roles.contains(FileRole.EXAMPLE)) {
-            kinds.add("example");
-        }
-        if (roles.contains(FileRole.DOCS)) {
-            kinds.add("docs");
-        }
-        String kind = kinds.size() < 2 ? String.join("", kinds)
-                : String.join(", ", kinds.subList(0, kinds.size() - 1)) + " and " + kinds.get(kinds.size() - 1);
-        return new Door(file, "used by " + by.size() + " " + kind + (by.size() == 1 ? " file" : " files"));
+        return new Door(file, OnboardingText.usedBy(users.get(file)));
     }
 
     // ---- helpers ----

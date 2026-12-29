@@ -97,9 +97,18 @@ final class FinalSummarizer {
         if (entryPoints.isEmpty()) {
             return "no entry point was detected within analyzed evidence";
         }
+        List<EntryPointSummary> product = entryPoints.stream()
+                .filter(e -> !EntryPointFinder.isInTest(e) && !EntryPointFinder.isInExample(e)).toList();
+        if (product.isEmpty()) {
+            return "no start was found outside tests and examples; in those: " + phrase(entryPoints);
+        }
         List<EntryPointSummary> real = LanguageProfiles.separateFileRoles(active) ? entryPoints.stream()
-                .filter(e -> FileRole.of(OnboardingText.fileOf(e.location())) != FileRole.EXAMPLE).toList() : entryPoints;
-        return String.join("; ", (real.isEmpty() ? entryPoints : real).stream().limit(4)
+                .filter(e -> FileRole.of(OnboardingText.fileOf(e.location())) != FileRole.EXAMPLE).toList() : product;
+        return phrase(real.isEmpty() ? product : real);
+    }
+
+    private static String phrase(List<EntryPointSummary> entryPoints) {
+        return String.join("; ", entryPoints.stream().limit(4)
                 .map(e -> e.displayName() + " (" + e.type() + ")").toList());
     }
 

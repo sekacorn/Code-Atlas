@@ -12,6 +12,7 @@ import com.codeatlas.onboarding.model.ProjectDescription;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 
 import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
 import static com.codeatlas.onboarding.OnboardingText.ref;
@@ -29,6 +31,8 @@ import static com.codeatlas.onboarding.SystemInventoryBuilder.category;
 
 /** Java: packages and types, {@code main(String[])} methods and REST endpoints. */
 final class JavaProfile implements LanguageProfile {
+
+    static final List<String> TYPE_KINDS = List.of("CLASS", "INTERFACE", "RECORD", "ENUM");
 
     @Override
     public String language() {
@@ -84,8 +88,8 @@ final class JavaProfile implements LanguageProfile {
     @Override
     public List<CentralComponentSummary> centralComponents(AtlasToolApi api, CentralComponentRanker.Scorer scorer) {
         List<Views.EntityView> out = new ArrayList<>();
-        for (String kind : List.of("CLASS", "INTERFACE", "RECORD", "ENUM")) {
-            out.addAll(api.searchEntities("", kind, "java", CANDIDATE_CAP).value());
+        for (String kind : TYPE_KINDS) {
+            out.addAll(outsideTests(api, kind, "java"));
         }
         return scorer.score(out);
     }
@@ -96,7 +100,10 @@ final class JavaProfile implements LanguageProfile {
         if (phase != ReadingPhase.BEFORE_BOUNDARY) {
             return out;
         }
-        for (Views.EntityView i : firstById(api.searchEntities("", "INTERFACE", "java", CANDIDATE_CAP).value())) {
+        for (JavaRanking.MainType t : new JavaRanking(api).mainTypes(alreadyRead(api))) {
+            out.add(mainType(t));
+        }
+        for (Views.EntityView i : firstById(outsideTests(api, "INTERFACE", "java"))) {
             out.add(step(i, "Public interface - a contract that decouples callers from implementations.",
                     "What contracts do components depend on?", List.of(), "Medium - a declared interface"));
         }
@@ -113,6 +120,47 @@ final class JavaProfile implements LanguageProfile {
         return out;
     }
 
+    private static ReadingRecommendation mainType(JavaRanking.MainType t) {
+        String what = t.usedBy() != null ? "Front door - " + t.usedBy() + ";"
+                : "service".equals(t.type().attributes().get(Entity.Attributes.ROLE))
+                ? "Service / orchestration - the business logic the controller drives;"
+                : t.type().kind().equals("INTERFACE")
+                ? "Public interface - a contract that decouples callers from implementations;" : "Main type -";
+        return step(t.type(), what + " used by " + t.usedBySource() + " source file(s), uses " + t.uses() + ".",
+                "What are the main types, and who uses them?", List.of("the application entry points"),
+                "Medium - ranked by exact links between files, complexity and use in tests and examples");
+    }
+
+    /** The types that the steps before the main types show: controllers and the types with a main method. */
+    private static Set<String> alreadyRead(AtlasToolApi api) {
+        Set<String> ids = new TreeSet<>();
+        byRole(api, "controller").forEach(c -> ids.add(c.stableId()));
+        List<EntryPointSummary> starts = new ArrayList<>();
+        mains(api, starts);
+        starts.forEach(m -> ids.add(typeIdOf(m.stableId())));
+        starts.clear();
+        endpoints(api, starts);
+        starts.forEach(e -> controllerOf(api, e).ifPresent(ids::add));
+        return ids;
+    }
+
+    /** The id of the type that handles an endpoint; empty for other entry points or an unknown handler. */
+    static Optional<String> controllerOf(AtlasToolApi api, EntryPointSummary e) {
+        // The handler of an endpoint is its second evidence.
+        return e.category() != EntryPointCategory.ENDPOINT || e.evidence().size() < 2 ? Optional.empty()
+                : Optional.of(typeIdOf(e.evidence().get(1).stableId())).filter(id -> api.getEntity(id).value().isPresent());
+    }
+
+    /** {@code java:method:shop.Cart#total()} is a member of {@code java:type:shop.Cart}. */
+    private static String typeIdOf(String memberId) {
+        return memberId.replaceFirst("^java:\\w+:", "java:type:").replaceFirst("#.*", "");
+    }
+
+    static List<Views.EntityView> outsideTests(AtlasToolApi api, String kind, String language) {
+        return api.searchEntities("", kind, language, Integer.MAX_VALUE).value().stream()
+                .filter(e -> !FileRole.isTest(OnboardingText.fileOf(e))).limit(CANDIDATE_CAP).toList();
+    }
+
     /** Asked only when there is a central Java component. */
     @Override
     public Optional<ExpertQuestion> specialistQuestion(AtlasToolApi api, List<CentralComponentSummary> central) {
@@ -126,7 +174,7 @@ final class JavaProfile implements LanguageProfile {
     }
 
     private static List<Views.EntityView> byRole(AtlasToolApi api, String role) {
-        return api.searchEntities("", "CLASS", "java", CANDIDATE_CAP).value().stream()
+        return outsideTests(api, "CLASS", "java").stream()
                 .filter(c -> role.equals(c.attributes().get(Entity.Attributes.ROLE)))
                 .sorted(Comparator.comparing(Views.EntityView::stableId)).toList();
     }
