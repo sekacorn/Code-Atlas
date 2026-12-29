@@ -18,6 +18,7 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -276,6 +277,43 @@ class ExplorerServerTest {
         assertEquals(200, r.statusCode());
         assertFalse(r.body().contains("<script>alert(1)"), "cookie text never reaches the page");
         assertTrue(r.body().contains("<html lang=\"en\">"), "an unrecognised theme falls back to Auto");
+    }
+
+    // ---- text spacing ----
+
+    private HttpResponse<String> getWithCookie(String path, String cookie) throws Exception {
+        return client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + path))
+                .header("Cookie", cookie).GET().build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    void choosingTheSpacingSetsACookieAndReturnsToTheSamePage() throws Exception {
+        HttpResponse<String> r = noRedirect().send(
+                HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port()
+                        + "/spacing?set=wide&next=" + Html.urlEncode("/search?q=Dao"))).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(302, r.statusCode());
+        assertEquals("/search?q=Dao", r.headers().firstValue("Location").orElse(""));
+        assertEquals("atlas_spacing=wide; Path=/; Max-Age=31536000; SameSite=Strict; HttpOnly",
+                r.headers().firstValue("Set-Cookie").orElse(""));
+    }
+
+    @Test
+    void theSpacingAndTheThemeWorkTogetherOnEveryPageWithoutJavaScript() throws Exception {
+        for (String page : List.of("/", "/search?q=Dao", "/complexity", "/graph?type=call")) {
+            String body = getWithCookie(page, "atlas_theme=dark; atlas_spacing=wide").body();
+            assertTrue(body.contains("<html lang=\"en\" data-theme=\"dark\" data-spacing=\"wide\">"), page);
+            assertTrue(body.contains(":root[data-spacing=\"wide\"]"), page);
+            assertTrue(body.contains("aria-current=\"true\" data-spacing-set=\"wide\""), page);
+        }
+    }
+
+    @Test
+    void unknownSpacingTextFallsBackToStandardAndIsNeverEchoed() throws Exception {
+        String body = getWithCookie("/", "atlas_spacing=\"><script>alert(1)</script>").body();
+        assertTrue(body.contains("<html lang=\"en\">"));
+        assertFalse(body.contains("alert(1)"));
+        assertEquals(Spacing.STANDARD, Spacing.from(null));
     }
 
     @Test

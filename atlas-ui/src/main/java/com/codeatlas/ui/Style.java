@@ -78,7 +78,10 @@ final class Style {
              border-radius:4px;color:var(--fg);font-size:.95rem;font-weight:600;text-decoration:none;}
             nav a:hover{text-decoration:underline;}
             nav a[aria-current]{background:var(--select);color:var(--select-fg);border-left-color:var(--link);}
-            .about-scan{margin:auto 0 0;padding-top:1rem;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere;}
+            .settings{margin-top:auto;padding-top:1rem;font-size:.9rem;}
+            .settings p{margin:0 0 .35rem;font-weight:600;}
+            .settings .choice{display:inline-flex;flex-wrap:wrap;}
+            .about-scan{margin:0;padding-top:1rem;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere;}
             main{flex:1;min-width:0;padding:1.5rem 2rem 3rem;}
             main>*{max-width:60rem;}
             main>.graph-shell{max-width:none;}
@@ -119,17 +122,23 @@ final class Style {
             .graph-stage svg{width:100%;height:100%;display:block;}
             footer{padding:.9rem 1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;}
 
+            :root[data-spacing="wide"] body{line-height:1.8;letter-spacing:.08em;word-spacing:.28em;}
+            :root[data-spacing="wide"] :is(input,button){letter-spacing:inherit;word-spacing:inherit;}
+            :root[data-spacing="wide"] :is(p,li){margin-bottom:.8em;}
+            :root[data-spacing="wide"] aside{width:17rem;}
+            :root[data-spacing="wide"] .graph-stage{letter-spacing:0;word-spacing:0;}
+
             @media(max-width:64rem){.search{max-width:none;}}
             @media(max-width:48rem){
              header{position:static;flex-wrap:wrap;gap:.5rem .75rem;}
              html{scroll-padding-top:0;}
-             .search,.choice,aside{display:none;}
+             .search,header .choice,aside{display:none;}
              .menu-link{display:flex;align-items:center;gap:.4rem;margin-left:auto;padding:.25rem .5rem;}
              .frame{flex-direction:column;}
-             aside:target{display:block;scroll-margin-top:12rem;width:auto;border-right:0;border-bottom:1px solid var(--line);}
+             :root aside:target{display:block;scroll-margin-top:12rem;width:auto;border-right:0;border-bottom:1px solid var(--line);}
              aside:target .menu-close{display:inline-block;padding:.4rem 0;}
              body:has(#menu:target) .search{display:flex;order:3;flex-basis:100%;}
-             body:has(#menu:target) .choice{display:flex;order:4;}
+             body:has(#menu:target) header .choice{display:flex;order:4;}
              main{padding:1rem;}
              th,td{padding:.4rem .5rem;}
             }

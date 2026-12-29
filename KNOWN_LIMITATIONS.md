@@ -235,8 +235,8 @@ What is **not**:
   change anything, and it renders only what the persisted index already holds.
 - Its CSS and JavaScript are **inline and self-contained** - nothing is fetched from
   any host, so it runs fully offline. The script is **progressive enhancement only**
-  (theme switching, live list filtering, a "/" shortcut); search, navigation and the
-  theme all work with scripting disabled. It is authorised by a per-response CSP
+  (theme switching, live list filtering, a "/" shortcut); search, navigation, the
+  theme and the text spacing all work with scripting disabled. It is authorised by a per-response CSP
   nonce rather than `unsafe-inline`.
 - Graphs are still rendered from deterministic **static SVG** exports. In
   `atlas serve`, the explorer adds pan/zoom/reset navigation over that SVG; the

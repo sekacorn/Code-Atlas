@@ -89,8 +89,8 @@ be falsifiable - every claim here is checkable against the code or the test suit
   Graph pages expose dependency, call, dead-code and architecture SVGs through an
   interactive pan/zoom/reset viewer.
   Built on the read-only tool API and the JDK's built-in HTTP server (no new
-  dependency). Server-rendered HTML with a light/dark/auto theme (remembered in a
-  cookie and applied server-side), live list filtering and a "/" search shortcut. The
+  dependency). Server-rendered HTML with a light/dark/auto theme and a
+  dyslexia-friendly text spacing (cookies keep both and the server applies them), live list filtering and a "/" search shortcut. The
   CSS and script are inline and nothing loads from another host, so it runs offline;
   the script is progressive enhancement, so search, navigation and the theme switcher
   all work with scripting disabled. GET-only, single-user by design (no login: the

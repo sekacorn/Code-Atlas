@@ -41,7 +41,7 @@ import java.util.function.Function;
  * </ul>
  *
  * <p>The JavaScript is progressive enhancement only — search, navigation and the
- * theme switcher all work with scripting disabled, so a locked-down browser degrades
+ * settings all work with scripting disabled, so a locked-down browser degrades
  * rather than breaks.
  */
 public final class ExplorerServer implements AutoCloseable {
@@ -53,6 +53,7 @@ public final class ExplorerServer implements AutoCloseable {
     }
 
     private static final String THEME_COOKIE = "atlas_theme";
+    private static final String SPACING_COOKIE = "atlas_spacing";
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final HttpServer server;
@@ -90,7 +91,8 @@ public final class ExplorerServer implements AutoCloseable {
     }
 
     private void handle(HttpExchange exchange) throws IOException {
-        View view = new View(themeOf(exchange), currentUrl(exchange), newNonce());
+        View view = new View(Theme.from(cookie(exchange, THEME_COOKIE)),
+                Spacing.from(cookie(exchange, SPACING_COOKIE)), currentUrl(exchange), newNonce());
         try {
             if (!allowedHost(exchange.getRequestHeaders().getFirst("Host"))) {
                 send(exchange, 400, "text/plain; charset=utf-8",
@@ -106,7 +108,11 @@ public final class ExplorerServer implements AutoCloseable {
             String path = exchange.getRequestURI().getPath();
             Map<String, String> q = query(exchange.getRequestURI().getRawQuery());
             if ("/theme".equals(path)) {
-                setTheme(exchange, q);
+                remember(exchange, THEME_COOKIE, Theme.from(q.get("set")).id(), q.get("next"));
+                return;
+            }
+            if ("/spacing".equals(path)) {
+                remember(exchange, SPACING_COOKIE, Spacing.from(q.get("set")).id(), q.get("next"));
                 return;
             }
             String html = route(path, q, view);
@@ -139,22 +145,25 @@ public final class ExplorerServer implements AutoCloseable {
         };
     }
 
-    // ---- theme (server-side, so the switcher works without JavaScript) ----
+    // ---- settings (server-side, so they work without JavaScript) ----
 
-    /** Remembers the theme in a cookie and returns to the page the visitor was on. */
-    private void setTheme(HttpExchange exchange, Map<String, String> q) throws IOException {
-        Theme theme = Theme.from(q.get("set"));
-        // Only ever one of three fixed literals; and the cookie is re-validated
-        // through Theme.from on the way back in, never trusted as text.
+    /**
+     * Keeps a setting in a cookie and returns to the page the visitor was on.
+     *
+     * @param value a fixed word from {@link Theme} or {@link Spacing}, never text from the request.
+     *              On the way back in, the same class checks the cookie again.
+     */
+    private static void remember(HttpExchange exchange, String cookie, String value, String next)
+            throws IOException {
         exchange.getResponseHeaders().add("Set-Cookie",
-                THEME_COOKIE + "=" + theme.id() + "; Path=/; Max-Age=31536000; SameSite=Strict; HttpOnly");
-        exchange.getResponseHeaders().set("Location", safeNext(q.get("next")));
+                cookie + "=" + value + "; Path=/; Max-Age=31536000; SameSite=Strict; HttpOnly");
+        exchange.getResponseHeaders().set("Location", safeNext(next));
         exchange.sendResponseHeaders(302, -1);
         exchange.close();
     }
 
     /**
-     * Where a theme switch may return to: a path on this server, and nothing else.
+     * Where a change of a setting may return to: a path on this server, and nothing else.
      * An absolute or protocol-relative target would turn the explorer into an open
      * redirect, so anything unexpected falls back to the root.
      */
@@ -199,16 +208,17 @@ public final class ExplorerServer implements AutoCloseable {
         }
     }
 
-    private Theme themeOf(HttpExchange exchange) {
+    /** The text of a cookie, which is untrusted, or null. */
+    private static String cookie(HttpExchange exchange, String name) {
         for (String header : exchange.getRequestHeaders().getOrDefault("Cookie", List.of())) {
             for (String pair : header.split(";")) {
                 String[] kv = pair.trim().split("=", 2);
-                if (kv.length == 2 && THEME_COOKIE.equals(kv[0].trim())) {
-                    return Theme.from(kv[1]);
+                if (kv.length == 2 && name.equals(kv[0].trim())) {
+                    return kv[1];
                 }
             }
         }
-        return Theme.AUTO;
+        return null;
     }
 
     private static String currentUrl(HttpExchange exchange) {

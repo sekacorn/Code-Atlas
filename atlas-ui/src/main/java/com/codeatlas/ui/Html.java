@@ -18,7 +18,7 @@ import java.util.List;
  * ever fetched from a CDN or any other host, so the explorer works with no network
  * at all. The script is authorised by a per-response nonce rather than a blanket
  * {@code 'unsafe-inline'}, and it is strictly progressive enhancement: search,
- * navigation and the theme switcher all work with JavaScript disabled.
+ * navigation and the settings all work with JavaScript disabled.
  */
 final class Html {
 
@@ -75,7 +75,8 @@ final class Html {
      * names and a link that opens the menu. The link needs no JavaScript.
      */
     static String page(String title, String repository, String scanId, String body, View view) {
-        return "<!DOCTYPE html>\n<html lang=\"en\"" + view.theme().htmlAttribute() + "><head>"
+        return "<!DOCTYPE html>\n<html lang=\"en\"" + view.theme().htmlAttribute()
+                + view.spacing().htmlAttribute() + "><head>"
                 + "<meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
                 + "<title>" + esc(title) + " · Code Atlas</title><style>" + Style.CSS + "</style></head><body>"
@@ -90,7 +91,7 @@ final class Html {
                 + themeSwitcher(view)
                 + "<a class=\"menu-link\" href=\"#menu\">" + Icon.MENU.svg() + "Menu</a>"
                 + "</header><div class=\"frame\"><aside id=\"menu\" tabindex=\"-1\">"
-                + menu(view)
+                + menu(view) + spacingSwitcher(view)
                 + "<p class=\"about-scan\">Read-only view of " + esc(scanId) + ". Nothing leaves this computer.</p>"
                 + "<a class=\"menu-close\" href=\"#content\">Close the menu</a>"
                 + "</aside><main id=\"content\" tabindex=\"-1\">" + body + "</main></div>"
@@ -112,21 +113,30 @@ final class Html {
     }
 
     /**
-     * Theme switcher. These are ordinary links, so the theme changes server-side with
-     * JavaScript disabled; the script upgrades them to switch instantly.
+     * The theme and the spacing are ordinary links, so the server changes them without
+     * JavaScript. The script only makes a change of the theme visible at once.
      */
     private static String themeSwitcher(View view) {
         StringBuilder b = new StringBuilder("<div class=\"choice\" role=\"group\" aria-label=\"Color theme\">");
         for (Theme t : Theme.values()) {
-            boolean on = t == view.theme();
-            b.append("<a").append(on ? " class=\"on\"" : "")
-                    .append(on ? " aria-current=\"true\"" : "")
-                    .append(" data-theme-set=\"").append(t.id()).append("\"")
-                    .append(" href=\"/theme?set=").append(t.id())
-                    .append("&next=").append(urlEncode(view.url())).append("\">")
-                    .append(esc(label(t))).append("</a>");
+            b.append(choice("theme", t.id(), label(t), t == view.theme(), view));
         }
         return b.append("</div>").toString();
+    }
+
+    private static String spacingSwitcher(View view) {
+        StringBuilder b = new StringBuilder("<div class=\"settings\"><p id=\"spacing\">Text spacing</p>"
+                + "<div class=\"choice\" role=\"group\" aria-labelledby=\"spacing\">");
+        for (Spacing s : Spacing.values()) {
+            b.append(choice("spacing", s.id(), s.label(), s == view.spacing(), view));
+        }
+        return b.append("</div></div>").toString();
+    }
+
+    private static String choice(String setting, String value, String label, boolean on, View view) {
+        return "<a" + (on ? " class=\"on\" aria-current=\"true\"" : "")
+                + " data-" + setting + "-set=\"" + value + "\" href=\"/" + setting + "?set=" + value
+                + "&amp;next=" + urlEncode(view.url()) + "\">" + esc(label) + "</a>";
     }
 
     private static String label(Theme t) {
