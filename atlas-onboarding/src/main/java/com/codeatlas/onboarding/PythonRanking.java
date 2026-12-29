@@ -6,8 +6,10 @@ import com.codeatlas.tools.AtlasToolApi;
 import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +23,8 @@ import java.util.TreeSet;
  * <p>The score is {@code 4*sqrt(importing files) + 3*sqrt(imported files)
  * + sqrt(complexity, at most 400)/2 + 3 if the package API uses the file}. The square
  * roots stop one utility file that everything imports from winning. Only imports between
- * source files count, so tests and examples cannot lift a file.
+ * source files count, so tests and examples cannot lift a file in this score. The reading
+ * order mixes the best files with the {@link PythonFrontDoors}, which tests and examples show.
  *
  * <p>Imports are matched to files by their full recorded name. The linked edges are not
  * used, because the linker may match a name to a different file by its last part alone.
@@ -33,8 +36,16 @@ final class PythonRanking {
     /** A package file with less code than this only passes names on. */
     private static final int MIN_PACKAGE_FILE_LINES = 50;
 
-    /** One file to read. {@code extendedBy} is the file whose class extends a class in this one, or null. */
-    record Step(String file, String extendedBy) {
+    /** One front door, then two core files, and so on: a reader sees how the code is used and how it works. */
+    private static final int FRONT_DOOR_EVERY = 3;
+
+    /**
+     * One file to read.
+     *
+     * @param extendedBy the file whose class extends a class in this one, or null
+     * @param usedBy     for a front door, the files that use it as text; otherwise null
+     */
+    record Step(String file, String extendedBy, String usedBy) {
     }
 
     private final AtlasToolApi api;
@@ -83,7 +94,7 @@ final class PythonRanking {
     }
 
     /** The file that an absolute import name refers to; {@code shop.db.connect} is found in {@code shop/db.py}. */
-    private Optional<String> fileFor(String importedName) {
+    Optional<String> fileFor(String importedName) {
         for (String name = importedName; !name.isEmpty();
                 name = name.contains(".") ? name.substring(0, name.lastIndexOf('.')) : "") {
             Set<String> underSrc = modulesUnderSrc.getOrDefault(name, Set.of());
@@ -151,17 +162,42 @@ final class PythonRanking {
         return code.packages().stream().findFirst();
     }
 
-    /** The top files between the package file and the command-line file, each followed by its base-class file. */
+    /**
+     * The files between the package file and the command-line file. One front door comes before
+     * two core files, and so on, and each file is followed by the file of its base class. In a
+     * large framework the best file of each sub-package comes first, without base classes.
+     */
     List<Step> core() {
-        List<Step> out = new ArrayList<>();
         Set<String> seen = new TreeSet<>();
         packageFile().ifPresent(seen::add);
         commandFile().ifPresent(seen::add);
-        for (String file : ranked()) {
-            String extendedBy = null;
-            for (String next = file; next != null && seen.add(next); next = mainBaseFile(next).orElse(null)) {
-                out.add(new Step(next, extendedBy));
-                extendedBy = next;
+        PythonFrontDoors frontDoors = new PythonFrontDoors(api, code, this);
+        List<Step> out = new ArrayList<>();
+        boolean framework = frontDoors.usersMeetSubPackages();
+        if (framework) {
+            for (PythonFrontDoors.Door d : frontDoors.bestOfEachPackage(seen)) {
+                seen.add(d.file());
+                out.add(new Step(d.file(), null, d.usedBy()));
+            }
+        }
+        Deque<Step> doors = new ArrayDeque<>();
+        if (!framework) {
+            frontDoors.ranked().forEach(d -> doors.add(new Step(d.file(), null, d.usedBy())));
+        }
+        Deque<Step> core = new ArrayDeque<>();
+        ranked().forEach(f -> core.add(new Step(f, null, null)));
+        for (int turn = 0; out.size() < CORE_FILES; turn++) {
+            doors.removeIf(s -> seen.contains(s.file()));
+            core.removeIf(s -> seen.contains(s.file()));
+            boolean door = turn % FRONT_DOOR_EVERY == 0 && !doors.isEmpty() || core.isEmpty();
+            Step step = (door ? doors : core).poll();
+            if (step == null) {
+                break;
+            }
+            for (Step next = step; next != null && seen.add(next.file()); ) {
+                out.add(next);
+                String extending = next.file();
+                next = framework ? null : mainBaseFile(extending).map(b -> new Step(b, extending, null)).orElse(null);
             }
         }
         return out.stream().limit(CORE_FILES).toList();

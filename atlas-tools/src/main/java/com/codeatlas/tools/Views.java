@@ -70,6 +70,15 @@ public final class Views {
     public record ImportView(String fromId, String importedName, String location) {
     }
 
+    /**
+     * A name that the code calls or extends, as the parser recorded it.
+     *
+     * @param fromId the function, class or module that uses the name
+     * @param file   the file of the use
+     */
+    public record NameUse(String fromId, String name, String file) {
+    }
+
     /** Deterministic change-impact assessment for one entity. */
     public record ImpactView(String targetId,
                              List<NeighborView> directDependents,
