@@ -93,6 +93,11 @@ scans of two public projects, Click and spring-petclinic.
 
 ![Explorer map of the source code](docs/images/screenshot-explorer-map.jpg)
 
+The page of a class or function shows what can break if you change it. It lists the files that Code
+Atlas can prove use it, with the line of each use. Here is `Option` in Click.
+
+![Explorer page of a class with the files that use it](docs/images/screenshot-explorer-what-can-break.jpg)
+
 | Overview | Search |
 |---|---|
 | ![Explorer overview](docs/images/screenshot-explorer-overview.jpg) | ![Explorer search](docs/images/screenshot-explorer-search.jpg) |
