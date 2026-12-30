@@ -191,7 +191,7 @@ public final class OnboardingService {
         FinalSummary summary = stage(stages, "Final Onboarding Summary",
                 List.of("all prior stages"), emptySummary(), () -> {
                     FinalSummary fs = new FinalSummarizer(active).summarize(intake, health, inventory, eps,
-                            orientation, bnd, paths, comps, risks, questions);
+                            orientation, bnd, paths, comps, risks, questions, readingOrder);
                     return produced(fs, Completeness.COMPLETE, fs.answers().size() + " summary answer(s)",
                             List.of(EvidenceRef.of(scan)), List.of());
                 });

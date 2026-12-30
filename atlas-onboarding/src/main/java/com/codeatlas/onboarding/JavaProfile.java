@@ -32,6 +32,10 @@ import static com.codeatlas.onboarding.SystemInventoryBuilder.category;
 /** Java: packages and types, {@code main(String[])} methods and REST endpoints. */
 final class JavaProfile implements LanguageProfile {
 
+    /** The question of the first steps begins with this text when only examples, benchmarks and tests have an entry point, or nothing. */
+    static final String NO_START = "Code Atlas found no start in this project. ";
+    private static final String MAIN_TYPES = "What are the main types, and who uses them?";
+
     static final List<String> TYPE_KINDS = List.of("CLASS", "INTERFACE", "RECORD", "ENUM");
 
     @Override
@@ -95,24 +99,31 @@ final class JavaProfile implements LanguageProfile {
     }
 
     @Override
-    public List<ReadingRecommendation> readingSteps(AtlasToolApi api, ReadingPhase phase) {
+    public List<ReadingRecommendation> readingSteps(AtlasToolApi api, ReadingPhase phase, boolean hasStart) {
         List<ReadingRecommendation> out = new ArrayList<>();
         if (phase != ReadingPhase.BEFORE_BOUNDARY) {
             return out;
         }
-        for (JavaRanking.MainType t : new JavaRanking(api).mainTypes(alreadyRead(api))) {
-            out.add(mainType(t));
+        JavaSideCode sideCode = new JavaSideCode(api);
+        List<JavaRanking.MainType> types = new JavaRanking(api, sideCode).mainTypes(alreadyRead(api),
+                hasStart ? 1 : RankingWeights.FIRST_DOORS_WITHOUT_START);
+        // Only the first types say that there is no start: the front doors, or all types when there is no front door.
+        boolean noDoor = types.stream().allMatch(t -> t.usedBy() == null);
+        boolean first = !hasStart;
+        for (JavaRanking.MainType t : types) {
+            first &= noDoor || t.usedBy() != null;
+            out.add(mainType(t, hasStart, first));
         }
-        for (Views.EntityView i : firstById(outsideTests(api, "INTERFACE", "java"))) {
+        for (Views.EntityView i : firstById(inSource(sideCode, outsideTests(api, "INTERFACE", "java")))) {
             out.add(step(i, "Public interface - a contract that decouples callers from implementations.",
                     "What contracts do components depend on?", List.of(), "Medium - a declared interface"));
         }
-        for (Views.EntityView c : byRole(api, "controller")) {
+        for (Views.EntityView c : inSource(sideCode, byRole(api, "controller"))) {
             out.add(step(c, "Controller / input handler - receives external requests and starts the primary flow.",
                     "How does an external request enter the system?", List.of("the application entry points"),
                     "High - role=controller"));
         }
-        for (Views.EntityView s : byRole(api, "service")) {
+        for (Views.EntityView s : inSource(sideCode, byRole(api, "service"))) {
             out.add(step(s, "Service / orchestration - the business logic the controller drives.",
                     "Where is the core processing performed?", List.of("the controller/entry point"),
                     "High - role=service"));
@@ -120,14 +131,20 @@ final class JavaProfile implements LanguageProfile {
         return out;
     }
 
-    private static ReadingRecommendation mainType(JavaRanking.MainType t) {
+    private static List<Views.EntityView> inSource(JavaSideCode sideCode, List<Views.EntityView> types) {
+        return types.stream().filter(t -> sideCode.isSource(OnboardingText.fileOf(t))).toList();
+    }
+
+    /** @param first whether the step must say that the project has no start */
+    private static ReadingRecommendation mainType(JavaRanking.MainType t, boolean hasStart, boolean first) {
         String what = t.usedBy() != null ? "Front door - " + t.usedBy() + ";"
                 : "service".equals(t.type().attributes().get(Entity.Attributes.ROLE))
                 ? "Service / orchestration - the business logic the controller drives;"
                 : t.type().kind().equals("INTERFACE")
                 ? "Public interface - a contract that decouples callers from implementations;" : "Main type -";
         return step(t.type(), what + " used by " + t.usedBySource() + " source file(s), uses " + t.uses() + ".",
-                "What are the main types, and who uses them?", List.of("the application entry points"),
+                first ? NO_START + (t.usedBy() != null ? "Which classes do its users meet first?" : MAIN_TYPES) : MAIN_TYPES,
+                List.of(hasStart ? "the application entry points" : "the build/project files"),
                 "Medium - ranked by exact links between files, complexity and use in tests and examples");
     }
 

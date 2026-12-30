@@ -290,7 +290,8 @@ What is **not**:
   is the main language. See [ONBOARDING.md](ONBOARDING.md#python-repositories).
 - **Entry points** cover Java `main(String[])` and REST endpoints, and Ada top-level
   parameterless library procedures (the GNAT main shape, inferred) and tasks. An entry point
-  in a test or an example says so in its type.
+  in a test, an example or a benchmark says so in its type. If a Java project has another kind of
+  start, the report says that no start was found and that the project is probably a library.
   Schedulers, message listeners and build-configured mains are **not** detected.
 - **Front doors in the reading order come from tests and examples.** A project without them has
   no front doors. Python calls are matched by name, so the number of files that use a front

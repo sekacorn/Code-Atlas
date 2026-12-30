@@ -3,7 +3,6 @@ package com.codeatlas.onboarding;
 import com.codeatlas.model.Entity;
 import com.codeatlas.tools.AtlasToolApi;
 import com.codeatlas.tools.FileLinks;
-import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
@@ -21,7 +20,8 @@ import java.util.TreeSet;
  *
  * <p>The score is {@code 4*sqrt(files that use it) + 3*sqrt(files that it uses)
  * + sqrt(complexity, at most 400)/2}. Only links between source files count. A front door is a
- * public type that tests or examples use. One front door comes before two other types, and so on.
+ * public type that tests, examples or benchmarks use. One front door comes before two other types,
+ * and so on. A project with no start of its own begins with several front doors.
  *
  * <p>All links are the exact ones of {@link FileLinks}. The linked calls are not used, because the
  * linker matches calls by name and then a small type can look important.
@@ -38,11 +38,14 @@ final class JavaRanking {
     private final Map<String, Set<String>> sourceUsers = new HashMap<>();
     private final Map<String, Set<String>> uses = new HashMap<>();
 
-    JavaRanking(AtlasToolApi api) {
+    private final JavaSideCode sideCode;
+
+    JavaRanking(AtlasToolApi api, JavaSideCode sideCode) {
+        this.sideCode = sideCode;
         for (String kind : JavaProfile.TYPE_KINDS) {
             for (Views.EntityView t : api.searchEntities("", kind, "java", Integer.MAX_VALUE).value()) {
                 String file = OnboardingText.fileOf(t);
-                if (isSource(file) && (file.equals(t.name() + ".java") || file.endsWith("/" + t.name() + ".java"))) {
+                if (sideCode.isSource(file) && (file.equals(t.name() + ".java") || file.endsWith("/" + t.name() + ".java"))) {
                     typeOfFile.put(file, t);
                 }
             }
@@ -55,15 +58,11 @@ final class JavaRanking {
         }
         for (FileLinks.Link l : api.getFileLinks().value().all()) {
             if (typeOfFile.containsKey(l.to())) {
-                (isSource(l.from()) ? sourceUsers : outsideUsers)
+                (sideCode.isSource(l.from()) ? sourceUsers : outsideUsers)
                         .computeIfAbsent(l.to(), k -> new TreeSet<>()).add(l.from());
                 uses.computeIfAbsent(l.from(), k -> new TreeSet<>()).add(l.to());
             }
         }
-    }
-
-    private static boolean isSource(String file) {
-        return !FileRole.isTest(file) && !FileRole.isExample(file);
     }
 
     private double score(String file) {
@@ -79,8 +78,12 @@ final class JavaRanking {
                 && "public".equals(typeOfFile.get(file).attributes().get(Entity.Attributes.VISIBILITY));
     }
 
-    /** At most seven types that are not in the list already. */
-    List<MainType> mainTypes(Set<String> notTheseIds) {
+    /**
+     * At most seven types that are not in the list already.
+     *
+     * @param firstDoors how many front doors come before the first other type; at least 1
+     */
+    List<MainType> mainTypes(Set<String> notTheseIds, int firstDoors) {
         List<String> left = new ArrayList<>(typeOfFile.keySet().stream()
                 .filter(f -> !notTheseIds.contains(typeOfFile.get(f).stableId()))
                 .filter(f -> size(sourceUsers, f) + size(uses, f) > 0 || isFrontDoor(f))
@@ -89,12 +92,14 @@ final class JavaRanking {
         List<MainType> out = new ArrayList<>();
         while (out.size() < RankingWeights.JAVA_TYPES && !left.isEmpty()) {
             // The sort is stable, so between two equal front doors the higher score wins.
-            String door = out.size() % RankingWeights.FRONT_DOOR_EVERY != 0 ? null : left.stream()
+            boolean doorIsNext = out.size() < firstDoors
+                    || (out.size() - firstDoors + 1) % RankingWeights.FRONT_DOOR_EVERY == 0;
+            String door = !doorIsNext ? null : left.stream()
                     .filter(this::isFrontDoor)
                     .min(Comparator.comparingInt(f -> -size(outsideUsers, f))).orElse(null);
             String file = door != null ? door : left.get(0);
             left.remove(file);
-            out.add(new MainType(typeOfFile.get(file), door == null ? null : OnboardingText.usedBy(outsideUsers.get(file)),
+            out.add(new MainType(typeOfFile.get(file), door == null ? null : OnboardingText.usedBy(outsideUsers.get(file), f -> sideCode.of(f).word),
                     size(sourceUsers, file), size(uses, file)));
         }
         return out;

@@ -27,7 +27,8 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
  * actually present. The template runs build files -> main methods -> controllers -> main
  * types -> other interfaces and services -> the Java/Ada boundary -> core Ada packages
  * -> persistence/state -> output -> examples -> benchmarks -> tests. Each recommendation states why it matters
- * and what question it answers; nothing is recommended twice.
+ * and what question it answers; nothing is recommended twice. A Java project with no entry point
+ * of its own, such as a library, begins with its front doors.
  */
 final class ReadingOrderPlanner {
 
@@ -46,6 +47,7 @@ final class ReadingOrderPlanner {
     List<ReadingRecommendation> plan(List<EntryPointSummary> entryPoints, List<BoundarySummary> boundaries) {
         List<ReadingRecommendation> out = new ArrayList<>();
         Set<String> seen = new TreeSet<>();
+        boolean hasStart = entryPoints.stream().anyMatch(EntryPointFinder::isInProduct);
 
         // Python chooses its own project file, start and tests, because it knows the role of each file.
         boolean sourceOnly = LanguageProfiles.separateFileRoles(active);
@@ -80,7 +82,7 @@ final class ReadingOrderPlanner {
                         .thenComparing(Map.Entry::getKey))
                 .forEach(c -> addController(out, seen, c.getKey(), c.getValue()));
         // 3. Contracts and core code of each language.
-        addLanguageSteps(out, seen, ReadingPhase.BEFORE_BOUNDARY);
+        addLanguageSteps(out, seen, ReadingPhase.BEFORE_BOUNDARY, hasStart);
         // 4. Java/Ada boundary components.
         for (BoundarySummary b : boundaries) {
             add(out, seen, b.javaSideId(), b.javaSideLabel(),
@@ -95,7 +97,7 @@ final class ReadingOrderPlanner {
             }
         }
         // 5. Core code on the far side of the boundary.
-        addLanguageSteps(out, seen, ReadingPhase.AFTER_BOUNDARY);
+        addLanguageSteps(out, seen, ReadingPhase.AFTER_BOUNDARY, hasStart);
         // 6. State & persistence.
         for (Views.EntityView t : firstById(inSource(sourceOnly, "DATABASE_OBJECT"))) {
             add(out, seen, t.stableId(), t.name(),
@@ -103,7 +105,7 @@ final class ReadingOrderPlanner {
                     "Where is state persisted?", List.of("the service/repository layer"),
                     List.of(OnboardingText.ref(t)), "High - a mapped table");
         }
-        addLanguageSteps(out, seen, ReadingPhase.STATE);
+        addLanguageSteps(out, seen, ReadingPhase.STATE, hasStart);
         // 7. Output / reporting.
         for (Views.EntityView s : firstById(inSource(sourceOnly, "DATA_SINK"))) {
             add(out, seen, s.stableId(), s.name(),
@@ -119,7 +121,7 @@ final class ReadingOrderPlanner {
                 add(out, seen, e.stableId(), e.displayName(), "Benchmark (" + e.type() + ") - measures the speed of the code.",
                         "How fast is this code?", List.of(), e.evidence(), e.confidence()));
         // 9. Tests for the primary flow.
-        addLanguageSteps(out, seen, ReadingPhase.TESTS);
+        addLanguageSteps(out, seen, ReadingPhase.TESTS, hasStart);
         for (Views.EntityView f : sourceOnly ? List.<Views.EntityView>of() : testFiles(entryPoints)) {
             add(out, seen, f.stableId(), f.qualifiedName(),
                     "Test for the primary flow - an executable specification of expected behavior.",
@@ -161,9 +163,10 @@ final class ReadingOrderPlanner {
                 prereqs, evidence, confidence));
     }
 
-    private void addLanguageSteps(List<ReadingRecommendation> out, Set<String> seen, ReadingPhase phase) {
+    private void addLanguageSteps(List<ReadingRecommendation> out, Set<String> seen, ReadingPhase phase,
+                                  boolean hasStart) {
         for (LanguageProfile profile : active) {
-            for (ReadingRecommendation r : profile.readingSteps(api, phase)) {
+            for (ReadingRecommendation r : profile.readingSteps(api, phase, hasStart)) {
                 add(out, seen, r.targetId(), r.displayName(), r.reason(), r.questionAnswered(),
                         r.prerequisites(), r.evidence(), r.confidence());
             }

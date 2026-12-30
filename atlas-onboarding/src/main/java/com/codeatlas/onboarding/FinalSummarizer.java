@@ -7,6 +7,7 @@ import com.codeatlas.onboarding.model.EntryPointSummary;
 import com.codeatlas.onboarding.model.ExpertQuestion;
 import com.codeatlas.onboarding.model.FinalSummary;
 import com.codeatlas.onboarding.model.OnboardingRisk;
+import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.RepositoryIntake;
 import com.codeatlas.onboarding.model.RepresentativeLineagePath;
 import com.codeatlas.onboarding.model.RiskCategory;
@@ -35,13 +36,13 @@ final class FinalSummarizer {
                            List<EntryPointSummary> entryPoints, ArchitectureOrientation orientation,
                            List<BoundarySummary> boundaries, List<RepresentativeLineagePath> paths,
                            List<CentralComponentSummary> central, List<OnboardingRisk> risks,
-                           List<ExpertQuestion> questions) {
+                           List<ExpertQuestion> questions, List<ReadingRecommendation> readingOrder) {
         List<FinalSummary.QA> qa = new ArrayList<>();
         qa.add(new FinalSummary.QA("What is this system?",
                 intake.fullName() + " - " + (intake.project().isPresent()
                         ? intake.project().purpose() + ". Languages: " : "")
                         + String.join(", ", intake.languages()) + "; " + intake.totalFiles() + " files; scan health " + health.status() + "."));
-        qa.add(new FinalSummary.QA("Where does it start?", entryPointsPhrase(entryPoints)));
+        qa.add(new FinalSummary.QA("Where does it start?", entryPointsPhrase(entryPoints, readingOrder)));
         for (LanguageProfile profile : active) {
             qa.add(new FinalSummary.QA("What are the main " + profile.displayName() + " components?",
                     names(central, profile)));
@@ -93,7 +94,14 @@ final class FinalSummarizer {
         return new FinalSummary(qa, confirmed, resolved, inferred, unresolved, limitations);
     }
 
-    private String entryPointsPhrase(List<EntryPointSummary> entryPoints) {
+    private String entryPointsPhrase(List<EntryPointSummary> entryPoints, List<ReadingRecommendation> readingOrder) {
+        List<String> first = readingOrder.stream().filter(r -> r.questionAnswered().startsWith(JavaProfile.NO_START))
+                .map(ReadingRecommendation::displayName).limit(RankingWeights.FIRST_DOORS_WITHOUT_START).toList();
+        if (!first.isEmpty()) {
+            return JavaProfile.NO_START + "It is probably a library that other programs use. Read these first: "
+                    + String.join(", ", first) + "." + (entryPoints.isEmpty() ? ""
+                    : " Programs in examples, benchmarks and tests: " + phrase(entryPoints) + ".");
+        }
         if (entryPoints.isEmpty()) {
             return "no entry point was detected within analyzed evidence";
         }
