@@ -132,7 +132,7 @@ class ExplorerServerTest {
         assertEquals(200, r.statusCode());
         String body = r.body();
         assertTrue(body.contains("findName"));
-        assertTrue(body.contains("Uses"), "its outgoing edges are listed");
+        assertTrue(body.contains("What it uses"), "its outgoing edges are listed");
         // The SQL lineage edge is reachable by clicking, which is the whole point.
         assertTrue(body.contains("/entity?id=sql%3Atable%3Acustomer")
                 || body.contains("sql:table:customer"), "the table it reads is navigable");

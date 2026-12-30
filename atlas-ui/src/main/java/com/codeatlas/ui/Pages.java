@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 import static com.codeatlas.ui.Html.entityLink;
 import static com.codeatlas.ui.Html.esc;
@@ -218,38 +219,63 @@ final class Pages {
     // ---- search ----
 
     String search(String q, String kind, String language, View view) {
+        Map<String, Integer> kinds = api.countEntities(true);
+        Map<String, Integer> languages = api.countEntities(false);
+        String chosenKind = known(kinds, kind);
+        String chosenLanguage = known(languages, language);
         StringBuilder b = new StringBuilder("<h1>Search</h1><p>Find files, classes, functions and other names.</p>");
-        b.append("<form class=\"card\" action=\"/search\" method=\"get\">")
-                .append(field("search", "q", "Name", q, "")).append(field("text", "kind", "Kind", kind, "CLASS"))
-                .append(field("text", "language", "Language", language, "java"))
+        b.append("<form class=\"card\" action=\"/search\" method=\"get\"><label>Name <input type=\"search\" name=\"q\" value=\"")
+                .append(esc(q)).append("\"></label> ")
+                .append(choice("kind", "Kind", "All kinds", kinds, chosenKind, Html::word))
+                .append(choice("language", "Language", "All languages", languages, chosenLanguage,
+                        l -> l.equals("n/a") ? "no language" : l.equals("unknown") ? "not known" : l))
                 .append("<button type=\"submit\">Search</button></form>");
 
-        if (q.isBlank() && kind.isBlank() && language.isBlank()) {
-            b.append(Html.empty("Type a name, a kind or a language. One of them is enough."));
+        if (q.isBlank() && chosenKind == null && chosenLanguage == null) {
+            b.append(Html.empty("Type a name, or choose a kind or a language. One of them is enough."));
             return page("Search", b.toString(), view);
         }
-        ToolResult<List<Views.EntityView>> r = api.searchEntities(q,
-                kind.isBlank() ? null : kind, language.isBlank() ? null : language, LIMIT);
+        ToolResult<List<Views.EntityView>> r = api.searchByRelevance(q, chosenKind, chosenLanguage, LIMIT);
         List<Views.EntityView> hits = r.value();
         if (hits.isEmpty()) {
             b.append(Html.empty("The scan has no such name."));
             return page("Search", b.toString(), view);
         }
-        b.append(r.truncated() ? shown(r) : "<p>" + number(hits.size()) + (hits.size() == 1 ? " result.</p>" : " results.</p>"));
+        b.append(r.truncated() ? "<p>Shown: the best " + number(hits.size()) + " of " + number(r.totalMatches())
+                        + " results. To narrow the search, type more of the name, or choose a kind or a language.</p>"
+                : "<p>" + number(hits.size()) + (hits.size() == 1 ? " result.</p>" : " results.</p>"));
         b.append(Html.filterBox("results", "Filter these results"));
-        b.append(tableHead("results", "Kind", "Name", "Where"));
+        b.append(tableHead("results", "Kind", "Name", "File", "Line"));
         for (Views.EntityView e : hits) {
+            String full = api.shownName(e);
+            String file = Html.fileOf(e.location());
             b.append("<tr><td>").append(Html.chip(Html.word(e.kind()))).append("</td>")
-                    .append("<td>").append(entityLink(e.stableId(), e.qualifiedName())).append("</td>")
-                    .append("<td>").append(Html.place(e.location())).append("</td></tr>");
+                    .append("<td>").append(entityLink(e.stableId(), e.name()))
+                    .append(full.equals(e.name()) || full.equals(file) ? "" : "<br><span class=\"loc\">" + esc(full) + "</span>")
+                    .append("</td><td>").append(file.isEmpty() ? "<span class=\"loc\">no file</span>"
+                            : "<span class=\"loc\">" + Html.fileLink(file, file) + "</span>" + Html.role(file))
+                    .append("</td><td class=\"line\">").append(Html.lineOf(e.location())).append("</td></tr>");
         }
         b.append("</tbody></table>");
         return page("Search", b.toString(), view);
     }
 
-    private static String field(String type, String name, String label, String value, String example) {
-        return "<label>" + esc(label) + " <input type=\"" + type + "\" name=\"" + name + "\" value=\"" + esc(value) + "\""
-                + (example.isEmpty() ? "" : " placeholder=\"for example " + esc(example) + "\"") + "></label> ";
+    /** The value as the project has it, or null. Upper and lower case are the same. */
+    private static String known(Map<String, Integer> counts, String value) {
+        return counts.keySet().stream().filter(k -> k.equalsIgnoreCase(value)).findFirst().orElse(null);
+    }
+
+    /** A list with every value of this project and how often it occurs. The most frequent value comes first. */
+    private static String choice(String name, String label, String all, Map<String, Integer> counts, String chosen,
+                                 UnaryOperator<String> word) {
+        StringBuilder b = new StringBuilder("<label>" + label + " <select name=\"" + name + "\"><option value=\"\">" + all
+                + "</option>");
+        counts.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .forEach(c -> b.append("<option value=\"").append(esc(c.getKey())).append('"')
+                        .append(c.getKey().equals(chosen) ? " selected" : "").append('>')
+                        .append(esc(word.apply(c.getKey()))).append(" (").append(number(c.getValue())).append(")</option>"));
+        return b.append("</select></label> ").toString();
     }
 
     private static String tableHead(String id, String... columns) {
@@ -285,62 +311,12 @@ final class Pages {
             return page("Not found", "<h1>Not found</h1>"
                     + Html.empty("This scan has nothing with the stable id '" + id + "'."), view);
         }
-        StringBuilder b = new StringBuilder("<h1>" + esc(e.name()) + "</h1><p>" + Html.chip(Html.word(e.kind()))
-                + (e.location().isBlank() ? "The scan has no place in a file for it." : Html.place(e.location())) + "</p>");
-        b.append("<table>");
-        b.append(row("Full name", esc(e.qualifiedName())));
-        b.append(row("Language", esc(e.language())));
-        for (Map.Entry<String, String> a : e.attributes().entrySet()) {
-            b.append(row(a.getKey(), esc(a.getValue())));
-        }
-        b.append(row("Stable id", "<span class=\"loc\">" + esc(e.stableId()) + "</span>"));
-        b.append("</table>");
-
-        Map<String, ToolResult<List<Views.NeighborView>>> all = new LinkedHashMap<>();
-        all.put("Callers", api.getCallers(id, LIMIT));
-        all.put("Callees", api.getCallees(id, LIMIT));
-        all.put("Used by", api.getDependents(id, LIMIT));
-        all.put("Uses", api.getDependencies(id, LIMIT));
-        all.put("Members", api.getMembers(id, LIMIT));
-        all.put("Configuration", api.getConfigurationReferences(id, LIMIT));
-        List<String> none = all.entrySet().stream().filter(n -> n.getValue().value().isEmpty())
-                .map(n -> n.getKey().toLowerCase(Locale.ROOT)).toList();
-        if (none.size() < all.size()) {
-            b.append("<p>Code Atlas made some of these links from a name alone, so a link here can be wrong. "
-                    + "The page of a file and the map show only links that Code Atlas can prove.</p>");
-        }
-        all.forEach((title, r) -> {
-            if (!r.value().isEmpty()) {
-                b.append("<h2>").append(esc(title)).append("</h2>").append(shown(r)).append(neighbourList(r.value()));
-            }
-        });
-        if (!none.isEmpty()) {
-            b.append("<h2>Not found in this scan</h2><p>").append(esc(String.join(", ", none)))
-                    .append(". They can still exist in the code.</p>");
-        }
-
-        ToolResult<List<Views.NeighborView>> build = api.getBuildMembership(id);
-        b.append("<h2>Build module</h2>");
-        if (build.value().isEmpty()) {
-            b.append(Html.empty(build.note().isBlank() ? "It is not in a build module." : build.note()));
-        } else {
-            b.append(neighbourList(build.value()));
-        }
-
-        b.append("<h2>Data lineage</h2><p>")
-                .append(Html.link("/lineage?id=" + urlEncode(id) + "&dir=upstream", "Trace upstream"))
-                .append(" · ")
-                .append(Html.link("/lineage?id=" + urlEncode(id) + "&dir=downstream", "Trace downstream"))
-                .append("</p>");
-        return page(e.name(), b.toString(), view);
+        return page(e.name(), new EntityPage(api, e).body(), view);
     }
 
-    private static String neighbourList(List<Views.NeighborView> all) {
-        return FilePage.folded(all, SHOWN_NAMES, n -> Html.chip(Html.word(n.edge().kind()))
-                + entityLink(n.entity().stableId(), n.entity().qualifiedName())
-                + (n.edge().evidence().isBlank() ? "" : " <span class=\"loc\">" + esc(n.edge().evidence()) + "</span>")
-                + (n.edge().inferred() ? " " + Html.chip("inferred") : "")
-                + (n.edge().ambiguous() ? " " + Html.chip("ambiguous") : ""));
+    /** A stored name as people write it, see {@link AtlasToolApi#shownName}. */
+    private String shown(String stableId, String qualifiedName) {
+        return stableId.startsWith("python:") ? api.shownPythonName(qualifiedName) : qualifiedName;
     }
 
     // ---- lineage ----
@@ -359,7 +335,7 @@ final class Pages {
                 + " of " + esc(e.name()) + "</h1>");
         b.append("<p>").append(upstream ? "Where the data comes from." : "Where the data goes to.")
                 .append(" A higher confidence means stronger evidence.</p><p>")
-                .append(entityLink(id, e.qualifiedName())).append(" · ")
+                .append(entityLink(id, api.shownName(e))).append(" · ")
                 .append(Html.link("/lineage?id=" + urlEncode(id) + "&dir=" + (upstream ? "downstream" : "upstream"),
                         "switch direction")).append("</p>");
 
@@ -371,9 +347,9 @@ final class Pages {
             b.append("<div class=\"card\"><b>Path ").append(n++).append("</b> ")
                     .append(Html.chip(String.format(Locale.ROOT, "confidence %.2f", p.minConfidence()))).append("<ol>");
             for (LineageResult.Edge edge : p.edges()) {
-                b.append("<li>").append(entityLink(edge.fromId(), shortId(edge.fromId())))
+                b.append("<li>").append(entityLink(edge.fromId(), shown(edge.fromId(), shortId(edge.fromId()))))
                         .append(' ').append(Html.chip(Html.word(edge.kind())))
-                        .append(entityLink(edge.toId(), shortId(edge.toId())))
+                        .append(entityLink(edge.toId(), shown(edge.toId(), shortId(edge.toId()))))
                         .append(" <span class=\"loc\">").append(esc(edge.location())).append("</span>")
                         .append(edge.inferred() ? " " + Html.chip("inferred") : "").append("</li>");
             }
@@ -410,7 +386,7 @@ final class Pages {
                 .append(tableHead("dead", "Confidence", "Name", "Where"));
         for (DeadCodeCandidate c : all) {
             b.append("<tr><td>").append(c.confidence()).append("%</td><td>")
-                    .append(entityLink(c.stableId(), c.qualifiedName()))
+                    .append(entityLink(c.stableId(), shown(c.stableId(), c.qualifiedName())))
                     .append(isPython(c) ? " " + Html.chip("experimental") : "").append("</td>")
                     .append("<td>").append(Html.place(String.valueOf(c.location()))).append("</td></tr>");
         }
@@ -429,7 +405,7 @@ final class Pages {
                 .append(tableHead("hot", "Complexity", "Name", "Where"));
         for (ComplexityHotspot h : all) {
             b.append("<tr><td>").append(h.complexity()).append("</td><td>")
-                    .append(entityLink(h.stableId(), h.qualifiedName())).append("</td><td>")
+                    .append(entityLink(h.stableId(), shown(h.stableId(), h.qualifiedName()))).append("</td><td>")
                     .append(Html.place(String.valueOf(h.location()))).append("</td></tr>");
         }
         return page("Complexity", b.append("</tbody></table>").toString(), view);
@@ -447,8 +423,9 @@ final class Pages {
         b.append(shown(r)).append(Html.filterBox("unres", "Filter this list"))
                 .append(tableHead("unres", "From", "Name", "Kind", "Where"));
         for (Views.UnresolvedReference u : all) {
-            b.append("<tr><td>").append(entityLink(u.fromId(), shortId(u.fromId()))).append("</td>")
-                    .append("<td>").append(esc(u.targetName())).append("</td>")
+            b.append("<tr><td>").append(entityLink(u.fromId(), shown(u.fromId(), shortId(u.fromId())))).append("</td>")
+                    .append("<td>").append(esc(u.fromId().startsWith("python:") || u.fromId().endsWith(".py")
+                            ? api.shownPythonName(u.targetName()) : u.targetName())).append("</td>")
                     .append("<td>").append(Html.chip(Html.word(u.kind()))).append("</td>")
                     .append("<td>").append(Html.place(u.location())).append("</td></tr>");
         }

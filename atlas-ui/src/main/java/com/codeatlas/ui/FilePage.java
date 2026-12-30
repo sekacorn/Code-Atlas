@@ -68,8 +68,7 @@ final class FilePage {
     }
 
     private static String label(String path) {
-        return FileRole.isTest(path) ? " <span class=\"chip\">test</span>"
-                : FileRole.isExample(path) ? " <span class=\"chip\">example</span>" : "";
+        return Html.role(path);
     }
 
     // ---- the reading path ----
@@ -140,7 +139,7 @@ final class FilePage {
                 + " and " + parts.get(parts.size() - 1);
     }
 
-    private static String number(long n, String word) {
+    static String number(long n, String word) {
         return String.format(Locale.ROOT, "%,d %s", n, n == 1 ? word : word.endsWith("s") ? word + "es" : word + "s");
     }
 
@@ -177,7 +176,7 @@ final class FilePage {
         return others.isEmpty() ? list : list + "<details><summary>" + number(others.size(), "other imported name")
                 + "</summary><p>For these names, Code Atlas can prove no file in this repository. Most of them "
                 + "usually come from libraries.</p><ul>" + others.stream()
-                        .map(n -> "<li><code>" + esc(n) + "</code></li>").collect(Collectors.joining()) + "</ul></details>";
+                        .map(n -> "<li><code>" + esc(file.language().equals("python") ? api.shownPythonName(n) : n) + "</code></li>").collect(Collectors.joining()) + "</ul></details>";
     }
 
     private String usedBy(List<FileLinks.Link> links) {
