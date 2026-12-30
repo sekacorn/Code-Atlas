@@ -91,7 +91,8 @@ public final class AdaLanguageParser implements RepositoryParser {
         // 1.1.0: package-state variables, state read/write candidates, qualified
         // call names, call locations, parameter/return type attributes.
         // 1.2.0: Windows line ends.
-        // 1.3.0: start, end and parent of units from the whole file and not from single lines.
+        // 1.3.0: start, end and parent of units from the whole file and not from single lines,
+        // use clauses, and the new name in a renaming.
         return "1.3.0";
     }
 
@@ -169,6 +170,8 @@ public final class AdaLanguageParser implements RepositoryParser {
                     hidden += e.hide();
                     if (e.unit() != null) {
                         change(e);
+                    } else if (e.use() != null) {
+                        use(e.use());
                     }
                 }
                 readPart(line, from, line.length(), hidden, lineStart, lineNo);
@@ -177,25 +180,39 @@ public final class AdaLanguageParser implements RepositoryParser {
         }
 
         /** What happens at one position of the text. */
-        private record Event(int position, int hide, AdaStructure.Unit unit, boolean opens) {
+        private record Event(int position, int hide, AdaStructure.Unit unit, boolean opens,
+                             AdaStructure.UseClause use) {
         }
 
         private List<Event> events() {
             List<Event> events = new ArrayList<>();
             for (AdaStructure.Range range : structure.hidden()) {
-                events.add(new Event(range.start(), 1, null, false));
-                events.add(new Event(range.end(), -1, null, false));
+                events.add(new Event(range.start(), 1, null, false, null));
+                events.add(new Event(range.end(), -1, null, false, null));
             }
             List<AdaStructure.Unit> units = structure.units();
             // Units that end at the same position end from the inside to the outside.
             for (int i = units.size() - 1; i >= 0; i--) {
                 if (units.get(i).hasContent()) {
-                    events.add(new Event(units.get(i).end, 0, units.get(i), false));
+                    events.add(new Event(units.get(i).end, 0, units.get(i), false, null));
                 }
             }
-            units.forEach(u -> events.add(new Event(u.start, 0, u, true)));
+            units.forEach(u -> events.add(new Event(u.start, 0, u, true, null)));
+            structure.useClauses().forEach(u -> events.add(new Event(u.position(), 0, null, false, u)));
             events.sort(Comparator.comparingInt(Event::position));
             return events;
+        }
+
+        /** The linker keeps this only when the package is in the repository. */
+        private void use(AdaStructure.UseClause use) {
+            out.relationship(Relationship.builder(RelationshipKind.IMPORTS,
+                            scopes.isEmpty() ? fileEntity.id() : scopes.peek().id, use.name())
+                    .resolved(false).attribute(EvidenceKeys.TYPE_NAME, use.name())
+                    .attribute(EvidenceKeys.CLAUSE, "use").location(at(use.line())).build());
+        }
+
+        private SourceLocation at(int line) {
+            return new SourceLocation(file, line, line, 0, 0);
         }
 
         private void change(Event e) {
@@ -213,9 +230,11 @@ public final class AdaLanguageParser implements RepositoryParser {
 
         private void open(AdaStructure.Unit unit) {
             if (unit.form == AdaStructure.Form.RENAMING) {
-                if (!unit.target.isEmpty() && !scopes.isEmpty()) {
-                    out.relationship(Relationship.builder(RelationshipKind.RENAMES, scopes.peek().id, unit.target)
-                            .resolved(false).attribute("typeName", unit.target).build());
+                if (!unit.target.isEmpty()) {
+                    out.relationship(Relationship.builder(RelationshipKind.RENAMES,
+                                    scopes.isEmpty() ? fileEntity.id() : scopes.peek().id, unit.target)
+                            .resolved(false).attribute(EvidenceKeys.TYPE_NAME, unit.target)
+                            .attribute(EvidenceKeys.LOCAL_NAME, unit.name).location(at(unit.startLine)).build());
                 }
                 if (!unit.isSubprogram()) {
                     return;
@@ -224,7 +243,7 @@ public final class AdaLanguageParser implements RepositoryParser {
             if (unit.form == AdaStructure.Form.INSTANCE) {
                 Entity e = emitLeaf(out, scopes, fileEntity, unit.kind, unit.name, file, unit.startLine);
                 out.relationship(Relationship.builder(RelationshipKind.INSTANTIATES, e.id(), unit.target)
-                        .resolved(false).attribute("typeName", unit.target).build());
+                        .resolved(false).attribute("typeName", unit.target).location(at(unit.startLine)).build());
             } else if (unit.isSubprogram()) {
                 openSubprogram(unit);
             } else {
@@ -694,18 +713,19 @@ public final class AdaLanguageParser implements RepositoryParser {
         }
         Matcher bare = BARE_CALL.matcher(line);
         if (bare.matches()) {
-            emitCall(out, sub, bare.group(1), file, lineNo);
+            emitCall(out, scopes, sub, bare.group(1), file, lineNo);
             return;
         }
         Matcher m = CALL.matcher(line);
         while (m.find()) {
             if (m.group(2) != null) {
-                emitCall(out, sub, m.group(1), file, lineNo);
+                emitCall(out, scopes, sub, m.group(1), file, lineNo);
             }
         }
     }
 
-    private void emitCall(ParseResult.Builder out, Scope sub, String full, String file, int lineNo) {
+    private void emitCall(ParseResult.Builder out, Deque<Scope> scopes, Scope sub, String full,
+                          String file, int lineNo) {
         String simple = full.contains(".") ? full.substring(full.lastIndexOf('.') + 1) : full;
         if (KEYWORDS.contains(simple.toLowerCase()) || simple.equalsIgnoreCase(sub.simpleName)) {
             return;
@@ -716,6 +736,10 @@ public final class AdaLanguageParser implements RepositoryParser {
                 .attribute(EvidenceKeys.CALL_NAME, simple);
         if (full.contains(".")) {
             b.attribute(EvidenceKeys.QUALIFIED_CALL_NAME, full);
+            String first = full.substring(0, full.indexOf('.')).toLowerCase(Locale.ROOT);
+            if (scopes.stream().anyMatch(s -> s.locals.contains(first))) {
+                b.attribute(EvidenceKeys.QUALIFIER_IS_OBJECT, "true");
+            }
         }
         out.relationship(b.build());
     }

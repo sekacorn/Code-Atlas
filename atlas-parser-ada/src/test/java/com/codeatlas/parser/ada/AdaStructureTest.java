@@ -2,6 +2,7 @@ package com.codeatlas.parser.ada;
 
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
+import com.codeatlas.model.EvidenceKeys;
 import com.codeatlas.model.Relationship;
 import com.codeatlas.model.RelationshipKind;
 import com.codeatlas.parser.api.ParseRequest;
@@ -243,6 +244,34 @@ class AdaStructureTest {
     }
 
     @Test
+    void useClauseBelongsToTheUnitAroundIt() {
+        ParseResult r = BothLineEnds.parse("p.adb", """
+                with A; use A; use type A.T;
+                package body P is
+                   use A.B,
+                      A.C;
+                   for T use (X => 1);
+                   for T'Size use 8;
+                   use all type A.T;
+                   procedure Q is
+                      package L renames A.Long;
+                      use L;
+                   begin
+                      declare
+                         use A.D;
+                      begin
+                         null;
+                      end;
+                   end Q;
+                end P;
+                """);
+        assertEquals(List.of("file:p.adb A 1", "ada:package:P A.B 3", "ada:package:P A.C 4",
+                        "ada:procedure:P.Q L 10", "ada:procedure:P.Q A.D 13"),
+                r.relationships().stream().filter(x -> x.attributes().containsKey(EvidenceKeys.CLAUSE))
+                        .map(x -> x.fromId() + " " + x.toId() + " " + x.location().orElseThrow().startLine()).toList());
+    }
+
+    @Test
     void onlyAContextClauseIsAnImport() {
         ParseResult r = BothLineEnds.parse("p.ads", """
                 with A,
@@ -259,8 +288,10 @@ class AdaStructureTest {
                    function Slow return Integer with Import;
                 end P;
                 """);
-        assertEquals(List.of("A", "B.C", "D", "E", "F"), r.relationships().stream()
-                .filter(x -> x.kind() == RelationshipKind.IMPORTS).map(Relationship::toId).toList());
+        assertEquals(List.of("A", "B.C", "D", "E", "F", "use A"), r.relationships().stream()
+                .filter(x -> x.kind() == RelationshipKind.IMPORTS)
+                .map(x -> x.attributes().getOrDefault(EvidenceKeys.CLAUSE, "") + " " + x.toId())
+                .map(String::strip).toList());
         assertEquals(List.of("P 9-13", "P.Fast 10-10", "P.Slow 12-12"), units(r));
         assertEquals(List.of(), variables(r));
     }

@@ -74,6 +74,10 @@ final class AdaStructure {
     record WithClause(String name, int line) {
     }
 
+    /** A name in a {@code use} clause, which can be in every declarative part. */
+    record UseClause(String name, int line, int position) {
+    }
+
     /** Something that needs an {@code end}: a unit, or a block when the unit is null. */
     private static final class Open {
         final Unit unit;
@@ -92,12 +96,14 @@ final class AdaStructure {
 
     /** {@code end if;} and the like close a statement or a record, never a unit. */
     private static final Set<String> STATEMENT_ENDS = Set.of("if", "loop", "case", "record", "select", "return", "do");
+    private static final Set<String> BEFORE_USE = Set.of("", ";", "is", "private", "declare", "generic");
     /** These words cannot be in the header of a unit. There, they show that the file has an error. */
     private static final Set<String> NOT_IN_HEADER = Set.of("procedure", "function", "package", "end", "pragma",
             "subtype", "generic", "accept", "declare");
 
     private final List<Unit> units = new ArrayList<>();
     private final List<WithClause> withClauses = new ArrayList<>();
+    private final List<UseClause> useClauses = new ArrayList<>();
     private final List<Range> hidden = new ArrayList<>();
     private final BitSet linesInParentheses = new BitSet();
 
@@ -135,6 +141,10 @@ final class AdaStructure {
 
     List<WithClause> withClauses() {
         return withClauses;
+    }
+
+    List<UseClause> useClauses() {
+        return useClauses;
     }
 
     /** Parts that hold no statement and no declaration of a unit: headers, record components, formal units. */
@@ -209,6 +219,7 @@ final class AdaStructure {
             case "generic" -> inGenericPart = true;
             case "separate" -> separate();
             case "with" -> withClause();
+            case "use" -> useClause();
             case "record" -> {
                 if (recordStart < 0 && !previous.equals("null")) {
                     recordStart = token.end();
@@ -584,6 +595,25 @@ final class AdaStructure {
             String name = readName();
             if (!name.isEmpty()) {
                 withClauses.add(new WithClause(name, line));
+            }
+        } while (token.is(","));
+        hidden.add(new Range(start, token.is(";") ? token.end() : token.start()));
+        again = !token.is(";");
+    }
+
+    /** {@code use type T;} names a type, and {@code for T use (...);} is another clause. */
+    private void useClause() {
+        String following = token.peek();
+        if (!BEFORE_USE.contains(previous) || following.equals("type") || following.equals("all")) {
+            return;
+        }
+        int start = token.start();
+        do {
+            next();
+            int line = token.line();
+            String name = readName();
+            if (!name.isEmpty()) {
+                useClauses.add(new UseClause(name, line, start));
             }
         } while (token.is(","));
         hidden.add(new Range(start, token.is(";") ? token.end() : token.start()));

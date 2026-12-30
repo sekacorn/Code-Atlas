@@ -335,17 +335,15 @@ public final class FileLinks {
                     });
                 }
                 Set<String> declaring = declaringFiles.getOrDefault(e.id(), Set.of());
-                if (e.kind() == EntityKind.PACKAGE || declaring.stream().anyMatch(f -> baseName(f).equalsIgnoreCase(e.name()))) {
-                    declaring.forEach(f -> unitOfFile.merge(f + ":" + e.qualifiedName().toLowerCase(Locale.ROOT)
-                            .replaceFirst("\\(.*", ""), e, (x, y) -> x.kind() == EntityKind.PACKAGE ? x : y));
+                String unitName = e.qualifiedName().toLowerCase(Locale.ROOT).replaceFirst("\\(.*", "");
+                if (e.kind() == EntityKind.PACKAGE || declaring.stream().anyMatch(f -> isFileOf(f, unitName))) {
+                    declaring.forEach(f -> unitOfFile.merge(f + ":" + unitName, e, (x, y) -> x.kind() == EntityKind.PACKAGE ? x : y));
                 }
                 if (e.kind() == EntityKind.PACKAGE) {
                     addAll(packages, e.qualifiedName(), declaring);
                 } else if (e.kind() == EntityKind.PROCEDURE || e.kind() == EntityKind.FUNCTION) {
-                    // The parser keeps only the first part of a name such as "Parent.Child", but
-                    // the usual file name has all parts. So the file name must agree.
-                    addAll(subprograms, e.name(), declaring.stream()
-                            .filter(f -> baseName(f).equalsIgnoreCase(e.name())).toList());
+                    // A subprogram inside another unit is no library unit. The file name must agree.
+                    addAll(subprograms, unitName, declaring.stream().filter(f -> isFileOf(f, unitName)).toList());
                 }
             }
             for (Relationship r : imports) {
@@ -378,6 +376,11 @@ public final class FileLinks {
             if (!files.isEmpty()) {
                 units.computeIfAbsent(name.toLowerCase(Locale.ROOT), k -> new TreeSet<>()).addAll(files);
             }
+        }
+
+        /** The usual file of {@code Parent.Child} is {@code parent-child.adb}. */
+        private static boolean isFileOf(String file, String unitName) {
+            return baseName(file).equalsIgnoreCase(unitName.replace('.', '-'));
         }
 
         private static String baseName(String file) {
