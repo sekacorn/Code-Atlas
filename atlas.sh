@@ -1,25 +1,32 @@
 #!/usr/bin/env bash
 #
-# Code Atlas launcher — build, run and serve the tool from a simple menu.
+# Code Atlas launcher: scan a repository and read the results from a simple menu.
 #
 #   ./atlas.sh                 open the interactive menu
-#   ./atlas.sh build           compile the runnable jar (mvn clean install)
 #   ./atlas.sh scan <repo>     scan a repository and write the HTML report
-#   ./atlas.sh start           serve the report at http://127.0.0.1:<port> (loopback only)
-#   ./atlas.sh stop            stop the report server
-#   ./atlas.sh status          show build / scan / server status
-#   ./atlas.sh explore         open the read-only explorer UI (search + browse)
+#   ./atlas.sh onboard         write the onboarding report of the last scan
+#   ./atlas.sh explore         open the read-only explorer (search and browse)
 #   ./atlas.sh explore-stop    stop the explorer
-#   ./atlas.sh orient|lineage|graph|onboard   query/onboard the last-scanned repo
+#   ./atlas.sh start           serve the report at http://127.0.0.1:<port>
+#   ./atlas.sh stop            stop the report server
+#   ./atlas.sh status          show the jar, the last scan and the server
+#   ./atlas.sh orient|lineage|graph [arg]   query the last scan
+#   ./atlas.sh build           compile the jar (only in a copy of the source)
+#   ./atlas.sh --<option> ...  give all arguments to atlas.jar, for example
+#                              ./atlas.sh --hardened scan <repo>
 #
-# Requires JDK 21 on PATH (and Maven for "build"). Serves via the JDK's built-in
-# jwebserver (falls back to python). Fully offline; nothing binds beyond 127.0.0.1.
+# Needs Java 21 or newer. The script looks in JAVA_HOME first, then on PATH.
+# Only "build" needs Maven. Works offline and listens only on 127.0.0.1.
 
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ATLAS_HOME="$SCRIPT_DIR"
-JAR="$ATLAS_HOME/atlas-cli/target/atlas.jar"
+# A download has atlas.jar next to this script. A copy of the source has it in the build folder.
+JAR="$ATLAS_HOME/atlas.jar"
+[[ -f "$JAR" ]] || JAR="$ATLAS_HOME/atlas-cli/target/atlas.jar"
+JAVA=""
+JAVA_FROM_PATH=""
 REPORT_DIR="$ATLAS_HOME/atlas-report"
 STATE_DIR="$ATLAS_HOME/.atlas-run"
 PID_FILE="$STATE_DIR/server.pid"
@@ -36,14 +43,62 @@ err()  { printf '  \033[31m✗ %s\033[0m\n' "$*" >&2; }
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-need_java() { have java || { err "Java 21+ not found on PATH."; return 1; }; }
+is_source() { [[ -f "$ATLAS_HOME/pom.xml" ]]; }
+
+# --- Java ------------------------------------------------------------------
+# Prints the main version of a Java program, for example 21. Java 8 calls itself 1.8.
+java_version() {
+  "$1" -version 2>&1 | sed -n -E 's/.*version "(1\.)?([0-9]+).*/\2/p' | head -n 1
+}
+
+# Finds Java 21 or newer: first in JAVA_HOME, then on PATH.
+need_java() {
+  [[ -n "$JAVA" ]] && return 0
+  local found="" place program version
+  for place in JAVA_HOME PATH; do
+    if [[ "$place" == JAVA_HOME ]]; then
+      [[ -n "${JAVA_HOME:-}" ]] || continue
+      program="${JAVA_HOME%/}/bin/java"
+      if [[ ! -x "$program" ]]; then
+        found="$found       Found JAVA_HOME is $JAVA_HOME, but there is no Java in it"$'\n'
+        continue
+      fi
+    else
+      program="$(command -v java 2>/dev/null)" || continue
+    fi
+    version="$(java_version "$program")"
+    if [[ -n "$version" && "$version" -ge 21 ]]; then
+      JAVA="$program"
+      [[ "$place" == PATH ]] && JAVA_FROM_PATH=1
+      return 0
+    fi
+    if [[ -n "$version" ]]; then found="$found       Found Java $version from $place: $program"$'\n'
+    else found="$found       Found a Java that does not start from $place: $program"$'\n'; fi
+  done
+  err "Code Atlas needs Java 21 or newer."
+  {
+    if [[ -n "$found" ]]; then printf '%s' "$found"
+    else log "       This computer has no Java in JAVA_HOME or on PATH."; fi
+    log "       Install a JDK, version 21 or newer. For example:"
+    log "         Ubuntu or Debian:  sudo apt install openjdk-21-jdk"
+    log "         Red Hat or Fedora: sudo dnf install java-21-openjdk-devel"
+    log "         macOS:             brew install --cask microsoft-openjdk@21"
+    log "         or download it from https://learn.microsoft.com/java/openjdk/download"
+    log "       Then open a new terminal and try again."
+    log "       If you have Java 21 already, set JAVA_HOME to its folder. For example:"
+    log "         export JAVA_HOME=/usr/lib/jvm/java-21-openjdk"
+  } >&2
+  return 1
+}
 
 # --- build -----------------------------------------------------------------
 do_build() {
+  is_source || { ok "This download is ready to use. There is nothing to build."; return 0; }
   need_java || return 1
-  have mvn || { err "Maven (mvn) not found — needed only to build."; return 1; }
-  log "Building Code Atlas (mvn clean install)…"
-  if ( cd "$ATLAS_HOME" && mvn -q clean install ); then
+  have mvn || { err "Maven (mvn) not found - needed only to build."; return 1; }
+  log "Building Code Atlas (mvn clean install)..."
+  # Maven also prefers JAVA_HOME. If that Java is too old, let Maven use the one on PATH.
+  if ( cd "$ATLAS_HOME" && { [[ -z "$JAVA_FROM_PATH" ]] || unset JAVA_HOME; } && mvn -q clean install ); then
     ok "Built: $JAR"
   else
     err "Build failed."; return 1
@@ -51,8 +106,10 @@ do_build() {
 }
 
 ensure_jar() {
+  need_java || return 1
   [[ -f "$JAR" ]] && return 0
-  warn "The runnable jar is not built yet — building now."
+  is_source || { err "atlas.jar is missing. Unpack the download again."; return 1; }
+  warn "The runnable jar is not built yet - building now."
   do_build
 }
 
@@ -66,11 +123,10 @@ do_scan() {
   if [[ -z "$repo" ]]; then read -rp "  Path to the repository to scan: " repo; fi
   [[ -d "$repo" ]] || { err "Not a directory: $repo"; return 1; }
   repo="$(cd "$repo" && pwd)"
-  log "Scanning $repo …"
-  if java -jar "$JAR" scan "$repo" --out "$REPORT_DIR"; then
+  if "$JAVA" -jar "$JAR" scan "$repo" --out "$REPORT_DIR"; then
     save_repo "$repo"
     ok "Report written: $REPORT_DIR/report.html"
-    ok "Use option 3 (Start) to view it in a browser."
+    ok "Next: ./atlas.sh onboard, or ./atlas.sh explore"
   else
     err "Scan failed."; return 1
   fi
@@ -78,7 +134,7 @@ do_scan() {
 
 require_repo() {
   local repo; repo="$(last_repo)"
-  [[ -n "$repo" ]] || { err "No repository scanned yet — run a scan first."; return 1; }
+  [[ -n "$repo" ]] || { err "No repository scanned yet - run a scan first."; return 1; }
   printf '%s' "$repo"
 }
 
@@ -98,16 +154,12 @@ open_url() {
 }
 
 do_start() {
-  [[ -f "$REPORT_DIR/report.html" ]] || { err "No report yet — run a scan first."; return 1; }
+  [[ -f "$REPORT_DIR/report.html" ]] || { err "No report yet - run a scan first."; return 1; }
   local url="http://127.0.0.1:$PORT/report.html"
   if server_running; then ok "Already serving: $url"; open_url "$url"; return 0; fi
-  if have jwebserver; then
-    jwebserver -b 127.0.0.1 -p "$PORT" -d "$REPORT_DIR" >"$STATE_DIR/server.log" 2>&1 &
-  elif have python; then
-    python -m http.server "$PORT" --bind 127.0.0.1 --directory "$REPORT_DIR" >"$STATE_DIR/server.log" 2>&1 &
-  else
-    err "No jwebserver (JDK) or python to serve. Open $REPORT_DIR/report.html directly."; return 1
-  fi
+  need_java || return 1
+  # The web server of the JDK, the same one as the command "jwebserver".
+  "$JAVA" -m jdk.httpserver -b 127.0.0.1 -p "$PORT" -d "$REPORT_DIR" >"$STATE_DIR/server.log" 2>&1 &
   echo "$!" > "$PID_FILE"
   sleep 1
   if server_running; then ok "Report server started (loopback only): $url"; open_url "$url"
@@ -125,13 +177,13 @@ do_stop() {
 }
 
 # --- queries ---------------------------------------------------------------
-do_orient()  { ensure_jar || return 1; local r; r="$(require_repo)" || return 1; java -jar "$JAR" orient --repo "$r"; }
+do_orient()  { ensure_jar || return 1; local r; r="$(require_repo)" || return 1; "$JAVA" -jar "$JAR" orient --repo "$r"; }
 
 do_lineage() {
   ensure_jar || return 1; local r; r="$(require_repo)" || return 1
   local start="${1:-}"
   if [[ -z "$start" ]]; then read -rp "  Start (e.g. \"POST /customers\" or a stable id): " start; fi
-  java -jar "$JAR" lineage "$start" --downstream --repo "$r"
+  "$JAVA" -jar "$JAR" lineage "$start" --downstream --repo "$r"
 }
 
 do_graph() {
@@ -139,8 +191,10 @@ do_graph() {
   local type="${1:-}"
   if [[ -z "$type" ]]; then read -rp "  Graph [dependency|call|dead-code|architecture]: " type; fi
   local outfile="$REPORT_DIR/graph-$type.svg"
-  if java -jar "$JAR" graph --type "$type" --format svg --repo "$r" -o "$outfile"; then
+  if "$JAVA" -jar "$JAR" graph --type "$type" --format svg --repo "$r" -o "$outfile"; then
     ok "Graph written: $outfile (view via the report server or open directly)"
+  else
+    err "The graph was not written."; return 1
   fi
 }
 
@@ -149,7 +203,7 @@ do_explore() {
   if [[ -f "$UI_PID_FILE" ]] && kill -0 "$(cat "$UI_PID_FILE" 2>/dev/null)" 2>/dev/null; then
     ok "Explorer already running: http://127.0.0.1:$UI_PORT/"; open_url "http://127.0.0.1:$UI_PORT/"; return 0
   fi
-  java -jar "$JAR" serve --repo "$r" --port "$UI_PORT" >"$STATE_DIR/explorer.log" 2>&1 &
+  "$JAVA" -jar "$JAR" serve --repo "$r" --port "$UI_PORT" >"$STATE_DIR/explorer.log" 2>&1 &
   echo "$!" > "$UI_PID_FILE"
   sleep 2
   if kill -0 "$(cat "$UI_PID_FILE")" 2>/dev/null; then
@@ -171,15 +225,19 @@ do_explore_stop() {
 do_onboard() {
   ensure_jar || return 1; local r; r="$(require_repo)" || return 1
   local out="$ATLAS_HOME/atlas-onboarding-report"
-  if java -jar "$JAR" onboard "$r" --output "$out"; then
+  if "$JAVA" -jar "$JAR" onboard "$r" --output "$out"; then
     ok "Onboarding package written: $out/onboarding-report.html"
+  else
+    err "Onboarding failed."; return 1
   fi
 }
 
 # --- status ----------------------------------------------------------------
 do_status() {
   log "  Code Atlas status"
-  [[ -f "$JAR" ]] && ok "jar built: $JAR" || warn "jar not built (option 1)"
+  if [[ -f "$JAR" ]]; then ok "jar: $JAR"
+  elif is_source; then warn "jar not built (option 1)"
+  else err "atlas.jar is missing. Unpack the download again."; fi
   local r; r="$(last_repo)"
   [[ -n "$r" ]] && ok "last scan: $r" || warn "no repository scanned yet (option 2)"
   if server_running; then ok "report server: http://127.0.0.1:$PORT/report.html (running)"
@@ -190,7 +248,7 @@ do_status() {
 menu() {
   while true; do
     printf '\n\033[1m==================  Code Atlas  ==================\033[0m\n'
-    printf '  1) Build            compile the runnable jar\n'
+    is_source && printf '  1) Build            compile the runnable jar\n'
     printf '  2) Scan a repository\n'
     printf '  3) Start report server   (view the HTML report)\n'
     printf '  4) Stop report server\n'
@@ -221,6 +279,13 @@ menu() {
   done
 }
 
+case "${1:-}" in
+  -h|--help) ;;
+  -*) ensure_jar || exit 1; exec "$JAVA" -jar "$JAR" "$@";;
+esac
+if [[ $# -gt 2 ]]; then
+  err "Too many values. Put quotes around a path or a name that has a space."; exit 2
+fi
 case "${1:-menu}" in
   build)   do_build;;
   scan)    shift; do_scan "${1:-}";;
@@ -235,6 +300,6 @@ case "${1:-menu}" in
   explore-stop) do_explore_stop;;
   menu|"") menu;;
   -h|--help|help)
-    sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//';;
-  *) err "Unknown action: $1 (try: build scan start stop status orient lineage graph)"; exit 2;;
+    sed -n '3,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//';;
+  *) err "Unknown action: $1 (try: build scan start stop status orient lineage graph onboard explore explore-stop)"; exit 2;;
 esac
