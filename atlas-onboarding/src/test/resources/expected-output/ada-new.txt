@@ -12,9 +12,9 @@ Repository:
   Tool / schema: test / schema v3
 
 Scan health: PARTIAL
-  - 33% of references resolved
+  - 50% of references resolved
   - Code Atlas reads only this repository, so it cannot link references to code outside it, such as standard and third-party libraries.
-  - 8 unresolved reference(s)
+  - 6 unresolved reference(s)
 
 Primary entry points:
   - ADA: Mission_Main [Build-declared main (gnat)]
@@ -29,8 +29,8 @@ Representative data paths:
       Navigation.Update_Heading(Natural) -[WRITES_TO]-> Navigation.Current_Heading
 
 Top components to read:
-  1. Mission_Planning  - holds package state and its operations  (score 10)
-  2. Navigation  - holds package state and its operations  (score 9)
+  1. Mission_Planning  - holds package state and its operations  (score 15)
+  2. Navigation  - holds package state and its operations  (score 14)
 
 Suggested reading order:
   1. ada/mission.gpr  - Build/project definition - shows modules, dependencies and how the system is assembled.
@@ -68,7 +68,7 @@ Final summary:
   What components should I understand first?
       Mission_Planning, Navigation
   What remains unresolved?
-      8 unresolved reference(s); 0 external dependency(ies).
+      6 unresolved reference(s); 0 external dependency(ies).
   What should I ask the team?
       The Ada side keeps package state Mission_Planning.Mission_State. Is this the intended system-of-record for that data, or is it a cache in front of a database?
 

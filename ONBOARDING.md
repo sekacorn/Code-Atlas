@@ -37,7 +37,7 @@ Options:
 | Option | Default | Meaning |
 |---|---|---|
 | `--scan` | | Force a fresh scan even if a completed scan exists |
-| `--reuse-latest` | on | Reuse the latest completed scan when compatible |
+| `--reuse-latest` | on | Reuse the latest completed scan when this version of Code Atlas made it |
 | `--full-rebuild` | | Discard the cached index and reparse everything |
 | `--max-components <n>` | 10 | Central components to review |
 | `--max-paths <n>` | 5 | Representative lineage paths to sample |
@@ -47,7 +47,8 @@ Options:
 | `-o, --output <dir>` | `./atlas-onboarding-report` | Report output directory (must be **outside** the repo) - see below |
 
 By default onboarding **reuses the latest completed scan** when the index is present
-and compatible, and scans automatically when it is not. Because scan ids are
+and compatible, and scans automatically when it is not. It also scans again when an older
+version of Code Atlas made the saved scan and the results could be different now. Because scan ids are
 content-derived, reusing a scan of unchanged content yields an identical report.
 
 ## Workflow stages

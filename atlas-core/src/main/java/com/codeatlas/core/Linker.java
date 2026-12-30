@@ -65,6 +65,7 @@ public final class Linker {
             }
         }
 
+        AdaPackages ada = new AdaPackages(model);
         List<Relationship> resolved = new ArrayList<>();
         int edgesAdded = 0;
         int refResolved = 0;
@@ -74,10 +75,16 @@ public final class Linker {
             if (r.resolved()) {
                 continue;
             }
+            if (AdaPackages.isUseClause(r)) {
+                // It names a unit that a with clause names already, so it is no reference of its own.
+                ada.unitOf(r).stream().filter(e -> !e.id().equals(r.fromId())).forEach(e -> resolved.add(linked(r, e)));
+                continue;
+            }
             // Kinds outside this switch (e.g. parser state candidates) are handled
             // by their own analyzers and must not skew the linker's reference stats.
             List<Entity> targets = switch (r.kind()) {
-                case CALLS -> resolveCall(r, callablesByName);
+                case CALLS -> AdaPackages.isAda(model, r) ? resolveAdaCall(r, ada, callablesByName)
+                        : resolveCall(r, callablesByName);
                 // A build-declared main names a compilation unit; it resolves to the
                 // subprogram that defines it, exactly like a call target.
                 case DECLARES_MAIN -> resolveCall(r, callablesByName);
@@ -88,7 +95,9 @@ public final class Linker {
                 case REFERENCES -> r.fromId().startsWith("sql:")
                         ? resolveTable(r, tablesByName)
                         : resolveType(r, typesByName, byQualifiedName, callablesByName);
-                case INHERITS, IMPLEMENTS, INSTANTIATES, IMPORTS, RENAMES, CONFIGURES ->
+                case INSTANTIATES, IMPORTS, RENAMES -> AdaPackages.isAda(model, r) ? ada.unitOf(r)
+                        : resolveType(r, typesByName, byQualifiedName, callablesByName);
+                case INHERITS, IMPLEMENTS, CONFIGURES ->
                         resolveType(r, typesByName, byQualifiedName, callablesByName);
                 default -> null;
             };
@@ -106,22 +115,38 @@ public final class Linker {
             refResolved++;
             for (Entity target : targets) {
                 if (!target.id().equals(r.fromId())) {
-                    // Carry the original edge's evidence (source location and
-                    // attributes such as the config key or call name) onto the
-                    // resolved edge, so resolution never loses provenance.
-                    Relationship.Builder rb = Relationship.builder(r.kind(), r.fromId(), target.id())
-                            .resolved(true);
-                    r.location().ifPresent(rb::location);
-                    r.attributes().forEach(rb::attribute);
-                    resolved.add(rb.build());
+                    resolved.add(linked(r, target));
                     edgesAdded++;
                 }
             }
         }
+        model.removeRelationships(r -> !r.resolved() && AdaPackages.isUseClause(r));
         model.addRelationships(resolved);
         log.info("Linker resolved {} references into {} edges ({} unresolved, {} ambiguous)",
                 refResolved, edgesAdded, refUnresolved, refAmbiguous);
         return new LinkStats(refResolved, refUnresolved, refAmbiguous);
+    }
+
+    /**
+     * Carries the original edge's evidence (source location and attributes such as the
+     * config key or call name) onto the resolved edge, so resolution never loses provenance.
+     */
+    private static Relationship linked(Relationship r, Entity target) {
+        Relationship.Builder rb = Relationship.builder(r.kind(), r.fromId(), target.id()).resolved(true);
+        r.location().ifPresent(rb::location);
+        r.attributes().forEach(rb::attribute);
+        return rb.build();
+    }
+
+    /**
+     * A call with a full name reaches only the package in that name. When many subprograms share
+     * the last part of the name, one overload in the package is a certain target. Several are not,
+     * so the call stays ambiguous.
+     */
+    private List<Entity> resolveAdaCall(Relationship r, AdaPackages ada, Map<String, List<Entity>> callablesByName) {
+        List<Entity> byLastName = resolveCall(r, callablesByName);
+        List<Entity> inPackage = ada.calledBy(r);
+        return inPackage == null || inPackage.size() > 1 && byLastName.size() > MAX_CANDIDATES ? byLastName : inPackage;
     }
 
     private List<Entity> resolveCall(Relationship r, Map<String, List<Entity>> callablesByName) {

@@ -32,7 +32,8 @@ class NameUsesTest {
     private AtlasToolApi open() {
         Path index = work.resolve("atlas");
         try (AtlasStore store = AtlasStore.atPath(index)) {
-            store.persistCompletedScan(store.beginScan("s", "repo", 1), model, Map.of(), List.of(), Set.of());
+            store.persistCompletedScan(store.beginScan("s", "repo", 1), model, Map.of(), List.of(), Set.of(),
+                    Map.of());
         }
         return AtlasToolApi.open(index);
     }

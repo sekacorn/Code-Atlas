@@ -65,7 +65,7 @@ import java.util.Set;
  *
  * Every stage is deterministic and offline. Reuse is conservative: a file's cached
  * facts are used only when its content hash, parser id and parser version all
- * match, and reusing them is byte-for-byte equivalent to re-parsing. A scan that
+ * match, and the version of the shared code (see {@link SavedScans}) is also the same. Reusing them is byte-for-byte equivalent to re-parsing. A scan that
  * fails never replaces the previous completed scan in the index.
  */
 public final class CodeAtlasPipeline {
@@ -108,7 +108,8 @@ public final class CodeAtlasPipeline {
         Path indexPath = config.indexPath().orElse(null);
         try (AtlasStore store = indexPath != null ? AtlasStore.atPath(indexPath) : AtlasStore.inMemory()) {
             ChangeSet changes = store.computeChanges(pathToHash);
-            long scanRowId = store.beginScan(scanId, repositoryRoot.toString(), scan.fileCount());
+            long scanRowId = store.beginScan(scanId, repositoryRoot.toAbsolutePath().normalize().toString(),
+                    scan.fileCount());
             try {
                 PipelineResult result = buildAndPersist(repositoryRoot, config, scan, pathToHash,
                         scanId, scanRowId, store, changes, start, deadlineNanos);
@@ -129,7 +130,8 @@ public final class CodeAtlasPipeline {
 
         // Partition files: reuse cached facts where content, parser id and parser
         // version are unchanged; parse the rest.
-        Map<String, CachedFileMeta> cacheIndex = store.cacheIndex();
+        // A scan of an older version has nothing to reuse, see SavedScans.
+        Map<String, CachedFileMeta> cacheIndex = SavedScans.hasSharedVersion(store) ? store.cacheIndex() : Map.of();
         List<ScannedFile> toParse = new ArrayList<>();
         List<CachedFileMeta> toReuse = new ArrayList<>();
         for (ScannedFile f : scan.files()) {
@@ -213,7 +215,8 @@ public final class CodeAtlasPipeline {
         checkDeadline(deadlineNanos, "analyzing data lineage");
 
         checkDeadline(deadlineNanos, "starting completed-scan persistence");
-        store.persistCompletedScan(scanRowId, model, pathToHash, newCacheEntries, pathToHash.keySet());
+        store.persistCompletedScan(scanRowId, model, pathToHash, newCacheEntries, pathToHash.keySet(),
+                SavedScans.notes(linkStats));
 
         AnalysisResult analysis = new AnalysisEngine(
                 config.complexityThreshold(), config.deadCodeMinConfidence()).analyze(model);
@@ -432,11 +435,7 @@ public final class CodeAtlasPipeline {
         }
         ParseRequest probe = new ParseRequest(current.relativePath(), current.absolutePath(),
                 "", current.contentHash(), current.languageId());
-        Optional<RepositoryParser> parser = parsers.parserFor(probe);
-        String currentId = parser.map(RepositoryParser::languageId).orElse(null);
-        String currentVersion = parser.map(RepositoryParser::parserVersion).orElse(null);
-        return java.util.Objects.equals(cached.parserId(), currentId)
-                && java.util.Objects.equals(cached.parserVersion(), currentVersion);
+        return SavedScans.isFromParser(cached, parsers.parserFor(probe));
     }
 
     private static ScannedFile findFile(ScanResult scan, String path) {

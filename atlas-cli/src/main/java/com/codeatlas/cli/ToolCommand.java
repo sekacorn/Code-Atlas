@@ -74,6 +74,7 @@ public final class ToolCommand implements Callable<Integer> {
                     + " — run 'atlas scan " + repository + "' first.");
             return 4;
         }
+        OldScans.warn(repository, indexPath);
         try (AtlasToolApi api = AtlasToolApi.open(index)) {
             return dispatch(api);
         } catch (IllegalStateException | com.codeatlas.index.IndexException e) {

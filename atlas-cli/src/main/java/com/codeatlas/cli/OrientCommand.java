@@ -38,6 +38,7 @@ public final class OrientCommand implements Callable<Integer> {
                     + " — run 'atlas scan " + repository + "' first.");
             return 4;
         }
+        OldScans.warn(repository, indexPath);
         try (AtlasToolApi api = AtlasToolApi.open(index)) {
             AgentReport report = new OrientationAgent(api).orient();
             System.out.print(format.equalsIgnoreCase("json") ? report.toJson() : report.toText());

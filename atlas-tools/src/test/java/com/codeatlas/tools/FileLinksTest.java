@@ -116,6 +116,14 @@ class FileLinksTest {
     }
 
     @Test
+    void anAdaWithClauseLinksToAChildSubprogram() throws IOException {
+        assertEquals(List.of("main.adb -> nav-go.adb IMPORT Nav.Go:1"), scan(Map.of(
+                "main.adb", "with Nav.Go;\nprocedure Main is\nbegin\n   Nav.Go;\nend Main;\n",
+                "nav-go.adb", "procedure Nav.Go is\nbegin\n   null;\nend Nav.Go;\n",
+                "other.adb", "procedure Go is\nbegin\n   null;\nend Go;\n")));
+    }
+
+    @Test
     void anAdaUnitWithTwoSpecificationsIsNoLink() throws IOException {
         assertEquals(List.of(), scan(Map.of(
                 "main.adb", "with Host;\nprocedure Main is\nbegin\n   null;\nend Main;\n",

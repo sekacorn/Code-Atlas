@@ -79,6 +79,7 @@ public final class LineageCommand implements Callable<Integer> {
                     + " — run 'atlas scan " + repository + "' first.");
             return 4;
         }
+        OldScans.warn(repository, indexPath);
         try (AtlasStore store = AtlasStore.atPathReadOnly(index)) {
             ScanRecord latest = store.latestCompletedScan().orElse(null);
             if (latest == null) {

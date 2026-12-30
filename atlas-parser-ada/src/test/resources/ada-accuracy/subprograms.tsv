@@ -1,0 +1,39 @@
+# 30 Ada subprograms, worked out by hand from the source on 2026-12-30, before any change to the parser.
+# Do not change this file. subprograms.sha256 has its hash.
+# gnatcoll-core: github.com/AdaCore/gnatcoll-core, commit 44490dea1d937165b259d1e1981d4719cc03242b
+# zip-ada: github.com/zertovitch/zip-ada, commit 1be7f4d629a8c258ee225c75da6a3071448c3bde
+# start: the line of "procedure" or "function" of the body. end: the line of the last ";".
+# parent: the enclosing unit, without parameters. A separate body has the parent that it names.
+# complexity: 1, and 1 more for each if, elsif, when, loop, "and then" and "or else" after "is".
+#   Words after "end" do not count. The code of a nested subprogram counts only for that subprogram.
+project	file	name	shape	start	end	parent	complexity
+gnatcoll-core	core/src/gnatcoll-json.adb	Read	overloaded, contains a generic instance	553	709	GNATCOLL.JSON	26
+gnatcoll-core	core/src/gnatcoll-json.adb	Parse_Number	nested	186	252	GNATCOLL.JSON.Parse_Next	27
+gnatcoll-core	core/src/gnatcoll-json.adb	Append	overloaded	965	970	GNATCOLL.JSON	2
+gnatcoll-core	core/src/gnatcoll-json.adb	"&"	overloaded operator	992	997	GNATCOLL.JSON	1
+gnatcoll-core	core/src/gnatcoll-email-utils.adb	Passthrough	nested	1346	1349	GNATCOLL.Email.Utils.Quoted_Printable_Encode	1
+gnatcoll-core	core/src/gnatcoll-email-utils.adb	Append	nested	1286	1331	GNATCOLL.Email.Utils.Quoted_Printable_Encode	9
+gnatcoll-core	core/src/gnatcoll-email-mailboxes.adb	Set_Parent_For_All_Ids	nested	790	814	GNATCOLL.Email.Mailboxes.Thread_Messages	3
+gnatcoll-core	core/src/gnatcoll-opt_parse.adb	Get	expression function, in a generic package	868	873	GNATCOLL.Opt_Parse.Parse_Positional_Arg	2
+gnatcoll-core	core/src/gnatcoll-opt_parse.adb	Is_Hidden	expression function, in a generic package	707	709	GNATCOLL.Opt_Parse.Parse_Positional_Arg_List	1
+gnatcoll-core	core/src/gnatcoll-opt_parse.adb	JSON_Kind	expression function, in a generic package	1306	1308	GNATCOLL.Opt_Parse.Parse_Option_List	2
+gnatcoll-core	core/src/gnatcoll-strings_impl.adb	Count	overloaded, in a generic package	1775	1813	GNATCOLL.Strings_Impl.Strings	6
+gnatcoll-core	core/src/gnatcoll-strings_impl.ads	">"	expression function, overloaded operator	540	541	GNATCOLL.Strings_Impl.Strings	1
+gnatcoll-core	core/src/os/gnatcoll-os-dir-open__win32.adb	Open	separate	29	61	GNATCOLL.OS.Dir	2
+gnatcoll-core	core/src/os/gnatcoll-os-fs-open__win32.adb	Open	separate	28	90	GNATCOLL.OS.FS	7
+gnatcoll-core	core/src/os/gnatcoll-os-fsutil.adb	Equals	nested two levels	616	639	GNATCOLL.OS.FSUtil.Sync_Trees_Internal.Sync_Trees_Src_To_Dst	3
+gnatcoll-core	core/src/gnatcoll-email-parser.adb	RTrim_CR	nested expression function	153	155	GNATCOLL.Email.Parser.Full_Parse	3
+gnatcoll-core	core/src/gnatcoll-arg_lists.adb	Arg	nested	287	304	GNATCOLL.Arg_Lists.To_Script_String	6
+gnatcoll-core	minimal/src/gnatcoll-refcount.adb	Set	overloaded, in a generic package	415	425	GNATCOLL.Refcount.Smart_Pointers	2
+zip-ada	zip_lib/zip.adb	Find_first_Offset	plain	547	602	Zip	8
+zip-ada	zip_lib/zip.adb	Insert_into_tree	nested two levels	195	240	Zip.Load.Insert	8
+zip-ada	zip_lib/zip.adb	Traverse_private	generic	439	452	Zip	1
+zip-ada	zip_lib/lz77.adb	Reconstruct_Freq_Tree	nested four levels, in a generic package	160	203	LZ77.Encode.LZ77_using_LZHuf.Huffman.Update_Freq_Tree	7
+zip-ada	zip_lib/lzma-encoding.adb	Test_Simple_Literal	nested in a local package	372	419	LZMA.Encoding.Encode.Estimates	2
+zip-ada	zip_lib/bzip2-decoding.adb	RLE_Byte	nested two levels, with an aspect	493	503	BZip2.Decoding.Decompress.RLE_1	2
+zip-ada	zip_lib/huffman-encoding-length_limited_coding.adb	Get_Free_Node	nested in a child procedure	97	122	Huffman.Encoding.Length_Limited_Coding	8
+zip-ada	zip_lib/huffman-encoding-length_limited_coding.adb	Length_Limited_Coding	child procedure	46	280	Huffman.Encoding	16
+zip-ada	zip_lib/huffman-encoding-length_limited_coding.adb	"<"	nested operator	191	194	Huffman.Encoding.Length_Limited_Coding	1
+zip-ada	zip_lib/unzip-decompress.adb	Dump_to_byte_boundary	nested in two local packages	292	295	UnZip.Decompress.Decompress_Data.UnZ_IO.Bit_buffer	1
+zip-ada	extras/dual_io.adb	Get	overloaded, in a generic package	201	209	Dual_IO.Fixed_IO	1
+zip-ada	extras/entropy_segmentation.adb	Entropy_Function	nested expression function	39	39	Entropy_Segmentation.Segment	1

@@ -23,7 +23,20 @@ class AdaReadTimeTest {
         return Stream.of(
                 "procedure A" + repeat(" Pre =>") + "\rb",
                 "procedure A Post =>" + repeat(" ") + repeat("b") + "\rb",
-                "procedure A" + repeat(" is") + "\rb");
+                "procedure A" + repeat(" is") + "\rb",
+                "procedure A is " + repeat("begin if x then "),
+                "procedure A is " + "begin ".repeat(20_000) + "end Zzz; ".repeat(20_000),
+                "package body P is " + repeat("procedure A; "),
+                "package body P is " + repeat("procedure A is begin null; end A;\n"),
+                "package body P is\n" + repeat("procedure A (X : T := "),
+                "package body P is\n" + repeat("function F return T is (") + "\n",
+                "procedure A is begin X := " + repeat("("),
+                "procedure A is begin X := " + repeat("\""),
+                "procedure A is begin X" + repeat("'"),
+                repeat("with A, "),
+                repeat("separate ("),
+                repeat("end "),
+                repeat("type R is record "));
     }
 
     @ParameterizedTest

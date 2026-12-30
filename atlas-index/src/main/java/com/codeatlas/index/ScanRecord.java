@@ -9,9 +9,10 @@ package com.codeatlas.index;
  * @param scanKey   deterministic content-derived scan identifier ("scan-…"),
  *                  identical for identical repository content
  * @param status    {@link #IN_PROGRESS}, {@link #COMPLETED} or {@link #FAILED}
+ * @param root      the folder that was scanned, as the scan recorded it
  * @param fileCount number of files in the scan
  */
-public record ScanRecord(long id, String scanKey, String status, int fileCount) {
+public record ScanRecord(long id, String scanKey, String status, String root, int fileCount) {
 
     public static final String IN_PROGRESS = "IN_PROGRESS";
     public static final String COMPLETED = "COMPLETED";

@@ -46,6 +46,7 @@ public final class InvestigateCommand implements Callable<Integer> {
                     + " — run 'atlas scan " + repository + "' first.");
             return 4;
         }
+        OldScans.warn(repository, indexPath);
         try (AtlasToolApi api = AtlasToolApi.open(index)) {
             var found = api.findEntity(start);
             Optional<Views.EntityView> entity = found.value();

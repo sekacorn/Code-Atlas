@@ -12,9 +12,9 @@ Repository:
   Tool / schema: test / schema v3
 
 Scan health: PARTIAL
-  - 53% of references resolved
+  - 57% of references resolved
   - Code Atlas reads only this repository, so it cannot link references to code outside it, such as standard and third-party libraries.
-  - 24 unresolved reference(s)
+  - 22 unresolved reference(s)
 
 Primary entry points:
   - ADA: Mission_Main [Build-declared main (gnat)]
@@ -43,12 +43,12 @@ Top components to read:
   2. com.example.mission.MissionResponse  - response data transfer object  (score 41)
   3. com.example.mission.MissionPlanningService  - business/service logic  (score 38)
   4. com.example.mission.AdaMissionAdapter  - data transformation  (score 31)
-  5. com.example.mission.MissionRequest  - request data transfer object  (score 26)
-  6. com.example.mission.MissionController  - handles HTTP requests  (score 25)
-  7. Mission_Planning  - holds package state and its operations  (score 22)
+  5. Mission_Planning  - holds package state and its operations  (score 27)
+  6. com.example.mission.MissionRequest  - request data transfer object  (score 26)
+  7. com.example.mission.MissionController  - handles HTTP requests  (score 25)
   8. com.example.mission.MissionRepository  - data access  (score 16)
-  9. com.example.mission.MissionMapper  - data transformation  (score 14)
-  10. com.example.mission.MissionApplication  - responsibility not determinable from structure  (score 12)
+  9. Navigation  - holds package state and its operations  (score 14)
+  10. com.example.mission.MissionMapper  - data transformation  (score 14)
 
 Suggested reading order:
   1. ada/mission.gpr  - Build/project definition - shows modules, dependencies and how the system is assembled.
@@ -80,11 +80,10 @@ Unresolved / risks:
   - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionEntity
   - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionPlanningService
   - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.AdaMissionAdapter
+  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: Mission_Planning
   - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionRequest
   - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionController
-  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: Mission_Planning
   - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionRepository
-  - [POTENTIAL_ARCHITECTURAL_RISK] Central component with unresolved dependencies: com.example.mission.MissionApplication
   - [POTENTIAL_ARCHITECTURAL_RISK] Lineage path with unresolved segment(s)
   - [POTENTIAL_ARCHITECTURAL_RISK] Lineage path with unresolved segment(s)
 
@@ -105,7 +104,7 @@ Final summary:
   What are the main Java components?
       com.example.mission.MissionEntity, com.example.mission.MissionResponse, com.example.mission.MissionPlanningService, com.example.mission.AdaMissionAdapter, com.example.mission.MissionRequest
   What are the main Ada components?
-      Mission_Planning
+      Mission_Planning, Navigation
   How do Java and Ada interact?
       3 boundary(ies): DIRECT_BOUNDARY (com.example.mission.AdaMissionAdapter#calculateRoute(long) <-> Mission_Planning.Calculate_Route); MESSAGE_BOUNDARY (com.example.mission.MissionPlanningService#plan(MissionRequest) <-> external message channel); PROCESS_BOUNDARY (com.example.mission.AdaMissionAdapter#calculate(MissionEntity) <-> candidate: Mission_Main (inferred))
   What are the important data flows?
@@ -113,9 +112,9 @@ Final summary:
   Where is data stored?
       2 ada package state (variables), 1 database tables
   What components should I understand first?
-      com.example.mission.MissionEntity, com.example.mission.MissionResponse, com.example.mission.MissionPlanningService, com.example.mission.AdaMissionAdapter, com.example.mission.MissionRequest
+      com.example.mission.MissionEntity, com.example.mission.MissionResponse, com.example.mission.MissionPlanningService, com.example.mission.AdaMissionAdapter, Mission_Planning
   What remains unresolved?
-      24 unresolved reference(s); 1 external dependency(ies).
+      22 unresolved reference(s); 1 external dependency(ies).
   What should I ask the team?
       Code Atlas found that com.example.mission.AdaMissionAdapter#calculateRoute(long) reaches Mission_Planning.Calculate_Route via JNI native method 'calculateRoute' (DIRECT_BOUNDARY). Is this the active production integration path, or is another adapter selected through configuration?
 

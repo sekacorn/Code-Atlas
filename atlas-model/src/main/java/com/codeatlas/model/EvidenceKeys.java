@@ -61,6 +61,11 @@ public final class EvidenceKeys {
      */
     public static final String LOCAL_NAME = "localName";
 
+    /** {@code use} on an import that comes from an Ada {@code use} clause and not a {@code with} clause. */
+    public static final String CLAUSE = "clause";
+    /** Set when {@code X} in the Ada call {@code X.Name} is a variable or parameter, so no package. */
+    public static final String QUALIFIER_IS_OBJECT = "qualifierIsObject";
+
     // Parser-supplied package-state candidates (consumed by the Ada lineage analyzer).
     /** Assignment/reference target as written, e.g. {@code Current_Route} or {@code Pkg.Var}. */
     public static final String STATE_NAME = "stateName";

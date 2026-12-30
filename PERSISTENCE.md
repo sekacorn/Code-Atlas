@@ -27,7 +27,7 @@ server, no administrator privileges, fully offline.
 | `file_hash` | SHA-256 per file, the basis of incremental change detection |
 | `cache_file`, `cache_entity(_attr)`, `cache_rel(_attr)` | the parse cache: exact per-file parser output keyed by content hash + parser id + parser version |
 | `diagnostic` | scan-time diagnostics (e.g. stable-id collisions), persisted with the snapshot |
-| `meta` | schema version and store metadata |
+| `meta` | schema version, and notes about the latest completed scan: the version of the shared code that made it (see [INCREMENTAL_ANALYSIS.md](INCREMENTAL_ANALYSIS.md#saved-scans-of-an-older-version)) and its reference counts |
 
 ## Scan lifecycle and failure safety
 

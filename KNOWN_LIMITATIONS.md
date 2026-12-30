@@ -73,10 +73,20 @@ expectations. It is updated as limitations are addressed.
   parser with more limits ([see below](#python)). Other languages are
   detected (for the language-distribution stats) but **not parsed**; their files
   are counted as skipped in coverage.
-- The Ada parser is a deterministic line-and-scope scanner, not a full grammar. It
-  can miss constructs with unusual formatting or advanced generics, and its call
-  graph is heuristic. SPARK contract capture handles common `Pre`/`Post` aspect
-  forms.
+- The Ada parser is not a full grammar. It reads the start, end, parent and complexity of
+  each unit from the whole file. It reads calls, types and variables line by line, so it can
+  miss some that have unusual formatting. One example is a type with `record` on the line
+  below `is`. SPARK contract capture handles common `Pre`/`Post` aspect forms.
+- Ada names link to a package of the repository only when the rules of the language give one
+  answer. These stay without a link:
+  - a package that is declared in more than one directory, for example in several tests;
+  - an instance of a generic procedure or function;
+  - a call by full name when many subprograms have that last name, and the package has more
+    than one of them.
+- Calls without a package name, such as `Put (X);`, are still matched by name alone and can be
+  wrong. Data lineage does not follow renamed packages in calls yet.
+- When a body has a version for each operating system, or test programs have the same name,
+  they have one id. The report shows the highest complexity of them.
 - **Configuration** (Spring/JEE XML, `.properties`, YAML) is parsed for code
   references, which sharpen dead-code (wired classes are not dead). Limits: JSON
   config is not parsed; only dotted class-name *values* become references (SpEL,
@@ -248,8 +258,7 @@ What is **not**:
   - **Java:** imports with `*`, types of the same package that occur only in the body of a
     method without `new`, types with a name of one letter, and types that two files declare.
     The scan does not keep the line of an import.
-  - **Ada:** `private with` and `limited with` clauses, and units with more than one
-    specification, for example one for each operating system.
+  - **Ada:** units with more than one specification, for example one for each operating system.
   - **Python:** imports that the code makes while it runs, and names that can mean more than
     one file.
   - **Other languages:** no links between files.
@@ -257,8 +266,7 @@ What is **not**:
   from a name alone are in a separate list, "Possible uses", and can be wrong. Some real uses
   are missing, and the page says which ones:
   - **Python:** names in quotes, names that a file imports with `*`, names that can mean more
-    than one thing at the same place, and calls on objects. A scan by an older version has no
-    uses through a package, such as `click.Option`. Scan the repository again to get them.
+    than one thing at the same place, and calls on objects.
   - **Java:** types of local variables, types in angle brackets, calls on objects and
     reflection. Most uses in Java have no line.
   - **Ada:** calls to single procedures and functions.

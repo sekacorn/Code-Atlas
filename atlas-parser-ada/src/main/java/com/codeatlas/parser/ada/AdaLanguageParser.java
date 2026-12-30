@@ -11,9 +11,12 @@ import com.codeatlas.parser.api.ParseResult;
 import com.codeatlas.parser.api.RepositoryParser;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -25,8 +28,8 @@ import java.util.regex.Pattern;
  *
  * <p>There is no mature offline Ada grammar for the JVM, so rather than pull in a
  * native toolchain (which would break the "no admin, fully offline" requirement)
- * this parser recognises Ada's well-structured declaration syntax with a line
- * scanner and a scope stack. It extracts the structure the platform needs &mdash;
+ * {@link AdaStructure} first finds where each unit starts and ends, and this parser
+ * then reads the text of each unit line by line. It extracts the structure the platform needs &mdash;
  * packages, subprograms, types, {@code with} dependencies, SPARK contracts,
  * renamings, generic instantiations and exceptions &mdash; each anchored to a line
  * so findings stay traceable.
@@ -41,25 +44,14 @@ public final class AdaLanguageParser implements RepositoryParser {
 
     // Case-insensitive: Ada is not case sensitive.
     private static final int CI = Pattern.CASE_INSENSITIVE;
-    private static final Pattern WITH_CLAUSE = Pattern.compile("^\\s*with\\s+([\\w.]+(\\s*,\\s*[\\w.]+)*)\\s*;", CI);
-    private static final Pattern PACKAGE = Pattern.compile("^\\s*(private\\s+)?package\\s+(body\\s+)?([\\w.]+)\\s+is\\b", CI);
-    private static final Pattern GENERIC_INSTANCE = Pattern.compile("^\\s*(package|procedure|function)\\s+([\\w.]+)\\s+is\\s+new\\s+([\\w.]+)", CI);
-    private static final Pattern PROCEDURE = Pattern.compile("^\\s*(overriding\\s+)?procedure\\s+(\\w+)", CI);
-    private static final Pattern FUNCTION = Pattern.compile("^\\s*(overriding\\s+)?function\\s+(\\w+|\"[^\"]+\")", CI);
     private static final Pattern TYPE = Pattern.compile("^\\s*(sub)?type\\s+(\\w+)\\s+is\\s+(.*)", CI);
-    private static final Pattern TASK = Pattern.compile("^\\s*task\\s+(type\\s+)?(\\w+)", CI);
-    private static final Pattern PROTECTED = Pattern.compile("^\\s*protected\\s+(type\\s+)?(\\w+)", CI);
     private static final Pattern EXCEPTION = Pattern.compile("^\\s*(\\w+)\\s*:\\s*exception\\s*;", CI);
-    private static final Pattern RENAMES = Pattern.compile("\\brenames\\s+([\\w.]+)", CI);
-    private static final Pattern END_SCOPE = Pattern.compile("^\\s*end\\s+(\\w+)\\s*;", CI);
     private static final Pattern PRE_START = Pattern.compile("\\bPre\\s*=>\\s*+", CI);
     private static final Pattern PRE_CONDITION = Pattern.compile("(.+?)(?:,\\s*(?:Post|Global|Depends|Contract_Cases)\\b|;|$)", CI);
     private static final Pattern POST_START = Pattern.compile("\\bPost\\s*=>\\s*+", CI);
     private static final Pattern POST_CONDITION = Pattern.compile("(.+?)(?:,\\s*(?:Pre|Global|Depends|Contract_Cases)\\b|;|$)", CI);
     private static final Pattern LINE_BREAK = Pattern.compile("[\\n\\r\\x{85}\\x{2028}\\x{2029}]");
     private static final Pattern SPACE_AT_END = Pattern.compile("[ \\t\\x0B\\f]$");
-    private static final Pattern IS = Pattern.compile("\\bis\\b");
-    private static final Pattern IS_NEW = Pattern.compile("\\bis\\s+new\\b");
     /** A name, and group 2 if it is a call. It matches each name as a whole, so no part is read again. */
     private static final Pattern CALL =
             Pattern.compile("\\b([A-Za-z]\\w*+(?:\\.[A-Za-z]\\w*+)*+)(\\s*+\\()?+");
@@ -70,20 +62,11 @@ public final class AdaLanguageParser implements RepositoryParser {
             Pattern.compile("^\\s*(\\w+(?:\\s*,\\s*\\w+)*)\\s*:\\s*(constant\\s+)?([\\w.]+)", CI);
     // Assignment statement: "Target :=" (whole-object or dotted component).
     private static final Pattern ASSIGNMENT = Pattern.compile("^\\s*([\\w.]+)\\s*:=");
-    private static final Pattern BEGIN_LINE = Pattern.compile("^\\s*begin\\b", CI);
     // Dotted identifier not followed by '(' — a qualified reference, not a call.
     private static final Pattern QUALIFIED_REF =
             Pattern.compile("\\b([A-Za-z]\\w*(?:\\.[A-Za-z]\\w*)+)\\b(?!\\s*\\()");
-    private static final Pattern RECORD_START = Pattern.compile("\\brecord\\b", CI);
-    private static final Pattern RECORD_END = Pattern.compile("\\bend\\s+record\\b", CI);
-    private static final Pattern NULL_RECORD = Pattern.compile("\\bnull\\s+record\\b", CI);
-    // A for/while loop carries exactly one `loop` keyword, so counting `loop` covers
-    // every loop form once; `end <construct>` phrases are stripped before counting so
-    // `end if` / `end loop` are not mistaken for new decision points.
-    private static final Pattern END_CONSTRUCT = Pattern.compile("\\bend\\s+(if|loop|case|record|select|return)\\b", CI);
-    private static final Pattern DECISION = Pattern.compile("\\b(if|elsif|when|loop)\\b|\\b(and\\s+then|or\\s+else)\\b", CI);
 
-    private static final Set<String> KEYWORDS = Set.of(
+    static final Set<String> KEYWORDS = Set.of(
             "abort", "abs", "abstract", "accept", "access", "aliased", "all", "and", "array", "at",
             "begin", "body", "case", "constant", "declare", "delay", "delta", "digits", "do", "else",
             "elsif", "end", "entry", "exception", "exit", "for", "function", "generic", "goto", "if",
@@ -108,7 +91,9 @@ public final class AdaLanguageParser implements RepositoryParser {
         // 1.1.0: package-state variables, state read/write candidates, qualified
         // call names, call locations, parameter/return type attributes.
         // 1.2.0: Windows line ends.
-        return "1.2.0";
+        // 1.3.0: start, end and parent of units from the whole file and not from single lines,
+        // use clauses, and the new name in a renaming.
+        return "1.3.0";
     }
 
     @Override
@@ -130,128 +115,281 @@ public final class AdaLanguageParser implements RepositoryParser {
                 .build();
         out.entity(fileEntity);
 
-        Deque<Scope> scopes = new ArrayDeque<>();
-        String[] lines = request.content().split("\r?\n", -1);
+        // Windows and Linux line ends must give the same positions and the same facts.
+        new Reader(out, fileEntity, request.content().replace("\r\n", "\n"), isBody).read();
+        return out.build();
+    }
+
+    /** Reads one file: the units from {@link AdaStructure}, and the lines inside them. */
+    private final class Reader {
+
+        private final ParseResult.Builder out;
+        private final Entity fileEntity;
+        private final String file;
+        private final String text;
+        private final boolean isBody;
+        private final int lines;
+        private final AdaStructure structure;
+        private final Deque<Scope> scopes = new ArrayDeque<>();
         // Package-level state declared in THIS file (lower-cased simple name -> entity),
         // used to detect same-file reads/writes of package state.
-        Map<String, Entity> fileState = new LinkedHashMap<>();
-        // Depth of `record ... end record` blocks: component declarations inside a
-        // record are part of the type, not package state.
-        int recordDepth = 0;
-        for (int i = 0; i < lines.length; i++) {
-            int lineNo = i + 1;
-            String raw = lines[i];
-            String line = AdaLexUtil.strip(raw);
-            if (line.isBlank()) {
-                continue;
-            }
+        private final Map<String, Entity> fileState = new LinkedHashMap<>();
+        /** The subprograms that this file declares, to find the expression function that completes one. */
+        private final Set<String> declared = new HashSet<>();
 
-            if (recordDepth > 0) {
-                if (RECORD_END.matcher(line).find()) {
-                    recordDepth--;
+        Reader(ParseResult.Builder out, Entity fileEntity, String text, boolean isBody) {
+            this.out = out;
+            this.fileEntity = fileEntity;
+            this.file = fileEntity.qualifiedName();
+            this.text = text;
+            this.isBody = isBody;
+            this.lines = (int) text.chars().filter(c -> c == '\n').count() + 1;
+            this.structure = AdaStructure.of(text, lines);
+        }
+
+        void read() {
+            for (AdaStructure.WithClause with : structure.withClauses()) {
+                out.relationship(Relationship.builder(RelationshipKind.IMPORTS, fileEntity.id(), with.name())
+                        .resolved(false).attribute("typeName", with.name())
+                        .location(new SourceLocation(file, with.line(), with.line(), 0, 0)).build());
+            }
+            List<Event> events = events();
+            int event = 0;
+            int hidden = 0;
+            int lineStart = 0;
+            for (int lineNo = 1; lineNo <= lines; lineNo++) {
+                int newLine = text.indexOf('\n', lineStart);
+                int lineEnd = newLine < 0 ? text.length() : newLine;
+                String line = AdaLexUtil.strip(text.substring(lineStart, lineEnd));
+                int from = 0;
+                while (event < events.size() && events.get(event).position() <= lineEnd) {
+                    Event e = events.get(event++);
+                    int to = Math.max(from, e.position() - lineStart);
+                    readPart(line, from, to, hidden, lineStart, lineNo);
+                    from = to;
+                    hidden += e.hide();
+                    if (e.unit() != null) {
+                        change(e);
+                    } else if (e.use() != null) {
+                        use(e.use());
+                    }
                 }
-                continue; // record components are type structure, not statements
+                readPart(line, from, line.length(), hidden, lineStart, lineNo);
+                lineStart = lineEnd + 1;
             }
+        }
 
-            accumulateDecision(scopes, line);
+        /** What happens at one position of the text. */
+        private record Event(int position, int hide, AdaStructure.Unit unit, boolean opens,
+                             AdaStructure.UseClause use) {
+        }
 
-            if (BEGIN_LINE.matcher(line).find()) {
-                Scope top = scopes.peek();
-                if (top != null) {
-                    top.inBody = true;
+        private List<Event> events() {
+            List<Event> events = new ArrayList<>();
+            for (AdaStructure.Range range : structure.hidden()) {
+                events.add(new Event(range.start(), 1, null, false, null));
+                events.add(new Event(range.end(), -1, null, false, null));
+            }
+            List<AdaStructure.Unit> units = structure.units();
+            // Units that end at the same position end from the inside to the outside.
+            for (int i = units.size() - 1; i >= 0; i--) {
+                if (units.get(i).hasContent()) {
+                    events.add(new Event(units.get(i).end, 0, units.get(i), false, null));
                 }
-                continue;
+            }
+            units.forEach(u -> events.add(new Event(u.start, 0, u, true, null)));
+            structure.useClauses().forEach(u -> events.add(new Event(u.position(), 0, null, false, u)));
+            events.sort(Comparator.comparingInt(Event::position));
+            return events;
+        }
+
+        /** The linker keeps this only when the package is in the repository. */
+        private void use(AdaStructure.UseClause use) {
+            out.relationship(Relationship.builder(RelationshipKind.IMPORTS,
+                            scopes.isEmpty() ? fileEntity.id() : scopes.peek().id, use.name())
+                    .resolved(false).attribute(EvidenceKeys.TYPE_NAME, use.name())
+                    .attribute(EvidenceKeys.CLAUSE, "use").location(at(use.line())).build());
+        }
+
+        private SourceLocation at(int line) {
+            return new SourceLocation(file, line, line, 0, 0);
+        }
+
+        private void change(Event e) {
+            AdaStructure.Unit unit = e.unit();
+            if (!e.opens()) {
+                finalizeScope(out, scopes.pop(), file, unit.endLine);
+            } else if (!unit.name.isEmpty()) {
+                open(unit);
+            } else if (unit.hasContent()) {
+                // A file with errors. The scope keeps the later ends in step.
+                scopes.push(scopes.isEmpty() ? new Scope(null, "", "", fileEntity.id(), unit)
+                        : new Scope(null, "", scopes.peek().qualifiedName, scopes.peek().id, unit));
+            }
+        }
+
+        private void open(AdaStructure.Unit unit) {
+            if (unit.form == AdaStructure.Form.RENAMING) {
+                if (!unit.target.isEmpty()) {
+                    out.relationship(Relationship.builder(RelationshipKind.RENAMES,
+                                    scopes.isEmpty() ? fileEntity.id() : scopes.peek().id, unit.target)
+                            .resolved(false).attribute(EvidenceKeys.TYPE_NAME, unit.target)
+                            .attribute(EvidenceKeys.LOCAL_NAME, unit.name).location(at(unit.startLine)).build());
+                }
+                if (!unit.isSubprogram()) {
+                    return;
+                }
+            }
+            if (unit.form == AdaStructure.Form.INSTANCE) {
+                Entity e = emitLeaf(out, scopes, fileEntity, unit.kind, unit.name, file, unit.startLine);
+                out.relationship(Relationship.builder(RelationshipKind.INSTANTIATES, e.id(), unit.target)
+                        .resolved(false).attribute("typeName", unit.target).location(at(unit.startLine)).build());
+            } else if (unit.isSubprogram()) {
+                openSubprogram(unit);
+            } else {
+                openContainer(unit);
+            }
+        }
+
+        /** A package, a task or a protected object. */
+        private void openContainer(AdaStructure.Unit unit) {
+            Scope parent = scopes.peek();
+            String prefix = parent != null ? parent.qualifiedName : unit.separateFrom;
+            String qn = prefix != null ? prefix + "." + unit.name : unit.name;
+            // Identity is location-independent: a package spec and body share one id.
+            String id = Entity.stableId(LANGUAGE, unit.kind, qn);
+            out.relationship(Relationship.builder(RelationshipKind.CONTAINS,
+                    parent != null ? parent.id : fileEntity.id(), id).build());
+            if (unit.form == AdaStructure.Form.STUB) {
+                return; // the body is in a file of its own
+            }
+            Scope scope = new Scope(unit.kind, unit.name, qn, id, unit);
+            boolean body = unit.isBody || unit.kind == EntityKind.PACKAGE && isBody;
+            scope.adaPart = body ? "body" : "spec";
+            if (unit.hasContent()) {
+                scopes.push(scope);
+            } else {
+                finalizeScope(out, scope, file, unit.startLine);
+            }
+        }
+
+        private void openSubprogram(AdaStructure.Unit unit) {
+            Scope parent = scopes.peek();
+            int dot = unit.name.startsWith("\"") ? -1 : unit.name.lastIndexOf('.');
+            String name = unit.name.substring(dot + 1);
+            String prefix = parent != null ? parent.qualifiedName + "."
+                    : unit.separateFrom != null ? unit.separateFrom + "." : "";
+            // The normalized parameter profile is part of the identity so overloads stay
+            // distinct while a spec and its body (identical profile) share one identity.
+            String decl = declaration(unit.start, unit.headerEnd);
+            String profile = signatureProfile(decl);
+            String qn = prefix + unit.name + profile;
+            SourceLocation loc = new SourceLocation(file, unit.startLine, unit.startLine, 0, 0);
+            String id = Entity.stableId(LANGUAGE, unit.kind, qn);
+            out.relationship(Relationship.builder(RelationshipKind.CONTAINS,
+                    parent != null ? parent.id : fileEntity.id(), id).build());
+            if (unit.form == AdaStructure.Form.STUB) {
+                return; // the body is in a file of its own
             }
 
+            Scope scope = new Scope(unit.kind, name, qn, id, unit);
+            scope.paramTypes = profile.isEmpty() ? null : profile.substring(1, profile.length() - 1);
+            scope.returnType = unit.kind == EntityKind.FUNCTION ? returnTypeOf(decl) : null;
+            // An aspect comes before "is", or after the expression of an expression function.
+            Contracts contracts = contractsFrom(unit.form == AdaStructure.Form.EXPRESSION
+                    ? declaration(unit.start, unit.end) : decl);
+            scope.pre = contracts.pre();
+            scope.post = contracts.post();
+            scope.locals.addAll(paramNamesOf(decl));
+            boolean visible = parent == null || !parent.isSubprogram();
+            boolean first = declared.add(id);
+            if (unit.hasContent() || unit.form == AdaStructure.Form.NULL_PROCEDURE) {
+                // A subprogram defined in a package body (no matching spec seen) is a
+                // body-local helper: not externally exposed, so uncalled ones can surface.
+                scope.exposed = !isBody && visible;
+                scope.adaPart = isBody || !first ? "body" : "spec";
+                if (unit.hasContent()) {
+                    scopes.push(scope);
+                } else {
+                    finalizeScope(out, scope, file, unit.endLine);
+                }
+                return;
+            }
+            // Spec / declaration: build immediately, with any SPARK contracts attached.
+            Entity.Builder b = Entity.builder(unit.kind, name).id(id).qualifiedName(qn).language(LANGUAGE)
+                    .location(loc)
+                    .attribute(Entity.Attributes.EXTERNALLY_EXPOSED, visible);
+            if (scope.paramTypes != null) {
+                b.attribute(Entity.Attributes.PARAM_TYPES, scope.paramTypes);
+            }
+            if (scope.returnType != null) {
+                b.attribute(Entity.Attributes.RETURN_TYPE, scope.returnType);
+            }
+            applyPart(b, "spec", loc);
+            applyContracts(b, contracts);
+            out.entity(b.build());
+        }
+
+        /** This part of the text as one line, without comments, strings and the last {@code is} or semicolon. */
+        private String declaration(int start, int end) {
+            StringBuilder all = new StringBuilder();
+            text.substring(start, end).lines().forEach(l -> all.append(AdaLexUtil.strip(l)).append(' '));
+            String joined = all.toString().stripTrailing();
+            return joined.endsWith(";") ? joined.substring(0, joined.length() - 1)
+                    : joined.length() >= 2 && isWordAt(joined, joined.length() - 2, "is")
+                    ? joined.substring(0, joined.length() - 2) : joined;
+        }
+
+        private void readPart(String line, int from, int to, int hidden, int lineStart, int lineNo) {
+            // Comments are cut off, so the line can be shorter than its text.
+            int end = Math.min(to, line.length());
+            if (hidden == 0 && from < end) {
+                String part = line.substring(from, end);
+                if (!part.isBlank()) {
+                    Scope top = scopes.peek();
+                    if (top != null) {
+                        top.inBody = lineStart + from >= top.unit.begin;
+                    }
+                    readStatement(part, from == 0 && structure.startsInParentheses(lineNo), lineNo);
+                }
+            }
+        }
+
+        private void readStatement(String line, boolean inParentheses, int lineNo) {
             Matcher m;
-            if ((m = WITH_CLAUSE.matcher(line)).find()) {
-                for (String unit : m.group(1).split(",")) {
-                    String dep = unit.trim();
-                    out.relationship(Relationship.builder(RelationshipKind.IMPORTS, fileEntity.id(), dep)
-                            .resolved(false).attribute("typeName", dep)
-                            .location(new SourceLocation(file, lineNo, lineNo, 0, 0)).build());
-                }
-                continue;
-            }
-
-            Matcher gi = GENERIC_INSTANCE.matcher(line);
-            if (gi.find()) {
-                emitGenericInstance(out, scopes, fileEntity, gi, file, lineNo);
-                continue;
-            }
-
-            if ((m = PACKAGE.matcher(line)).find()) {
-                openPackage(out, scopes, fileEntity, m.group(3), file, lineNo, isBody);
-                continue;
-            }
-
-            if ((m = PROCEDURE.matcher(line)).find()) {
-                String decl = joinDeclaration(lines, i);
-                openSubprogram(out, scopes, fileEntity, EntityKind.PROCEDURE, m.group(2), line, isBody,
-                        file, lineNo, contractsFrom(lines, i), signatureProfile(decl),
-                        paramNamesOf(decl), null);
-                continue;
-            }
-
-            Matcher fm = FUNCTION.matcher(line);
-            if (fm.find()) {
-                String decl = joinDeclaration(lines, i);
-                openSubprogram(out, scopes, fileEntity, EntityKind.FUNCTION, fm.group(2), line, isBody,
-                        file, lineNo, contractsFrom(lines, i), signatureProfile(decl),
-                        paramNamesOf(decl), returnTypeOf(decl));
-                continue;
-            }
-
             if ((m = TYPE.matcher(line)).find()) {
                 emitType(out, scopes, fileEntity, m.group(2), m.group(3), file, lineNo, !isBody);
-                // A record definition opens a component block that must not be
-                // mistaken for package state or statements.
-                if (RECORD_START.matcher(line).find() && !NULL_RECORD.matcher(line).find()
-                        && !RECORD_END.matcher(line).find()) {
-                    recordDepth++;
-                }
-                continue;
-            }
-            if ((m = TASK.matcher(line)).find()) {
-                emitLeaf(out, scopes, fileEntity, EntityKind.TASK, m.group(2), file, lineNo);
-                continue;
-            }
-            if ((m = PROTECTED.matcher(line)).find()) {
-                emitLeaf(out, scopes, fileEntity, EntityKind.PROTECTED_TYPE, m.group(2), file, lineNo);
-                continue;
+                return;
             }
             if ((m = EXCEPTION.matcher(line)).find()) {
                 emitLeaf(out, scopes, fileEntity, EntityKind.EXCEPTION, m.group(1), file, lineNo);
-                continue;
+                return;
             }
 
             // Object declarations: package-level state variables vs subprogram locals.
             // The line still falls through so initializer calls are extracted below.
             boolean declLine = false;
+            Scope top = scopes.peek();
             Matcher vd = VARIABLE_DECL.matcher(line);
-            if (vd.find() && isDeclarableType(vd.group(3))) {
-                Scope top = scopes.peek();
-                if (top != null && !top.inBody) {
-                    declLine = true;
-                    if (top.kind == EntityKind.PACKAGE) {
-                        boolean constant = vd.group(2) != null;
-                        for (String name : vd.group(1).split(",")) {
-                            Entity var = emitStateVariable(out, top, name.trim(), vd.group(3),
-                                    constant, !isBody, file, lineNo);
-                            fileState.put(var.name().toLowerCase(Locale.ROOT), var);
-                        }
-                    } else if (top.isSubprogram()) {
-                        for (String name : vd.group(1).split(",")) {
-                            top.locals.add(name.trim().toLowerCase(Locale.ROOT));
-                        }
+            if (!inParentheses && vd.find() && isDeclarableType(vd.group(3)) && top != null && !top.inBody) {
+                declLine = true;
+                if (top.kind == EntityKind.PACKAGE) {
+                    boolean constant = vd.group(2) != null;
+                    for (String name : vd.group(1).split(",")) {
+                        Entity var = emitStateVariable(out, top, name.trim(), vd.group(3),
+                                constant, !isBody, file, lineNo);
+                        fileState.put(var.name().toLowerCase(Locale.ROOT), var);
+                    }
+                } else if (top.isSubprogram()) {
+                    for (String name : vd.group(1).split(",")) {
+                        top.locals.add(name.trim().toLowerCase(Locale.ROOT));
                     }
                 }
             }
 
             // Reads and writes of package state (statements in a subprogram body or
             // a package elaboration part).
-            Scope active = scopes.peek();
-            if (!declLine && active != null && active.inBody) {
+            if (!declLine && top != null && top.inBody) {
                 String readRegion = line;
                 Matcher asg = ASSIGNMENT.matcher(line);
                 if (asg.find()) {
@@ -260,27 +398,8 @@ public final class AdaLanguageParser implements RepositoryParser {
                 }
                 emitStateReads(out, scopes, fileState, readRegion, file, lineNo);
             }
-
-            Matcher rn = RENAMES.matcher(line);
-            if (rn.find() && !scopes.isEmpty()) {
-                out.relationship(Relationship.builder(RelationshipKind.RENAMES,
-                                scopes.peek().id, rn.group(1))
-                        .resolved(false).attribute("typeName", rn.group(1)).build());
-            }
-
             extractCalls(out, scopes, line, file, lineNo);
-
-            Matcher end = END_SCOPE.matcher(line);
-            if (end.find()) {
-                closeScope(out, scopes, end.group(1), file, lineNo);
-            }
         }
-
-        // Close anything still open at EOF (e.g. missing end).
-        while (!scopes.isEmpty()) {
-            finalizeScope(out, scopes.pop(), file, lines.length);
-        }
-        return out.build();
     }
 
     // ---- scope handling ----
@@ -291,88 +410,27 @@ public final class AdaLanguageParser implements RepositoryParser {
         final String simpleName;
         final String qualifiedName;
         final String id;
-        final int startLine;
-        int complexity = 1;
+        final AdaStructure.Unit unit;
         boolean exposed = true; // packages are visible; body-local subprograms are not
         String adaPart = "spec"; // spec | body — which unit this declaration came from
         String pre;
         String post;
         String paramTypes;  // normalized profile without parentheses, e.g. "Integer,Float"
         String returnType;  // functions only
-        boolean inBody;     // true once the subprogram's own `begin` was seen
+        boolean inBody;     // true after the `begin` of the unit
         final Set<String> locals = new HashSet<>();       // lower-cased local names + parameters
         final Set<String> touchedState = new HashSet<>(); // dedupe of state read/write emissions
 
-        Scope(EntityKind kind, String simpleName, String qualifiedName, String id, int startLine) {
+        Scope(EntityKind kind, String simpleName, String qualifiedName, String id, AdaStructure.Unit unit) {
             this.kind = kind;
             this.simpleName = simpleName;
             this.qualifiedName = qualifiedName;
             this.id = id;
-            this.startLine = startLine;
+            this.unit = unit;
         }
 
         boolean isSubprogram() {
             return kind == EntityKind.PROCEDURE || kind == EntityKind.FUNCTION;
-        }
-    }
-
-    private void openPackage(ParseResult.Builder out, Deque<Scope> scopes, Entity file,
-                             String name, String path, int lineNo, boolean isBody) {
-        Scope parent = scopes.peek();
-        String qn = parent != null && parent.kind == EntityKind.PACKAGE
-                ? parent.qualifiedName + "." + name : name;
-        // Identity is location-independent: a package spec and body share one id.
-        String id = Entity.stableId(LANGUAGE, EntityKind.PACKAGE, qn);
-        Scope scope = new Scope(EntityKind.PACKAGE, name, qn, id, lineNo);
-        scope.adaPart = isBody ? "body" : "spec";
-        scopes.push(scope);
-        // containment recorded at finalize (need endLine); record parent edge now.
-        String containerId = parent != null ? parent.id : file.id();
-        out.relationship(Relationship.builder(RelationshipKind.CONTAINS, containerId, id).build());
-    }
-
-    private void openSubprogram(ParseResult.Builder out, Deque<Scope> scopes, Entity file,
-                                EntityKind kind, String name, String line, boolean isBody,
-                                String path, int lineNo, Contracts contracts, String profile,
-                                Set<String> paramNames, String returnType) {
-        Scope parent = scopes.peek();
-        // The normalized parameter profile is part of the identity so overloads stay
-        // distinct while a spec and its body (identical profile) share one identity.
-        String qn = (parent != null ? parent.qualifiedName + "." : "") + name + profile;
-        SourceLocation loc = new SourceLocation(path, lineNo, lineNo, 0, 0);
-        String id = Entity.stableId(LANGUAGE, kind, qn);
-        String containerId = parent != null ? parent.id : file.id();
-        out.relationship(Relationship.builder(RelationshipKind.CONTAINS, containerId, id).build());
-
-        String paramTypes = profile.isEmpty() ? null : profile.substring(1, profile.length() - 1);
-        boolean isBodyDefinition = isBody && !LINE_BREAK.matcher(line).find()
-                && IS.matcher(line).find() && !IS_NEW.matcher(line).find();
-        if (isBodyDefinition) {
-            Scope scope = new Scope(kind, name, qn, id, lineNo);
-            // A subprogram defined in a package body (no matching spec seen) is a
-            // body-local helper: not externally exposed, so uncalled ones can surface.
-            scope.exposed = false;
-            scope.adaPart = "body";
-            scope.pre = contracts.pre();
-            scope.post = contracts.post();
-            scope.paramTypes = paramTypes;
-            scope.returnType = returnType;
-            scope.locals.addAll(paramNames);
-            scopes.push(scope);
-        } else {
-            // Spec / declaration: build immediately, with any SPARK contracts attached.
-            Entity.Builder b = Entity.builder(kind, name).id(id).qualifiedName(qn).language(LANGUAGE)
-                    .location(loc)
-                    .attribute(Entity.Attributes.EXTERNALLY_EXPOSED, parent == null || parent.kind == EntityKind.PACKAGE);
-            if (paramTypes != null) {
-                b.attribute(Entity.Attributes.PARAM_TYPES, paramTypes);
-            }
-            if (returnType != null) {
-                b.attribute(Entity.Attributes.RETURN_TYPE, returnType);
-            }
-            applyPart(b, "spec", loc);
-            applyContracts(b, contracts);
-            out.entity(b.build());
         }
     }
 
@@ -405,20 +463,6 @@ public final class AdaLanguageParser implements RepositoryParser {
         }
     }
 
-    private void emitGenericInstance(ParseResult.Builder out, Deque<Scope> scopes, Entity file,
-                                     Matcher gi, String path, int lineNo) {
-        String name = gi.group(2);
-        String template = gi.group(3);
-        EntityKind kind = switch (gi.group(1).toLowerCase()) {
-            case "procedure" -> EntityKind.PROCEDURE;
-            case "function" -> EntityKind.FUNCTION;
-            default -> EntityKind.PACKAGE;
-        };
-        Entity e = emitLeaf(out, scopes, file, kind, name, path, lineNo);
-        out.relationship(Relationship.builder(RelationshipKind.INSTANTIATES, e.id(), template)
-                .resolved(false).attribute("typeName", template).build());
-    }
-
     private void emitType(ParseResult.Builder out, Deque<Scope> scopes, Entity file,
                           String name, String definition, String path, int lineNo, boolean exposed) {
         String feature = classifyType(definition);
@@ -445,23 +489,22 @@ public final class AdaLanguageParser implements RepositoryParser {
         return e;
     }
 
-    private void closeScope(ParseResult.Builder out, Deque<Scope> scopes, String endName,
-                            String path, int lineNo) {
-        Scope top = scopes.peek();
-        if (top != null && top.simpleName.equalsIgnoreCase(endName)) {
-            finalizeScope(out, scopes.pop(), path, lineNo);
-        }
-    }
-
     private void finalizeScope(ParseResult.Builder out, Scope scope, String path, int endLine) {
-        SourceLocation loc = new SourceLocation(path, scope.startLine, endLine, 0, 0);
+        if (scope.kind == null) {
+            return;
+        }
+        SourceLocation loc = new SourceLocation(path, scope.unit.startLine, endLine, 0, 0);
         Entity.Builder b = Entity.builder(scope.kind, scope.simpleName).id(scope.id)
                 .qualifiedName(scope.qualifiedName).language(LANGUAGE).location(loc)
                 .attribute(Entity.Attributes.LINES_OF_CODE, loc.lineSpan())
                 .attribute(Entity.Attributes.EXTERNALLY_EXPOSED, scope.exposed);
         applyPart(b, scope.adaPart, loc);
         if (scope.isSubprogram()) {
-            b.attribute(Entity.Attributes.CYCLOMATIC_COMPLEXITY, scope.complexity);
+            if ("spec".equals(scope.adaPart)) { // an expression function without an earlier declaration
+                b.attribute(Entity.Attributes.HAS_BODY, true);
+                b.attribute(Entity.Attributes.BODY_LOCATION, loc.toString());
+            }
+            b.attribute(Entity.Attributes.CYCLOMATIC_COMPLEXITY, scope.unit.complexity);
             if (scope.paramTypes != null) {
                 b.attribute(Entity.Attributes.PARAM_TYPES, scope.paramTypes);
             }
@@ -486,22 +529,10 @@ public final class AdaLanguageParser implements RepositoryParser {
     private record Contracts(String pre, String post) {
     }
 
-    /**
-     * Joins a subprogram declaration with the following aspect lines (up to the
-     * terminating {@code ;}) and extracts SPARK Pre/Post conditions from them.
-     */
-    private static Contracts contractsFrom(String[] lines, int index) {
-        StringBuilder joined = new StringBuilder(AdaLexUtil.strip(lines[index]));
-        for (int j = index + 1; j < lines.length && j < index + 10; j++) {
-            String l = AdaLexUtil.strip(lines[j]);
-            joined.append(' ').append(l);
-            if (l.contains(";")) {
-                break;
-            }
-        }
-        String text = joined.toString();
-        return new Contracts(condition(PRE_START, PRE_CONDITION, text),
-                condition(POST_START, POST_CONDITION, text));
+    /** The SPARK Pre and Post conditions in a declaration. */
+    private static Contracts contractsFrom(String declaration) {
+        return new Contracts(condition(PRE_START, PRE_CONDITION, declaration),
+                condition(POST_START, POST_CONDITION, declaration));
     }
 
     /** The first condition that has an end, or null. A condition does not go past the end of its line. */
@@ -603,33 +634,6 @@ public final class AdaLanguageParser implements RepositoryParser {
         return null;
     }
 
-    /** Joins the declaration text up to (but not into) its {@code is} or {@code ;}. */
-    private static String joinDeclaration(String[] lines, int index) {
-        StringBuilder buf = new StringBuilder();
-        for (int j = index; j < lines.length && j < index + 12; j++) {
-            buf.append(AdaLexUtil.strip(lines[j])).append(' ');
-        }
-        String s = buf.toString();
-        StringBuilder out = new StringBuilder();
-        int depth = 0;
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (c == '(') {
-                depth++;
-            } else if (c == ')') {
-                depth--;
-            }
-            if (depth == 0 && c == ';') {
-                break;
-            }
-            if (depth == 0 && isWordAt(s, i, "is")) {
-                break;
-            }
-            out.append(c);
-        }
-        return out.toString();
-    }
-
     private static boolean isWordAt(String s, int i, String word) {
         if (!s.regionMatches(true, i, word, 0, word.length())) {
             return false;
@@ -701,18 +705,6 @@ public final class AdaLanguageParser implements RepositoryParser {
         return t;
     }
 
-    private void accumulateDecision(Deque<Scope> scopes, String line) {
-        Scope sub = nearestSubprogram(scopes);
-        if (sub == null) {
-            return;
-        }
-        String scan = END_CONSTRUCT.matcher(line).replaceAll(" ");
-        Matcher m = DECISION.matcher(scan);
-        while (m.find()) {
-            sub.complexity++;
-        }
-    }
-
     private void extractCalls(ParseResult.Builder out, Deque<Scope> scopes, String line,
                               String file, int lineNo) {
         Scope sub = nearestSubprogram(scopes);
@@ -721,18 +713,19 @@ public final class AdaLanguageParser implements RepositoryParser {
         }
         Matcher bare = BARE_CALL.matcher(line);
         if (bare.matches()) {
-            emitCall(out, sub, bare.group(1), file, lineNo);
+            emitCall(out, scopes, sub, bare.group(1), file, lineNo);
             return;
         }
         Matcher m = CALL.matcher(line);
         while (m.find()) {
             if (m.group(2) != null) {
-                emitCall(out, sub, m.group(1), file, lineNo);
+                emitCall(out, scopes, sub, m.group(1), file, lineNo);
             }
         }
     }
 
-    private void emitCall(ParseResult.Builder out, Scope sub, String full, String file, int lineNo) {
+    private void emitCall(ParseResult.Builder out, Deque<Scope> scopes, Scope sub, String full,
+                          String file, int lineNo) {
         String simple = full.contains(".") ? full.substring(full.lastIndexOf('.') + 1) : full;
         if (KEYWORDS.contains(simple.toLowerCase()) || simple.equalsIgnoreCase(sub.simpleName)) {
             return;
@@ -743,6 +736,10 @@ public final class AdaLanguageParser implements RepositoryParser {
                 .attribute(EvidenceKeys.CALL_NAME, simple);
         if (full.contains(".")) {
             b.attribute(EvidenceKeys.QUALIFIED_CALL_NAME, full);
+            String first = full.substring(0, full.indexOf('.')).toLowerCase(Locale.ROOT);
+            if (scopes.stream().anyMatch(s -> s.locals.contains(first))) {
+                b.attribute(EvidenceKeys.QUALIFIER_IS_OBJECT, "true");
+            }
         }
         out.relationship(b.build());
     }

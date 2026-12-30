@@ -43,6 +43,7 @@ public final class SummarizeCommand implements Callable<Integer> {
                     + " — run 'atlas scan " + repository + "' first.");
             return 4;
         }
+        OldScans.warn(repository, indexPath);
         try (AtlasToolApi api = AtlasToolApi.open(index)) {
             AgentAnswer answer = new EntitySummarizer(api).summarize(stableId);
             if (format.equalsIgnoreCase("json")) {

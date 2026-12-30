@@ -1,5 +1,7 @@
 package com.codeatlas.onboarding;
 
+import com.codeatlas.core.Linker;
+import com.codeatlas.core.SavedScans;
 import com.codeatlas.index.AtlasStore;
 import com.codeatlas.index.CacheEntry;
 import com.codeatlas.index.CachedFileMeta;
@@ -50,16 +52,22 @@ final class PythonFacts {
     }
 
     static AtlasToolApi index(Path dir, List<String> facts) throws IOException {
+        SoftwareModel model = model(facts);
+        Path index = Files.createDirectories(dir).resolve("atlas");
+        try (AtlasStore store = AtlasStore.atPath(index)) {
+            long scan = store.beginScan("scan-facts", "facts", facts.size());
+            store.persistCompletedScan(scan, model, Map.of(), fileResults(facts), paths(facts),
+                    SavedScans.notes(new Linker().link(model(facts)))); // the saved model stays as it is in the facts
+        }
+        return AtlasToolApi.open(index);
+    }
+
+    private static SoftwareModel model(List<String> facts) {
         SoftwareModel model = new SoftwareModel();
         for (String line : facts) {
             add(model, line.split("\t"));
         }
-        Path index = Files.createDirectories(dir).resolve("atlas");
-        try (AtlasStore store = AtlasStore.atPath(index)) {
-            long scan = store.beginScan("scan-facts", "facts", facts.size());
-            store.persistCompletedScan(scan, model, Map.of(), fileResults(facts), paths(facts));
-        }
-        return AtlasToolApi.open(index);
+        return model;
     }
 
     private static Set<String> paths(List<String> facts) {
