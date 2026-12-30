@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -32,7 +33,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
@@ -113,7 +113,7 @@ public final class PythonParser implements RepositoryParser {
                 return failed(request, "The Python grammar is not compatible with this tree-sitter version");
             }
             try (TSTree tree = parser.parseString(null, source)) {
-                new Extraction(request, source, out).run(tree.getRootNode());
+                new Extraction(request, source, tree.getRootNode(), out).run();
             }
             return out.build();
         } catch (FileLimitException e) {
@@ -159,6 +159,8 @@ public final class PythonParser implements RepositoryParser {
     private static final class Extraction {
         private final String file;
         private final byte[] utf8;
+        private final TSNode nativeRoot;
+        private final SyntaxTree tree;
         private final ParseResult.Builder out;
         private final Entity fileEntity;
         private final String module;
@@ -166,44 +168,46 @@ public final class PythonParser implements RepositoryParser {
         /** Local name of each import and the absolute name it stands for. */
         private final Map<String, String> imports = new HashMap<>();
         /** The first name of each attribute chain that was already followed, or null; see chainRoot. */
-        private final Map<Long, String> chainRoots = new HashMap<>();
+        private final Map<Integer, String> chainRoots = new HashMap<>();
         private final Meanings meanings = new Meanings();
 
-        Extraction(ParseRequest request, String source, ParseResult.Builder out) {
+        Extraction(ParseRequest request, String source, TSNode root, ParseResult.Builder out) {
             this.file = request.relativePath();
             // tree-sitter offsets are UTF-8 byte offsets, not String indexes.
             this.utf8 = source.getBytes(StandardCharsets.UTF_8);
+            this.nativeRoot = root;
+            this.tree = new SyntaxTree(root, utf8);
             this.out = out;
             this.fileEntity = fileEntity(request);
             this.module = moduleName(file);
         }
 
-        void run(TSNode root) {
+        void run() {
             out.entity(fileEntity);
             Entity moduleEntity = Entity.builder(EntityKind.NAMESPACE, simpleName(module))
                     .qualifiedName(module).language(LANGUAGE)
                     .location(SourceLocation.ofFile(file))
                     .build();
             out.entity(moduleEntity);
-            collectMeanings(root);
+            collectMeanings();
             out.relationship(Relationship.builder(RelationshipKind.CONTAINS, fileEntity.id(), moduleEntity.id())
-                    .attribute(EvidenceKeys.NAMES_IN_FILE, namesInFile(root, moduleEntity)).build());
-            if (root.hasError()) {
+                    .attribute(EvidenceKeys.NAMES_IN_FILE, namesInFile(moduleEntity)).build());
+            if (nativeRoot.hasError()) {
                 // An error, not a warning: the pipeline only counts errors, and a file
                 // that lost declarations must not be shown as completely analyzed.
                 out.issue(ParseIssue.error("Syntax errors; this file is only partly analyzed",
-                        firstErrorLine(root)));
+                        firstErrorLine()));
             }
-            visit(root, moduleEntity);
+            visit(moduleEntity);
             declared.values().forEach(d -> out.entity(d.entity));
-            referencePrivateNames(root, moduleEntity);
+            referencePrivateNames(moduleEntity);
         }
 
         /** Finds everything in the file that gives a meaning to a name. */
-        private void collectMeanings(TSNode root) {
-            walk(root, (n, parent) -> {
+        private void collectMeanings() {
+            walk((n, parent) -> {
                 Scope scope = parent == null ? null : parent.classBody != null ? parent.classBody : parent.scope;
-                switch (n.getType()) {
+                switch (tree.type(n)) {
                     case "import_statement" -> forEachImport(n, (local, target) -> meanings.add(local, target, scope));
                     case "import_from_statement" -> {
                         if (!forEachFromImport(n, (local, target) -> meanings.add(local, target, scope))) {
@@ -211,7 +215,7 @@ public final class PythonParser implements RepositoryParser {
                         }
                     }
                     case "identifier" -> {
-                        if (n.getEndByte() - n.getStartByte() <= MAX_NAME) {
+                        if (tree.length(n) <= MAX_NAME) {
                             collectMeaning(n, parent);
                         }
                     }
@@ -220,12 +224,12 @@ public final class PythonParser implements RepositoryParser {
             });
         }
 
-        private void collectMeaning(TSNode n, Ancestor parent) {
+        private void collectMeaning(int n, Ancestor parent) {
             String type = parent.type;
             if (type.equals("aliased_import") || type.equals("dotted_name") && parent.parent.type.contains("import")) {
                 return; // see forEachImport
             }
-            if ((type.equals("function_definition") || type.equals("class_definition")) && isField(n, parent.node, "name")) {
+            if ((type.equals("function_definition") || type.equals("class_definition")) && tree.isField(n, "name")) {
                 Ancestor around = parent.parent;
                 boolean ofModule = around.scope == null && around.classBody == null;
                 meanings.add(text(n), ofModule ? module + "." + text(n) : null,
@@ -241,7 +245,7 @@ public final class PythonParser implements RepositoryParser {
         }
 
         /** Forms that {@link #role} does not need for private names, such as {@code case x} and {@code del x}. */
-        private static boolean bindsInOtherWays(TSNode n, Ancestor parent) {
+        private boolean bindsInOtherWays(int n, Ancestor parent) {
             Ancestor around = parent;
             for (int i = 0; i < 5 && Set.of("tuple", "list", "list_splat", "parenthesized_expression", "expression_list")
                     .contains(around.type); i++) {
@@ -250,11 +254,11 @@ public final class PythonParser implements RepositoryParser {
             String outer = parent.parent == null ? "" : parent.parent.type;
             return switch (around.type) {
                 case "as_pattern_target", "delete_statement", "splat_pattern" -> true;
-                case "as_pattern" -> n.getStartByte() != parent.node.getStartByte();
-                case "except_clause", "except_group_clause" -> isField(n, parent.node, "alias");
+                case "as_pattern" -> tree.start(n) != tree.start(parent.node);
+                case "except_clause", "except_group_clause" -> tree.isField(n, "alias");
                 // "case x" gives x a value, but "case x.Y" and "case X()" only read a name.
-                case "dotted_name" -> n.getStartByte() == parent.node.getStartByte()
-                        && n.getEndByte() == parent.node.getEndByte() && !outer.equals("class_pattern");
+                case "dotted_name" -> tree.start(n) == tree.start(parent.node)
+                        && tree.end(n) == tree.end(parent.node) && !outer.equals("class_pattern");
                 case "type" -> outer.equals("type_parameter") ? declaresTypeParameter(parent.parent)
                         : outer.equals("type_alias_statement") && isLeft(parent.node, parent.parent.node);
                 default -> false;
@@ -262,7 +266,7 @@ public final class PythonParser implements RepositoryParser {
         }
 
         /** The brackets of {@code def f[T]} and {@code type A[T]} declare T, but {@code dict[str, T]} only uses it. */
-        private static boolean declaresTypeParameter(Ancestor brackets) {
+        private boolean declaresTypeParameter(Ancestor brackets) {
             Ancestor around = brackets.parent;
             if (around == null || !around.type.equals("generic_type")) {
                 return true;
@@ -271,8 +275,8 @@ public final class PythonParser implements RepositoryParser {
             return alias != null && alias.type.equals("type_alias_statement") && isLeft(around.node, alias.node);
         }
 
-        private static boolean isLeft(TSNode node, TSNode alias) {
-            return node.getStartByte() == alias.getChildByFieldName("left").getStartByte();
+        private boolean isLeft(int node, int alias) {
+            return tree.start(node) == tree.start(tree.child(alias, "left"));
         }
 
         /** One declaration that is open at the current place. Everything in a function belongs to the function. */
@@ -280,28 +284,28 @@ public final class PythonParser implements RepositoryParser {
         }
 
         /** The uses of certain names that no other fact has, see {@link EvidenceKeys#NAMES_IN_FILE}, or null. */
-        private String namesInFile(TSNode root, Entity moduleEntity) {
+        private String namesInFile(Entity moduleEntity) {
             Map<String, Set<Integer>> found = new LinkedHashMap<>();
             Deque<Owner> owners = new ArrayDeque<>(List.of(new Owner(moduleEntity.id(), module, false, Integer.MAX_VALUE)));
             int[] size = {0};
-            walk(root, (n, parent) -> {
-                String type = n.getType();
+            walk((n, parent) -> {
+                String type = tree.type(n);
                 boolean declaration = type.equals("function_definition") || type.equals("class_definition");
                 if (!declaration && !type.equals("identifier")) {
                     return;
                 }
-                while (owners.peek().end() <= n.getStartByte()) {
+                while (owners.peek().end() <= tree.start(n)) {
                     owners.pop();
                 }
                 Owner owner = owners.peek();
                 if (declaration) {
-                    TSNode nameNode = n.getChildByFieldName("name");
-                    if (!owner.function() && !nameNode.isNull()) {
+                    int nameNode = tree.child(n, "name");
+                    if (!owner.function() && nameNode != SyntaxTree.NONE) {
                         String name = owner.name() + "." + text(nameNode);
                         boolean function = type.equals("function_definition");
                         EntityKind kind = !function ? EntityKind.CLASS
                                 : owners.size() > 1 ? EntityKind.METHOD : EntityKind.FUNCTION;
-                        owners.push(new Owner(Entity.stableId(LANGUAGE, kind, name), name, function, n.getEndByte()));
+                        owners.push(new Owner(Entity.stableId(LANGUAGE, kind, name), name, function, tree.end(n)));
                     }
                     return;
                 }
@@ -311,7 +315,7 @@ public final class PythonParser implements RepositoryParser {
                     Set<Integer> lines = found.computeIfAbsent(use, k -> new TreeSet<>());
                     size[0] += lines.isEmpty() ? use.length() + 8 : 8;
                     if (lines.size() < MAX_NAME_LINES) {
-                        lines.add(line(n));
+                        lines.add(tree.startLine(n));
                     }
                 }
             });
@@ -320,14 +324,14 @@ public final class PythonParser implements RepositoryParser {
         }
 
         /** One use without its line, or null when the name is not certain or another fact has it. */
-        private String nameUse(TSNode n, Ancestor parent, Owner owner) {
-            TSNode whole = n;
+        private String nameUse(int n, Ancestor parent, Owner owner) {
+            int whole = n;
             Ancestor around = parent;
-            while (around.type.equals("attribute") && isField(whole, around.node, "object")) {
+            while (around.type.equals("attribute") && tree.isField(whole, "object")) {
                 whole = around.node;
                 around = around.parent;
             }
-            if (around.type.equals("call") && isField(whole, around.node, "function")) {
+            if (around.type.equals("call") && tree.isField(whole, "function")) {
                 return null; // a CALLS edge
             }
             boolean base = around.type.equals("argument_list") && around.parent.type.equals("class_definition");
@@ -349,8 +353,8 @@ public final class PythonParser implements RepositoryParser {
                     return "hint";
                 }
                 if (at.type.equals("call")) {
-                    TSNode function = at.node.getChildByFieldName("function");
-                    boolean check = function.getEndByte() - function.getStartByte() == "isinstance".length()
+                    int function = tree.child(at.node, "function");
+                    boolean check = tree.length(function) == "isinstance".length()
                             && Set.of("isinstance", "issubclass").contains(text(function));
                     return check ? "check" : "name";
                 }
@@ -359,14 +363,14 @@ public final class PythonParser implements RepositoryParser {
         }
 
         /** The full name that {@code a} or {@code a.b.c} stands for, or null when it is not certain. */
-        private String absoluteName(TSNode node) {
-            int length = node.getEndByte() - node.getStartByte();
-            boolean attribute = node.getType().equals("attribute");
-            if (length > MAX_NAME || !attribute && !node.getType().equals("identifier")) {
+        private String absoluteName(int node) {
+            int length = tree.length(node);
+            boolean attribute = tree.type(node).equals("attribute");
+            if (length > MAX_NAME || !attribute && !tree.type(node).equals("identifier")) {
                 return null;
             }
             String root = attribute ? chainRoot(node) : text(node);
-            String meaning = root == null ? null : meanings.of(root, node.getStartByte());
+            String meaning = root == null ? null : meanings.of(root, tree.start(node));
             if (meaning == null) {
                 return null;
             }
@@ -386,7 +390,7 @@ public final class PythonParser implements RepositoryParser {
          * linked and the edge is marked as inferred. An attribute of an imported module
          * ({@code jobs._run}) is left for the linker, which sees the other files.
          */
-        private void referencePrivateNames(TSNode root, Entity moduleEntity) {
+        private void referencePrivateNames(Entity moduleEntity) {
             Map<String, PrivateName> privateNames = new HashMap<>();
             for (Declaration d : declared.values()) {
                 if (!d.entity.boolAttribute(Entity.Attributes.EXTERNALLY_EXPOSED, false)) {
@@ -398,8 +402,8 @@ public final class PythonParser implements RepositoryParser {
             }
             List<Use> uses = new ArrayList<>();
             Set<String> external = new HashSet<>();
-            walk(root, (n, parent) -> {
-                if (!n.getType().equals("identifier")) {
+            walk((n, parent) -> {
+                if (!tree.type(n).equals("identifier")) {
                     return;
                 }
                 String name = name(n);
@@ -415,7 +419,7 @@ public final class PythonParser implements RepositoryParser {
                     return;
                 }
                 // A function's own name belongs to the scope around the function.
-                boolean ownName = parent.type.equals("function_definition") && isField(n, parent.node, "name");
+                boolean ownName = parent.type.equals("function_definition") && tree.isField(n, "name");
                 Scope scope = ownName ? parent.parent.scope : parent.scope;
                 if (role == Role.BINDING || role == Role.GLOBAL) {
                     if (scope != null) {
@@ -424,7 +428,7 @@ public final class PythonParser implements RepositoryParser {
                     return;
                 }
                 uses.add(new Use(target, role == Role.ATTRIBUTE, parent.inClassBody,
-                        scope == null ? -1 : scope.start(), line(n)));
+                        scope == null ? -1 : scope.start(), tree.startLine(n)));
             });
             privateNames.values().forEach(PrivateName::keepOutermostLocals);
 
@@ -455,13 +459,13 @@ public final class PythonParser implements RepositoryParser {
         }
 
         /** Emits {@code jobs._run} as an unresolved reference when {@code jobs} is an import. */
-        private void externalReference(TSNode n, Ancestor attribute, String name, Entity from,
+        private void externalReference(int n, Ancestor attribute, String name, Entity from,
                                        Set<String> emitted) {
             Ancestor parent = attribute.parent;
-            if (parent != null && parent.type.equals("call") && isField(attribute.node, parent.node, "function")) {
+            if (parent != null && parent.type.equals("call") && tree.isField(attribute.node, "function")) {
                 return; // already a CALLS edge
             }
-            TSNode object = attribute.node.getChildByFieldName("object");
+            int object = tree.child(attribute.node, "object");
             String root = chainRoot(object);
             String module = root == null ? null : imports.get(root);
             if (module == null) {
@@ -479,31 +483,20 @@ public final class PythonParser implements RepositoryParser {
          * Every attribute of a chain asks for it. The result is kept for each link that was
          * followed, so a chain is followed once and the time stays linear.
          */
-        private String chainRoot(TSNode object) {
-            List<Long> followed = new ArrayList<>();
-            TSNode base = object;
-            String root = null;
-            while (!base.isNull() && base.getType().equals("attribute")) {
-                // All links start at the same byte, so the end is part of the key.
-                long key = (long) base.getStartByte() << 32 | base.getEndByte();
-                if (chainRoots.containsKey(key)) {
-                    root = chainRoots.get(key);
-                    base = null;
-                    break;
-                }
-                followed.add(key);
-                base = base.getChildByFieldName("object");
+        private String chainRoot(int object) {
+            List<Integer> followed = new ArrayList<>();
+            int base = object;
+            while (base != SyntaxTree.NONE && tree.type(base).equals("attribute") && !chainRoots.containsKey(base)) {
+                followed.add(base);
+                base = tree.child(base, "object");
             }
-            if (base != null && !base.isNull() && base.getType().equals("identifier")) {
-                root = name(base);
-            }
-            for (long key : followed) {
-                chainRoots.put(key, root);
-            }
+            String root = base == SyntaxTree.NONE ? null : tree.type(base).equals("identifier") ? name(base)
+                    : chainRoots.get(base);
+            followed.forEach(link -> chainRoots.put(link, root));
             return root;
         }
 
-        private Relationship.Builder symbol(RelationshipKind kind, String fromId, String target, TSNode at) {
+        private Relationship.Builder symbol(RelationshipKind kind, String fromId, String target, int at) {
             return Relationship.builder(kind, fromId, target)
                     .resolved(false).location(location(at))
                     .attribute(EvidenceKeys.TYPE_NAME, target)
@@ -511,39 +504,39 @@ public final class PythonParser implements RepositoryParser {
         }
 
         /** What an identifier does at its position in the tree. */
-        private Role role(TSNode n, Ancestor ancestor) {
-            TSNode parent = ancestor.node;
-            TSNode grandparent = ancestor.parent == null ? null : ancestor.parent.node;
+        private Role role(int n, Ancestor ancestor) {
+            int parent = ancestor.node;
+            int grandparent = ancestor.parent == null ? SyntaxTree.NONE : ancestor.parent.node;
             return switch (ancestor.type) {
                 case "function_definition", "class_definition", "default_parameter",
                      "typed_default_parameter", "named_expression" ->
-                        isField(n, parent, "name") ? Role.BINDING : Role.NAME;
+                        tree.isField(n, "name") ? Role.BINDING : Role.NAME;
                 case "parameters", "lambda_parameters", "typed_parameter", "list_splat_pattern",
                      "dictionary_splat_pattern", "pattern_list", "tuple_pattern", "list_pattern",
                      "as_pattern_target", "aliased_import" -> Role.BINDING;
                 case "assignment", "augmented_assignment", "for_statement", "for_in_clause" ->
-                        isField(n, parent, "left") ? Role.BINDING : Role.NAME;
+                        tree.isField(n, "left") ? Role.BINDING : Role.NAME;
                 case "keyword_argument", "keyword_pattern" ->
-                        n.getStartByte() == parent.getStartByte() ? Role.IGNORED : Role.NAME;
+                        tree.start(n) == tree.start(parent) ? Role.IGNORED : Role.NAME;
                 case "global_statement", "nonlocal_statement" -> Role.GLOBAL;
                 case "dotted_name" -> importRole(parent, grandparent);
                 case "attribute" -> {
-                    if (!isField(n, parent, "attribute")) {
+                    if (!tree.isField(n, "attribute")) {
                         yield Role.NAME;
                     }
-                    yield grandparent != null && isTarget(parent, grandparent) ? Role.IGNORED : Role.ATTRIBUTE;
+                    yield grandparent != SyntaxTree.NONE && isTarget(parent, grandparent) ? Role.IGNORED : Role.ATTRIBUTE;
                 }
                 default -> Role.NAME;
             };
         }
 
-        private Role importRole(TSNode dottedName, TSNode parent) {
-            if (parent == null) {
+        private Role importRole(int dottedName, int parent) {
+            if (parent == SyntaxTree.NONE) {
                 return Role.NAME;
             }
-            return switch (parent.getType()) {
+            return switch (tree.type(parent)) {
                 case "import_from_statement" ->
-                        isField(dottedName, parent, "module_name") ? Role.IGNORED : Role.BINDING;
+                        tree.isField(dottedName, "module_name") ? Role.IGNORED : Role.BINDING;
                 case "import_statement" -> Role.BINDING;
                 case "aliased_import", "relative_import" -> Role.IGNORED;
                 default -> Role.NAME;
@@ -551,20 +544,14 @@ public final class PythonParser implements RepositoryParser {
         }
 
         /** Whether the node is written to: {@code other._x = 1} does not use a method {@code _x}. */
-        private static boolean isTarget(TSNode node, TSNode parent) {
-            return switch (parent.getType()) {
+        private boolean isTarget(int node, int parent) {
+            return switch (tree.type(parent)) {
                 case "assignment", "augmented_assignment", "for_statement", "for_in_clause" ->
-                        isField(node, parent, "left");
+                        tree.isField(node, "left");
                 case "pattern_list", "tuple_pattern", "list_pattern", "list_splat_pattern",
                      "as_pattern_target" -> true;
                 default -> false;
             };
-        }
-
-        private static boolean isField(TSNode node, TSNode parent, String field) {
-            TSNode child = parent.getChildByFieldName(field);
-            return !child.isNull() && child.getStartByte() == node.getStartByte()
-                    && child.getEndByte() == node.getEndByte();
         }
 
         /**
@@ -572,17 +559,17 @@ public final class PythonParser implements RepositoryParser {
          * The pending nodes are kept on the heap: with recursion, one long expression
          * could overflow the stack and lose the whole file.
          */
-        private void visit(TSNode root, Entity moduleEntity) {
+        private void visit(Entity moduleEntity) {
             Deque<Step> pending = new ArrayDeque<>();
-            pending.push(new Step(root, moduleEntity, false, List.of()));
+            pending.push(new Step(SyntaxTree.ROOT, moduleEntity, false, List.of()));
             while (!pending.isEmpty()) {
                 Step step = pending.pop();
-                TSNode node = step.node();
-                switch (node.getType()) {
+                int node = step.node();
+                switch (tree.type(node)) {
                     case "class_definition" -> {
                         Entity type = visitClass(node, step.owner(), step.decorators());
-                        TSNode body = node.getChildByFieldName("body");
-                        if (type != null && !body.isNull()) {
+                        int body = tree.child(node, "body");
+                        if (type != null && body != SyntaxTree.NONE) {
                             pending.push(new Step(body, type, true, List.of()));
                         }
                     }
@@ -591,14 +578,14 @@ public final class PythonParser implements RepositoryParser {
                     case "import_statement" -> visitImport(node);
                     case "import_from_statement" -> visitFromImport(node);
                     default -> {
-                        if (node.getType().equals("call")) {
+                        if (tree.type(node).equals("call")) {
                             call(node, step.owner());
                         }
-                        List<TSNode> children = namedChildren(node);
-                        List<String> decorators = node.getType().equals("decorated_definition")
+                        int[] children = tree.children(node);
+                        List<String> decorators = tree.type(node).equals("decorated_definition")
                                 ? decorators(children) : List.of();
-                        for (int i = children.size() - 1; i >= 0; i--) {
-                            pending.push(new Step(children.get(i), step.owner(), step.inClass(), decorators));
+                        for (int i = children.length - 1; i >= 0; i--) {
+                            pending.push(new Step(children[i], step.owner(), step.inClass(), decorators));
                         }
                     }
                 }
@@ -606,20 +593,20 @@ public final class PythonParser implements RepositoryParser {
         }
 
         /** Source text of each decorator without the {@code @}. */
-        private List<String> decorators(List<TSNode> children) {
+        private List<String> decorators(int[] children) {
             List<String> names = new ArrayList<>();
-            for (TSNode child : children) {
-                if (child.getType().equals("decorator")) {
-                    namedChildren(child).stream().filter(c -> !c.getType().equals("comment"))
+            for (int child : children) {
+                if (tree.type(child).equals("decorator")) {
+                    Arrays.stream(tree.children(child)).filter(c -> !tree.type(c).equals("comment"))
                             .findFirst().ifPresent(c -> names.add(text(c)));
                 }
             }
             return names;
         }
 
-        private Entity visitClass(TSNode node, Entity owner, List<String> decorators) {
-            TSNode nameNode = node.getChildByFieldName("name");
-            if (nameNode.isNull()) {
+        private Entity visitClass(int node, Entity owner, List<String> decorators) {
+            int nameNode = tree.child(node, "name");
+            if (nameNode == SyntaxTree.NONE) {
                 return null;
             }
             String name = name(nameNode);
@@ -631,9 +618,9 @@ public final class PythonParser implements RepositoryParser {
                     .attribute(Entity.Attributes.LINES_OF_CODE, location(node).lineSpan())
                     .build();
             declare(type, owner, false);
-            TSNode bases = node.getChildByFieldName("superclasses");
-            for (TSNode base : bases.isNull() ? List.<TSNode>of() : namedChildren(bases)) {
-                if (base.getType().equals("identifier") || base.getType().equals("attribute")) {
+            int bases = tree.child(node, "superclasses");
+            for (int base : bases == SyntaxTree.NONE ? new int[0] : tree.children(bases)) {
+                if (tree.type(base).equals("identifier") || tree.type(base).equals("attribute")) {
                     out.relationship(Relationship.builder(RelationshipKind.INHERITS, type.id(), name(base))
                             .resolved(false).location(location(base))
                             .attribute(EvidenceKeys.TYPE_NAME, name(base))
@@ -643,9 +630,9 @@ public final class PythonParser implements RepositoryParser {
             return type;
         }
 
-        private void visitFunction(TSNode node, Entity owner, boolean inClass, List<String> decorators) {
-            TSNode nameNode = node.getChildByFieldName("name");
-            if (nameNode.isNull()) {
+        private void visitFunction(int node, Entity owner, boolean inClass, List<String> decorators) {
+            int nameNode = tree.child(node, "name");
+            if (nameNode == SyntaxTree.NONE) {
                 return;
             }
             String name = name(nameNode);
@@ -658,36 +645,36 @@ public final class PythonParser implements RepositoryParser {
                     .attribute(Entity.Attributes.CYCLOMATIC_COMPLEXITY, 1 + countDecisions(node))
                     .build();
             declare(function, owner, decorators.stream().anyMatch(Extraction::isOverload));
-            forEachDescendant(node, n -> {
-                switch (n.getType()) {
+            for (int n = node + 1; n < tree.after(node); n++) {
+                switch (tree.type(n)) {
                     case "call" -> call(n, function);
                     case "import_statement" -> visitImport(n);
                     case "import_from_statement" -> visitFromImport(n);
                     default -> { }
                 }
-            });
+            }
         }
 
-        private void visitImport(TSNode node) {
-            for (TSNode child : namedChildren(node)) {
+        private void visitImport(int node) {
+            for (int child : tree.children(node)) {
                 importEdge(importedName(child), node, null);
             }
             forEachImport(node, imports::put);
         }
 
         /** Gives each name that {@code import a.b, c as d} defines, with the module that it stands for. */
-        private void forEachImport(TSNode node, BiConsumer<String, String> action) {
-            for (TSNode child : namedChildren(node)) {
+        private void forEachImport(int node, BiConsumer<String, String> action) {
+            for (int child : tree.children(node)) {
                 String name = importedName(child);
-                TSNode alias = child.getChildByFieldName("alias");
+                int alias = tree.child(child, "alias");
                 String root = name.contains(".") ? name.substring(0, name.indexOf('.')) : name;
-                action.accept(alias.isNull() ? root : name(alias), alias.isNull() ? root : name);
+                action.accept(alias == SyntaxTree.NONE ? root : name(alias), alias == SyntaxTree.NONE ? root : name);
             }
         }
 
-        private void visitFromImport(TSNode node) {
-            TSNode moduleNode = node.getChildByFieldName("module_name");
-            if (moduleNode.isNull()) {
+        private void visitFromImport(int node) {
+            int moduleNode = tree.child(node, "module_name");
+            if (moduleNode == SyntaxTree.NONE) {
                 return;
             }
             boolean named = forEachFromImport(node, (local, target) -> {
@@ -701,28 +688,28 @@ public final class PythonParser implements RepositoryParser {
         }
 
         /** The same for {@code from a import b, c as d}. The result is false for {@code from a import *}. */
-        private boolean forEachFromImport(TSNode node, BiConsumer<String, String> action) {
-            TSNode moduleNode = node.getChildByFieldName("module_name");
-            if (moduleNode.isNull()) {
+        private boolean forEachFromImport(int node, BiConsumer<String, String> action) {
+            int moduleNode = tree.child(node, "module_name");
+            if (moduleNode == SyntaxTree.NONE) {
                 return true;
             }
             String from = absolute(name(moduleNode));
             boolean named = false;
-            for (TSNode child : namedChildren(node)) {
-                String type = child.getType();
-                if (child.getStartByte() != moduleNode.getStartByte()
+            for (int child : tree.children(node)) {
+                String type = tree.type(child);
+                if (tree.start(child) != tree.start(moduleNode)
                         && (type.equals("dotted_name") || type.equals("aliased_import"))) {
                     String name = importedName(child);
-                    TSNode alias = child.getChildByFieldName("alias");
-                    action.accept(alias.isNull() ? name : name(alias), from.isEmpty() ? name : from + "." + name);
+                    int alias = tree.child(child, "alias");
+                    action.accept(alias == SyntaxTree.NONE ? name : name(alias), from.isEmpty() ? name : from + "." + name);
                     named = true;
                 }
             }
             return named;
         }
 
-        private String importedName(TSNode node) {
-            return node.getType().equals("aliased_import") ? name(node.getChildByFieldName("name")) : name(node);
+        private String importedName(int node) {
+            return tree.type(node).equals("aliased_import") ? name(tree.child(node, "name")) : name(node);
         }
 
         /** Rewrites a relative import ({@code ..db}) as an absolute module name. */
@@ -747,18 +734,18 @@ public final class PythonParser implements RepositoryParser {
             return base.isEmpty() ? rest : base + "." + rest;
         }
 
-        private void importEdge(String target, TSNode at, String localName) {
+        private void importEdge(String target, int at, String localName) {
             if (!target.isEmpty()) {
                 out.relationship(symbol(RelationshipKind.IMPORTS, fileEntity.id(), target, at)
                         .attribute(EvidenceKeys.LOCAL_NAME, localName).build());
             }
         }
 
-        private void call(TSNode node, Entity caller) {
-            TSNode target = node.getChildByFieldName("function");
-            TSNode nameNode = target.isNull() || !target.getType().equals("attribute")
-                    ? target : target.getChildByFieldName("attribute");
-            if (nameNode.isNull() || !nameNode.getType().equals("identifier")) {
+        private void call(int node, Entity caller) {
+            int target = tree.child(node, "function");
+            int nameNode = target == SyntaxTree.NONE || !tree.type(target).equals("attribute")
+                    ? target : tree.child(target, "attribute");
+            if (nameNode == SyntaxTree.NONE || !tree.type(nameNode).equals("identifier")) {
                 return; // a computed target, such as handlers[key]()
             }
             out.relationship(Relationship.builder(RelationshipKind.CALLS, caller.id(), name(nameNode))
@@ -814,51 +801,73 @@ public final class PythonParser implements RepositoryParser {
             out.relationship(Relationship.builder(RelationshipKind.CONTAINS, from.id(), to.id()).build());
         }
 
-        private int countDecisions(TSNode node) {
-            int[] count = {0};
-            forEachDescendant(node, n -> {
-                if (DECISIONS.contains(n.getType())) {
-                    count[0]++;
+        private int countDecisions(int node) {
+            int count = 0;
+            for (int n = node + 1; n < tree.after(node); n++) {
+                if (DECISIONS.contains(tree.type(n))) {
+                    count++;
                 }
-            });
-            return count[0];
+            }
+            return count;
         }
 
-        private int firstErrorLine(TSNode root) {
-            int[] line = {0};
-            forEachDescendant(root, n -> {
-                if (line[0] == 0 && (n.isError() || n.isMissing())) {
-                    line[0] = n.getStartPoint().getRow() + 1;
+        /** The copied tree does not know which nodes are missing, so this asks the library. */
+        private int firstErrorLine() {
+            try (TSTreeCursor cursor = new TSTreeCursor(nativeRoot)) {
+                for (int depth = 0; ; ) {
+                    if (cursor.gotoFirstChild()) {
+                        depth++;
+                    } else {
+                        while (depth > 0 && !cursor.gotoNextSibling()) {
+                            cursor.gotoParent();
+                            depth--;
+                        }
+                        if (depth == 0) {
+                            return 0;
+                        }
+                    }
+                    TSNode node = cursor.currentNode();
+                    if (node.isError() || node.isMissing()) {
+                        return node.getStartPoint().getRow() + 1;
+                    }
                 }
-            });
-            return line[0];
+            }
         }
 
         /** Text of a name. A name is stored in many facts, so its length has a limit. */
-        private String name(TSNode node) {
-            if (node.getEndByte() - node.getStartByte() > MAX_NAME) {
-                throw new FileLimitException("Line " + line(node) + " has a name or reference that is longer than "
-                        + MAX_NAME + " bytes");
+        private String name(int node) {
+            if (tree.length(node) > MAX_NAME) {
+                throw new FileLimitException("Line " + tree.startLine(node)
+                        + " has a name or reference that is longer than " + MAX_NAME + " bytes");
             }
             return text(node);
         }
 
-        private static int line(TSNode node) {
-            return node.getStartPoint().getRow() + 1;
+        /** Visits descendants in source order, each with the node around it. */
+        private void walk(NodeAction action) {
+            Ancestor parent = new Ancestor(tree, SyntaxTree.ROOT, null);
+            for (int n = SyntaxTree.ROOT + 1; n < tree.after(SyntaxTree.ROOT); n++) {
+                while (n >= tree.after(parent.node)) {
+                    parent = parent.parent;
+                }
+                action.accept(n, parent);
+                if (tree.after(n) > n + 1) {
+                    parent = new Ancestor(tree, n, parent);
+                }
+            }
         }
 
-        private String text(TSNode node) {
-            return new String(utf8, node.getStartByte(), node.getEndByte() - node.getStartByte(),
-                    StandardCharsets.UTF_8);
+        private String text(int node) {
+            return new String(utf8, tree.start(node), tree.length(node), StandardCharsets.UTF_8);
         }
 
-        private SourceLocation location(TSNode node) {
-            return SourceLocation.of(file, node.getStartPoint().getRow() + 1, node.getEndPoint().getRow() + 1);
+        private SourceLocation location(int node) {
+            return SourceLocation.of(file, tree.startLine(node), tree.endLine(node));
         }
     }
 
     /** One pending node of the walk outside function bodies. */
-    private record Step(TSNode node, Entity owner, boolean inClass, List<String> decorators) {
+    private record Step(int node, Entity owner, boolean inClass, List<String> decorators) {
     }
 
     /** A mention of a private name. The scope is the start of the innermost scope, or -1. */
@@ -953,6 +962,10 @@ public final class PythonParser implements RepositoryParser {
         }
     }
 
+    private interface NodeAction {
+        void accept(int node, Ancestor parent);
+    }
+
     private enum Role { NAME, ATTRIBUTE, BINDING, GLOBAL, IGNORED }
 
     /** One entity and every place in the file that declares it. */
@@ -983,7 +996,7 @@ public final class PythonParser implements RepositoryParser {
 
     /** A node around the current one. What a node needs to know about all of them is kept in the nearest one. */
     private static final class Ancestor {
-        private final TSNode node;
+        private final int node;
         private final String type;
         private final Ancestor parent;
         private final Scope scope;
@@ -991,66 +1004,19 @@ public final class PythonParser implements RepositoryParser {
         /** The class that a name here belongs to, or null outside a class body. */
         private final Scope classBody;
 
-        Ancestor(TSNode node, Ancestor parent) {
+        Ancestor(SyntaxTree tree, int node, Ancestor parent) {
             this.node = node;
-            this.type = node.getType();
+            this.type = tree.type(node);
             this.parent = parent;
-            this.scope = SCOPES.contains(type) ? new Scope(node.getStartByte(), node.getEndByte())
+            this.scope = SCOPES.contains(type) ? new Scope(tree.start(node), tree.end(node))
                     : parent == null ? null : parent.scope;
             this.classBody = switch (type) {
-                case "class_definition" -> new Scope(node.getStartByte(), node.getEndByte());
+                case "class_definition" -> new Scope(tree.start(node), tree.end(node));
                 case "function_definition", "lambda" -> null;
                 default -> parent == null ? null : parent.classBody;
             };
             this.inClassBody = classBody != null;
         }
-    }
-
-    private static void forEachDescendant(TSNode root, Consumer<TSNode> action) {
-        walk(root, (node, parent) -> action.accept(node));
-    }
-
-    /**
-     * Visits descendants in source order, each with the node around it. A cursor moves to the next sibling in
-     * constant time. Indexed child access is linear, which makes a node with many
-     * children (a large list literal, or hostile input) take quadratic time.
-     */
-    private static void walk(TSNode root, BiConsumer<TSNode, Ancestor> action) {
-        try (TSTreeCursor cursor = new TSTreeCursor(root)) {
-            Ancestor parent = null;
-            TSNode current = root;
-            while (true) {
-                if (cursor.gotoFirstChild()) {
-                    parent = new Ancestor(current, parent);
-                } else {
-                    while (parent != null && !cursor.gotoNextSibling()) {
-                        cursor.gotoParent();
-                        parent = parent.parent;
-                    }
-                    if (parent == null) {
-                        return;
-                    }
-                }
-                current = cursor.currentNode();
-                action.accept(current, parent);
-            }
-        }
-    }
-
-    /** Named children of a node, read with a cursor for the same reason. */
-    private static List<TSNode> namedChildren(TSNode node) {
-        List<TSNode> children = new ArrayList<>();
-        try (TSTreeCursor cursor = new TSTreeCursor(node)) {
-            boolean more = cursor.gotoFirstChild();
-            while (more) {
-                TSNode child = cursor.currentNode();
-                if (child.isNamed()) {
-                    children.add(child);
-                }
-                more = cursor.gotoNextSibling();
-            }
-        }
-        return children;
     }
 
     private static String simpleName(String qualified) {
