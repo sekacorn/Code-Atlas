@@ -13,6 +13,7 @@ import com.codeatlas.model.Diagnostic;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.EvidenceKeys;
+import com.codeatlas.model.PyprojectKeys;
 import com.codeatlas.model.Relationship;
 import com.codeatlas.model.RelationshipKind;
 import com.codeatlas.model.SoftwareModel;
@@ -94,6 +95,7 @@ public final class AtlasToolApi implements AutoCloseable {
     private final List<Diagnostic> diagnostics;
     private AnalysisResult analysis; // lazy, deterministic, computed at most once
     private FileLinks fileLinks; // lazy, deterministic, computed at most once
+    private NameUses nameUses; // lazy, deterministic, computed at most once
 
     private AtlasToolApi(AtlasStore store, SoftwareModel model, ScanRecord scan, List<Diagnostic> diagnostics) {
         this.store = store;
@@ -186,6 +188,119 @@ public final class AtlasToolApi implements AutoCloseable {
                 .map(Views.EntityView::of)
                 .toList();
         return limited(all, limit);
+    }
+
+    /** How many entities the scan has of each kind or language, by name. */
+    public Map<String, Integer> countEntities(boolean byKind) {
+        Map<String, Integer> counts = new TreeMap<>();
+        model.entities().forEach(e -> counts.merge(byKind ? e.kind().name() : e.language(), 1, Integer::sum));
+        return counts;
+    }
+
+    /**
+     * The search of the explorer. It finds the same entities as {@link #searchEntities}, and also
+     * the names that {@link #shownName} gives. The best matches come first: the exact name, names
+     * that start with the text, other matches in the name, and then matches in the path only. In
+     * each of these groups source code comes first, then tests, examples and documentation.
+     */
+    public ToolResult<List<Views.EntityView>> searchByRelevance(String text, String kind, String language, int limit) {
+        String needle = text.strip().toLowerCase(Locale.ROOT);
+        record Hit(Entity entity, int match, int role) {
+        }
+        List<Hit> hits = new ArrayList<>();
+        for (Entity e : model.entities()) {
+            int match = kind != null && !e.kind().name().equalsIgnoreCase(kind)
+                    || language != null && !e.language().equalsIgnoreCase(language) ? NO_MATCH : match(e, needle);
+            if (match != NO_MATCH) {
+                hits.add(new Hit(e, match, role(e)));
+            }
+        }
+        hits.sort(Comparator.comparingInt(Hit::match).thenComparingInt(Hit::role)
+                .thenComparingInt(h -> searchRank(h.entity().kind()))
+                .thenComparing(h -> h.entity().name().toLowerCase(Locale.ROOT)).thenComparing(h -> h.entity().id()));
+        int max = Math.max(1, limit);
+        return ToolResult.of(scanId(), hits.stream().limit(max).map(h -> Views.EntityView.of(h.entity())).toList(),
+                hits.size() > max, hits.size());
+    }
+
+    private static final int NO_MATCH = 4;
+
+    private int match(Entity e, String needle) {
+        String name = e.name().toLowerCase(Locale.ROOT);
+        String full = e.qualifiedName().toLowerCase(Locale.ROOT);
+        String shown = shownName(e).toLowerCase(Locale.ROOT);
+        return name.equals(needle) || full.equals(needle) || shown.equals(needle) ? 0
+                : name.startsWith(needle) ? 1 : name.contains(needle) ? 2
+                : full.contains(needle) || shown.contains(needle) ? 3 : NO_MATCH;
+    }
+
+    private static int role(Entity e) {
+        String path = e.location().map(SourceLocation::filePath).orElse("");
+        return FileRole.isTest(path) ? 1 : FileRole.isExample(path) ? 2 : FileRole.isDocs(path) ? 3 : 0;
+    }
+
+    /** Classes come before functions with the same name, and declarations before files and variables. */
+    private static int searchRank(EntityKind kind) {
+        return switch (kind) {
+            case CLASS, INTERFACE, ENUM, RECORD, ANNOTATION, TYPE, PROTECTED_TYPE, GENERIC, TASK -> 0;
+            case FUNCTION, PROCEDURE, METHOD -> 1;
+            case PACKAGE, NAMESPACE, DATABASE_OBJECT, ENDPOINT -> 2;
+            case CONSTRUCTOR -> 3;
+            case FIELD, VARIABLE -> 5;
+            default -> 4;
+        };
+    }
+
+    // ---- names and uses, for the explorer ----
+
+    /** The full name as people write it: a Python name has no source folder in front. */
+    public String shownName(Views.EntityView e) {
+        return e.language().equals("python") && !e.kind().equals("FILE") ? shownPythonName(e.qualifiedName())
+                : e.qualifiedName();
+    }
+
+    private String shownName(Entity e) {
+        return e.language().equals("python") && e.kind() != EntityKind.FILE ? shownPythonName(e.qualifiedName())
+                : e.qualifiedName();
+    }
+
+    public String shownPythonName(String name) {
+        return fileLinks().python().shown(name);
+    }
+
+    /** What uses an entity and what it uses. */
+    public NameUses getNameUses() {
+        return nameUses();
+    }
+
+    private synchronized NameUses nameUses() {
+        if (nameUses == null) {
+            nameUses = new NameUses(model, fileLinks());
+        }
+        return nameUses;
+    }
+
+    /** The {@code pyproject.toml} files that the scan could read, by path. */
+    public List<String> getPythonProjectFiles() {
+        return model.entitiesOfKind(EntityKind.PROJECT).stream().filter(p -> p.name().equals("pyproject.toml"))
+                .filter(p -> p.attribute(PyprojectKeys.INVALID_FILE).isEmpty() && p.attribute(PyprojectKeys.TOO_LARGE).isEmpty())
+                .map(Entity::qualifiedName).sorted().toList();
+    }
+
+    /** One member of a class, a package or a module. */
+    public record Member(Views.EntityView entity, boolean isPublic) {
+    }
+
+    /** The members of an entity, in the order of the code. */
+    public List<Member> getMemberList(String stableId) {
+        Entity container = model.entity(stableId).orElse(null);
+        return container == null ? List.of() : model.outgoing(stableId).stream()
+                .filter(r -> r.kind() == RelationshipKind.CONTAINS).map(Relationship::toId).distinct()
+                .flatMap(id -> model.entity(id).stream())
+                .sorted(Comparator.comparing((Entity e) -> e.location().map(SourceLocation::filePath).orElse(""))
+                        .thenComparing(e -> e.location().map(SourceLocation::startLine).orElse(0))
+                        .thenComparing(Entity::id))
+                .map(e -> new Member(Views.EntityView.of(e), isPublic(e, container))).toList();
     }
 
     // ---- evidence ----
