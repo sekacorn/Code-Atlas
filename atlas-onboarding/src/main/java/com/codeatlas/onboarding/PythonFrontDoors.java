@@ -41,10 +41,6 @@ import java.util.stream.Collectors;
 final class PythonFrontDoors {
 
     private static final String PACKAGE_FILE = "/__init__.py";
-    /** More public names than this do not make a file more important. */
-    private static final int MANY_NAMES = 16;
-    /** Sub-packages of a large framework that give one file each. */
-    private static final int MAX_PACKAGES = 6;
 
     /** A name that a source file defines. */
     private record Name(String file, String name) {
@@ -249,8 +245,9 @@ final class PythonFrontDoors {
     }
 
     private double score(String file, int most) {
-        int names = Math.min(publicNames.getOrDefault(file, Set.of()).size(), MANY_NAMES);
-        return Math.sqrt(users.get(file).size() / (double) most) + Math.sqrt(names / (double) MANY_NAMES) / 4;
+        int names = Math.min(publicNames.getOrDefault(file, Set.of()).size(), RankingWeights.MANY_PUBLIC_NAMES);
+        return Math.sqrt(users.get(file).size() / (double) most)
+                + RankingWeights.PUBLIC_NAMES * Math.sqrt(names / (double) RankingWeights.MANY_PUBLIC_NAMES);
     }
 
     /**
@@ -285,7 +282,7 @@ final class PythonFrontDoors {
         for (String p : order) {
             // A package and a package inside it are one subject.
             boolean known = chosen.stream().anyMatch(c -> folder(c).startsWith(folder(p)) || folder(p).startsWith(folder(c)));
-            Optional<String> best = known || out.size() == MAX_PACKAGES ? Optional.empty()
+            Optional<String> best = known || out.size() == RankingWeights.PYTHON_SUB_PACKAGES ? Optional.empty()
                     : uses.get(p).keySet().stream().filter(candidates::contains)
                     .min(Comparator.comparingInt((String f) -> -uses.get(p).get(f).size())
                             .thenComparing(Comparator.naturalOrder()));

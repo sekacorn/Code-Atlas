@@ -142,7 +142,7 @@ final class AdaProfile implements LanguageProfile {
         return packages.stream()
                 .sorted(Comparator.comparingInt((Views.EntityView p) -> -outside.getOrDefault(p.stableId(), Set.of()).size())
                         .thenComparingInt(p -> -sizes.get(p.stableId())).thenComparing(Views.EntityView::stableId))
-                .limit(4).map(p -> {
+                .limit(RankingWeights.ADA_PACKAGES).map(p -> {
                     Set<String> users = outside.get(p.stableId());
                     return step(p, users == null ? "Core Ada package - a primary unit of the Ada side."
                                     : "Front door - " + OnboardingText.usedBy(users) + ".",

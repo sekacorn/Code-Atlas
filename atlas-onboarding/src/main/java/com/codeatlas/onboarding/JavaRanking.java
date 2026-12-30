@@ -28,9 +28,6 @@ import java.util.TreeSet;
  */
 final class JavaRanking {
 
-    private static final int MAIN_TYPES = 7;
-    private static final int FRONT_DOOR_EVERY = 3;
-
     /** @param usedBy for a front door, the test and example files that use it as text; otherwise null */
     record MainType(Views.EntityView type, String usedBy, int usedBySource, int uses) {
     }
@@ -70,8 +67,7 @@ final class JavaRanking {
     }
 
     private double score(String file) {
-        return 4 * Math.sqrt(size(sourceUsers, file)) + 3 * Math.sqrt(size(uses, file))
-                + Math.sqrt(Math.min(complexity.getOrDefault(file, 0), 400)) / 2;
+        return RankingWeights.core(size(sourceUsers, file), size(uses, file), complexity.getOrDefault(file, 0));
     }
 
     private static int size(Map<String, Set<String>> files, String file) {
@@ -91,9 +87,9 @@ final class JavaRanking {
                 .sorted(Comparator.comparingDouble((String f) -> -score(f)).thenComparing(Comparator.naturalOrder()))
                 .toList());
         List<MainType> out = new ArrayList<>();
-        while (out.size() < MAIN_TYPES && !left.isEmpty()) {
+        while (out.size() < RankingWeights.JAVA_TYPES && !left.isEmpty()) {
             // The sort is stable, so between two equal front doors the higher score wins.
-            String door = out.size() % FRONT_DOOR_EVERY != 0 ? null : left.stream()
+            String door = out.size() % RankingWeights.FRONT_DOOR_EVERY != 0 ? null : left.stream()
                     .filter(this::isFrontDoor)
                     .min(Comparator.comparingInt(f -> -size(outsideUsers, f))).orElse(null);
             String file = door != null ? door : left.get(0);

@@ -31,13 +31,8 @@ import java.util.TreeSet;
  */
 final class PythonRanking {
 
-    /** Files between the package file and the command-line file in the reading order. */
-    private static final int CORE_FILES = 7;
     /** A package file with less code than this only passes names on. */
     private static final int MIN_PACKAGE_FILE_LINES = 50;
-
-    /** One front door, then two core files, and so on: a reader sees how the code is used and how it works. */
-    private static final int FRONT_DOOR_EVERY = 3;
 
     /**
      * One file to read.
@@ -109,8 +104,8 @@ final class PythonRanking {
     }
 
     double score(String file) {
-        return 4 * Math.sqrt(importers(file)) + 3 * Math.sqrt(importsOf.getOrDefault(file, Set.of()).size())
-                + Math.sqrt(Math.min(complexity(file), 400)) / 2 + (packageApi.contains(file) ? 3 : 0);
+        return RankingWeights.core(importers(file), importsOf(file).size(), complexity(file))
+                + (packageApi.contains(file) ? RankingWeights.PACKAGE_API : 0);
     }
 
     int importers(String file) {
@@ -186,10 +181,10 @@ final class PythonRanking {
         }
         Deque<Step> core = new ArrayDeque<>();
         ranked().forEach(f -> core.add(new Step(f, null, null)));
-        for (int turn = 0; out.size() < CORE_FILES; turn++) {
+        for (int turn = 0; out.size() < RankingWeights.PYTHON_FILES; turn++) {
             doors.removeIf(s -> seen.contains(s.file()));
             core.removeIf(s -> seen.contains(s.file()));
-            boolean door = turn % FRONT_DOOR_EVERY == 0 && !doors.isEmpty() || core.isEmpty();
+            boolean door = turn % RankingWeights.FRONT_DOOR_EVERY == 0 && !doors.isEmpty() || core.isEmpty();
             Step step = (door ? doors : core).poll();
             if (step == null) {
                 break;
@@ -200,7 +195,7 @@ final class PythonRanking {
                 next = framework ? null : mainBaseFile(extending).map(b -> new Step(b, extending, null)).orElse(null);
             }
         }
-        return out.stream().limit(CORE_FILES).toList();
+        return out.stream().limit(RankingWeights.PYTHON_FILES).toList();
     }
 
     /** What {@code python -m} runs: the first source file that {@code __main__.py} imports, or the file itself. */
