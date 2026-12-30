@@ -59,7 +59,7 @@ class PagesTest {
             assertTrue(pages.complexity(VIEW).contains("The scan has no code above the limit."));
             assertTrue(pages.unresolved(VIEW).contains("The scan linked every reference."));
             assertTrue(pages.search("Shop", "", "", VIEW).contains("The scan has no such name."));
-            assertTrue(pages.entity("file:README.md", VIEW).contains("They can still exist in the code."));
+            assertTrue(pages.entity("file:README.md", VIEW).contains("other code can still use it."));
         }
     }
 

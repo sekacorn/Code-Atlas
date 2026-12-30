@@ -375,4 +375,81 @@ class PythonParserTest {
                 references.stream().map(Relationship::toId).toList());
         assertTrue(references.stream().noneMatch(Relationship::resolved));
     }
+
+    // ---- full names ----
+
+    /** Each call as "name=full name", in the order of the code. "?" is a name without proof. */
+    private List<String> calls(String code) {
+        return parse("src/shop/cart.py", code).relationships().stream().filter(x -> x.kind() == RelationshipKind.CALLS)
+                .map(x -> x.toId() + "=" + x.attributes().getOrDefault("absoluteName", "?")).toList();
+    }
+
+    /** The names without a call, as "form user full name lines". */
+    private List<String> names(String code) {
+        return parse("src/shop/cart.py", code).relationships().stream()
+                .map(x -> x.attributes().getOrDefault("namesInFile", "")).filter(x -> !x.isEmpty())
+                .flatMap(String::lines).map(x -> x.replace('\t', ' ').replace("src.shop.cart", "M")).toList();
+    }
+
+    @Test
+    void aCallHasTheFullNameThatTheImportProves() {
+        assertEquals(List.of("Option=click.Option", "R=shop.db.Row", "helper=src.shop.cart.helper", "get=?"), calls("""
+                import click
+                from shop.db import Row as R
+                def helper(): pass
+                click.Option()
+                R()
+                helper()
+                {}.get()
+                """));
+    }
+
+    @Test
+    void aNameWithTwoMeaningsHasNoFullName() {
+        assertEquals(List.of("Option=?"), calls("from click import Option\ndef f(Option):\n    Option()\n"), "parameter");
+        assertEquals(List.of("Option=?"), calls("from click import Option\ndef f():\n    Option = 1\n    Option()\n"));
+        assertEquals(List.of("Option=?"), calls("from click import Option\nfrom other import *\nOption()\n"), "star");
+        assertEquals(List.of("Option=?"), calls("try:\n    from a import Option\nexcept E:\n    from b import Option\nOption()\n"));
+        assertEquals(List.of("Option=?"), calls("from click import Option\nmatch x:\n    case Option:\n        Option()\n"));
+    }
+
+    @Test
+    void anotherScopeDoesNotChangeTheMeaning() {
+        assertEquals(List.of("Option=click.Option"),
+                calls("from click import Option\ndef f(Option): pass\ndef g():\n    Option()\n"));
+        assertEquals(List.of("Option=click.Option", "Option=?"),
+                calls("def f():\n    from click import Option\n    Option()\ndef g():\n    Option()\n"));
+    }
+
+    @Test
+    void aTypeInBracketsIsAUseAndNotADeclaration() {
+        String code = """
+                from click import Option
+                class Tables:
+                    short: dict[str, Option]
+                def build(params: list[Option | None]) -> "Option":
+                    if isinstance(params, Option):
+                        Option()
+                """;
+        assertEquals(List.of("Option=click.Option"), calls(code).stream().filter(c -> c.startsWith("Option")).toList());
+        assertEquals(List.of("hint python:type:M.Tables click.Option 3", "hint python:function:M.build click.Option 4",
+                "check python:function:M.build click.Option 5"), names(code));
+        assertEquals(List.of(), names("from click import Option\ndef f[Option](x: Option): pass\n"), "f declares its own");
+        assertEquals(List.of(), names("from click import Option\ntype A[Option] = list[Option]\n"), "A declares its own");
+    }
+
+    @Test
+    void namesWithoutACallHaveTheirForm() {
+        assertEquals(List.of("decorator python:namespace:M click.pass_context 2",
+                "subclass python:function:M.f click.Option 4", "name python:function:M.f click.Option 5",
+                "hint python:method:M.C.m click.Option 7"), names("""
+                import click
+                @click.pass_context
+                def f():
+                    class Mine(click.Option): pass
+                    g(cls=click.Option)
+                class C(click.Option):
+                    def m(self, x: click.Option): pass
+                """));
+    }
 }

@@ -69,8 +69,6 @@ be falsifiable - every claim here is checkable against the code or the test suit
   file-hashes; **incremental change detection** (added/changed/removed/unchanged).
 - **Reporting** (`atlas-reporting`): self-contained HTML dashboard (offline, no
   CDN/scripts), JSON, CSV. Now includes an **Analysis Coverage** section.
-
-  ![Static analysis dashboard](docs/images/screenshot-report-dashboard.jpg)
 - **Graph exports** (`atlas-graph`): deterministic Graphviz **DOT** and
   self-contained **SVG** for dependency (risk-coloured coupling), call,
   dead-code (active vs probable-dead) and architecture (role-layered) graphs;

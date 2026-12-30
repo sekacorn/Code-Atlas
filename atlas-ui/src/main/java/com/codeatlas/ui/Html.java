@@ -1,6 +1,7 @@
 package com.codeatlas.ui;
 
 import com.codeatlas.model.SafeText;
+import com.codeatlas.tools.FileRole;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -166,7 +167,7 @@ final class Html {
 
     /** The kind of an entity in plain words, for example "database object". */
     static String word(String kind) {
-        return kind.equals("ANNOTATION") ? "annotation type" : kind.toLowerCase(Locale.ROOT).replace('_', ' ');
+        return kind.equals("ANNOTATION") ? "annotation type" : kind.equals("NAMESPACE") ? "Python module" : kind.toLowerCase(Locale.ROOT).replace('_', ' ');
     }
 
     static String chip(String text) {
@@ -178,7 +179,25 @@ final class Html {
         if (location.isBlank() || location.equals("unknown")) {
             return "<span class=\"loc\">unknown</span>";
         }
-        return "<span class=\"loc\">" + fileLink(location.replaceFirst(":\\d+(-\\d+)?$", ""), location) + "</span>";
+        return "<span class=\"loc\">" + fileLink(fileOf(location), location) + "</span>";
+    }
+
+    /** The file of a place such as "src/a.py:12", or "". */
+    static String fileOf(String location) {
+        return location.equals("unknown") ? "" : location.replaceFirst(":\\d+(-\\d+)?$", "");
+    }
+
+    /** The first line of a place such as "src/a.py:12-20", or "". */
+    static String lineOf(String location) {
+        String line = location.substring(fileOf(location).length()).replaceFirst("^:", "").replaceFirst("-.*", "");
+        return line.chars().allMatch(Character::isDigit) ? line : "";
+    }
+
+    /** Says in words that a file is not source code of the product. */
+    static String role(String path) {
+        String role = FileRole.isTest(path) ? "test" : FileRole.isExample(path) ? "example"
+                : FileRole.isDocs(path) ? "docs" : "";
+        return role.isEmpty() ? "" : " <span class=\"chip\">" + role + "</span>";
     }
 
     static String row(String key, String valueHtml) {

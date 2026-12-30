@@ -39,6 +39,28 @@ public final class EvidenceKeys {
     /** Full dotted call target as written, e.g. {@code Telemetry.Send} (Ada). */
     public static final String QUALIFIED_CALL_NAME = "qualifiedCallName";
 
+    /**
+     * The full dotted name that a call or a base class stands for, such as {@code click.Option}
+     * for {@code c.Option} after {@code import click as c}. A parser sets it only when the file
+     * gives the name one meaning, so a missing value means "not certain".
+     */
+    public static final String ABSOLUTE_NAME = "absoluteName";
+
+    /**
+     * The names that a file uses without a call, for example in a type hint. The link between the
+     * file and its module has them, one on each line: form, stable id of the user, full name and
+     * line numbers, with a tab between them. The forms are {@code hint}, {@code check},
+     * {@code decorator}, {@code subclass} (of a class inside a function) and {@code name}.
+     */
+    public static final String NAMES_IN_FILE = "namesInFile";
+
+    /**
+     * The name that an import gives to its target in the importing module. Other files can then
+     * reach the target through that module. A parser sets it only when nothing else in the
+     * module has the same name.
+     */
+    public static final String LOCAL_NAME = "localName";
+
     // Parser-supplied package-state candidates (consumed by the Ada lineage analyzer).
     /** Assignment/reference target as written, e.g. {@code Current_Route} or {@code Pkg.Var}. */
     public static final String STATE_NAME = "stateName";

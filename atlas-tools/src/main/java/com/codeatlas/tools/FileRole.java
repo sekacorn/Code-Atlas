@@ -58,6 +58,14 @@ public enum FileRole {
         return !isTest(path) && of(PACKAGE_NAMED_EXAMPLE.matcher(start).replaceAll("$1")) == EXAMPLE;
     }
 
+    /** A file in a documentation folder, or a text such as a README. Folders below "src" are packages. */
+    public static boolean isDocs(String path) {
+        int source = ("/" + path).indexOf("/src/");
+        String lower = path.toLowerCase(Locale.ROOT);
+        return !isTest(path) && !isExample(path) && (source < 0 && of(path) == DOCS
+                || lower.endsWith(".md") || lower.endsWith(".rst") || lower.endsWith(".adoc"));
+    }
+
     /**
      * A file in a folder with the name "test" or "tests", or with the name of a Python test. The
      * main source folder of Maven and Gradle has no tests, only packages that can have such a name.

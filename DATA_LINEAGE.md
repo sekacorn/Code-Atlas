@@ -16,7 +16,9 @@ involved anywhere in lineage construction.
 JAX-RS and message queues are not yet implemented (see
 [Known limitations](#known-limitations)).
 
-![Data-lineage paths in the static report](docs/images/screenshot-report-data-lineage.jpg)
+The explorer shows the paths of a web request in spring-petclinic. Path 3 ends at the `owners` table:
+
+![Explorer data lineage from a web request to a table](docs/images/screenshot-explorer-data-lineage.jpg)
 
 ## Example
 

@@ -70,8 +70,13 @@ public final class FileLinks {
     private final Map<String, List<Link>> uses = new TreeMap<>();
     private final Map<String, List<Link>> usedBy = new TreeMap<>();
 
-    private FileLinks(Map<String, Map<String, Set<Reason>>> found) {
-        found.forEach((from, targets) -> targets.forEach((to, reasons) -> {
+    private final PythonNames python;
+    private final List<Proof> proofs;
+
+    private FileLinks(Finder finder) {
+        this.python = finder.python;
+        this.proofs = List.copyOf(finder.proofs);
+        finder.found.forEach((from, targets) -> targets.forEach((to, reasons) -> {
             Link link = new Link(from, to, List.copyOf(reasons));
             uses.computeIfAbsent(from, k -> new ArrayList<>()).add(link);
             usedBy.computeIfAbsent(to, k -> new ArrayList<>()).add(link);
@@ -92,25 +97,43 @@ public final class FileLinks {
         return uses.values().stream().flatMap(Collection::stream).toList();
     }
 
+    /**
+     * One recorded name for which only one declaration is possible. {@link NameUses} shows these.
+     * They include names inside one file, which are not links between files.
+     */
+    record Proof(Relationship use, String targetId) {
+    }
+
+    List<Proof> proofs() {
+        return proofs;
+    }
+
+    PythonNames python() {
+        return python;
+    }
+
     static FileLinks of(SoftwareModel model) {
-        return new FileLinks(new Finder(model).find());
+        Finder finder = new Finder(model);
+        finder.find();
+        return new FileLinks(finder);
     }
 
     /** Collects the links. It holds large maps, so it lives only until the links are known. */
     private static final class Finder {
 
-        private static final String PACKAGE_FILE = "__init__.py";
-
         private final SoftwareModel model;
+        private final PythonNames python;
+        private final List<Proof> proofs = new ArrayList<>();
         private final Map<String, Map<String, Set<Reason>>> found = new TreeMap<>();
         /** For each entity directly inside a file, the files that declare it. */
         private final Map<String, Set<String>> declaringFiles = new HashMap<>();
 
         Finder(SoftwareModel model) {
             this.model = model;
+            this.python = new PythonNames(model);
         }
 
-        Map<String, Map<String, Set<Reason>>> find() {
+        void find() {
             List<Relationship> all = model.relationships();
             for (Relationship r : all) {
                 if (r.kind() == RelationshipKind.CONTAINS && r.fromId().startsWith("file:")) {
@@ -120,10 +143,9 @@ public final class FileLinks {
             List<Relationship> imports = all.stream()
                     .filter(r -> r.kind() == RelationshipKind.IMPORTS && !r.resolved())
                     .filter(r -> r.fromId().startsWith("file:")).toList();
-            python(imports);
+            python(imports, all);
             java(imports, all);
             ada(imports);
-            return found;
         }
 
         private void add(String from, String to, Kind kind, String name, int line) {
@@ -157,95 +179,54 @@ public final class FileLinks {
             return r.location().map(SourceLocation::startLine).orElse(0);
         }
 
-        private static String folder(String path) {
-            return path.substring(0, path.lastIndexOf('/') + 1);
-        }
-
         private static String beforeLast(String name, char separator) {
             return name.substring(0, Math.max(0, name.lastIndexOf(separator)));
         }
 
         // ---- Python ----
 
-        /** A module and the folder that its name starts from: "" for the repository, or a {@code src} folder. */
-        private record Module(String file, String root) {
-        }
-
-        private void python(List<Relationship> imports) {
-            Set<String> files = files("python");
-            Map<String, Set<Module>> modules = new HashMap<>();
-            for (String file : files) {
-                if (!file.endsWith(".py")) {
-                    continue;
-                }
-                modules.computeIfAbsent(moduleName(file, ""), k -> new HashSet<>()).add(new Module(file, ""));
-                int src = ("/" + file).lastIndexOf("/src/");
-                if (src >= 0) {
-                    String root = file.substring(0, src + "src/".length());
-                    modules.computeIfAbsent(moduleName(file, root), k -> new HashSet<>()).add(new Module(file, root));
-                }
-            }
+        private void python(List<Relationship> imports, List<Relationship> all) {
             for (Relationship r : imports) {
                 String from = path(r.fromId());
-                if (files.contains(from)) {
-                    String target = pythonFile(recordedName(r), from, modules, files);
+                if (python.hasFile(from)) {
+                    String target = python.importedFile(recordedName(r), from);
                     if (target != null) {
                         add(from, target, Kind.IMPORT, recordedName(r), line(r));
                     }
+                    prove(r, python.find(recordedName(r), from));
+                }
+            }
+            for (Relationship r : all) {
+                String names = r.attributes().get(EvidenceKeys.NAMES_IN_FILE);
+                if (names != null && r.fromId().startsWith("file:")) {
+                    names.lines().forEach(use -> namesInFile(path(r.fromId()), use.split("\t")));
+                }
+                String name = r.resolved() ? null : r.attributes().get(EvidenceKeys.ABSOLUTE_NAME);
+                if (name != null && r.location().isPresent()) {
+                    prove(r, python.find(name, r.location().get().filePath()));
                 }
             }
         }
 
-        private static String moduleName(String file, String root) {
-            String path = file.substring(root.length(), file.length() - ".py".length());
-            String name = path.equals("__init__") ? "" : path.endsWith("/__init__")
-                    ? path.substring(0, path.length() - "/__init__".length()) : path;
-            return name.replace('/', '.');
-        }
-
-        /** An import names a module or one name inside it, so at most one part of the name is not a file. */
-        private static String pythonFile(String name, String from, Map<String, Set<Module>> modules,
-                                         Set<String> files) {
-            for (String module : List.of(name, beforeLast(name, '.'))) {
-                Set<Module> all = module.isEmpty() ? Set.of() : modules.getOrDefault(module, Set.of());
-                List<Module> reachable = all.stream()
-                        .filter(m -> m.root().isEmpty() || from.startsWith(beforeSource(m.root()))).toList();
-                if (!reachable.isEmpty()) {
-                    return reachable.size() == 1 && isCertain(reachable.get(0), module, from, files)
-                            ? reachable.get(0).file() : null;
-                }
+        /** @param use form, user, full name and lines, see {@link EvidenceKeys#NAMES_IN_FILE} */
+        private void namesInFile(String file, String[] use) {
+            Entity target = use.length != 4 ? null : python.find(use[2], file);
+            if (target == null || target.kind() == EntityKind.NAMESPACE) {
+                return;
             }
-            return null;
-        }
-
-        /** The project folder that contains a {@code src} folder: {@code lib/src/} is in {@code lib/}. */
-        private static String beforeSource(String root) {
-            return root.substring(0, root.length() - "src/".length());
-        }
-
-        /**
-         * Either both files are in one regular package, or the first folder of the name is a regular
-         * package. Python looks for everything below a regular package only in that package. In the
-         * second case, a module next to the importing file can have the same first name, and then
-         * Python can choose either one.
-         */
-        private static boolean isCertain(Module target, String module, String from, Set<String> files) {
-            for (String folder = folder(target.file()); !folder.isEmpty(); folder = parent(folder)) {
-                if (from.startsWith(folder) && files.contains(folder + PACKAGE_FILE)) {
-                    return true;
-                }
+            for (String line : use[3].split(",")) {
+                int at = Integer.parseInt(line);
+                prove(Relationship.builder(use[0].equals("subclass") ? RelationshipKind.INHERITS
+                                : RelationshipKind.REFERENCES, use[1], target.id()).resolved(false)
+                        .location(SourceLocation.of(file, at, at)).attribute(EvidenceKeys.ABSOLUTE_NAME, use[2])
+                        .attribute(EvidenceKeys.NAMES_IN_FILE, use[0]).build(), target);
             }
-            String root = target.root();
-            int end = target.file().indexOf('/', root.length());
-            boolean regular = end < 0 || files.contains(target.file().substring(0, end + 1) + PACKAGE_FILE);
-            String near = folder(from) + (module.contains(".") ? module.substring(0, module.indexOf('.')) : module);
-            boolean hidden = !folder(from).equals(root)
-                    && (files.contains(near + ".py") || files.contains(near + "/" + PACKAGE_FILE));
-            return regular && !hidden;
         }
 
-        private static String parent(String folder) {
-            return folder(folder.substring(0, folder.length() - 1));
+        private void prove(Relationship use, Entity target) {
+            if (target != null) {
+                proofs.add(new Proof(use, target.id()));
+            }
         }
 
         // ---- Java ----
@@ -256,6 +237,7 @@ public final class FileLinks {
                 return;
             }
             Map<String, String> fileOfType = new HashMap<>();
+            Map<String, Entity> types = new HashMap<>();
             Map<String, String> packageOfFile = new HashMap<>();
             Set<String> nestedNames = new HashSet<>();
             Set<String> declaredTwice = new HashSet<>();
@@ -266,6 +248,7 @@ public final class FileLinks {
                 String file = e.location().get().filePath();
                 Set<String> declaring = declaringFiles.get(e.id());
                 fileOfType.put(e.qualifiedName(), file);
+                types.put(e.qualifiedName(), e);
                 if (declaring == null) {
                     nestedNames.add(e.name());
                 } else if (declaring.size() > 1) {
@@ -275,7 +258,9 @@ public final class FileLinks {
                 }
             }
             fileOfType.keySet().removeIf(name -> isInside(name, declaredTwice));
+            types.keySet().retainAll(fileOfType.keySet());
 
+            Map<String, Set<String>> importedAs = new HashMap<>();
             Map<String, Set<String>> importedNames = new HashMap<>();
             for (Relationship r : imports) {
                 String from = path(r.fromId());
@@ -288,7 +273,10 @@ public final class FileLinks {
                 String target = fileOfType.getOrDefault(name, fileOfType.get(beforeLast(name, '.')));
                 if (target != null) {
                     add(from, target, Kind.IMPORT, name, 0);
+                    prove(r, types.getOrDefault(name, types.get(beforeLast(name, '.'))));
                 }
+                importedAs.computeIfAbsent(from + ":" + name.substring(name.lastIndexOf('.') + 1),
+                        k -> new HashSet<>()).add(name);
             }
             for (Relationship r : all) {
                 Entity user = r.resolved() || !TYPE_USES.contains(r.kind()) ? null : model.entity(r.fromId()).orElse(null);
@@ -299,6 +287,10 @@ public final class FileLinks {
                 String from = user.location().get().filePath();
                 String name = recordedName(r).split("\\.", 2)[0];
                 String home = packageOfFile.getOrDefault(from, "");
+                Set<String> imported = importedAs.getOrDefault(from + ":" + name, Set.of());
+                if (imported.size() == 1 && !nestedNames.contains(name) && recordedName(r).equals(name)) {
+                    prove(r, types.get(imported.iterator().next()));
+                }
                 // A type variable has one letter by convention. An import or a nested type hides the package.
                 if (home.isEmpty() || name.length() < 2 || nestedNames.contains(name)
                         || importedNames.getOrDefault(from, Set.of()).contains(name)) {
@@ -307,6 +299,9 @@ public final class FileLinks {
                 String target = fileOfType.get(home + "." + name);
                 if (target != null) {
                     add(from, target, Kind.SAME_PACKAGE, name, 0);
+                    if (recordedName(r).equals(name)) {
+                        prove(r, types.get(home + "." + name));
+                    }
                 }
             }
         }
@@ -327,6 +322,7 @@ public final class FileLinks {
             Map<String, Integer> firstDeclaration = new HashMap<>();
             Map<String, Set<String>> packages = new HashMap<>();
             Map<String, Set<String>> subprograms = new HashMap<>();
+            Map<String, Entity> unitOfFile = new HashMap<>();
             for (Entity e : model.entities()) {
                 if (!e.language().equals("ada") || e.kind() == EntityKind.FILE) {
                     continue;
@@ -339,6 +335,10 @@ public final class FileLinks {
                     });
                 }
                 Set<String> declaring = declaringFiles.getOrDefault(e.id(), Set.of());
+                if (e.kind() == EntityKind.PACKAGE || declaring.stream().anyMatch(f -> baseName(f).equalsIgnoreCase(e.name()))) {
+                    declaring.forEach(f -> unitOfFile.merge(f + ":" + e.qualifiedName().toLowerCase(Locale.ROOT)
+                            .replaceFirst("\\(.*", ""), e, (x, y) -> x.kind() == EntityKind.PACKAGE ? x : y));
+                }
                 if (e.kind() == EntityKind.PACKAGE) {
                     addAll(packages, e.qualifiedName(), declaring);
                 } else if (e.kind() == EntityKind.PROCEDURE || e.kind() == EntityKind.FUNCTION) {
@@ -362,6 +362,7 @@ public final class FileLinks {
                         : units.isEmpty() ? only(others, ".adb") : null;
                 if (target != null) {
                     add(from, target, Kind.IMPORT, recordedName(r), line(r));
+                    prove(r, unitOfFile.get(target + ":" + key));
                 }
             }
             for (Entity e : model.entitiesOfKind(EntityKind.PACKAGE)) {

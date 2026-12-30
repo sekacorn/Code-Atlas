@@ -30,8 +30,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Python parser built on the tree-sitter grammar.
@@ -50,6 +52,10 @@ public final class PythonParser implements RepositoryParser {
 
     /** The longest accepted name, import or dotted reference, in UTF-8 bytes. */
     static final int MAX_NAME = 1_000;
+
+    /** The most text for the names that one file uses without a call, and the most lines for one name. */
+    private static final int MAX_NAMES_TEXT = 400_000;
+    private static final int MAX_NAME_LINES = 50;
 
     private static final Set<String> DECISIONS = Set.of(
             "if_statement", "elif_clause", "for_statement", "while_statement", "except_clause",
@@ -78,7 +84,8 @@ public final class PythonParser implements RepositoryParser {
         // 0.2.0: BOM handling, path-based module names, merged redefinitions,
         // scoped private references, syntax errors reported as failures.
         // 0.3.0: limits for names and stored text.
-        return "0.3.0";
+        // 0.4.0: the full name of a call, a base class and a name that a module passes on.
+        return "0.4.0";
     }
 
     @Override
@@ -160,6 +167,7 @@ public final class PythonParser implements RepositoryParser {
         private final Map<String, String> imports = new HashMap<>();
         /** The first name of each attribute chain that was already followed, or null; see chainRoot. */
         private final Map<Long, String> chainRoots = new HashMap<>();
+        private final Meanings meanings = new Meanings();
 
         Extraction(ParseRequest request, String source, ParseResult.Builder out) {
             this.file = request.relativePath();
@@ -177,7 +185,9 @@ public final class PythonParser implements RepositoryParser {
                     .location(SourceLocation.ofFile(file))
                     .build();
             out.entity(moduleEntity);
-            contains(fileEntity, moduleEntity);
+            collectMeanings(root);
+            out.relationship(Relationship.builder(RelationshipKind.CONTAINS, fileEntity.id(), moduleEntity.id())
+                    .attribute(EvidenceKeys.NAMES_IN_FILE, namesInFile(root, moduleEntity)).build());
             if (root.hasError()) {
                 // An error, not a warning: the pipeline only counts errors, and a file
                 // that lost declarations must not be shown as completely analyzed.
@@ -187,6 +197,182 @@ public final class PythonParser implements RepositoryParser {
             visit(root, moduleEntity);
             declared.values().forEach(d -> out.entity(d.entity));
             referencePrivateNames(root, moduleEntity);
+        }
+
+        /** Finds everything in the file that gives a meaning to a name. */
+        private void collectMeanings(TSNode root) {
+            walk(root, (n, parent) -> {
+                Scope scope = parent == null ? null : parent.classBody != null ? parent.classBody : parent.scope;
+                switch (n.getType()) {
+                    case "import_statement" -> forEachImport(n, (local, target) -> meanings.add(local, target, scope));
+                    case "import_from_statement" -> {
+                        if (!forEachFromImport(n, (local, target) -> meanings.add(local, target, scope))) {
+                            meanings.hideAll(); // from x import * can replace every name
+                        }
+                    }
+                    case "identifier" -> {
+                        if (n.getEndByte() - n.getStartByte() <= MAX_NAME) {
+                            collectMeaning(n, parent);
+                        }
+                    }
+                    default -> { }
+                }
+            });
+        }
+
+        private void collectMeaning(TSNode n, Ancestor parent) {
+            String type = parent.type;
+            if (type.equals("aliased_import") || type.equals("dotted_name") && parent.parent.type.contains("import")) {
+                return; // see forEachImport
+            }
+            if ((type.equals("function_definition") || type.equals("class_definition")) && isField(n, parent.node, "name")) {
+                Ancestor around = parent.parent;
+                boolean ofModule = around.scope == null && around.classBody == null;
+                meanings.add(text(n), ofModule ? module + "." + text(n) : null,
+                        around.classBody != null ? around.classBody : around.scope);
+                return;
+            }
+            Role role = role(n, parent);
+            if (role == Role.GLOBAL || type.equals("named_expression") && role == Role.BINDING) {
+                meanings.add(text(n), null, null);
+            } else if (role == Role.BINDING || bindsInOtherWays(n, parent)) {
+                meanings.add(text(n), null, parent.classBody != null ? parent.classBody : parent.scope);
+            }
+        }
+
+        /** Forms that {@link #role} does not need for private names, such as {@code case x} and {@code del x}. */
+        private static boolean bindsInOtherWays(TSNode n, Ancestor parent) {
+            Ancestor around = parent;
+            for (int i = 0; i < 5 && Set.of("tuple", "list", "list_splat", "parenthesized_expression", "expression_list")
+                    .contains(around.type); i++) {
+                around = around.parent;
+            }
+            String outer = parent.parent == null ? "" : parent.parent.type;
+            return switch (around.type) {
+                case "as_pattern_target", "delete_statement", "splat_pattern" -> true;
+                case "as_pattern" -> n.getStartByte() != parent.node.getStartByte();
+                case "except_clause", "except_group_clause" -> isField(n, parent.node, "alias");
+                // "case x" gives x a value, but "case x.Y" and "case X()" only read a name.
+                case "dotted_name" -> n.getStartByte() == parent.node.getStartByte()
+                        && n.getEndByte() == parent.node.getEndByte() && !outer.equals("class_pattern");
+                case "type" -> outer.equals("type_parameter") ? declaresTypeParameter(parent.parent)
+                        : outer.equals("type_alias_statement") && isLeft(parent.node, parent.parent.node);
+                default -> false;
+            };
+        }
+
+        /** The brackets of {@code def f[T]} and {@code type A[T]} declare T, but {@code dict[str, T]} only uses it. */
+        private static boolean declaresTypeParameter(Ancestor brackets) {
+            Ancestor around = brackets.parent;
+            if (around == null || !around.type.equals("generic_type")) {
+                return true;
+            }
+            Ancestor alias = around.parent == null ? null : around.parent.parent;
+            return alias != null && alias.type.equals("type_alias_statement") && isLeft(around.node, alias.node);
+        }
+
+        private static boolean isLeft(TSNode node, TSNode alias) {
+            return node.getStartByte() == alias.getChildByFieldName("left").getStartByte();
+        }
+
+        /** One declaration that is open at the current place. Everything in a function belongs to the function. */
+        private record Owner(String id, String name, boolean function, int end) {
+        }
+
+        /** The uses of certain names that no other fact has, see {@link EvidenceKeys#NAMES_IN_FILE}, or null. */
+        private String namesInFile(TSNode root, Entity moduleEntity) {
+            Map<String, Set<Integer>> found = new LinkedHashMap<>();
+            Deque<Owner> owners = new ArrayDeque<>(List.of(new Owner(moduleEntity.id(), module, false, Integer.MAX_VALUE)));
+            int[] size = {0};
+            walk(root, (n, parent) -> {
+                String type = n.getType();
+                boolean declaration = type.equals("function_definition") || type.equals("class_definition");
+                if (!declaration && !type.equals("identifier")) {
+                    return;
+                }
+                while (owners.peek().end() <= n.getStartByte()) {
+                    owners.pop();
+                }
+                Owner owner = owners.peek();
+                if (declaration) {
+                    TSNode nameNode = n.getChildByFieldName("name");
+                    if (!owner.function() && !nameNode.isNull()) {
+                        String name = owner.name() + "." + text(nameNode);
+                        boolean function = type.equals("function_definition");
+                        EntityKind kind = !function ? EntityKind.CLASS
+                                : owners.size() > 1 ? EntityKind.METHOD : EntityKind.FUNCTION;
+                        owners.push(new Owner(Entity.stableId(LANGUAGE, kind, name), name, function, n.getEndByte()));
+                    }
+                    return;
+                }
+                String use = role(n, parent) == Role.NAME && !bindsInOtherWays(n, parent)
+                        ? nameUse(n, parent, owner) : null;
+                if (use != null && size[0] < MAX_NAMES_TEXT) {
+                    Set<Integer> lines = found.computeIfAbsent(use, k -> new TreeSet<>());
+                    size[0] += lines.isEmpty() ? use.length() + 8 : 8;
+                    if (lines.size() < MAX_NAME_LINES) {
+                        lines.add(line(n));
+                    }
+                }
+            });
+            return found.isEmpty() ? null : found.entrySet().stream().map(e -> e.getKey() + "\t" + e.getValue().stream()
+                    .map(String::valueOf).collect(Collectors.joining(","))).collect(Collectors.joining("\n"));
+        }
+
+        /** One use without its line, or null when the name is not certain or another fact has it. */
+        private String nameUse(TSNode n, Ancestor parent, Owner owner) {
+            TSNode whole = n;
+            Ancestor around = parent;
+            while (around.type.equals("attribute") && isField(whole, around.node, "object")) {
+                whole = around.node;
+                around = around.parent;
+            }
+            if (around.type.equals("call") && isField(whole, around.node, "function")) {
+                return null; // a CALLS edge
+            }
+            boolean base = around.type.equals("argument_list") && around.parent.type.equals("class_definition");
+            if (base && !owner.function() || around.type.equals("aliased_import")) {
+                return null; // an INHERITS edge
+            }
+            String name = absoluteName(whole);
+            return name == null ? null : (base ? "subclass" : form(around)) + "\t" + owner.id() + "\t" + name;
+        }
+
+        /** How the code uses a name. A type hint can be deep, as in {@code dict[str, Option | None]}. */
+        private String form(Ancestor around) {
+            if (around.type.equals("decorator")) {
+                return "decorator";
+            }
+            Ancestor at = around;
+            for (int i = 0; i < 12 && at != null; i++, at = at.parent) {
+                if (at.type.equals("type")) {
+                    return "hint";
+                }
+                if (at.type.equals("call")) {
+                    TSNode function = at.node.getChildByFieldName("function");
+                    boolean check = function.getEndByte() - function.getStartByte() == "isinstance".length()
+                            && Set.of("isinstance", "issubclass").contains(text(function));
+                    return check ? "check" : "name";
+                }
+            }
+            return "name";
+        }
+
+        /** The full name that {@code a} or {@code a.b.c} stands for, or null when it is not certain. */
+        private String absoluteName(TSNode node) {
+            int length = node.getEndByte() - node.getStartByte();
+            boolean attribute = node.getType().equals("attribute");
+            if (length > MAX_NAME || !attribute && !node.getType().equals("identifier")) {
+                return null;
+            }
+            String root = attribute ? chainRoot(node) : text(node);
+            String meaning = root == null ? null : meanings.of(root, node.getStartByte());
+            if (meaning == null) {
+                return null;
+            }
+            String name = meaning + text(node).substring(root.length());
+            return name.length() <= MAX_NAME && name.chars().allMatch(c -> c == '.' || Character.isJavaIdentifierPart(c))
+                    ? name : null;
         }
 
         /**
@@ -284,7 +470,7 @@ public final class PythonParser implements RepositoryParser {
             name(attribute.node); // the limit applies to the whole reference
             String target = module + name(object).substring(root.length()) + "." + name;
             if (emitted.add(target)) {
-                out.relationship(symbol(RelationshipKind.REFERENCES, from.id(), target, n));
+                out.relationship(symbol(RelationshipKind.REFERENCES, from.id(), target, n).build());
             }
         }
 
@@ -317,11 +503,11 @@ public final class PythonParser implements RepositoryParser {
             return root;
         }
 
-        private Relationship symbol(RelationshipKind kind, String fromId, String target, TSNode at) {
+        private Relationship.Builder symbol(RelationshipKind kind, String fromId, String target, TSNode at) {
             return Relationship.builder(kind, fromId, target)
                     .resolved(false).location(location(at))
                     .attribute(EvidenceKeys.TYPE_NAME, target)
-                    .attribute(EvidenceKeys.SYMBOL_NAME, target).build();
+                    .attribute(EvidenceKeys.SYMBOL_NAME, target);
         }
 
         /** What an identifier does at its position in the tree. */
@@ -450,7 +636,8 @@ public final class PythonParser implements RepositoryParser {
                 if (base.getType().equals("identifier") || base.getType().equals("attribute")) {
                     out.relationship(Relationship.builder(RelationshipKind.INHERITS, type.id(), name(base))
                             .resolved(false).location(location(base))
-                            .attribute(EvidenceKeys.TYPE_NAME, name(base)).build());
+                            .attribute(EvidenceKeys.TYPE_NAME, name(base))
+                            .attribute(EvidenceKeys.ABSOLUTE_NAME, absoluteName(base)).build());
                 }
             }
             return type;
@@ -483,11 +670,18 @@ public final class PythonParser implements RepositoryParser {
 
         private void visitImport(TSNode node) {
             for (TSNode child : namedChildren(node)) {
+                importEdge(importedName(child), node, null);
+            }
+            forEachImport(node, imports::put);
+        }
+
+        /** Gives each name that {@code import a.b, c as d} defines, with the module that it stands for. */
+        private void forEachImport(TSNode node, BiConsumer<String, String> action) {
+            for (TSNode child : namedChildren(node)) {
                 String name = importedName(child);
-                importEdge(name, node);
                 TSNode alias = child.getChildByFieldName("alias");
                 String root = name.contains(".") ? name.substring(0, name.indexOf('.')) : name;
-                imports.put(alias.isNull() ? root : name(alias), alias.isNull() ? root : name);
+                action.accept(alias.isNull() ? root : name(alias), alias.isNull() ? root : name);
             }
         }
 
@@ -496,6 +690,22 @@ public final class PythonParser implements RepositoryParser {
             if (moduleNode.isNull()) {
                 return;
             }
+            boolean named = forEachFromImport(node, (local, target) -> {
+                boolean passedOn = target.equals(meanings.ofModule(local));
+                importEdge(target, node, passedOn ? local : null);
+                imports.put(local, target);
+            });
+            if (!named) {
+                importEdge(absolute(name(moduleNode)), node, null); // from x import *
+            }
+        }
+
+        /** The same for {@code from a import b, c as d}. The result is false for {@code from a import *}. */
+        private boolean forEachFromImport(TSNode node, BiConsumer<String, String> action) {
+            TSNode moduleNode = node.getChildByFieldName("module_name");
+            if (moduleNode.isNull()) {
+                return true;
+            }
             String from = absolute(name(moduleNode));
             boolean named = false;
             for (TSNode child : namedChildren(node)) {
@@ -503,16 +713,12 @@ public final class PythonParser implements RepositoryParser {
                 if (child.getStartByte() != moduleNode.getStartByte()
                         && (type.equals("dotted_name") || type.equals("aliased_import"))) {
                     String name = importedName(child);
-                    String target = from.isEmpty() ? name : from + "." + name;
-                    importEdge(target, node);
                     TSNode alias = child.getChildByFieldName("alias");
-                    imports.put(alias.isNull() ? name : name(alias), target);
+                    action.accept(alias.isNull() ? name : name(alias), from.isEmpty() ? name : from + "." + name);
                     named = true;
                 }
             }
-            if (!named) {
-                importEdge(from, node); // from x import *
-            }
+            return named;
         }
 
         private String importedName(TSNode node) {
@@ -541,9 +747,10 @@ public final class PythonParser implements RepositoryParser {
             return base.isEmpty() ? rest : base + "." + rest;
         }
 
-        private void importEdge(String target, TSNode at) {
+        private void importEdge(String target, TSNode at, String localName) {
             if (!target.isEmpty()) {
-                out.relationship(symbol(RelationshipKind.IMPORTS, fileEntity.id(), target, at));
+                out.relationship(symbol(RelationshipKind.IMPORTS, fileEntity.id(), target, at)
+                        .attribute(EvidenceKeys.LOCAL_NAME, localName).build());
             }
         }
 
@@ -556,7 +763,8 @@ public final class PythonParser implements RepositoryParser {
             }
             out.relationship(Relationship.builder(RelationshipKind.CALLS, caller.id(), name(nameNode))
                     .resolved(false).location(location(node))
-                    .attribute(EvidenceKeys.CALL_NAME, name(nameNode)).build());
+                    .attribute(EvidenceKeys.CALL_NAME, name(nameNode))
+                    .attribute(EvidenceKeys.ABSOLUTE_NAME, absoluteName(target)).build());
         }
 
         /**
@@ -661,6 +869,59 @@ public final class PythonParser implements RepositoryParser {
     private record Scope(int start, int end) {
     }
 
+    /**
+     * What each name of a file can stand for. A name has a certain meaning at a place only when
+     * everything that can give it a value there agrees. A local variable, a parameter or a second
+     * import with another target therefore makes the name uncertain, but only where Python sees it.
+     */
+    private static final class Meanings {
+        private static final int MOST_TARGETS = 8;
+        private static final Scope FILE = new Scope(-1, Integer.MAX_VALUE);
+
+        /** For each name, its targets and the places where each one is visible. "" is an unknown value. */
+        private final Map<String, Map<String, TreeMap<Integer, Integer>>> all = new HashMap<>();
+        private boolean hidden;
+
+        void hideAll() {
+            hidden = true;
+        }
+
+        /** @param target the full name, or null for a value that only the running program knows */
+        void add(String name, String target, Scope scope) {
+            Map<String, TreeMap<Integer, Integer>> targets = all.computeIfAbsent(name, k -> new HashMap<>());
+            boolean tooMany = targets.size() >= MOST_TARGETS;
+            Scope at = scope == null || tooMany ? FILE : scope;
+            TreeMap<Integer, Integer> places = targets.computeIfAbsent(target == null || tooMany ? "" : target,
+                    k -> new TreeMap<>());
+            // Scopes are nested or apart. One inside another adds nothing, so a lookup needs one place only.
+            Map.Entry<Integer, Integer> before = places.floorEntry(at.start());
+            if (before == null || before.getValue() < at.end()) {
+                places.subMap(at.start(), true, at.end(), true).clear();
+                places.put(at.start(), at.end());
+            }
+        }
+
+        /** The full name that a name stands for at a place, or null when it is not certain. */
+        String of(String name, int at) {
+            String found = null;
+            for (Map.Entry<String, TreeMap<Integer, Integer>> target : all.getOrDefault(name, Map.of()).entrySet()) {
+                Map.Entry<Integer, Integer> place = target.getValue().floorEntry(at);
+                if (place != null && at < place.getValue()) {
+                    if (found != null) {
+                        return null;
+                    }
+                    found = target.getKey();
+                }
+            }
+            return hidden || found == null || found.isEmpty() ? null : found;
+        }
+
+        /** The full name that other files reach through a name of this module, or null. */
+        String ofModule(String name) {
+            return of(name, FILE.start());
+        }
+    }
+
     /** The declarations with one private name, and the scopes that hide them. */
     private static final class PrivateName {
         private final List<Declaration> members = new ArrayList<>();
@@ -727,6 +988,8 @@ public final class PythonParser implements RepositoryParser {
         private final Ancestor parent;
         private final Scope scope;
         private final boolean inClassBody;
+        /** The class that a name here belongs to, or null outside a class body. */
+        private final Scope classBody;
 
         Ancestor(TSNode node, Ancestor parent) {
             this.node = node;
@@ -734,11 +997,12 @@ public final class PythonParser implements RepositoryParser {
             this.parent = parent;
             this.scope = SCOPES.contains(type) ? new Scope(node.getStartByte(), node.getEndByte())
                     : parent == null ? null : parent.scope;
-            this.inClassBody = switch (type) {
-                case "class_definition" -> true;
-                case "function_definition", "lambda" -> false;
-                default -> parent != null && parent.inClassBody;
+            this.classBody = switch (type) {
+                case "class_definition" -> new Scope(node.getStartByte(), node.getEndByte());
+                case "function_definition", "lambda" -> null;
+                default -> parent == null ? null : parent.classBody;
             };
+            this.inClassBody = classBody != null;
         }
     }
 

@@ -40,7 +40,7 @@ final class Style {
              font:1rem/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
             code,.loc{font-family:ui-monospace,Consolas,SFMono-Regular,Menlo,monospace;}
             a{color:var(--link);text-underline-offset:.25em;}
-            a:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+            a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
              outline:3px solid var(--link);outline-offset:2px;}
             main:focus,main:focus-visible,aside:focus,aside:focus-visible{outline:none;}
             .icon{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;
@@ -98,7 +98,7 @@ final class Style {
             .card{margin:.75rem 0;}
             .stat b{display:block;font-size:1.35rem;}
             .stat span{color:var(--muted);font-size:.9rem;}
-            .card input,.filter{padding:.45rem .65rem;margin:.2rem 0;border:1px solid var(--edge);border-radius:4px;
+            .card input,.card select,.filter{padding:.45rem .65rem;margin:.2rem 0;border:1px solid var(--edge);border-radius:4px;
              background:var(--surface);color:var(--fg);font:inherit;font-size:.9rem;max-width:100%;}
             .card button,.graph-toolbar button{padding:.45rem .9rem;border:1px solid var(--edge);border-radius:4px;
              background:var(--surface);color:var(--link);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;}
@@ -131,6 +131,10 @@ final class Style {
             .plain{list-style:none;padding:0;}
             .plain li{padding:.3rem 0;}
             .plain .meta{margin-left:.35rem;}
+            td.line{white-space:nowrap;overflow-wrap:normal;}
+            .uses>li{padding:.6rem 0;border-top:1px solid var(--line);}
+            .uses ul{margin:.2rem 0 0;}
+            .uses li li{padding:0;font-size:.95rem;}
             .path{display:inline-block;padding:.4rem .6rem;background:var(--side);border:1px solid var(--line);
              border-radius:4px;overflow-wrap:anywhere;}
             summary{cursor:pointer;color:var(--link);font-weight:600;padding:.4rem 0;}
@@ -181,7 +185,7 @@ final class Style {
             footer{padding:.9rem 1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;}
 
             :root[data-spacing="wide"] body{line-height:1.8;letter-spacing:.08em;word-spacing:.28em;}
-            :root[data-spacing="wide"] :is(input,button){letter-spacing:inherit;word-spacing:inherit;}
+            :root[data-spacing="wide"] :is(input,button,select){letter-spacing:inherit;word-spacing:inherit;}
             :root[data-spacing="wide"] :is(p,li){margin-bottom:.8em;}
             :root[data-spacing="wide"] aside{width:17rem;}
             :root[data-spacing="wide"] .graph-stage{letter-spacing:0;word-spacing:0;}

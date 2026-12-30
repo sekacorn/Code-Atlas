@@ -93,6 +93,11 @@ scans of two public projects, Click and spring-petclinic.
 
 ![Explorer map of the source code](docs/images/screenshot-explorer-map.jpg)
 
+The page of a class or function shows what can break if you change it. It lists the files that Code
+Atlas can prove use it, with the line of each use. Here is `Option` in Click.
+
+![Explorer page of a class with the files that use it](docs/images/screenshot-explorer-what-can-break.jpg)
+
 | Overview | Search |
 |---|---|
 | ![Explorer overview](docs/images/screenshot-explorer-overview.jpg) | ![Explorer search](docs/images/screenshot-explorer-search.jpg) |
@@ -103,15 +108,12 @@ scans of two public projects, Click and spring-petclinic.
 
 ![Explorer dead-code graph](docs/images/screenshot-explorer-dead-code-graph.jpg)
 
+Data lineage shows where data goes, from a web request to a database table. Each step has its place
+in the code.
+
+![Explorer data lineage from a web request to a table](docs/images/screenshot-explorer-data-lineage.jpg)
+
 The static report can be opened directly from disk and remains fully self-contained.
-
-| Dashboard | Data lineage |
-|---|---|
-| ![Static report dashboard](docs/images/screenshot-report-dashboard.jpg) | ![Static report data lineage](docs/images/screenshot-report-data-lineage.jpg) |
-
-| Dead-code findings | Component coupling |
-|---|---|
-| ![Static report dead-code findings](docs/images/screenshot-report-dead-code.jpg) | ![Static report component coupling](docs/images/screenshot-report-component-coupling.jpg) |
 
 ---
 
