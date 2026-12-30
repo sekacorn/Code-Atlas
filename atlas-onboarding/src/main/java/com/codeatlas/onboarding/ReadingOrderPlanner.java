@@ -26,7 +26,7 @@ import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
  * Stage 10: a deterministic suggested reading order, adapted to the evidence
  * actually present. The template runs build files -> main methods -> controllers -> main
  * types -> other interfaces and services -> the Java/Ada boundary -> core Ada packages
- * -> persistence/state -> output -> examples -> tests. Each recommendation states why it matters
+ * -> persistence/state -> output -> examples -> benchmarks -> tests. Each recommendation states why it matters
  * and what question it answers; nothing is recommended twice.
  */
 final class ReadingOrderPlanner {
@@ -62,7 +62,7 @@ final class ReadingOrderPlanner {
         // 2. Application entry points. Endpoints follow as one step for each controller.
         Map<String, List<EntryPointSummary>> endpointsOf = new TreeMap<>();
         for (EntryPointSummary e : entryPoints) {
-            if (ownStart.contains(e.language()) || EntryPointFinder.isInTest(e) || EntryPointFinder.isInExample(e)) {
+            if (ownStart.contains(e.language()) || !EntryPointFinder.isInProduct(e)) {
                 continue;
             }
             Optional<String> controller = JavaProfile.controllerOf(api, e);
@@ -111,10 +111,13 @@ final class ReadingOrderPlanner {
                     "Where do results go?", List.of("the processing layer"),
                     List.of(OnboardingText.ref(s)), "Medium - a detected output sink");
         }
-        // 8. Programs in examples.
-        entryPoints.stream().filter(EntryPointFinder::isInExample).limit(MAX_EXAMPLES).forEach(e ->
+        // 8. Programs in examples and benchmarks.
+        entryPoints.stream().filter(e -> EntryPointFinder.isIn(JavaSideCode.Kind.EXAMPLE, e)).limit(MAX_EXAMPLES).forEach(e ->
                 add(out, seen, e.stableId(), e.displayName(), "Example (" + e.type() + ") - shows how the code is used.",
                         "How do other programs use this code?", List.of(), e.evidence(), e.confidence()));
+        entryPoints.stream().filter(e -> EntryPointFinder.isIn(JavaSideCode.Kind.BENCHMARK, e)).limit(MAX_EXAMPLES).forEach(e ->
+                add(out, seen, e.stableId(), e.displayName(), "Benchmark (" + e.type() + ") - measures the speed of the code.",
+                        "How fast is this code?", List.of(), e.evidence(), e.confidence()));
         // 9. Tests for the primary flow.
         addLanguageSteps(out, seen, ReadingPhase.TESTS);
         for (Views.EntityView f : sourceOnly ? List.<Views.EntityView>of() : testFiles(entryPoints)) {
@@ -181,7 +184,7 @@ final class ReadingOrderPlanner {
 
     /** At most four test files. Those that a developer can start come first. */
     private List<Views.EntityView> testFiles(List<EntryPointSummary> entryPoints) {
-        Set<String> started = entryPoints.stream().filter(EntryPointFinder::isInTest)
+        Set<String> started = entryPoints.stream().filter(e -> EntryPointFinder.isIn(JavaSideCode.Kind.TEST, e))
                 .map(e -> OnboardingText.fileOf(e.location())).collect(Collectors.toSet());
         return api.searchEntities("", "FILE", null, CANDIDATE_CAP).value().stream()
                 .filter(f -> {

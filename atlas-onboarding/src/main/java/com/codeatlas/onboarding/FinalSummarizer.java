@@ -98,7 +98,7 @@ final class FinalSummarizer {
             return "no entry point was detected within analyzed evidence";
         }
         List<EntryPointSummary> product = entryPoints.stream()
-                .filter(e -> !EntryPointFinder.isInTest(e) && !EntryPointFinder.isInExample(e)).toList();
+                .filter(EntryPointFinder::isInProduct).toList();
         if (product.isEmpty()) {
             return "no start was found outside tests and examples; in those: " + phrase(entryPoints);
         }

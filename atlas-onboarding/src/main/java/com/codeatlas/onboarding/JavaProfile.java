@@ -184,7 +184,7 @@ final class JavaProfile implements LanguageProfile {
         return List.of(BoundaryDetector.LIMITATION);
     }
 
-    private static void mains(AtlasToolApi api, List<EntryPointSummary> out) {
+    static void mains(AtlasToolApi api, List<EntryPointSummary> out) {
         for (Views.EntityView m : api.searchEntities("main", "METHOD", "java", CANDIDATE_CAP).value()) {
             String sig = m.attributes().getOrDefault(Entity.Attributes.SIGNATURE, "");
             // Structural marker: the JVM entry signature, not merely the name "main".
