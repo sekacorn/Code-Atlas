@@ -318,13 +318,14 @@ public final class AdaLineageAnalyzer {
     /** The longest withed unit that prefixes the qualified call, or null. */
     private static String withedPrefixOf(String qualified, Set<String> withs) {
         String lower = qualified.toLowerCase(Locale.ROOT);
-        String best = null;
-        for (String w : withs) {
-            if (lower.startsWith(w + ".") && (best == null || w.length() > best.length())) {
-                best = w;
+        // From the longest prefix to the shortest: a file can have very many with clauses.
+        for (int dot = lower.lastIndexOf('.'); dot > 0; dot = lower.lastIndexOf('.', dot - 1)) {
+            String prefix = lower.substring(0, dot);
+            if (withs.contains(prefix)) {
+                return prefix;
             }
         }
-        return best;
+        return null;
     }
 
     private Entity uniqueType(String simpleName) {

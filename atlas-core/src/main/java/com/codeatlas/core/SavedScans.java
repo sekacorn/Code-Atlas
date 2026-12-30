@@ -24,7 +24,7 @@ public final class SavedScans {
      * Raise this when a change outside the parsers can change the saved facts of a scan. The test
      * {@code ParserVersionsTest} fails when that code changes and this number does not.
      */
-    public static final String SHARED_VERSION = "3";
+    public static final String SHARED_VERSION = "4";
 
     private static final String SHARED = "shared_version";
     private static final String REFERENCES = "references";
