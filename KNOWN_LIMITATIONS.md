@@ -253,8 +253,15 @@ What is **not**:
   - **Python:** imports that the code makes while it runs, and names that can mean more than
     one file.
   - **Other languages:** no links between files.
-- The page of an entity also shows links that Code Atlas made from a name alone. Such a link
-  can be wrong.
+- The page of a class or function lists the uses that Code Atlas can prove. Links that it made
+  from a name alone are in a separate list, "Possible uses", and can be wrong. Some real uses
+  are missing, and the page says which ones:
+  - **Python:** names in quotes, names that a file imports with `*`, names that can mean more
+    than one thing at the same place, and calls on objects. A scan by an older version has no
+    uses through a package, such as `click.Option`. Scan the repository again to get them.
+  - **Java:** types of local variables, types in angle brackets, calls on objects and
+    reflection. Most uses in Java have no line.
+  - **Ada:** calls to single procedures and functions.
 - The map shows at most 30 boxes for a folder, and at most 8 files on each side of one file.
   It says when it leaves something out.
 - The page of a file shows no source code, because the scan does not store it. For Ada, the
