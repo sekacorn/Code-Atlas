@@ -2,6 +2,7 @@ package com.codeatlas.model;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -281,6 +282,16 @@ public final class Entity {
     private static void recordPartEvidence(Builder b, Entity part) {
         String p = part.attributes().get(Attributes.ADA_PART);
         if (p == null) {
+            return;
+        }
+        if (part.boolAttribute(Attributes.HAS_SPEC, false) && part.boolAttribute(Attributes.HAS_BODY, false)) {
+            // It has both parts already. Its location is the one of the specification, also when
+            // the entity began as a body, so only its attributes say where each part is.
+            b.attribute(Attributes.HAS_SPEC, true);
+            b.attribute(Attributes.HAS_BODY, true);
+            for (String key : List.of(Attributes.SPEC_LOCATION, Attributes.BODY_LOCATION)) {
+                part.attribute(key).ifPresent(at -> b.attribute(key, at));
+            }
             return;
         }
         String loc = part.location().map(SourceLocation::toString).orElse(null);

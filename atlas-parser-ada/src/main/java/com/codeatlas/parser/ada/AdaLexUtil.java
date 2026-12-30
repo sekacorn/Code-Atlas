@@ -19,6 +19,11 @@ final class AdaLexUtil {
             if (!inString && c == '-' && i + 1 < line.length() && line.charAt(i + 1) == '-') {
                 break; // rest of line is a comment
             }
+            if (!inString && line.startsWith("'\"'", i)) {
+                sb.append("' '"); // the character ", which does not start a string
+                i += 2;
+                continue;
+            }
             if (c == '"') {
                 inString = !inString;
                 sb.append(' ');

@@ -69,6 +69,26 @@ class EntityStableIdTest {
     }
 
     @Test
+    void anotherMergeKeepsTheLocationOfTheBody() {
+        SoftwareModel model = new SoftwareModel();
+        // The body comes first, because nav.adb is before nav.ads.
+        model.addEntity(Entity.builder(EntityKind.FUNCTION, "To_A").qualifiedName("Nav.To_A")
+                .language("ada").location(SourceLocation.of("nav.adb", 10, 14))
+                .attribute(Entity.Attributes.ADA_PART, "body").build());
+        model.addEntity(Entity.builder(EntityKind.FUNCTION, "To_A").qualifiedName("Nav.To_A")
+                .language("ada").location(SourceLocation.of("nav.ads", 3, 3))
+                .attribute(Entity.Attributes.ADA_PART, "spec").build());
+        // The lineage rules add the same entity again, with one more attribute.
+        Entity merged = model.entities().iterator().next();
+        model.addEntity(merged.toBuilder().attribute(Entity.Attributes.TRANSFORMATION, "true").build());
+
+        Entity again = model.entities().iterator().next();
+        assertEquals("nav.adb:10", again.attribute(Entity.Attributes.BODY_LOCATION).orElse(""));
+        assertEquals("nav.ads:3", again.attribute(Entity.Attributes.SPEC_LOCATION).orElse(""));
+        assertEquals("true", again.attribute(Entity.Attributes.TRANSFORMATION).orElse(""));
+    }
+
+    @Test
     void modelMergesSpecAndBodyButReportsGenuineCollisions() {
         SoftwareModel model = new SoftwareModel();
         model.addEntity(Entity.builder(EntityKind.PROCEDURE, "Reset").qualifiedName("Nav.Reset")
