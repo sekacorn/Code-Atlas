@@ -66,7 +66,15 @@ public final class ServeCommand implements Callable<Integer> {
             System.err.println(oldScan);
             return 4;
         }
-        String name = IndexLocations.repositoryDisplayName(repository);
+        Path scanned = OldScans.scannedFolder(index);
+        boolean onlyIndex = indexPath != null && repository.equals(Path.of("."));
+        String wrong = onlyIndex ? null : OldScans.otherRepository(repository, index);
+        if (wrong != null) {
+            System.err.println(wrong + " Use another --index, or leave out --repo.");
+            return 4;
+        }
+        Path shown = onlyIndex && scanned != null ? scanned : repository;
+        String name = IndexLocations.repositoryDisplayName(shown);
 
         try (AtlasToolApi api = AtlasToolApi.open(index)) {
             ExplorerServer.GraphRenderer graphs = noGraphs
@@ -74,7 +82,7 @@ public final class ServeCommand implements Callable<Integer> {
                     : graphRenderer(index);
             AnalysisCoverage coverage = SavedScanCoverage.of(index);
             Supplier<OnboardingResult> onboarding = () -> new OnboardingService(api,
-                    OnboardCommand.defaultOptions(repository), coverage).run();
+                    OnboardCommand.defaultOptions(shown), coverage).run();
 
             try (ExplorerServer server = new ExplorerServer(api, name, port, graphs, onboarding)) {
                 server.start();

@@ -75,7 +75,9 @@ public final class DeadCodeDetector {
 
         for (Entity e : model.entities()) {
             deadline.check("looking for dead code");
-            if (!CANDIDATES.contains(e.kind())) {
+            if (!CANDIDATES.contains(e.kind())
+                    // The Java parser does not record where a field is read, so nobody can say that it is unused.
+                    || e.kind() == EntityKind.FIELD && e.language().equals("java")) {
                 continue;
             }
             if (e.boolAttribute(Entity.Attributes.EXTERNALLY_EXPOSED, false)) {

@@ -170,4 +170,10 @@ class JavaReadingOrderTest {
         assertEquals("Code Atlas found no start in this project. It is probably a library that other programs use. "
                 + "Read these first: lib.Two, lib.One.", r.summary().answers().get(1).answer());
     }
+
+    @Test
+    void aMethodThatIsOnlyCalledMainIsNoStart() throws IOException {
+        type("src/main/java/shop/Utils.java", "public class Utils { private int main(String s) { return 1; } }");
+        assertEquals(List.of(), onboard().entryPoints().stream().filter(e -> e.displayName().contains("Utils")).toList());
+    }
 }

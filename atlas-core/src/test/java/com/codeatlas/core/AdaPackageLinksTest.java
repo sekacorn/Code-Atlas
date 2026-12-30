@@ -287,4 +287,22 @@ class AdaPackageLinksTest {
                 .map(r -> r.location().orElseThrow().startLine() + " "
                         + model.entity(r.toId()).orElseThrow().qualifiedName()).sorted().toList();
     }
+
+    /** A call with the name of the package is no call of the procedure around it, although the last names are the same. */
+    @Test
+    void aProcedureCanCallProceduresWithItsOwnNameInOtherPackages() throws IOException {
+        write("main.ads", "package Main is\n   procedure Put (X : Integer);\nend Main;\n");
+        write("main.adb", """
+                with Lib.Text, Other;
+                package body Main is
+                   procedure Put (X : Integer) is
+                   begin
+                      Lib.Text.Put (X);
+                      Other.Put (X);
+                      Main.Put (X);
+                   end Put;
+                end Main;
+                """);
+        assertEquals(List.of("5 Lib.Text.Put(Integer)", "6 Other.Put(Integer)"), linked(RelationshipKind.CALLS));
+    }
 }

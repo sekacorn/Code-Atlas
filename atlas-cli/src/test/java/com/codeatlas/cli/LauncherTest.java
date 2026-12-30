@@ -10,7 +10,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
@@ -36,6 +38,7 @@ class LauncherTest {
     private Path home;
     private Path script;
     private int port = 8137;
+    private final Map<String, String> settings = new HashMap<>();
 
     /** Takes the place of atlas.jar. It writes down the Java version and the arguments. */
     public static final class FakeAtlas {
@@ -43,6 +46,7 @@ class LauncherTest {
             Path jar = Path.of(FakeAtlas.class.getProtectionDomain().getCodeSource().getLocation().toURI());
             Files.writeString(jar.resolveSibling("called.txt"),
                     Runtime.version().feature() + "\n" + String.join("\n", args));
+            System.exit(Integer.parseInt(System.getenv().getOrDefault("FAKE_ATLAS_EXIT", "0")));
         }
     }
 
@@ -101,7 +105,8 @@ class LauncherTest {
         Path output = temp.resolve("output.txt");
         ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(output.toFile());
         builder.environment().keySet().removeIf(k -> k.equalsIgnoreCase("PATH") || k.equals("JAVA_HOME")
-                || k.equals("JAVA_TOOL_OPTIONS"));
+                || k.equals("JAVA_TOOL_OPTIONS") || k.equals("ATLAS_HARDENED"));
+        builder.environment().putAll(settings);
         builder.environment().put("PATH", javaOnPath == null ? system
                 : javaOnPath.resolve("bin") + System.getProperty("path.separator") + system);
         builder.environment().put("ATLAS_PORT", "" + port);
@@ -253,6 +258,46 @@ class LauncherTest {
             CliRun run = launch(THIS_JAVA, null, command);
             assertEquals(0, run.exit(), run.output());
             assertEquals(command, called().get(1));
+        }
+    }
+
+    @Test
+    void hardenedModeStartsNoServer() throws Exception {
+        Files.writeString(Files.createDirectories(home.resolve("atlas-report")).resolve("report.html"), "<p>report</p>");
+        Files.writeString(Files.createDirectories(home.resolve(".atlas-run")).resolve("last-repo"), temp.toString());
+        for (String value : List.of("1", "true", "TRUE")) {
+            settings.put("ATLAS_HARDENED", value);
+            for (String command : List.of("start", "explore")) {
+                CliRun run = launch(THIS_JAVA, null, command);
+                assertEquals(1, run.exit(), run.output());
+                assertTrue(run.output().contains("hardened mode"), run.output());
+                assertFalse(Files.exists(home.resolve(".atlas-run/server.pid")), run.output());
+                assertFalse(Files.exists(home.resolve("called.txt")), run.output());
+            }
+        }
+    }
+
+    @Test
+    void aFailedCommandGivesItsExitCode() throws Exception {
+        Files.writeString(Files.createDirectories(home.resolve(".atlas-run")).resolve("last-repo"), temp.toString());
+        settings.put("FAKE_ATLAS_EXIT", "4");
+        assertEquals(4, launch(THIS_JAVA, null, "orient").exit());
+        assertEquals(4, launch(THIS_JAVA, null, "lineage", "foo").exit());
+        for (String[] command : new String[][] {{"graph", "call"}, {"onboard"}, {"scan", oldJava("11").toString()}}) {
+            assertEquals(1, launch(THIS_JAVA, null, command).exit(), command[0]);
+        }
+        settings.clear();
+        assertEquals(0, launch(THIS_JAVA, null, "orient").exit());
+    }
+
+    /** The scripts write into the folder of Code Atlas, so this folder must not be in the repository. */
+    @Test
+    void aRepositoryThatContainsCodeAtlasIsRefused() throws Exception {
+        for (Path repo : List.of(temp, home)) {
+            CliRun run = launch(THIS_JAVA, null, "scan", repo.toString());
+            assertEquals(1, run.exit(), run.output());
+            assertTrue(run.output().contains("Move the folder of Code Atlas"), run.output());
+            assertFalse(Files.exists(home.resolve("called.txt")), run.output());
         }
     }
 }

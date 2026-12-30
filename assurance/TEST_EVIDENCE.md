@@ -27,8 +27,8 @@ JaCoCo coverage reports, and `target/bom.json`.
 
 Run the same command with `-Ptreesitter` for the edition with Python.
 
-For 0.4.0, the default build completed 683 tests and the build with Python completed
-743 tests, both with 0 failures and 0 errors. On Windows, 6 tests are skipped in each
+For 0.4.0, the default build completed 729 tests and the build with Python completed
+789 tests, both with 0 failures and 0 errors. On Windows, 8 tests are skipped in each
 build because they need a right or a file system that the computer does not have. SpotBugs
 reported 0 findings at medium confidence or higher. The CycloneDX 1.6 runtime SBOM has
 33 components without Python and 36 components with Python.

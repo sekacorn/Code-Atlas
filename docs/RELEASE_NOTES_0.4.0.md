@@ -7,6 +7,9 @@ has a new explorer.
 **If you used Code Atlas for Ada, scan your repositories again. The Ada results changed a lot,
 because the old results were often wrong.** See [What changed in the numbers](#what-changed-in-the-numbers).
 
+**Delete the saved scans of older versions, and then scan again.** Older versions could keep a
+password from an XML configuration file in a saved scan. See [How to upgrade](#how-to-upgrade).
+
 ## Which download do I need?
 
 | Download | Reads | Native code | For |
@@ -30,13 +33,19 @@ You need Java 21 or newer. The download does not contain Java.
 - **What can break.** The page of a class or a function lists the places that Code Atlas can prove
   use it. Possible uses are in a separate list, because they can be wrong.
 - **A better reading order.** It starts with the files that tests and examples use most, because
-  users of the project meet these files first. Tests, examples and benchmarks come after the source.
+  users of the project meet these files first. Build files come first. Tests, examples and benchmarks come
+  after the source.
 - **Clear scan results.** A scan says which files it did not read, and why. One bad file does not
   stop a scan.
 - **Start scripts that find Java.** `atlas.ps1` and `atlas.sh` look in `JAVA_HOME` first, and then on
   `PATH`. If they find only an older Java, they say what to install.
 - **Safer scans.** A scan does not follow links out of the repository. Text from a repository cannot
-  send commands to your terminal.
+  send commands to your terminal. Reports, graphs and the index are never written into the
+  repository, also when a link leads there.
+- **Hardened mode for all commands.** Set `ATLAS_HARDENED` to `1`, or use the option `--hardened`.
+  One of the two is enough. The start scripts obey it too.
+- **Fewer wrong results from configuration files.** A value with a key that sounds secret, such as
+  `password`, is not stored. An XML file with an error gives no facts, and the scan is `PARTIAL`.
 
 ## Fixed in the start scripts
 
@@ -51,7 +60,8 @@ Some numbers in your reports are different from those of 0.3.1, also when your c
 ### Ada: large changes
 
 The old Ada results were often wrong. We worked out the start, the end, the parent and the complexity
-of 30 subprograms in two public Ada projects by hand. The old parser had 4 of the 30 right. The new
+of 30 subprograms in two public Ada projects by hand. For the complexity, we counted each `when` of
+a `case`, as Code Atlas does. Many other tools do not count the first one. The old parser had 4 of the 30 right. The new
 parser has all 30 right. This is a small sample, and it does not prove that every result is right.
 
 These are the results for the same source code with both versions:
@@ -61,13 +71,13 @@ These are the results for the same source code with both versions:
 | gnatcoll-core | Subprograms | 3,227 | 2,787 |
 | gnatcoll-core | Complex subprograms | 58 | 162 |
 | gnatcoll-core | Dead-code candidates | 335 | 236 |
-| gnatcoll-core | Linked references | 3,627 | 7,521 |
+| gnatcoll-core | Linked references | 3,627 | 7,595 |
 | zip-ada, Linux line ends | Subprograms | 1,040 | 1,047 |
 | zip-ada, Linux line ends | Complex subprograms | 58 | 87 |
 | zip-ada, Linux line ends | Dead-code candidates | 251 | 265 |
-| zip-ada, Linux line ends | Linked references | 1,886 | 3,577 |
+| zip-ada, Linux line ends | Linked references | 1,886 | 3,580 |
 | zip-ada, Windows line ends | Complex subprograms | 0 | 87 |
-| zip-ada, Windows line ends | Linked references | 22 | 3,577 |
+| zip-ada, Windows line ends | Linked references | 22 | 3,580 |
 
 We used gnatcoll-core at commit `44490de` and zip-ada at commit `1be7f4d`.
 
@@ -85,8 +95,14 @@ Do not compare an old Ada report with a new one to see if your code became bette
 
 ### Java: small changes
 
-- In the project spring-petclinic, the subprograms, the complexity, the dead code and the links have
-  the same numbers in both versions. We did not compare other Java projects for these notes.
+- **Fewer dead-code candidates.** Fields are no longer in the list, because Code Atlas does not record
+  where a field is read. In the project spring-petclinic, the number went from 54 to 18. The numbers of
+  subprograms and of complex subprograms are the same there. We did not compare other Java projects
+  with 0.3.1 for these notes.
+- **The complexity of some methods is lower.** The `default` of a `switch` no longer counts, and
+  neither do the methods of a class inside the method.
+- **More uses are recorded**, for example a call in the first value of a field.
+- Only a method that Java can start counts as a main method.
 - The link rate of an onboarding report from a saved scan can be lower. The old number counted some
   references more than once.
 - The reading order and the central components are different, because tests and examples no longer
@@ -107,9 +123,27 @@ Do not compare an old Ada report with a new one to see if your code became bette
 4. When the new version works, you can delete the old folder. It can contain your old reports in
    `atlas-report` and `atlas-onboarding-report`, so keep these first if you need them.
 
-You do not have to delete the saved scans in `~/.code-atlas/index`. Code Atlas sees that an older
-version made them. `scan` and `onboard` read the files again, the explorer shows the command that you
-must run, and the other commands print a warning.
+**Delete the old saved scans before you scan again.** They are in the folder `.code-atlas/index` in
+your home folder, and at each place that you gave with `--index`. An old saved scan can contain a
+password from an XML configuration file, and a new scan may not remove all traces of it from the
+old file. If you gave an old saved scan or an old report to another person, check if you must change
+a password.
+
+Windows (PowerShell):
+
+```powershell
+Remove-Item -Recurse "$HOME\.code-atlas\index"
+```
+
+Linux and macOS:
+
+```bash
+rm -r ~/.code-atlas/index
+```
+
+If you do not delete a saved scan, Code Atlas sees that an older version made it. `scan` and
+`onboard` read the files again, the explorer shows the command that you must run, and the other
+commands print a warning.
 
 If you have scripts of your own:
 
@@ -118,6 +152,9 @@ If you have scripts of your own:
   `-ubuntu-linux` and `-debian-linux`.
 - `release-manifest.json` has schema version 2. It has a new list, `editions`.
 - The start scripts now end with an exit code that is not 0 when a command fails.
+- A folder inside the repository is refused for `--out`, `--output` and `--index`. If you run `scan`
+  in the repository without `--out`, the reports go to `~/.code-atlas/reports/`.
+- `onboard` does not use a saved scan of another repository. Add `--scan` to replace it.
 
 ## Known limits
 

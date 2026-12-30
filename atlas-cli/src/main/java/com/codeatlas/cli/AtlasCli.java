@@ -29,18 +29,19 @@ public final class AtlasCli implements Runnable {
 
     @Option(names = "--hardened", scope = ScopeType.INHERIT,
             description = "Disable listeners and apply conservative resource limits.")
-    private boolean hardened = configuredHardenedMode();
+    private boolean hardenedOption;
 
     @Spec
     private CommandSpec spec;
 
+    /** The option or the computer asks for it. No option turns off what the computer asks for. */
     boolean hardened() {
-        return hardened;
+        return hardenedOption || configuredHardenedMode();
     }
 
     /** Where every command that scans gets its limits. */
     static ScanOptions.Builder scanOptions(AtlasCli parent) {
-        return parent != null && parent.hardened ? ScanOptions.hardened() : ScanOptions.builder();
+        return parent != null && parent.hardened() ? ScanOptions.hardened() : ScanOptions.builder();
     }
 
     @Override

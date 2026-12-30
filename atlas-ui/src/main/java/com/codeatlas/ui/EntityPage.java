@@ -54,6 +54,7 @@ final class EntityPage {
             Map.entry(Entity.Attributes.HTTP_METHOD, "Web method"),
             Map.entry(Entity.Attributes.HTTP_PATH, "Web address"),
             Map.entry(Entity.Attributes.HTTP_PARAMS, "Web parameters"),
+            Map.entry(Entity.Attributes.MAIN_METHOD, "Java can start the program here"),
             Map.entry(Entity.Attributes.ADA_PART, "Part of the Ada unit"),
             Map.entry(Entity.Attributes.NATIVE_METHOD, "Written in another language"));
 

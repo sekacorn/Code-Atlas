@@ -9,10 +9,12 @@ import com.codeatlas.parser.api.ParseResult;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConfigParserTest {
@@ -106,10 +108,9 @@ class ConfigParserTest {
     @Test
     void malformedXmlIsReportedNotThrown() {
         ParseResult r = parse("broken.xml", "<beans><bean class=\"com.x.A\"></beans>");
-        assertTrue(r.issues().stream().anyMatch(i -> i.message().contains("XML")),
-                "a parse problem is surfaced as an issue");
-        // A CONFIGURATION entity is still produced.
-        assertTrue(r.entities().stream().anyMatch(e -> e.kind() == EntityKind.CONFIGURATION));
+        assertTrue(r.hasErrors(), "the file failed, so the scan is partial");
+        assertTrue(r.issues().get(0).message().contains("XML"), r.issues().toString());
+        assertTrue(configures(r).isEmpty(), "a file that cannot be read completely proves no wiring");
     }
 
     @Test
@@ -139,5 +140,61 @@ class ConfigParserTest {
 
     private ParseRequest request(String name) {
         return new ParseRequest(name, Path.of(name), "", "h", "config");
+    }
+
+    /** Each marker looks like the name of a class, so only the key shows that it is a secret. */
+    @Test
+    void valuesOfSecretKeysAreNeverStored() {
+        for (String xml : List.of(
+                "<property name=\"password\" value=\"demo.Marker\"/>",
+                "<password>demo.Marker</password>",
+                "<password value=\"demo.Marker\"/>",
+                "<password><value>demo.Marker</value></password>",
+                "<property name=\"db.password\"><value>demo.Marker</value></property>",
+                "<property name=\"password\"><list><bean ref=\"demo.Marker\"/></list></property>",
+                "<entry key=\"apiKey\"><![CDATA[demo.Marker]]></entry>",
+                "<entry key=\"apiKey\" value-ref=\"demo.Marker\"/>",
+                "<entry><key>password</key><value>demo.Marker</value></entry>",
+                "<init-param><param-value>demo.Marker</param-value><param-name>password</param-name></init-param>",
+                "<x p:password=\"demo.Marker\"/>",
+                "<password>&demo.Marker;</password>")) {
+            ParseResult r = parse("beans.xml", "<beans>" + xml + "<bean class=\"demo.Wired\"/></beans>");
+            String all = r.entities() + " " + r.relationships() + " " + r.issues();
+            assertFalse(all.contains("Marker"), xml + " -> " + all);
+            assertTrue(r.hasErrors() || all.contains("demo.Wired"), "the other wiring stays: " + all);
+            assertTrue(r.hasErrors() || r.entities().get(0).intAttribute("secretKeysMasked", 0) == 1, all);
+        }
+        for (String yaml : List.of("password: |\n  demo: demo.Marker\n", "password:\n  value: demo.Marker\n")) {
+            assertFalse(parse("a.yml", yaml).relationships().toString().contains("Marker"), yaml);
+        }
+        assertFalse(parse("a.properties", "password=a\\\n  b=demo.Marker\n").relationships().toString().contains("Marker"));
+    }
+
+    @Test
+    void aClassWithASecretWordInItsNameIsStillWired() {
+        ParseResult r = parse("web.xml", """
+                <web-app>
+                  <display-name>Token service</display-name>
+                  <servlet>
+                    <servlet-name>password</servlet-name>
+                    <servlet-class>com.x.PasswordServlet</servlet-class>
+                  </servlet>
+                  <bean id="passwordEncoder" class="com.x.Encoder"/>
+                </web-app>
+                """);
+        assertEquals(List.of("com.x.PasswordServlet", "com.x.Encoder"),
+                configures(r).stream().map(Relationship::toId).toList());
+    }
+
+    @Test
+    void manySecretElementsInsideEachOtherAreNotSlow() {
+        int depth = 60_000;
+        for (String[] element : new String[][] {{"<password v=\"a.B\">", "</password>"},
+                {"<e v=\"a.B\"><key>password</key>", "</e>"}}) {
+            String xml = "<beans>" + element[0].repeat(depth) + element[1].repeat(depth) + "</beans>";
+            ParseResult r = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> parse("beans.xml", xml));
+            assertFalse(r.hasErrors(), r.issues().toString());
+            assertTrue(configures(r).isEmpty());
+        }
     }
 }

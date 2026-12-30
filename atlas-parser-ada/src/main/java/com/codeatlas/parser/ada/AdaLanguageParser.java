@@ -94,7 +94,8 @@ public final class AdaLanguageParser implements RepositoryParser {
         // 1.3.0: start, end and parent of units from the whole file and not from single lines,
         // use clauses, and the new name in a renaming.
         // 1.3.1: the language of the computer has no effect.
-        return "1.3.1";
+        // 1.4.0: calls of a procedure in another package that has the same name as the caller.
+        return "1.4.0";
     }
 
     @Override
@@ -728,7 +729,8 @@ public final class AdaLanguageParser implements RepositoryParser {
     private void emitCall(ParseResult.Builder out, Deque<Scope> scopes, Scope sub, String full,
                           String file, int lineNo) {
         String simple = full.contains(".") ? full.substring(full.lastIndexOf('.') + 1) : full;
-        if (KEYWORDS.contains(simple.toLowerCase(Locale.ROOT)) || simple.equalsIgnoreCase(sub.simpleName)) {
+        // A name with its package can be a different procedure with the same last name.
+        if (KEYWORDS.contains(simple.toLowerCase(Locale.ROOT)) || full.equalsIgnoreCase(sub.simpleName)) {
             return;
         }
         Relationship.Builder b = Relationship.builder(RelationshipKind.CALLS, sub.id, simple)

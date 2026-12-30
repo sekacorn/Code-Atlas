@@ -26,6 +26,7 @@ import com.github.javaparser.ast.body.ConstructorDeclaration;
 import com.github.javaparser.ast.body.EnumDeclaration;
 import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
+import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.body.RecordDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
@@ -33,6 +34,8 @@ import com.github.javaparser.ast.expr.AnnotationExpr;
 import com.github.javaparser.ast.expr.BinaryExpr;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
+import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
+import com.github.javaparser.ast.nodeTypes.NodeWithTypeParameters;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 
 import java.util.IdentityHashMap;
@@ -77,7 +80,9 @@ public final class JavaLanguageParser implements RepositoryParser {
     @Override
     public String parserVersion() {
         // 1.1.0: lineage extraction (endpoints, JPA, DI receivers, type flow).
-        return "1.1.0";
+        // 1.2.0: uses in fields, initializers and anonymous classes, complexity without nested
+        // classes and "default", type parameters, and methods that the JVM can start.
+        return "1.2.0";
     }
 
     @Override
@@ -167,11 +172,12 @@ public final class JavaLanguageParser implements RepositoryParser {
         return out.build();
     }
 
-    /** Per-file parse state: the file path, output builder, and callable-id lookup. */
+    /** Per-file parse state: the file path, output builder, and the ids of what can use something. */
     private static final class Context {
         final String file;
         final ParseResult.Builder out;
-        final Map<Node, String> callableIds = new IdentityHashMap<>();
+        /** The callables, types and field variables that are in the model. */
+        final Map<Node, String> ids = new IdentityHashMap<>();
 
         Context(String file, ParseResult.Builder out) {
             this.file = file;
@@ -213,6 +219,7 @@ public final class JavaLanguageParser implements RepositoryParser {
         }
         Entity typeEntity = tb.build();
         ctx.out.entity(typeEntity);
+        ctx.ids.put(type, typeEntity.id());
 
         // Inheritance / realisation (unresolved by simple/qualified name).
         if (type instanceof ClassOrInterfaceDeclaration cid) {
@@ -288,6 +295,9 @@ public final class JavaLanguageParser implements RepositoryParser {
             if (!normalized.equals("void")) {
                 b.attribute(Entity.Attributes.RETURN_TYPE_NORMALIZED, normalized);
             }
+            if (isStartOfProgram(md, owner)) {
+                b.attribute(Entity.Attributes.MAIN_METHOD, true);
+            }
             // A 'native' method is a JNI boundary to non-Java code (C/C++/Ada via a
             // C shim) — the crispest evidence for Java↔Ada boundary discovery.
             if (md.hasModifier(Modifier.Keyword.NATIVE)) {
@@ -300,13 +310,13 @@ public final class JavaLanguageParser implements RepositoryParser {
         Entity entity = b.build();
         ctx.out.entity(entity);
         ctx.out.relationship(contains(owner.id(), entity.id()));
-        ctx.callableIds.put(callable, entity.id());
+        ctx.ids.put(callable, entity.id());
 
         // Type usage: return type and parameter types reference their declared types.
         if (callable instanceof MethodDeclaration md) {
-            emitTypeReference(owner, md.getType().asString(), ctx);
+            emitTypeReference(owner, md.getType().asString(), md, ctx);
         }
-        callable.getParameters().forEach(p -> emitTypeReference(owner, p.getType().asString(), ctx));
+        callable.getParameters().forEach(p -> emitTypeReference(owner, p.getType().asString(), callable, ctx));
         return entity;
     }
 
@@ -377,24 +387,26 @@ public final class JavaLanguageParser implements RepositoryParser {
                     .attribute("fieldType", var.getType().asString())
                     .build();
             ctx.out.entity(field);
+            ctx.ids.put(var, field.id());
             ctx.out.relationship(contains(owner.id(), field.id()));
-            emitTypeReference(owner, var.getType().asString(), ctx);
+            emitTypeReference(owner, var.getType().asString(), fd, ctx);
         }
     }
 
     /**
      * Emits an unresolved REFERENCES edge from {@code owner} to a used type. Generic
      * arguments, arrays and varargs are stripped to the base type name, and Java
-     * primitives / {@code void} are ignored (they are never model entities).
+     * primitives / {@code void} are ignored (they are never model entities). So is a type
+     * parameter, which can have the same name as a class.
      */
-    private void emitTypeReference(Entity owner, String typeText, Context ctx) {
+    private void emitTypeReference(Entity owner, String typeText, BodyDeclaration<?> member, Context ctx) {
         String base = typeText;
         int lt = base.indexOf('<');
         if (lt >= 0) {
             base = base.substring(0, lt);
         }
         base = base.replace("[]", "").replace("...", "").trim();
-        if (base.isEmpty() || PRIMITIVES.contains(base)) {
+        if (base.isEmpty() || PRIMITIVES.contains(base) || isTypeParameter(base, member)) {
             return;
         }
         String simple = base.contains(".") ? base.substring(base.lastIndexOf('.') + 1) : base;
@@ -402,12 +414,34 @@ public final class JavaLanguageParser implements RepositoryParser {
                 .resolved(false).attribute("typeName", base).build());
     }
 
+    /** Whether the member, or a type around it, declares a type parameter with this name. */
+    private static boolean isTypeParameter(String name, BodyDeclaration<?> member) {
+        for (Node node = member; node != null; node = node.getParentNode().orElse(null)) {
+            if (node instanceof NodeWithTypeParameters<?> declaration
+                    && declaration.getTypeParameters().stream().anyMatch(p -> p.getNameAsString().equals(name))) {
+                return true;
+            }
+            if (isStatic(node)) {
+                return false; // it cannot use the type parameters of the types around it
+            }
+        }
+        return false;
+    }
+
+    private static boolean isStatic(Node node) {
+        return node instanceof NodeWithModifiers<?> declaration && declaration.hasModifier(Modifier.Keyword.STATIC)
+                || node instanceof TypeDeclaration<?> && (!(node instanceof ClassOrInterfaceDeclaration type)
+                        || type.isInterface() // interfaces, enums and records are always static
+                        || type.getParentNode().filter(p -> p instanceof ClassOrInterfaceDeclaration outer
+                                && outer.isInterface()).isPresent());
+    }
+
     private static final Set<String> PRIMITIVES = Set.of(
             "void", "boolean", "byte", "short", "int", "long", "char", "float", "double", "var");
 
     private void extractCalls(CompilationUnit cu, Context ctx) {
         for (MethodCallExpr call : cu.findAll(MethodCallExpr.class)) {
-            String callerId = enclosingCallableId(call, ctx);
+            String callerId = userId(call, ctx);
             if (callerId == null) {
                 continue;
             }
@@ -421,7 +455,7 @@ public final class JavaLanguageParser implements RepositoryParser {
             ctx.out.relationship(rb.build());
         }
         for (ObjectCreationExpr creation : cu.findAll(ObjectCreationExpr.class)) {
-            String callerId = enclosingCallableId(creation, ctx);
+            String callerId = userId(creation, ctx);
             if (callerId == null) {
                 continue;
             }
@@ -454,15 +488,19 @@ public final class JavaLanguageParser implements RepositoryParser {
         return Optional.empty();
     }
 
-    private String enclosingCallableId(Node node, Context ctx) {
-        Optional<Node> parent = node.getParentNode();
-        while (parent.isPresent()) {
-            Node p = parent.get();
-            String id = ctx.callableIds.get(p);
-            if (id != null) {
+    /**
+     * What contains a use: the callable, or the field with this initial value. A use in an initializer
+     * block belongs to the type. So does a use in a local or anonymous class, because the methods of
+     * that class are not in the model, and the callable around them does not run them itself.
+     */
+    private static String userId(Node node, Context ctx) {
+        boolean onlyType = false;
+        for (Node p = node.getParentNode().orElse(null); p != null; p = p.getParentNode().orElse(null)) {
+            String id = ctx.ids.get(p);
+            if (id != null && (!onlyType || p instanceof TypeDeclaration<?>)) {
                 return id;
             }
-            parent = p.getParentNode();
+            onlyType |= id == null && p instanceof BodyDeclaration<?> && !(p instanceof FieldDeclaration);
         }
         return null;
     }
@@ -529,6 +567,19 @@ public final class JavaLanguageParser implements RepositoryParser {
         if (dynamic) {
             b.attribute(Entity.Attributes.SQL_DYNAMIC, true);
         }
+    }
+
+    /** Whether the JVM of Java 21 can start the program with this method. */
+    private static boolean isStartOfProgram(MethodDeclaration md, Entity owner) {
+        if (!md.getNameAsString().equals("main") || !md.isStatic() || !md.getType().isVoidType()
+                || !(md.isPublic() || owner.kind() == EntityKind.INTERFACE && !md.isPrivate())
+                || md.getParameters().size() != 1) {
+            return false;
+        }
+        Parameter arguments = md.getParameter(0);
+        String type = arguments.getType().getElementType().asString();
+        return arguments.getType().getArrayLevel() + (arguments.isVarArgs() ? 1 : 0) == 1
+                && (type.equals("String") || type.equals("java.lang.String"));
     }
 
     private static boolean isMainMethod(CallableDeclaration<?> c) {

@@ -95,6 +95,35 @@ class FileLinksTest {
                 "one/b/Shop.java", "package b;\nimport a.Item;\nclass Shop { Item item; }\n")));
     }
 
+    /** In "Producer<Widget>", Widget stands for any type. It hides the class of the same package. */
+    @Test
+    void aJavaTypeParameterIsNoLink() throws IOException {
+        assertEquals(List.of(), scan(Map.of(
+                "p/Producer.java", """
+                        package p;
+                        public class Producer<Widget> {
+                            Widget last;
+                            Widget[] echo(Widget w, java.util.List<Widget> all) { return null; }
+                            class Inner { Widget inner; }
+                        }
+                        """,
+                "p/One.java", "package p;\nclass One { <Widget extends Number> Widget one(Widget w) { return w; } }\n",
+                "p/Widget.java", "package p;\npublic class Widget { }\n")));
+    }
+
+    @Test
+    void aJavaTypeParameterEndsWithItsClassOrMethod() throws IOException {
+        assertEquals(List.of("p/Producer.java -> p/Widget.java SAME_PACKAGE Widget:0"), scan(Map.of(
+                "p/Producer.java", """
+                        package p;
+                        class Producer<Widget> { Widget w; static class Nested { Widget real; } }
+                        """,
+                "p/Widget.java", "package p;\nclass Widget { }\n")));
+        assertEquals(List.of("p/One.java -> p/Widget.java SAME_PACKAGE Widget:0"), scan(Map.of(
+                "p/One.java", "package p;\nclass One { <Widget> void a(Widget w) { } void b(Widget real) { } }\n",
+                "p/Widget.java", "package p;\nclass Widget { }\n")));
+    }
+
     @Test
     void aJavaImportOfAWholePackageIsNoLink() throws IOException {
         assertEquals(List.of(), scan(Map.of(
@@ -142,7 +171,14 @@ class FileLinksTest {
     // ---- Python: the default build has no Python parser, so the facts are written here ----
 
     private static List<String> python(List<String> files, String... imports) {
+        return pythonWith(files, List.of(), imports);
+    }
+
+    /** @param functions the full names of functions */
+    private static List<String> pythonWith(List<String> files, List<String> functions, String... imports) {
         SoftwareModel model = new SoftwareModel();
+        functions.forEach(f -> model.addEntity(Entity.builder(EntityKind.FUNCTION, f.substring(f.lastIndexOf('.') + 1))
+                .qualifiedName(f).language("python").build()));
         files.forEach(f -> model.addEntity(Entity.builder(EntityKind.FILE, f).qualifiedName(f).language("python")
                 .location(SourceLocation.ofFile(f)).build()));
         for (String text : imports) {
@@ -199,5 +235,27 @@ class FileLinksTest {
         assertEquals(List.of("fixtures/one/run.py -> fixtures/one/src/flask/__init__.py IMPORT flask.Flask:7"),
                 python(List.of("fixtures/one/src/flask/__init__.py", "fixtures/one/run.py", "app.py"),
                         "app.py flask.Flask", "fixtures/one/run.py flask.Flask"));
+    }
+
+    /** No import can reach a file with a point in its name: "os.path" is a module inside "os". */
+    @Test
+    void aPythonFileWithAPointInItsNameIsNoLink() {
+        assertEquals(List.of(), pythonWith(List.of("os.path.py", "client.py", "a.b/c.py"), List.of("os.path.join"),
+                "client.py os.path.join", "client.py a.b.c.run"));
+        assertEquals(List.of("v1.2/src/shop/app.py -> v1.2/src/shop/db.py IMPORT shop.db.run:7"),
+                python(List.of("v1.2/src/shop/__init__.py", "v1.2/src/shop/app.py", "v1.2/src/shop/db.py"),
+                        "v1.2/src/shop/app.py shop.db.run"));
+    }
+
+    /** "from pkg import process" gives the function of the package, not the file with the same name. */
+    @Test
+    void aPythonFunctionOfThePackageHidesTheFileWithItsName() {
+        List<String> files = List.of("pkg/__init__.py", "pkg/process.py", "client.py");
+        assertEquals(List.of("client.py -> pkg/__init__.py IMPORT pkg.process:7"),
+                pythonWith(files, List.of("pkg.process"), "client.py pkg.process"));
+        assertEquals(List.of("client.py -> pkg/process.py IMPORT pkg.process.run:7"),
+                pythonWith(files, List.of("pkg.process"), "client.py pkg.process.run"));
+        assertEquals(List.of("client.py -> pkg/process.py IMPORT pkg.process:7"),
+                pythonWith(files, List.of(), "client.py pkg.process"));
     }
 }

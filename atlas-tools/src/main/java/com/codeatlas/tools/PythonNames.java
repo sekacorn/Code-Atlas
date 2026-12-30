@@ -61,11 +61,11 @@ final class PythonNames {
             if (!file.endsWith(".py")) {
                 continue;
             }
-            modules.computeIfAbsent(moduleName(file, ""), k -> new HashSet<>()).add(new Module(file, ""));
+            addModule(file, "");
             int src = ("/" + file).lastIndexOf("/src/");
             if (src >= 0) {
                 String root = file.substring(0, src + "src/".length());
-                modules.computeIfAbsent(moduleName(file, root), k -> new HashSet<>()).add(new Module(file, root));
+                addModule(file, root);
                 if (!files.contains(root + PACKAGE_FILE)) {
                     sourceFolders.add(root.replace('/', '.'));
                 }
@@ -79,6 +79,13 @@ final class PythonNames {
                         r.attributes().getOrDefault(EvidenceKeys.TYPE_NAME, r.toId()),
                         r.location().map(l -> l.startLine()).orElse(0)));
             }
+        }
+    }
+
+    /** In an import, a point separates folders. So no import can reach "os.path.py" or a file in "a.b/". */
+    private void addModule(String file, String root) {
+        if (file.indexOf('.', root.length()) == file.length() - ".py".length()) {
+            modules.computeIfAbsent(moduleName(file, root), k -> new HashSet<>()).add(new Module(file, root));
         }
     }
 
@@ -123,7 +130,10 @@ final class PythonNames {
         for (String module : List.of(name, beforeLast(name))) {
             List<Module> reachable = reachable(module, from);
             if (!reachable.isEmpty()) {
-                return certainFile(reachable, module, from);
+                String file = certainFile(reachable, module, from);
+                // "from pkg import process" gives what the package itself calls "process", if there is something.
+                boolean hidden = file != null && module.equals(name) && isHidden(file);
+                return hidden ? certainFile(reachable(beforeLast(name), from), beforeLast(name), from) : file;
             }
         }
         return null;

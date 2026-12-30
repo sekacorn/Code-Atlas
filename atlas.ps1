@@ -30,6 +30,7 @@ $IsSource  = Test-Path -LiteralPath (Join-Path $AtlasHome "pom.xml")
 $Java      = $null
 $JavaFromPath = $false
 $Failed    = $false
+$FailCode  = 1
 $ReportDir = Join-Path $AtlasHome "atlas-report"
 $StateDir  = Join-Path $AtlasHome ".atlas-run"
 $PidFile   = Join-Path $StateDir "server.pid"
@@ -131,6 +132,10 @@ function Do-Scan($repo) {
     if (-not (Test-Path -LiteralPath $repo -PathType Container)) { Fail "Not a directory: $repo"; return }
     $repo = (Resolve-Path -LiteralPath $repo).ProviderPath
     if ($repo.Length -gt 3) { $repo = $repo.TrimEnd('\', '/') }
+    if ("$AtlasHome\".StartsWith($repo.TrimEnd('\') + "\", [System.StringComparison]::OrdinalIgnoreCase)) {
+        Fail "Code Atlas is in this repository, and it does not write into a repository. Move the folder of Code Atlas to another place."
+        return
+    }
     & $Java -jar $Jar scan $repo --out $ReportDir
     if ($LASTEXITCODE -eq 0) {
         Save-Repo $repo
@@ -176,9 +181,16 @@ function Start-InBackground($name, $arguments) {
         -WorkingDirectory ([System.IO.Path]::GetPathRoot($AtlasHome)) `
         -RedirectStandardOutput (Join-Path $LogDir "$name.log") -RedirectStandardError (Join-Path $LogDir "$name.err")
 }
+# The same setting that atlas.jar uses. Only "true" and "1" turn hardened mode on.
+function Refuse-InHardenedMode($name) {
+    if ($env:ATLAS_HARDENED -ne "true" -and $env:ATLAS_HARDENED -ne "1") { return $false }
+    Fail "$name is disabled in hardened mode. Open the report file directly: $ReportDir\report.html"
+    return $true
+}
 function Open-Page($url) { if (-not $env:ATLAS_NO_BROWSER) { Start-Process $url } }
 
 function Do-Start {
+    if (Refuse-InHardenedMode "The report server") { return }
     if (-not (Test-Path -LiteralPath (Join-Path $ReportDir "report.html"))) { Fail "No report yet - run a scan first."; return }
     $url = "http://127.0.0.1:$Port/report.html"
     if (Is-Running $PidFile) { Ok "Already serving: $url"; Open-Page $url; return }
@@ -193,9 +205,12 @@ function Do-Start {
 
 function Do-Stop { Stop-Saved $PidFile "Report server" }
 
+# atlas.jar has printed the reason already. A program that calls this script needs the exit code.
+function Keep-ExitCode { if ($LASTEXITCODE -ne 0) { $script:Failed = $true; $script:FailCode = $LASTEXITCODE } }
+
 function Do-Orient {
     if (-not (Ensure-Jar)) { return }
-    $r = Require-Repo; if ($r) { & $Java -jar $Jar orient --repo $r }
+    $r = Require-Repo; if ($r) { & $Java -jar $Jar orient --repo $r; Keep-ExitCode }
 }
 
 function Do-Lineage($start) {
@@ -203,6 +218,7 @@ function Do-Lineage($start) {
     $r = Require-Repo; if (-not $r) { return }
     if ([string]::IsNullOrWhiteSpace($start)) { $start = Read-Host '  Start (e.g. "POST /customers" or a stable id)' }
     & $Java -jar $Jar lineage $start --downstream --repo $r
+    Keep-ExitCode
 }
 
 function Do-Graph($type) {
@@ -215,6 +231,7 @@ function Do-Graph($type) {
 }
 
 function Do-Explore {
+    if (Refuse-InHardenedMode "The explorer") { return }
     if (-not (Ensure-Jar)) { return }
     $r = Require-Repo; if (-not $r) { return }
     $url = "http://127.0.0.1:$UiPort/"
@@ -309,4 +326,4 @@ switch ($Action.ToLower()) {
     "menu"    { Show-Menu }
     default   { Fail "Unknown action: $Action (try: build scan start stop status orient lineage graph onboard explore explore-stop)"; exit 2 }
 }
-if ($Failed -and $Action -ne "menu") { exit 1 }
+if ($Failed -and $Action -ne "menu") { exit $FailCode }

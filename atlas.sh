@@ -123,6 +123,11 @@ do_scan() {
   if [[ -z "$repo" ]]; then read -rp "  Path to the repository to scan: " repo; fi
   [[ -d "$repo" ]] || { err "Not a directory: $repo"; return 1; }
   repo="$(cd "$repo" && pwd)"
+  case "$(cd "$ATLAS_HOME" && pwd -P)/" in
+    "$(cd "$repo" && pwd -P | sed 's:/*$::')"/*)
+      err "Code Atlas is in this repository, and it does not write into a repository. Move the folder of Code Atlas to another place."
+      return 1;;
+  esac
   if "$JAVA" -jar "$JAR" scan "$repo" --out "$REPORT_DIR"; then
     save_repo "$repo"
     ok "Report written: $REPORT_DIR/report.html"
@@ -175,6 +180,15 @@ stop_saved() {
   rm -f "$1"
 }
 
+# The same setting that atlas.jar uses. Only "true" and "1" turn hardened mode on.
+refuse_in_hardened_mode() {
+  case "${ATLAS_HARDENED:-}" in
+    1|[Tt][Rr][Uu][Ee])
+      err "$1 is disabled in hardened mode. Open the report file directly: $REPORT_DIR/report.html"; return 0;;
+  esac
+  return 1
+}
+
 open_url() {
   local url="$1"
   [[ -z "${ATLAS_NO_BROWSER:-}" ]] || return 0
@@ -185,6 +199,7 @@ open_url() {
 }
 
 do_start() {
+  refuse_in_hardened_mode "The report server" && return 1
   [[ -f "$REPORT_DIR/report.html" ]] || { err "No report yet - run a scan first."; return 1; }
   local url="http://127.0.0.1:$PORT/report.html"
   if is_running "$PID_FILE"; then ok "Already serving: $url"; open_url "$url"; return 0; fi
@@ -222,6 +237,7 @@ do_graph() {
 }
 
 do_explore() {
+  refuse_in_hardened_mode "The explorer" && return 1
   ensure_jar || return 1; local r; r="$(require_repo)" || return 1
   if is_running "$UI_PID_FILE"; then
     ok "Explorer already running: http://127.0.0.1:$UI_PORT/"; open_url "http://127.0.0.1:$UI_PORT/"; return 0

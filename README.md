@@ -94,14 +94,18 @@ Without a command, the script shows a menu:
 
 In a copy of the source, the menu also has `1) Build`.
 
-- All commands after `scan` use the last repository that you scanned.
+- All commands after `scan` use the last repository that you scanned with the script. If the
+  explorer runs already, use `explore-stop` first to see another repository.
 - The script keeps its state in `.atlas-run/`. It writes reports to `atlas-report/` and
-  `atlas-onboarding-report/`, all in the folder of Code Atlas.
+  `atlas-onboarding-report/`, all in the folder of Code Atlas. This folder must not be in the
+  repository that you scan, because Code Atlas never writes into a repository.
 - The explorer uses port `8138` and the report server uses port `8137`. To change them, set
   `ATLAS_UI_PORT` and `ATLAS_PORT`. Both listen only on `127.0.0.1`. To open no browser, set
   `ATLAS_NO_BROWSER` to `1`.
 - If the first argument starts with `--`, the script gives all arguments to `atlas.jar`. Example:
   `.\atlas.ps1 --hardened scan C:\path\to\repo`.
+- To use hardened mode for all commands, set `ATLAS_HARDENED` to `1` or `true`. The scripts then
+  start no explorer and no report server.
 - If a policy of your organization does not permit scripts, use `atlas.jar` directly:
   `java -jar atlas.jar scan C:\path\to\repo`. This `java` must be version 21 or newer.
 
@@ -171,7 +175,7 @@ It directly answers the platform's core questions on a real repository:
 risky, how large the system is, where data comes from and who consumes it, and -
 for a developer arriving cold - where to start.**
 
-**18 Maven modules | 683 tests with 0 failures or errors | `mvn clean verify` green |
+**18 Maven modules | 729 tests with 0 failures or errors | `mvn clean verify` green |
 no AI, no network, no writes into the analyzed repository.**
 
 ### What works today
@@ -180,7 +184,7 @@ no AI, no network, no writes into the analyzed repository.**
 |---|---|
 | **Repository scanner** | Recursive walk, default exclusions (`.git`, `node_modules`, ..., and output folders such as `target` and `build` outside a source tree), language/type detection, SHA-256 hashing, parallel processing |
 | **Java parser** | Packages, classes, interfaces, enums, records, methods, constructors, fields, imports, inheritance/implements, method calls, instantiations, type references, cyclomatic complexity, exposure heuristics (annotations, `main`, visibility) - built on [JavaParser] |
-| **Configuration parser** | XML (Spring/JEE beans, XXE-safe), `.properties` and YAML -> `CONFIGURATION` entities and `CONFIGURES` references to the classes they wire up; framework-wired classes are no longer flagged as dead code; likely secrets are masked and never stored |
+| **Configuration parser** | XML (Spring/JEE beans, XXE-safe), `.properties` and YAML -> `CONFIGURATION` entities and `CONFIGURES` references to the classes they wire up; framework-wired classes are no longer flagged as dead code; values with a key that sounds secret, such as `password`, are not stored |
 | **Build-file parser** | Maven `pom.xml` (XXE-safe), Gradle `build.gradle[.kts]`/`settings.gradle[.kts]` and GNAT `.gpr` -> **modules** with coordinates, declared **dependencies** (linked module->module inside the repo; third-party coordinates stay honestly unresolved, never fabricated as nodes) and **declared main units**. Every file is assigned to the module that owns it, so `get_build_membership` answers and a **GNAT-declared main is an entry point, not dead code**. Read literally - nothing is resolved, fetched or executed |
 | **SQL / DDL parser** | `.sql`/`.ddl` -> the schema the repository **declares**: `CREATE TABLE`/`VIEW` with columns, primary keys and foreign keys, plus `ALTER TABLE ... FOREIGN KEY`. A table's stable id is its name, so a **declared table and the table a JPA entity maps to are one entity** - the mapping is confirmed against a real schema, while a table with no declaration is visibly inferred from naming. Foreign keys to undeclared tables stay honestly unresolved |
 | **Ada / SPARK parser** | `.ads`/`.adb`: packages & child packages, procedures, functions, types (record/enum/access/derived), tasks, protected types, exceptions, `with` and `use` dependencies, renamings, generic instantiations, **SPARK Pre/Post contracts**, cyclomatic complexity - deterministic scanner, no native toolchain required |
@@ -192,11 +196,11 @@ no AI, no network, no writes into the analyzed repository.**
 | **Local index** | **File-backed H2 by default** (`~/.code-atlas/index/...`, never inside the analyzed repo) with scan versioning, atomic snapshot replacement (a failed scan never clobbers the last good one), and full relationship metadata - see [PERSISTENCE.md](PERSISTENCE.md) |
 | **Incremental scanning** | Per-file SHA-256 change detection plus **conservative reuse of unchanged parser results** (same content + same parser version). Tests compare the saved facts with those of a new scan - see [INCREMENTAL_ANALYSIS.md](INCREMENTAL_ANALYSIS.md) |
 | **Data lineage (Java + Ada)** | Deterministic tracing with a rule id, confidence and source evidence on every edge - Java: endpoint->controller->service->transformation->repository->**table**; Ada: **console input->procedure->transformation->package state->output**; ambiguity and unresolvable calls surface as explicit gaps; `atlas lineage` queries the persisted index up- or downstream - see [DATA_LINEAGE.md](DATA_LINEAGE.md) |
-| **Analysis coverage** | Every scan reports files analyzed/skipped/failed/not scanned and reference resolution rate, and is labelled **PARTIAL** when coverage is incomplete - incomplete analysis is never presented as complete |
+| **Analysis coverage** | Every scan reports files analyzed/skipped/failed/not scanned and reference resolution rate, and is labelled **PARTIAL** when it knows that coverage is incomplete |
 | **Resolution status** | Relationships expose `DISCOVERED` / `RESOLVED` / `INFERRED` / `UNRESOLVED` so uncertainty is explicit (see [EVIDENCE_MODEL.md](EVIDENCE_MODEL.md)) |
 | **Reports** | Self-contained **HTML** dashboard (offline, no CDN/scripts), plus **JSON** and **CSV** |
 | **Graph exports** | `atlas graph --type <dependency\|call\|dead-code\|architecture> --format <dot\|svg>` - deterministic Graphviz DOT and self-contained SVG views over the persisted model (risk-coloured coupling, call graph, active-vs-dead, role layers). Colour-vision-deficiency safe by default: an Okabe-Ito palette verified against simulated protanopia, deuteranopia and tritanopia in the build, with dead and high-risk nodes also marked by border treatment so the graphs read in greyscale ([limits](KNOWN_LIMITATIONS.md#graph-colour-and-colour-vision-deficiency)) |
-| **Agent tool API** | `atlas tool <operation>` / `AtlasToolApi`: a controlled, **database-level read-only** query boundary over the persisted index (callers, dependents, members, lineage, impact, dead code, complexity, build membership, configuration references, summary) with stable ids and evidence on every result. **Every operation is implemented**; a question this repository has no facts for returns supported-but-empty *with the reason*, never a silent empty list |
+| **Agent tool API** | `atlas tool <operation>` / `AtlasToolApi`: a controlled, **database-level read-only** query boundary over the persisted index (callers, dependents, members, lineage, impact, dead code, complexity, build membership, configuration references, summary) with stable ids and evidence on every result. **Every operation is implemented**; most empty answers say why they are empty |
 | **Deterministic agents** | `atlas orient` (where do I start / what's central / what couldn't be analyzed), `atlas summarize <id>` (method/component summaries) and `atlas investigate <id>` (where data originates, what transforms it, where it's stored, who consumes it, what's unresolved - with the numbered confirmed path) - **templates over the tool API, no LLM**, confirmed facts separated from labelled inferences, every statement citing stable ids and file:line evidence |
 | **Guided onboarding** | `atlas onboard <repo>` - one command runs a twelve-stage, deterministic investigation and writes an evidence-backed onboarding package (JSON + self-contained HTML): scan health, inventory, **Java & Ada entry points**, architecture orientation, **Java<->Ada boundary discovery** (JNI/native, process, message, shared-data - never name-similarity alone), representative lineage paths, central components, risks & gaps, a suggested reading order that shows early the code that tests and examples use most, and grounded questions for subject-matter experts. A repository that is mainly **Python** gets Python entry points and a Python reading order. Read-only; reuses the existing agents; no AI - see [ONBOARDING.md](ONBOARDING.md) |
 | **Explorer UI** | `atlas serve` - a local **read-only** explorer. The first page, **Start here**, shows what the scan read, what failed, and the same reading path as `atlas onboard`. Each step opens the **page of the file**: what is in it, what it uses, and what uses it. The **map** shows which part of the source code uses which other part. The file page and the map show only links that Code Atlas can prove, so some real links can be missing. Type in the search box, open any entity, click through its callers, dependencies, build module and data lineage, and inspect dependency/call/dead-code/architecture graphs with an interactive pan/zoom/reset viewer. Light/dark/auto **theme switcher**, dyslexia-friendly text spacing, live list filtering and `/` to focus search. Bound to **loopback only**, `GET`-only, single-user (no login, because there is no boundary to authenticate across). The CSS and script are **inline - nothing is fetched from any host**, so it runs fully offline; the script is **progressive enhancement**, so everything works with scripting disabled, and it is authorised by a per-response CSP **nonce** rather than `unsafe-inline` |
@@ -274,7 +278,7 @@ tables, Ada package state or console input, see
 
 | Option | Default | Description |
 |---|---|---|
-| `--out <dir>` | `atlas-report` | Report output directory |
+| `--out <dir>` | `atlas-report` | Report folder. It must be outside the repository. If the default is inside, the reports go to `~/.code-atlas/reports/` |
 | `--index <path>` | `~/.code-atlas/index/...` | Path of the saved scan |
 | `--complexity-threshold <n>` | `10` | Cyclomatic complexity flag threshold |
 | `--min-confidence <0-100>` | `60` | Minimum dead-code confidence to report |

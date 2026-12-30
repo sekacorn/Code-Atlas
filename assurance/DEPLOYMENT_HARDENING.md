@@ -31,6 +31,10 @@ Use hardened mode for unattended runs and restricted workstations:
   --out /var/lib/code-atlas/project/report
 ```
 
+To use hardened mode for all commands on a computer, set the environment variable
+`ATLAS_HARDENED` to `1` or `true`. Either the variable or the option is enough. No option turns
+off what the variable asks for. The start scripts then start no explorer and no report server.
+
 Hardened mode disables the loopback explorer and applies conservative defaults for
 file size, file count, total accepted bytes, worker threads, and scan duration.
 `atlas --hardened scan` and `atlas --hardened onboard` use the same limits. The explicit

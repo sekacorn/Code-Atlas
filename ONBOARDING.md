@@ -288,7 +288,7 @@ The onboarding stages are constructed from a **database-level read-only** index 
 never learn where the repository lives, so they cannot touch its files. Onboarding
 **may** scan, query, rank and write reports outside the repository; it **may not**
 modify source, generate patches, delete code, commit, execute repository code or build
-scripts, upload data, or call any cloud API. Likely secrets are masked by the
+scripts, upload data, or call any cloud API. Values with a key that sounds secret are masked by the
 underlying reporting, and reports cite source ranges rather than embedding whole files.
 
 ## Known limitations

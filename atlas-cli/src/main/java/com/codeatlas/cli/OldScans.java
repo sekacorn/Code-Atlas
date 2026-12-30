@@ -3,8 +3,12 @@ package com.codeatlas.cli;
 import com.codeatlas.core.SavedScans;
 import com.codeatlas.index.AtlasStore;
 import com.codeatlas.index.IndexException;
+import com.codeatlas.index.ScanRecord;
+import com.codeatlas.model.SafeText;
+import com.codeatlas.reporting.OutputFiles;
 
 import java.net.URISyntaxException;
+import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.security.CodeSource;
@@ -63,6 +67,35 @@ final class OldScans {
             folder = isAbsolute(scannedRoot) ? scannedRoot : "<folder of the repository>";
         }
         return program() + " scan " + quoted(folder) + " --index " + quoted(indexOption.toAbsolutePath().toString());
+    }
+
+    /** The folder of the last completed scan, or null when it is not known or does not exist here. */
+    static Path scannedFolder(Path index) {
+        try (AtlasStore store = AtlasStore.atPathReadOnly(index)) {
+            String root = store.latestCompletedScan().map(ScanRecord::root).orElse(null);
+            return isAbsolute(root) && Files.isDirectory(Path.of(root)) ? Path.of(root) : null;
+        } catch (IndexException e) {
+            return null;
+        }
+    }
+
+    /** The start of a message when the index has the scan of another repository, or null. */
+    static String otherRepository(Path repository, Path index) {
+        String root;
+        try (AtlasStore store = AtlasStore.atPathReadOnly(index)) {
+            root = store.latestCompletedScan().map(ScanRecord::root).orElse(null);
+        } catch (IndexException e) {
+            return null; // the command itself reports that
+        }
+        Path requested = repository.toAbsolutePath().normalize();
+        if (root == null || root.equals(requested.toString())
+                || isAbsolute(root) && OutputFiles.isSameFolder(Path.of(root), requested)) {
+            return null;
+        }
+        if (!isAbsolute(root) && !SavedScans.isCurrent(index)) {
+            return null; // an older version could save a relative path, and its scan is not used
+        }
+        return "The index has the saved scan of another repository: " + SafeText.line(root) + ".";
     }
 
     private static boolean isAbsolute(String path) {

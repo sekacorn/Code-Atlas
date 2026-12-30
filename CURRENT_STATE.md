@@ -27,7 +27,7 @@ be falsifiable - every claim here is checkable against the code or the test suit
 - **Configuration parser** (`atlas-parser-config`): XML (Spring beans, XXE-hardened
   SAX), `.properties` and YAML -> `CONFIGURATION` entities + `CONFIGURES` code
   references (config key + location evidence); feeds dead-code (wired classes are not
-  dead) and `get_configuration_references`; secrets masked, never stored.
+  dead) and `get_configuration_references`; values with a key that sounds secret are not stored.
 - **Build-file parser** (`atlas-parser-build`): Maven `pom.xml` (XXE-hardened SAX),
   Gradle `build.gradle[.kts]`/`settings.gradle[.kts]` and GNAT `.gpr` -> `MODULE`
   entities with coordinates, declared dependencies (`DEPENDS_ON`, resolved to a local
@@ -188,8 +188,8 @@ Linker resolves cross-refs -> persist to H2 -> AnalysisEngine -> assemble Report
 ## Current build health
 
 - **Build:** `mvn clean verify` -> **BUILD SUCCESS** (18 modules).
-- **Test:** `mvn clean verify` -> **683 tests, 0 failures, 0 errors** and
-  `mvn -Ptreesitter clean verify` -> **743 tests, 0 failures, 0 errors** across model, scanner,
+- **Test:** `mvn clean verify` -> **729 tests, 0 failures, 0 errors** and
+  `mvn -Ptreesitter clean verify` -> **789 tests, 0 failures, 0 errors** across model, scanner,
   parsers (Java, Ada, configuration, build, SQL), index, analysis, core, graph,
   tools, agents, onboarding and the explorer UI.
 - **Static analysis:** SpotBugs completed with 0 findings at medium confidence or

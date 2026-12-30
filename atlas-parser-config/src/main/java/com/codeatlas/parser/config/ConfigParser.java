@@ -14,13 +14,22 @@ import com.codeatlas.parser.api.RepositoryParser;
 import org.xml.sax.Attributes;
 import org.xml.sax.InputSource;
 import org.xml.sax.Locator;
+import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
 import org.xml.sax.helpers.DefaultHandler;
 
 import javax.xml.XMLConstants;
+import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
+import java.io.IOException;
 import java.io.StringReader;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -36,7 +45,8 @@ import java.util.Set;
 public final class ConfigParser implements RepositoryParser {
 
     static final String LANGUAGE = "config";
-    static final String VERSION = "1.0.0";
+    /** 1.1.0: no values of secret XML elements and properties, and an XML file with an error gives no facts. */
+    static final String VERSION = "1.1.0";
 
     @Override
     public String languageId() {
@@ -70,7 +80,7 @@ public final class ConfigParser implements RepositoryParser {
 
     /** Mirrors {@code atlas-parser-build}'s ownership; kept local to avoid a module dependency. */
     private static boolean isBuildFile(String relativePath) {
-        String name = fileName(relativePath).toLowerCase(java.util.Locale.ROOT);
+        String name = fileName(relativePath).toLowerCase(Locale.ROOT);
         return name.equals("pom.xml") || name.startsWith("build.gradle")
                 || name.startsWith("settings.gradle") || name.endsWith(".gpr");
     }
@@ -93,12 +103,17 @@ public final class ConfigParser implements RepositoryParser {
             switch (ext) {
                 case "properties" -> parseProperties(request.content(), emitter);
                 case "yaml", "yml" -> parseYaml(request.content(), emitter);
-                case "xml" -> parseXml(request.content(), emitter, out);
+                case "xml" -> {
+                    ParseIssue error = parseXml(request.content(), emitter);
+                    if (error != null) {
+                        return ParseResult.builder(LANGUAGE, file).issue(error).build();
+                    }
+                }
                 default -> {
                 }
             }
         } catch (RuntimeException e) {
-            out.issue(ParseIssue.warning("Configuration parse incomplete: " + e.getMessage(), 0));
+            out.issue(ParseIssue.warning("Configuration parse incomplete: " + e.getClass().getSimpleName(), 0));
         }
 
         // Finalise the config entity with what we found (no raw values retained).
@@ -162,9 +177,12 @@ public final class ConfigParser implements RepositoryParser {
 
     private void parseProperties(String content, Emitter emitter) {
         String[] lines = content.split("\n", -1);
+        boolean continued = false;
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i].strip();
-            if (line.isEmpty() || line.startsWith("#") || line.startsWith("!")) {
+            boolean partOfValue = continued;
+            continued = (partOfValue || !line.startsWith("#") && !line.startsWith("!")) && endsInBackslash(line);
+            if (partOfValue || line.isEmpty() || line.startsWith("#") || line.startsWith("!")) {
                 continue;
             }
             int sep = firstSeparator(line);
@@ -184,8 +202,8 @@ public final class ConfigParser implements RepositoryParser {
      */
     private void parseYaml(String content, Emitter emitter) {
         String[] lines = content.split("\n", -1);
-        java.util.Deque<int[]> indentStack = new java.util.ArrayDeque<>();
-        java.util.Deque<String> keyStack = new java.util.ArrayDeque<>();
+        Deque<int[]> indentStack = new ArrayDeque<>();
+        Deque<String> keyStack = new ArrayDeque<>();
         for (int i = 0; i < lines.length; i++) {
             String raw = lines[i];
             String line = stripYamlComment(raw).stripTrailing();
@@ -205,7 +223,8 @@ public final class ConfigParser implements RepositoryParser {
             String key = trimmed.substring(0, colon).strip();
             String value = trimmed.substring(colon + 1).strip();
             String fullKey = keyStack.isEmpty() ? key : String.join(".", reversed(keyStack)) + "." + key;
-            if (value.isEmpty()) {
+            // The lines of a block text ("|" or ">") belong to the key, like nested keys.
+            if (value.isEmpty() || value.startsWith("|") || value.startsWith(">")) {
                 indentStack.push(new int[]{indent});
                 keyStack.push(key);
             } else {
@@ -214,7 +233,8 @@ public final class ConfigParser implements RepositoryParser {
         }
     }
 
-    private void parseXml(String content, Emitter emitter, ParseResult.Builder out) {
+    /** @return the reason why the file cannot be read, or null */
+    private static ParseIssue parseXml(String content, Emitter emitter) {
         try {
             SAXParserFactory factory = SAXParserFactory.newInstance();
             // XXE hardening: no DTDs, no external entities, no code execution.
@@ -226,22 +246,66 @@ public final class ConfigParser implements RepositoryParser {
             SAXParser parser = factory.newSAXParser();
             parser.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
             parser.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-            parser.parse(new InputSource(new StringReader(content)), new XmlHandler(emitter));
-        } catch (Exception e) {
-            out.issue(ParseIssue.warning("XML not parsed: " + e.getMessage(), 0));
+            XmlHandler handler = new XmlHandler();
+            parser.parse(new InputSource(new StringReader(content)), handler);
+            handler.emit(emitter);
+            return null;
+        } catch (SAXParseException e) {
+            // Not the message of the exception: it can repeat text of the file.
+            return ParseIssue.error(content.contains("<!DOCTYPE")
+                    ? "XML with a DOCTYPE is not read, because it can include other files"
+                    : "The XML has an error, so nothing in this file is used", Math.max(0, e.getLineNumber()));
+        } catch (SAXException | ParserConfigurationException | IOException e) {
+            return ParseIssue.error("The XML cannot be read (" + e.getClass().getSimpleName() + ")", 0);
         }
     }
 
-    /** SAX handler: class-name attribute values and element text become references. */
+    /** A value of an XML file that can name a class. */
+    private static final class XmlValue {
+        final String key;
+        final String value;
+        final int line;
+        /** The element that holds it as text, or "". */
+        final String element;
+        boolean secret;
+
+        XmlValue(String key, String value, int line, String element, boolean secret) {
+            this.key = key;
+            this.value = value;
+            this.line = line;
+            this.element = element;
+            this.secret = secret;
+        }
+    }
+
+    /**
+     * An element that is open. {@code firstValue} is the number of values that came before it.
+     * {@code onlyByKey} is true when only an element in it, such as {@code <key>}, makes it secret.
+     */
+    private record Open(boolean secret, boolean onlyByKey, int firstValue) {
+    }
+
+    /**
+     * SAX handler: class-name attribute values and element text become references. Nothing is
+     * emitted before the end of the document. Until then, a later element can still show that a
+     * value is a secret, and an error can show that the file proves nothing.
+     *
+     * <p>The key of a value can be the name of an element or of an attribute, an attribute such as
+     * {@code name="password"}, or an element next to it such as {@code <key>password</key>}. All
+     * values inside an element with a secret key are secrets too.
+     */
     private static final class XmlHandler extends DefaultHandler {
-        private final Emitter emitter;
+
+        /** An attribute with one of these names contains the key of the element. */
+        private static final Set<String> KEY_ATTRIBUTES = Set.of("name", "key", "id", "property", "code");
+
+        private final List<XmlValue> values = new ArrayList<>();
+        private final Deque<Open> open = new ArrayDeque<>();
+        /** The first and the last value (not included) of each element that a key in it made secret. */
+        private final List<int[]> lateSecrets = new ArrayList<>();
         private Locator locator;
         private String currentElement;
         private final StringBuilder text = new StringBuilder();
-
-        XmlHandler(Emitter emitter) {
-            this.emitter = emitter;
-        }
 
         @Override
         public void setDocumentLocator(Locator locator) {
@@ -250,17 +314,32 @@ public final class ConfigParser implements RepositoryParser {
 
         @Override
         public void startElement(String uri, String localName, String qName, Attributes attributes) {
+            boolean inSecret = !open.isEmpty() && open.peek().secret()
+                    && !(open.peek().onlyByKey() && isClassElement(qName));
+            boolean secret = inSecret || ConfigSecrets.isSecretKey(qName)
+                    || hasSecretKey(qName, attributes);
+            open.push(new Open(secret, false, values.size()));
             currentElement = qName;
             text.setLength(0);
             for (int i = 0; i < attributes.getLength(); i++) {
                 String attr = attributes.getQName(i);
-                String value = attributes.getValue(i);
-                if (ConfigSecrets.isSecretKey(qName + "." + attr) || ConfigSecrets.isSecretKey(attr)) {
-                    emitter.secretsMasked++;
-                    continue;
+                if (!secret || !KEY_ATTRIBUTES.contains(attr)) {
+                    values.add(new XmlValue(qName + "@" + attr, attributes.getValue(i), line(), "",
+                            secret || ConfigSecrets.isSecretKey(attr)));
                 }
-                emitter.configureIfClass(qName + "@" + attr, value, line());
             }
+        }
+
+        private static boolean hasSecretKey(String element, Attributes attributes) {
+            if (element.equals("bean") || element.endsWith(":bean")) {
+                return false; // its id is the name of an object, such as "passwordEncoder"
+            }
+            for (int i = 0; i < attributes.getLength(); i++) {
+                if (KEY_ATTRIBUTES.contains(attributes.getQName(i)) && ConfigSecrets.isSecretKey(attributes.getValue(i))) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         @Override
@@ -270,11 +349,49 @@ public final class ConfigParser implements RepositoryParser {
 
         @Override
         public void endElement(String uri, String localName, String qName) {
+            Open ended = open.pop();
             String content = text.toString().strip();
             if (!content.isEmpty() && qName.equals(currentElement)) {
-                emitter.configureIfClass(qName, content, line());
+                values.add(new XmlValue(qName, content, line(), qName, ended.secret()));
+                if (open.size() > 1 && isKeyElement(qName) && ConfigSecrets.isSecretKey(content)
+                        && content.chars().noneMatch(Character::isWhitespace)) {
+                    Open parent = open.pop();
+                    open.push(new Open(true, parent.onlyByKey() || !parent.secret(), parent.firstValue()));
+                }
             }
             text.setLength(0);
+            if (ended.onlyByKey()) {
+                lateSecrets.add(new int[] {ended.firstValue(), values.size()});
+            }
+        }
+
+        /** For example {@code servlet-class}, next to a {@code servlet-name}. It is a class and no secret value. */
+        private static boolean isClassElement(String name) {
+            return name.endsWith("-class");
+        }
+
+        private static boolean isKeyElement(String name) {
+            String lower = name.toLowerCase(Locale.ROOT);
+            return lower.endsWith("name") || lower.endsWith("key");
+        }
+
+        void emit(Emitter emitter) {
+            int[] change = new int[values.size() + 1];
+            for (int[] range : lateSecrets) {
+                change[range[0]]++;
+                change[range[1]]--;
+            }
+            int around = 0; // the number of secret elements around the value
+            for (int i = 0; i < values.size(); i++) {
+                XmlValue v = values.get(i);
+                around += change[i];
+                v.secret |= around > 0 && !isClassElement(v.element);
+                if (!v.secret) {
+                    emitter.configureIfClass(v.key, v.value, v.line);
+                } else if (!isKeyElement(v.element)) {
+                    emitter.secretsMasked++;
+                }
+            }
         }
 
         private int line() {
@@ -283,6 +400,15 @@ public final class ConfigParser implements RepositoryParser {
     }
 
     // ---- small helpers ----
+
+    /** The next line continues the value when there is an odd number of backslashes at the end. */
+    private static boolean endsInBackslash(String line) {
+        int end = line.length();
+        while (end > 0 && line.charAt(end - 1) == '\\') {
+            end--;
+        }
+        return (line.length() - end) % 2 != 0;
+    }
 
     private static int firstSeparator(String line) {
         int eq = line.indexOf('=');
@@ -331,8 +457,8 @@ public final class ConfigParser implements RepositoryParser {
         return v;
     }
 
-    private static Iterable<String> reversed(java.util.Deque<String> stack) {
-        java.util.List<String> list = new java.util.ArrayList<>(stack);
+    private static Iterable<String> reversed(Deque<String> stack) {
+        List<String> list = new ArrayList<>(stack);
         java.util.Collections.reverse(list);
         return list;
     }

@@ -7,7 +7,6 @@ import com.codeatlas.analysis.RepositoryMetrics;
 import com.codeatlas.core.CodeAtlasPipeline;
 import com.codeatlas.core.PipelineConfig;
 import com.codeatlas.core.PipelineResult;
-import com.codeatlas.index.AtlasStore;
 import com.codeatlas.index.IndexException;
 import com.codeatlas.model.Diagnostic;
 import com.codeatlas.model.SafeText;
@@ -36,8 +35,9 @@ public final class ScanCommand implements Callable<Integer> {
     @Parameters(index = "0", description = "Path to the repository root to analyse.")
     private Path repository;
 
-    @Option(names = {"-o", "--out"}, description = "Output directory for reports (default: ./atlas-report).")
-    private Path outputDir = Path.of("atlas-report");
+    @Option(names = {"-o", "--out"}, description = "Output directory for reports (default: ./atlas-report, or "
+            + "~/.code-atlas/reports/<repo>-<hash> when that is in the repository). It must be outside the repository.")
+    private Path outputDir;
 
     @Option(names = {"--index"}, description = "Path to the persistent H2 index "
             + "(default: ~/.code-atlas/index/<repo>-<hash>/atlas).")
@@ -84,15 +84,19 @@ public final class ScanCommand implements Callable<Integer> {
             return 2;
         }
         // Persistent file-backed storage is the default; in-memory only on request.
-        Path effectiveIndex = null;
-        if (!inMemory) {
-            effectiveIndex = indexPath != null ? indexPath : IndexLocations.defaultIndexFor(repository);
+        Path effectiveIndex;
+        Path reportDir;
+        try {
+            effectiveIndex = inMemory ? null : OutputPlaces.index(indexPath, repository);
+            reportDir = OutputPlaces.reports(outputDir, "--out", "atlas-report",
+                    IndexLocations.defaultReportFor(repository), repository);
+        } catch (OutputPlaces.RefusedPlaceException | IndexException e) {
+            System.err.println(e.getMessage());
+            return 2;
+        }
+        if (effectiveIndex != null) {
             try {
-                AtlasStore.requireUsablePath(effectiveIndex);
                 java.nio.file.Files.createDirectories(IndexLocations.indexDirectory(effectiveIndex));
-            } catch (IndexException e) {
-                System.err.println(e.getMessage());
-                return 2;
             } catch (java.io.IOException e) {
                 System.err.println("Cannot create index directory: " + e.getMessage());
                 return 2;
@@ -119,12 +123,12 @@ public final class ScanCommand implements Callable<Integer> {
 
         printSummary(result);
 
-        List<Path> written = new ReportBundle().writeAll(result.reportData(), outputDir);
+        List<Path> written = new ReportBundle().writeAll(result.reportData(), reportDir);
         System.out.println();
-        System.out.println("Reports written to " + outputDir.toAbsolutePath() + ":");
+        System.out.println("Reports written to " + reportDir + ":");
         written.forEach(p -> System.out.println("  " + p.getFileName()));
         System.out.println();
-        System.out.println("Open " + outputDir.resolve("report.html").toAbsolutePath() + " in a browser.");
+        System.out.println("Open " + reportDir.resolve("report.html") + " in a browser.");
         return 0;
     }
 
