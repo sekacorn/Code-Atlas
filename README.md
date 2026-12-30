@@ -103,15 +103,12 @@ scans of two public projects, Click and spring-petclinic.
 
 ![Explorer dead-code graph](docs/images/screenshot-explorer-dead-code-graph.jpg)
 
+Data lineage shows where data goes, from a web request to a database table. Each step has its place
+in the code.
+
+![Explorer data lineage from a web request to a table](docs/images/screenshot-explorer-data-lineage.jpg)
+
 The static report can be opened directly from disk and remains fully self-contained.
-
-| Dashboard | Data lineage |
-|---|---|
-| ![Static report dashboard](docs/images/screenshot-report-dashboard.jpg) | ![Static report data lineage](docs/images/screenshot-report-data-lineage.jpg) |
-
-| Dead-code findings | Component coupling |
-|---|---|
-| ![Static report dead-code findings](docs/images/screenshot-report-dead-code.jpg) | ![Static report component coupling](docs/images/screenshot-report-component-coupling.jpg) |
 
 ---
 
