@@ -282,8 +282,12 @@ What is **not**:
 - **Python repositories** get their own entry points, ranking and reading order when Python
   is the main language. See [ONBOARDING.md](ONBOARDING.md#python-repositories).
 - **Entry points** cover Java `main(String[])` and REST endpoints, and Ada top-level
-  parameterless library procedures (the GNAT main shape, inferred) and tasks.
+  parameterless library procedures (the GNAT main shape, inferred) and tasks. An entry point
+  in a test or an example says so in its type.
   Schedulers, message listeners and build-configured mains are **not** detected.
+- **Front doors in the reading order come from tests and examples.** A project without them has
+  no front doors. Python calls are matched by name, so the number of files that use a front
+  door can be too high. See [ONBOARDING.md](ONBOARDING.md#suggested-reading-order).
 - **Representative lineage paths are a small deterministic sample** (default 5), never
   the whole system; partial paths are labelled partial.
 - **A report from a saved scan has the same scan-health numbers as the report of the scan that
