@@ -124,7 +124,7 @@ final class PythonProfile implements LanguageProfile {
 
     /** The project file, the package file, the core files, then the command-line file. */
     @Override
-    public List<ReadingRecommendation> readingSteps(AtlasToolApi api, ReadingPhase phase) {
+    public List<ReadingRecommendation> readingSteps(AtlasToolApi api, ReadingPhase phase, boolean hasStart) {
         if (phase != ReadingPhase.BEFORE_BOUNDARY && phase != ReadingPhase.TESTS) {
             return List.of();
         }

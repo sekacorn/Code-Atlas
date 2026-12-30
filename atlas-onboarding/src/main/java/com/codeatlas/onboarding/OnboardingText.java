@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Shared, side-effect-free helpers for the onboarding analyzers: language
@@ -55,8 +56,11 @@ final class OnboardingText {
 
     /** For example "used by 52 test and example files", from the files that use something. */
     static String usedBy(Set<String> files) {
-        List<String> kinds = files.stream().map(f -> FileRole.isTest(f) ? "test"
-                : FileRole.isExample(f) ? "example" : "docs").distinct().sorted(Comparator.reverseOrder()).toList();
+        return usedBy(files, f -> FileRole.isTest(f) ? "test" : FileRole.isExample(f) ? "example" : "docs");
+    }
+
+    static String usedBy(Set<String> files, Function<String, String> kindOf) {
+        List<String> kinds = files.stream().map(kindOf).distinct().sorted(Comparator.reverseOrder()).toList();
         String kind = kinds.size() < 2 ? String.join("", kinds)
                 : String.join(", ", kinds.subList(0, kinds.size() - 1)) + " and " + kinds.get(kinds.size() - 1);
         return "used by " + files.size() + " " + kind + (files.size() == 1 ? " file" : " files");

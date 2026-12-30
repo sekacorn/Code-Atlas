@@ -19,6 +19,7 @@ class RankingWeightsTest {
                 RankingWeights.PACKAGE_API, RankingWeights.PUBLIC_NAMES, RankingWeights.MANY_PUBLIC_NAMES,
                 RankingWeights.FRONT_DOOR_EVERY, RankingWeights.PYTHON_FILES, RankingWeights.PYTHON_SUB_PACKAGES,
                 RankingWeights.JAVA_TYPES, RankingWeights.ADA_PACKAGES));
+        assertEquals(4, RankingWeights.FIRST_DOORS_WITHOUT_START);
     }
 
     @Test

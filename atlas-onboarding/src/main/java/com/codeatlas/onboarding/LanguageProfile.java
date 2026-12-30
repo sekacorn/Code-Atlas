@@ -72,8 +72,12 @@ interface LanguageProfile {
      */
     List<CentralComponentSummary> centralComponents(AtlasToolApi api, CentralComponentRanker.Scorer scorer);
 
-    /** The reading steps for this language in one phase. The planner numbers them and drops repeats. */
-    List<ReadingRecommendation> readingSteps(AtlasToolApi api, ReadingPhase phase);
+    /**
+     * The reading steps for this language in one phase. The planner numbers them and drops repeats.
+     *
+     * @param hasStart whether the project has an entry point outside tests, examples and benchmarks
+     */
+    List<ReadingRecommendation> readingSteps(AtlasToolApi api, ReadingPhase phase, boolean hasStart);
 
     /** One question for a specialist in this language, or empty when the evidence supports none. */
     Optional<ExpertQuestion> specialistQuestion(AtlasToolApi api, List<CentralComponentSummary> central);

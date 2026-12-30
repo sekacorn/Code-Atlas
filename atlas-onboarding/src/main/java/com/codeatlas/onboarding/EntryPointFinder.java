@@ -4,7 +4,6 @@ import com.codeatlas.onboarding.model.EntryPointCategory;
 import com.codeatlas.onboarding.model.EntryPointSummary;
 import com.codeatlas.onboarding.model.EvidenceRef;
 import com.codeatlas.tools.AtlasToolApi;
-import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
@@ -20,8 +19,8 @@ import static com.codeatlas.onboarding.OnboardingText.ref;
  * Stage 4: probable application entry points, discovered from structural markers
  * only - never from a method's name. This stage reads the mains that build files
  * declare; each {@link LanguageProfile} supplies the markers of its language.
- * Everything is cited; naming-only guesses are excluded. An entry point in an example or in
- * a test comes after those of the product, and its type says where it is.
+ * Everything is cited; naming-only guesses are excluded. An entry point in an example, a
+ * benchmark or a test comes after those of the product, and its type says where it is.
  */
 final class EntryPointFinder {
 
@@ -41,36 +40,35 @@ final class EntryPointFinder {
         for (LanguageProfile profile : active) {
             out.addAll(profile.entryPoints(api, declared));
         }
-        out.replaceAll(EntryPointFinder::withPlace);
+        JavaSideCode sideCode = new JavaSideCode(api);
+        out.replaceAll(e -> withPlace(e, sideCode));
         out.sort(Comparator.comparingInt(EntryPointFinder::place).thenComparing(EntryPointSummary::language)
                 .thenComparing(EntryPointSummary::type)
                 .thenComparing(EntryPointSummary::stableId));
         return List.copyOf(out);
     }
 
-    private static final int PRODUCT = 0;
-    private static final int EXAMPLE = 1;
-    private static final int TEST = 2;
+    private static final List<String> PLACES = List.of(" in an example", " in a benchmark", " in a test");
 
-    /** Python marks its own examples and has no entry points in tests. */
+    /** 0 for the product, then examples, benchmarks and tests. The type of the entry point says it. */
     private static int place(EntryPointSummary e) {
+        return 1 + PLACES.indexOf(PLACES.stream().filter(e.type()::endsWith).findFirst().orElse(""));
+    }
+
+    static boolean isInProduct(EntryPointSummary e) {
+        return place(e) == 0;
+    }
+
+    static boolean isIn(JavaSideCode.Kind kind, EntryPointSummary e) {
+        return place(e) == 1 + kind.ordinal();
+    }
+
+    /** The path decides, and for Java also the links. Python marks its own examples and has no entry points in tests. */
+    private static EntryPointSummary withPlace(EntryPointSummary e, JavaSideCode sideCode) {
         String file = OnboardingText.fileOf(e.location());
-        return e.language().equals("python") ? PRODUCT
-                : FileRole.isTest(file) ? TEST : FileRole.isExample(file) ? EXAMPLE : PRODUCT;
-    }
-
-    static boolean isInTest(EntryPointSummary e) {
-        return place(e) == TEST;
-    }
-
-    static boolean isInExample(EntryPointSummary e) {
-        return place(e) == EXAMPLE;
-    }
-
-    /** The type of an entry point in a test or an example says so. */
-    private static EntryPointSummary withPlace(EntryPointSummary e) {
-        return place(e) == PRODUCT ? e : new EntryPointSummary(e.stableId(), e.displayName(), e.language(),
-                e.category(), e.type() + (isInTest(e) ? " in a test" : " in an example"), e.location(),
+        JavaSideCode.Kind kind = e.language().equals("python") ? null : sideCode.of(file);
+        return kind == null ? e : new EntryPointSummary(e.stableId(), e.displayName(), e.language(),
+                e.category(), e.type() + PLACES.get(kind.ordinal()), e.location(),
                 e.evidence(), e.confidence(), e.resolutionStatus());
     }
 

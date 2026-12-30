@@ -23,6 +23,8 @@ final class RankingWeights {
 
     /** One front door, then two core files, and so on: a reader sees how the code is used and how it works. */
     static final int FRONT_DOOR_EVERY = 3;
+    /** Front doors at the start of a Java project that has no start of its own, such as a library. */
+    static final int FIRST_DOORS_WITHOUT_START = 4;
     /** Python files between the package file and the command-line file. */
     static final int PYTHON_FILES = 7;
     /** Sub-packages of a large Python framework that get a front door. */

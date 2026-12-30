@@ -119,15 +119,55 @@ class JavaReadingOrderTest {
     }
 
     @Test
-    void theSummarySaysWhenOnlyTestsAndExamplesHaveAStart() throws IOException {
+    void aLibrarySaysThatItHasNoStartAndBeginsWithItsFrontDoors() throws IOException {
         for (String f : List.of("ShopApplication", "CartController", "ABookController")) {
             Files.delete(repo.resolve("src/main/java/shop/" + f + ".java"));
         }
         OnboardingResult r = onboard();
-        assertEquals("no start was found outside tests and examples; in those: demo.Demo#main(String[]) (Java main "
-                + "method in an example); shop.ZStartTests#main(String[]) (Java main method in a test)",
+        assertEquals("Code Atlas found no start in this project. It is probably a library that other programs use. "
+                + "Read these first: shop.Book. Programs in examples, benchmarks and tests: demo.Demo#main(String[]) "
+                + "(Java main method in an example); shop.ZStartTests#main(String[]) (Java main method in a test).",
                 r.summary().answers().stream().filter(a -> a.question().equals("Where does it start?"))
                         .findFirst().orElseThrow().answer());
         assertFalse(names(r.readingOrder()).contains("shop.ZStartTests#main(String[])"));
+        assertEquals("Code Atlas found no start in this project. Which classes do its users meet first?",
+                step(r, "shop.Book").questionAnswered());
+        assertEquals("What are the main types, and who uses them?", step(r, "shop.Cart").questionAnswered());
+        assertEquals(List.of("the build/project files"), step(r, "shop.Book").prerequisites());
+    }
+
+    /** Four front doors, two other types, and then the next front door. Programs come after the source. */
+    @Test
+    void theOrderOfALibrary() throws IOException {
+        repo = work.resolve("library");
+        for (String door : List.of("A", "B", "C", "D", "E")) {
+            type("src/main/java/lib/Door" + door + ".java", "public class Door" + door + " { CoreOne one; CoreTwo two; }");
+        }
+        type("src/main/java/lib/CoreOne.java", "public class CoreOne { CoreTwo two; }");
+        type("src/main/java/lib/CoreTwo.java", "public class CoreTwo { }");
+        type("src/main/java/lib/examples/ShowDoor.java", "import lib.DoorA;\npublic class ShowDoor {\n    DoorA door;\n" + MAIN + "}");
+        type("src/main/java/lib/benchmark/FastDoor.java", "import lib.DoorA;\npublic class FastDoor {\n    DoorA door;\n" + MAIN + "}");
+        type("src/test/java/lib/DoorTests.java", "class DoorTests { DoorA a; DoorB b; DoorC c; DoorD d; DoorE e; }");
+        OnboardingResult r = onboard();
+        assertEquals(List.of("lib.DoorA", "lib.DoorB", "lib.DoorC", "lib.DoorD", "lib.CoreOne", "lib.CoreTwo", "lib.DoorE",
+                "examples.ShowDoor#main(String[])", "benchmark.FastDoor#main(String[])",
+                "src/test/java/lib/DoorTests.java"), names(r.readingOrder()));
+        assertEquals("Front door - used by 3 test, example and benchmark files; used by 0 source file(s), uses 2.",
+                step(r, "lib.DoorA").reason());
+        assertEquals("Benchmark (Java main method in a benchmark) - measures the speed of the code.",
+                step(r, "benchmark.FastDoor#main(String[])").reason());
+    }
+
+    /** Without tests and examples there is no front door, and the first types still say that there is no start. */
+    @Test
+    void aLibraryWithoutFrontDoorsBeginsWithItsMainTypes() throws IOException {
+        repo = work.resolve("library");
+        type("src/main/java/lib/One.java", "public class One { Two two; }");
+        type("src/main/java/lib/Two.java", "public class Two { }");
+        OnboardingResult r = onboard();
+        assertTrue(r.readingOrder().stream().allMatch(s -> s.questionAnswered().equals(
+                "Code Atlas found no start in this project. What are the main types, and who uses them?")));
+        assertEquals("Code Atlas found no start in this project. It is probably a library that other programs use. "
+                + "Read these first: lib.Two, lib.One.", r.summary().answers().get(1).answer());
     }
 }

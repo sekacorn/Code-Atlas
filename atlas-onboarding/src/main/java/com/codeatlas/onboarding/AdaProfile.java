@@ -93,7 +93,7 @@ final class AdaProfile implements LanguageProfile {
     }
 
     @Override
-    public List<ReadingRecommendation> readingSteps(AtlasToolApi api, ReadingPhase phase) {
+    public List<ReadingRecommendation> readingSteps(AtlasToolApi api, ReadingPhase phase, boolean hasStart) {
         List<ReadingRecommendation> out = new ArrayList<>();
         if (phase == ReadingPhase.AFTER_BOUNDARY) {
             out.addAll(corePackages(api));

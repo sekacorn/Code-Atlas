@@ -118,8 +118,20 @@ file and have more than one line. Ada tasks are reported too.
 
 **Tests and examples.** The path of a file shows if it is a test or an example. An entry
 point in such a file has "in a test" or "in an example" in its type. It comes after the
-entry points of the product. If the repository has only entry points in tests and
-examples, the summary says that no start was found outside them.
+entry points of the product.
+
+In Java projects, such programs are often below `src/main/java`. Code Atlas finds them from the
+name of the module or package, such as `examples`, `shop-benchmarks` or `test-minify`, or
+from two or more files with names such as `ParseBenchmark.java` that are at least half of a folder.
+A name alone is not enough, because an application can have a package named `samples`. The
+folder must also meet these conditions:
+
+- No other source file uses it, and it uses other source files.
+- It is not most of the code: of the project for a module, of its source folder for a package.
+- A package has a `main(String[])` method.
+
+**No start.** If a Java project has no entry point outside examples, benchmarks and tests, the summary
+says that Code Atlas found no start and that the project is probably a library.
 
 Scheduled jobs and message listeners are **not** detected (their annotations are not
 persisted) and are listed as a limitation.
@@ -158,7 +170,7 @@ system.
 
 A deterministic template adapted to the evidence: build files -> main methods ->
 controllers -> main Java types -> other interfaces and services -> the Java/Ada boundary ->
-core Ada packages -> persistence/state -> output -> examples -> tests. Each recommendation
+core Ada packages -> persistence/state -> output -> examples -> benchmarks -> tests. Each recommendation
 states why it matters, the question it answers, prerequisites and evidence; nothing is
 recommended twice.
 
@@ -173,7 +185,7 @@ first. The step names at most three endpoints. The entry-point list shows all of
 **Main Java types.** The list has at most seven types. One front door comes first, then two
 types with the highest score, and so on. A type gets a higher score when more source files
 use it, when it uses more source files, and when its code is more complex. Only exact links
-between files count.
+between files count. If the project has no start, the list begins with four front doors.
 
 **Core Ada packages.** The list has at most four packages. The packages that most tests and
 examples use come first. If no test or example uses a package, the largest packages come
@@ -294,6 +306,10 @@ underlying reporting, and reports cite source ranges rather than embedding whole
 - A project without tests, examples or docs has no front doors. Its list has only the files
   or types with the highest score.
 - A Python source folder with a name such as `tests` or `tools` gets the wrong file role.
+- A single benchmark class in a normal package stays an entry point of the product. A module with a
+  name such as `lab-samples` can be product code and still count as an example.
+- Only the entry points and the reading order know examples, benchmarks and tests below
+  `src/main/java`. The other lists and pages use the path only.
 - No build-file (Maven/Gradle/`.gpr`) parsing yet, so build membership does not inform
   the workflow.
 
