@@ -129,7 +129,7 @@ public final class OrientationAgent {
         for (Views.EntityView module : api.searchEntities("", "MODULE", null, CANDIDATE_CAP).value()) {
             for (Views.NeighborView n : api.getDependencies(module.stableId(), CANDIDATE_CAP).value()) {
                 if (n.edge().kind().equals("DECLARES_MAIN")) {
-                    confirmed.add("Build-declared main " + n.entity().qualifiedName() + " (declared by "
+                    confirmed.add("Build-declared main " + (isInTest(n.entity()) ? "in a test " : "") + n.entity().qualifiedName() + " (declared by "
                             + module.attributes().getOrDefault("buildFile", module.name()) + ")");
                     evidence.add(new AgentAnswer.Citation(n.entity().stableId(), n.edge().evidence()));
                 }
@@ -164,11 +164,10 @@ public final class OrientationAgent {
 
     AgentAnswer whatIsMostCentral() {
         Set<String> candidates = new TreeSet<>();
-        for (String kind : List.of("CLASS", "INTERFACE")) {
+        for (String kind : List.of("CLASS", "INTERFACE", "VARIABLE")) {
             api.searchEntities("", kind, null, Integer.MAX_VALUE).value().stream().filter(v -> !isInTest(v))
                     .limit(CANDIDATE_CAP).forEach(v -> candidates.add(v.stableId()));
         }
-        api.searchEntities("", "VARIABLE", null, CANDIDATE_CAP).value().forEach(v -> candidates.add(v.stableId()));
 
         TreeMap<String, Integer> fanIn = new TreeMap<>();
         for (String id : candidates) {
@@ -211,7 +210,8 @@ public final class OrientationAgent {
             touches.stream().limit(5).forEach(t ->
                     evidence.add(new AgentAnswer.Citation(t.entity().stableId(), t.edge().evidence())));
         }
-        for (Views.EntityView v : api.searchEntities("", "VARIABLE", "ada", CANDIDATE_CAP).value()) {
+        for (Views.EntityView v : api.searchEntities("", "VARIABLE", "ada", Integer.MAX_VALUE).value().stream()
+                .filter(v -> !isInTest(v)).limit(CANDIDATE_CAP).toList()) {
             int touches = api.getDependents(v.stableId(), 1).totalMatches();
             confirmed.add("Ada package state '" + v.qualifiedName() + "' - " + touches + " accessor(s)");
             evidence.add(cite(v));

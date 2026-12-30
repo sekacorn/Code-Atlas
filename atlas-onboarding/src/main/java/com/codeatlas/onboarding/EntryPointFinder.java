@@ -52,12 +52,10 @@ final class EntryPointFinder {
     private static final int EXAMPLE = 1;
     private static final int TEST = 2;
 
-    /** Languages whose entry points in tests and examples are marked here. Python marks its own. */
-    private static final Set<String> MARKED_LANGUAGES = Set.of("java");
-
+    /** Python marks its own examples and has no entry points in tests. */
     private static int place(EntryPointSummary e) {
         String file = OnboardingText.fileOf(e.location());
-        return !MARKED_LANGUAGES.contains(e.language()) ? PRODUCT
+        return e.language().equals("python") ? PRODUCT
                 : FileRole.isTest(file) ? TEST : FileRole.isExample(file) ? EXAMPLE : PRODUCT;
     }
 
