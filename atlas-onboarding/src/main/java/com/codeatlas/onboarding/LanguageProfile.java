@@ -8,6 +8,7 @@ import com.codeatlas.onboarding.model.ProjectDescription;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.FileRole;
 
 import java.util.List;
 import java.util.Map;
@@ -32,8 +33,9 @@ interface LanguageProfile {
     boolean describes(Map<String, Integer> filesByLanguage);
 
     /**
-     * Whether tests, docs, examples and tooling stay out of the main results. False for Java
-     * and Ada, whose reports were made before {@link FileRole} and must not change.
+     * Whether the {@link FileRole} of each file keeps tests, docs, examples and tooling out of
+     * the whole report. False for Java and Ada: they keep tests out of the entry points, the
+     * central components and the main steps of the reading order, but the inventory has all code.
      */
     boolean separatesFileRoles();
 

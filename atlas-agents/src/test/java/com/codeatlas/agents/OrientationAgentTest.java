@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -59,6 +60,27 @@ class OrientationAgentTest {
                 }
                 assertTrue(!a.confidence().isBlank(), "confidence is mandatory");
             }
+        }
+    }
+
+    @Test
+    void testsAreNoMainStartAndNoCentralComponent(@TempDir Path repo, @TempDir Path indexDir) throws IOException {
+        Path test = Files.createDirectories(repo.resolve("src/test/java/app"));
+        Path main = Files.createDirectories(repo.resolve("src/main/java/app"));
+        Files.writeString(main.resolve("Run.java"),
+                "package app;\npublic class Run { public static void main(String[] args) { } }\n");
+        Files.writeString(test.resolve("Base.java"),
+                "package app;\npublic class Base { public static void main(String[] args) { } }\n");
+        Files.writeString(test.resolve("AppTest.java"), "package app;\nclass AppTest extends Base { Run run; }\n");
+        Path index = indexDir.resolve("atlas");
+        CodeAtlasPipeline.withDiscoveredParsers().run(repo, PipelineConfig.builder().indexPath(index).build());
+        try (AtlasToolApi api = AtlasToolApi.open(index)) {
+            OrientationAgent agent = new OrientationAgent(api);
+            assertEquals(List.of("Java main method app.Run#main(String[])",
+                    "Java main method in a test app.Base#main(String[])"),
+                    agent.whatAreTheLikelyEntryPoints().confirmedFacts());
+            assertEquals(List.of("java:type:app.Run"), agent.whatIsMostCentral().confirmedFacts().stream()
+                    .map(f -> f.replaceFirst(" has .*", "")).toList());
         }
     }
 

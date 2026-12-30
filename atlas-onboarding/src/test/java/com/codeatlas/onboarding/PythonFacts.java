@@ -29,8 +29,10 @@ import java.util.stream.Collectors;
  * default build, which has no Python parser. A fact is one tab-separated line: names,
  * paths, imports and metrics, but no source text.
  *
- * <p>{@code python-facts/flask.tsv} was exported from a scan of Flask at commit 49943b5.
- * Its test and docs files have only their file, module and import lines.
+ * <p>The files in {@code python-facts} were exported from scans of Flask (commit 49943b5),
+ * Click (fb0a8e1a), Requests (c184a0aa), HTTPX (e347fb5e) and Rich (7d148339). A test, docs or
+ * example file has only its file and module lines, its imports, and the first call of each name
+ * that the source declares.
  */
 final class PythonFacts {
 
@@ -38,7 +40,11 @@ final class PythonFacts {
     }
 
     static List<String> flask() throws IOException {
-        try (InputStream in = PythonFacts.class.getResourceAsStream("/python-facts/flask.tsv")) {
+        return project("flask");
+    }
+
+    static List<String> project(String name) throws IOException {
+        try (InputStream in = PythonFacts.class.getResourceAsStream("/python-facts/" + name + ".tsv")) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
         }
     }
@@ -107,6 +113,8 @@ final class PythonFacts {
                     .attribute(EvidenceKeys.TYPE_NAME, f[2]).build());
             case "call" -> model.addRelationship(unresolved(RelationshipKind.CALLS, f[1], f[2], f[3])
                     .attribute(EvidenceKeys.CALL_NAME, f[2]).build());
+            case "extends" -> model.addRelationship(unresolved(RelationshipKind.INHERITS, f[1], f[2], f[3])
+                    .attribute(EvidenceKeys.TYPE_NAME, f[2]).build());
             case "inherits" -> model.addRelationship(
                     Relationship.builder(RelationshipKind.INHERITS, f[1], f[2]).location(at(f[3])).build());
             case "declares-main" -> {

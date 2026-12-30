@@ -68,6 +68,7 @@ class AtlasToolApiTest {
             api.getDiagnostics();
             api.getFileResults();
             api.getImports(null, 10);
+            api.getNameUses("CALLS", "java", 10);
             api.getSourceEvidence(SERVICE_CREATE);
         }
 
@@ -194,6 +195,24 @@ class AtlasToolApiTest {
             assertTrue(cut.truncated());
             assertEquals(3, cut.totalMatches());
             assertTrue(new ToolJsonWriter().render("get_imports", cut).contains("\"importedName\": \"java.util.Map\""));
+        }
+    }
+
+    @Test
+    void nameUsesAreTheNamesInTheCodeAndNotTheLinkedTargets(@TempDir Path repo, @TempDir Path indexDir)
+            throws IOException {
+        Files.writeString(repo.resolve("Base.java"), "package app;\npublic class Base { void run() { } }\n");
+        Files.writeString(repo.resolve("Use.java"), "package app;\nclass Use extends Base {\n"
+                + "    void go(Base b) { b.run(); b.run(); }\n}\n");
+        Path index = indexDir.resolve("atlas");
+        CodeAtlasPipeline.withDiscoveredParsers().run(repo, PipelineConfig.builder().indexPath(index).build());
+
+        try (AtlasToolApi api = AtlasToolApi.open(index)) {
+            assertEquals(List.of("run Use.java"), api.getNameUses("CALLS", "java", 10).value().stream()
+                    .map(u -> u.name() + " " + u.file()).toList(), "two equal calls in one method are one use");
+            assertEquals(List.of(new Views.NameUse("java:type:app.Use", "Base", "Use.java")),
+                    api.getNameUses("INHERITS", "java", 10).value());
+            assertTrue(api.getNameUses("CALLS", "python", 10).value().isEmpty());
         }
     }
 

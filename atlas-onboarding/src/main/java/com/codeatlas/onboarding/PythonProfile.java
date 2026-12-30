@@ -10,6 +10,7 @@ import com.codeatlas.onboarding.model.ProjectDescription;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
@@ -137,12 +138,17 @@ final class PythonProfile implements LanguageProfile {
         ranking.packageFile().ifPresent(f -> out.add(step(f,
                 "Package file of " + PythonCode.importName(f) + " - shows the public names and the files that define them.",
                 "What does the package offer?", "High - the largest source package")));
+        boolean onlyDoorsYet = true;
         for (PythonRanking.Step s : ranking.core()) {
-            String why = s.extendedBy() == null ? "Core source file - " + ranking.defines(s.file())
-                    : "Base of " + s.extendedBy() + " - " + ranking.defines(s.file());
-            out.add(step(s.file(), why + "; imported by " + ranking.importers(s.file()) + " source file(s).",
-                    s.extendedBy() == null ? "Where is the main logic?" : "What does " + s.extendedBy() + " inherit?",
-                    "Medium - ranked by imports, complexity and use in the package API"));
+            onlyDoorsYet &= s.usedBy() != null;
+            String why = s.usedBy() != null ? "Front door - " + s.usedBy() + "; "
+                    : s.extendedBy() == null ? "Core source file - " : "Base of " + s.extendedBy() + " - ";
+            out.add(step(s.file(), why + ranking.defines(s.file()) + "; imported by "
+                            + ranking.importers(s.file()) + " source file(s).",
+                    onlyDoorsYet ? "What do users of the package meet first?" : s.extendedBy() == null
+                            ? "Where is the main logic?" : "What does " + s.extendedBy() + " inherit?",
+                    s.usedBy() != null ? "Medium - ranked by use in tests, examples and docs"
+                            : "Medium - ranked by imports, complexity and use in the package API"));
         }
         ranking.commandFile().ifPresent(f -> out.add(step(f,
                 "Command-line file - the code that 'python -m' starts; " + ranking.defines(f) + ".",
@@ -181,6 +187,8 @@ final class PythonProfile implements LanguageProfile {
                         + "not listed.",
                 "The role of a Python file (source, test, docs, example or tooling) comes from its path. A source "
                         + "folder with a name such as 'tests' or 'tools' gets the wrong role.",
+                "A front door is a Python file that tests, examples or docs use through a public package or import "
+                        + "directly. Calls are matched by name, so the number of files can be too high.",
                 "Python files, classes and functions have no scanning cap; the cap below applies to other entities.");
     }
 

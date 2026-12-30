@@ -56,21 +56,25 @@ Suggested reading order:
   2. pom.xml  - Build/project definition - shows modules, dependencies and how the system is assembled.
   3. Mission_Main  - Application entry point (Build-declared main (gnat)) - where execution begins.
   4. com.example.mission.MissionApplication#main(String[])  - Application entry point (Java main method) - where execution begins.
-  5. POST /missions  - Application entry point (REST endpoint) - where execution begins.
-  6. com.example.mission.MissionRepository  - Public interface - a contract that decouples callers from implementations.
-  7. com.example.mission.MissionController  - Controller / input handler - receives external requests and starts the primary flow.
-  8. com.example.mission.MissionPlanningService  - Service / orchestration - the business logic the controller drives.
-  9. com.example.mission.AdaMissionAdapter#calculateRoute(long)  - Java/Ada boundary (DIRECT_BOUNDARY) - where control/data crosses to the Ada side.
-  10. Mission_Planning.Calculate_Route  - Ada counterpart of the boundary - the far side of the integration.
-  11. com.example.mission.MissionPlanningService#plan(MissionRequest)  - Java/Ada boundary (MESSAGE_BOUNDARY) - where control/data crosses to the Ada side.
-  12. com.example.mission.AdaMissionAdapter#calculate(MissionEntity)  - Java/Ada boundary (PROCESS_BOUNDARY) - where control/data crosses to the Ada side.
-  13. Mission_Planning  - Core Ada package - a primary unit of the Ada side.
-  14. Navigation  - Core Ada package - a primary unit of the Ada side.
-  15. mission  - Data store - a table the system reads/writes.
-  16. Mission_Planning.Mission_State  - Ada package state - shared mutable state on the Ada side.
-  17. Navigation.Current_Heading  - Ada package state - shared mutable state on the Ada side.
-  18. console_output  - Output sink - where results leave the system.
-  19. java/com/example/mission/MissionServiceTest.java  - Test for the primary flow - an executable specification of expected behavior.
+  5. com.example.mission.MissionController  - Controller - handles 1 REST endpoint: POST /missions.
+  6. com.example.mission.MissionPlanningService  - Service / orchestration - the business logic the controller drives; used by 1 source file(s), uses 5.
+  7. com.example.mission.MissionMapper  - Main type - used by 1 source file(s), uses 3.
+  8. com.example.mission.AdaMissionAdapter  - Main type - used by 1 source file(s), uses 2.
+  9. com.example.mission.MissionResponse  - Main type - used by 3 source file(s), uses 0.
+  10. com.example.mission.MissionRequest  - Main type - used by 3 source file(s), uses 0.
+  11. com.example.mission.MissionEntity  - Main type - used by 2 source file(s), uses 0.
+  12. com.example.mission.MissionRepository  - Public interface - a contract that decouples callers from implementations; used by 1 source file(s), uses 0.
+  13. com.example.mission.AdaMissionAdapter#calculateRoute(long)  - Java/Ada boundary (DIRECT_BOUNDARY) - where control/data crosses to the Ada side.
+  14. Mission_Planning.Calculate_Route  - Ada counterpart of the boundary - the far side of the integration.
+  15. com.example.mission.MissionPlanningService#plan(MissionRequest)  - Java/Ada boundary (MESSAGE_BOUNDARY) - where control/data crosses to the Ada side.
+  16. com.example.mission.AdaMissionAdapter#calculate(MissionEntity)  - Java/Ada boundary (PROCESS_BOUNDARY) - where control/data crosses to the Ada side.
+  17. Mission_Planning  - Core Ada package - a primary unit of the Ada side.
+  18. Navigation  - Core Ada package - a primary unit of the Ada side.
+  19. mission  - Data store - a table the system reads/writes.
+  20. Mission_Planning.Mission_State  - Ada package state - shared mutable state on the Ada side.
+  21. Navigation.Current_Heading  - Ada package state - shared mutable state on the Ada side.
+  22. console_output  - Output sink - where results leave the system.
+  23. java/com/example/mission/MissionServiceTest.java  - Test for the primary flow - an executable specification of expected behavior.
 
 Unresolved / risks:
   - [EXTERNAL_DEPENDENCY] External reference: org.springframework:spring-web

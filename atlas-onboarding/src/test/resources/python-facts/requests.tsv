@@ -1,0 +1,1014 @@
+call	python:function:tests.test_adapters.test_request_url_handles_leading_path_separators	HTTPAdapter	tests/test_adapters.py:6
+call	python:function:tests.test_adapters.test_request_url_handles_leading_path_separators	Request	tests/test_adapters.py:7
+call	python:function:tests.test_help.test_idna_without_version_attribute	patch	tests/test_help.py:20
+call	python:function:tests.test_help.test_system_ssl	info	tests/test_help.py:8
+call	python:function:tests.test_hooks.test_default_hooks	default_hooks	tests/test_hooks.py:22
+call	python:function:tests.test_hooks.test_hooks	dispatch_hook	tests/test_hooks.py:18
+call	python:function:tests.test_lowlevel.test_chunked_encoding_error	get	tests/test_lowlevel.py:59
+call	python:function:tests.test_lowlevel.test_chunked_upload	post	tests/test_lowlevel.py:32
+call	python:function:tests.test_lowlevel.test_digestauth_401_count_reset_on_redirect	HTTPDigestAuth	tests/test_lowlevel.py:150
+call	python:function:tests.test_requests.test_json_decode_errors_are_serializable_deserializable	JSONDecodeError	tests/test_requests.py:3088
+call	python:function:tests.test_requests.test_json_encodes_as_bytes	PreparedRequest	tests/test_requests.py:2644
+call	python:function:tests.test_utils.test_add_dict_to_cookiejar	add_dict_to_cookiejar	tests/test_utils.py:814
+call	python:function:tests.test_utils.test_dotted_netmask	dotted_netmask	tests/test_utils.py:530
+call	python:function:tests.test_utils.test_get_auth_from_url	get_auth_from_url	tests/test_utils.py:479
+call	python:function:tests.test_utils.test_get_encoding_from_headers	get_encoding_from_headers	tests/test_utils.py:661
+call	python:function:tests.test_utils.test_iter_slices	iter_slices	tests/test_utils.py:678
+call	python:function:tests.test_utils.test_parse_dict_header	parse_dict_header	tests/test_utils.py:582
+call	python:function:tests.test_utils.test_parse_header_links	parse_header_links	tests/test_utils.py:703
+call	python:function:tests.test_utils.test_prepend_scheme_if_needed	prepend_scheme_if_needed	tests/test_utils.py:720
+call	python:function:tests.test_utils.test_requote_uri_with_unquoted_percents	requote_uri	tests/test_utils.py:499
+call	python:function:tests.test_utils.test_select_proxies	select_proxy	tests/test_utils.py:571
+call	python:function:tests.test_utils.test_set_environ	get	tests/test_utils.py:975
+call	python:function:tests.test_utils.test_set_environ	set_environ	tests/test_utils.py:974
+call	python:function:tests.test_utils.test_should_bypass_proxies	should_bypass_proxies	tests/test_utils.py:777
+call	python:function:tests.test_utils.test_should_bypass_proxies_pass_only_hostname	patch	tests/test_utils.py:797
+call	python:function:tests.test_utils.test_to_native_string	to_native_string	tests/test_utils.py:732
+call	python:function:tests.test_utils.test_unicode_is_ascii	unicode_is_ascii	tests/test_utils.py:828
+call	python:function:tests.test_utils.test_unquote_unreserved	unquote_unreserved	tests/test_utils.py:518
+call	python:function:tests.test_utils.test_urldefragauth	urldefragauth	tests/test_utils.py:747
+call	python:method:tests.test_requests.TestMorselToCookieExpires.test_expires_valid_str	morsel_to_cookie	tests/test_requests.py:2490
+call	python:method:tests.test_requests.TestRequests.test_DIGEST_HTTP_200_OK_GET	HTTPDigestAuth	tests/test_requests.py:750
+call	python:method:tests.test_requests.TestRequests.test_HTTP_200_OK_PUT	put	tests/test_requests.py:536
+call	python:method:tests.test_requests.TestRequests.test_HTTP_307_ALLOW_REDIRECT_POST	post	tests/test_requests.py:229
+call	python:method:tests.test_requests.TestRequests.test_basic_building	Request	tests/test_requests.py:116
+call	python:method:tests.test_requests.TestRequests.test_cookie_parameters	RequestsCookieJar	tests/test_requests.py:1305
+call	python:method:tests.test_requests.TestRequests.test_entry_points	session	tests/test_requests.py:89
+call	python:method:tests.test_requests.TestRequests.test_env_cert_bundles	patch	tests/test_requests.py:1020
+call	python:method:tests.test_requests.TestRequests.test_generic_cookiejar_works	cookiejar_from_dict	tests/test_requests.py:433
+call	python:method:tests.test_requests.TestRequests.test_http_301_doesnt_change_head_to_get	head	tests/test_requests.py:285
+call	python:method:tests.test_requests.TestRequests.test_http_error	HTTPError	tests/test_requests.py:1610
+call	python:method:tests.test_requests.TestRequests.test_invalid_url	get	tests/test_requests.py:113
+call	python:method:tests.test_requests.TestRequests.test_params_original_order_is_preserved_by_default	Session	tests/test_requests.py:171
+call	python:method:tests.test_requests.TestRequests.test_prepared_request_with_hook_is_pickleable	default_hooks	tests/test_requests.py:1589
+call	python:method:tests.test_requests.TestRequests.test_respect_proxy_env_on_request	request	tests/test_requests.py:651
+call	python:method:tests.test_requests.TestRequests.test_rewind_body	rewind_body	tests/test_requests.py:2022
+call	python:method:tests.test_requests.TestRequests.test_transfer_enc_removal_on_redirect	Response	tests/test_requests.py:345
+call	python:method:tests.test_requests.TestRequests.test_transport_adapter_ordering	HTTPAdapter	tests/test_requests.py:1651
+call	python:method:tests.test_structures.TestCaseInsensitiveDict.setup	CaseInsensitiveDict	tests/test_structures.py:10
+call	python:method:tests.test_structures.TestLookupDict.setup	LookupDict	tests/test_structures.py:58
+call	python:method:tests.test_structures.TestLookupDict.test_get	get	tests/test_structures.py:78
+call	python:method:tests.test_testserver.TestTestServer.test_text_response	get	tests/test_testserver.py:49
+call	python:method:tests.test_utils.TestAddressInNetwork.test_valid	address_in_network	tests/test_utils.py:315
+call	python:method:tests.test_utils.TestContentEncodingDetection.test_none	get_encodings_from_content	tests/test_utils.py:384
+call	python:method:tests.test_utils.TestExtractZippedPaths.test_unzipped_paths_unchanged	extract_zipped_paths	tests/test_utils.py:359
+call	python:method:tests.test_utils.TestGetEnvironProxies.test_bypass	get_environ_proxies	tests/test_utils.py:243
+call	python:method:tests.test_utils.TestGetNetrcAuth.test_works	get_netrc_auth	tests/test_utils.py:163
+call	python:method:tests.test_utils.TestGuessFilename.test_guess_filename_invalid	guess_filename	tests/test_utils.py:332
+call	python:method:tests.test_utils.TestGuessJSONUTF.test_encoded	guess_json_utf	tests/test_utils.py:430
+call	python:method:tests.test_utils.TestIsIPv4Address.test_valid	is_ipv4_address	tests/test_utils.py:288
+call	python:method:tests.test_utils.TestIsValidCIDR.test_valid	is_valid_cidr	tests/test_utils.py:297
+call	python:method:tests.test_utils.TestSuperLen.test_io_streams	super_len	tests/test_utils.py:64
+call	python:method:tests.test_utils.TestToKeyValList.test_valid	to_key_val_list	tests/test_utils.py:196
+call	python:method:tests.test_utils.TestUnquoteHeaderValue.test_valid	unquote_header_value	tests/test_utils.py:215
+call	python:namespace:tests.test_utils	CaseInsensitiveDict	tests/test_utils.py:648
+call	python:namespace:tests.test_utils	RequestsCookieJar	tests/test_utils.py:806
+call	python:type:tests.test_requests.TestCaseInsensitiveDict	CaseInsensitiveDict	tests/test_requests.py:2335
+class	src.requests._types.BaseRequestKwargs	src/requests/_types.py:157	12	0	true
+class	src.requests._types.DataKwargs	src/requests/_types.py:184	5	0	true
+class	src.requests._types.GetKwargs	src/requests/_types.py:177	3	0	true
+class	src.requests._types.PostKwargs	src/requests/_types.py:181	2	0	true
+class	src.requests._types.RequestKwargs	src/requests/_types.py:170	6	0	true
+class	src.requests._types.SupportsItems	src/requests/_types.py:38	2	0	true
+class	src.requests._types.SupportsRead	src/requests/_types.py:28	2	0	true
+class	src.requests._types._ValidatedRequest	src/requests/_types.py:69	11	0	false
+class	src.requests.adapters.BaseAdapter	src/requests/adapters.py:122	34	0	true
+class	src.requests.adapters.HTTPAdapter	src/requests/adapters.py:158	591	0	true
+class	src.requests.auth.AuthBase	src/requests/auth.py:78	5	0	true
+class	src.requests.auth.HTTPBasicAuth	src/requests/auth.py:85	29	0	true
+class	src.requests.auth.HTTPDigestAuth	src/requests/auth.py:124	231	0	true
+class	src.requests.auth.HTTPProxyAuth	src/requests/auth.py:116	6	0	true
+class	src.requests.cookies.CookieConflictError	src/requests/cookies.py:185	4	0	true
+class	src.requests.cookies.MockRequest	src/requests/cookies.py:31	81	0	true
+class	src.requests.cookies.MockResponse	src/requests/cookies.py:114	19	0	true
+class	src.requests.cookies.RequestsCookieJar	src/requests/cookies.py:191	286	0	true
+class	src.requests.exceptions.ChunkedEncodingError	src/requests/exceptions.py:130	2	0	true
+class	src.requests.exceptions.ConnectTimeout	src/requests/exceptions.py:91	5	0	true
+class	src.requests.exceptions.ConnectionError	src/requests/exceptions.py:70	2	0	true
+class	src.requests.exceptions.ContentDecodingError	src/requests/exceptions.py:134	2	0	true
+class	src.requests.exceptions.FileModeWarning	src/requests/exceptions.py:157	2	0	true
+class	src.requests.exceptions.HTTPError	src/requests/exceptions.py:66	2	0	true
+class	src.requests.exceptions.InvalidHeader	src/requests/exceptions.py:122	2	0	true
+class	src.requests.exceptions.InvalidJSONError	src/requests/exceptions.py:38	2	0	true
+class	src.requests.exceptions.InvalidProxyURL	src/requests/exceptions.py:126	2	0	true
+class	src.requests.exceptions.InvalidSchema	src/requests/exceptions.py:114	2	0	true
+class	src.requests.exceptions.InvalidURL	src/requests/exceptions.py:118	2	0	true
+class	src.requests.exceptions.JSONDecodeError	src/requests/exceptions.py:42	22	0	true
+class	src.requests.exceptions.MissingSchema	src/requests/exceptions.py:110	2	0	true
+class	src.requests.exceptions.ProxyError	src/requests/exceptions.py:74	2	0	true
+class	src.requests.exceptions.ReadTimeout	src/requests/exceptions.py:98	2	0	true
+class	src.requests.exceptions.RequestException	src/requests/exceptions.py:20	16	0	true
+class	src.requests.exceptions.RequestsDependencyWarning	src/requests/exceptions.py:161	2	0	true
+class	src.requests.exceptions.RequestsWarning	src/requests/exceptions.py:153	2	0	true
+class	src.requests.exceptions.RetryError	src/requests/exceptions.py:142	2	0	true
+class	src.requests.exceptions.SSLError	src/requests/exceptions.py:78	2	0	true
+class	src.requests.exceptions.StreamConsumedError	src/requests/exceptions.py:138	2	0	true
+class	src.requests.exceptions.Timeout	src/requests/exceptions.py:82	7	0	true
+class	src.requests.exceptions.TooManyRedirects	src/requests/exceptions.py:106	2	0	true
+class	src.requests.exceptions.URLRequired	src/requests/exceptions.py:102	2	0	true
+class	src.requests.exceptions.UnrewindableBodyError	src/requests/exceptions.py:146	2	0	true
+class	src.requests.models.PreparedRequest	src/requests/models.py:379	352	0	true
+class	src.requests.models.Request	src/requests/models.py:285	92	0	true
+class	src.requests.models.RequestEncodingMixin	src/requests/models.py:108	145	0	true
+class	src.requests.models.RequestHooksMixin	src/requests/models.py:255	28	0	true
+class	src.requests.models.Response	src/requests/models.py:733	453	0	true
+class	src.requests.sessions.Session	src/requests/sessions.py:395	511	0	true
+class	src.requests.sessions.SessionRedirectMixin	src/requests/sessions.py:127	266	0	true
+class	src.requests.structures.CaseInsensitiveDict	src/requests/structures.py:20	74	0	true
+class	src.requests.structures.LookupDict	src/requests/structures.py:96	35	0	true
+extends	python:type:src.requests._types.BaseRequestKwargs	TypedDict	src/requests/_types.py:157
+extends	python:type:src.requests._types.DataKwargs	BaseRequestKwargs	src/requests/_types.py:184
+extends	python:type:src.requests._types.GetKwargs	BaseRequestKwargs	src/requests/_types.py:177
+extends	python:type:src.requests._types.PostKwargs	BaseRequestKwargs	src/requests/_types.py:181
+extends	python:type:src.requests._types.RequestKwargs	BaseRequestKwargs	src/requests/_types.py:170
+extends	python:type:src.requests._types._ValidatedRequest	PreparedRequest	src/requests/_types.py:69
+extends	python:type:src.requests.adapters.HTTPAdapter	BaseAdapter	src/requests/adapters.py:158
+extends	python:type:src.requests.auth.HTTPBasicAuth	AuthBase	src/requests/auth.py:85
+extends	python:type:src.requests.auth.HTTPDigestAuth	AuthBase	src/requests/auth.py:124
+extends	python:type:src.requests.auth.HTTPProxyAuth	HTTPBasicAuth	src/requests/auth.py:116
+extends	python:type:src.requests.cookies.CookieConflictError	RuntimeError	src/requests/cookies.py:185
+extends	python:type:src.requests.cookies.RequestsCookieJar	CookieJar	src/requests/cookies.py:191
+extends	python:type:src.requests.exceptions.ChunkedEncodingError	RequestException	src/requests/exceptions.py:130
+extends	python:type:src.requests.exceptions.ConnectTimeout	ConnectionError	src/requests/exceptions.py:91
+extends	python:type:src.requests.exceptions.ConnectTimeout	Timeout	src/requests/exceptions.py:91
+extends	python:type:src.requests.exceptions.ConnectionError	RequestException	src/requests/exceptions.py:70
+extends	python:type:src.requests.exceptions.ContentDecodingError	BaseHTTPError	src/requests/exceptions.py:134
+extends	python:type:src.requests.exceptions.ContentDecodingError	RequestException	src/requests/exceptions.py:134
+extends	python:type:src.requests.exceptions.FileModeWarning	DeprecationWarning	src/requests/exceptions.py:157
+extends	python:type:src.requests.exceptions.FileModeWarning	RequestsWarning	src/requests/exceptions.py:157
+extends	python:type:src.requests.exceptions.HTTPError	RequestException	src/requests/exceptions.py:66
+extends	python:type:src.requests.exceptions.InvalidHeader	RequestException	src/requests/exceptions.py:122
+extends	python:type:src.requests.exceptions.InvalidHeader	ValueError	src/requests/exceptions.py:122
+extends	python:type:src.requests.exceptions.InvalidJSONError	RequestException	src/requests/exceptions.py:38
+extends	python:type:src.requests.exceptions.InvalidProxyURL	InvalidURL	src/requests/exceptions.py:126
+extends	python:type:src.requests.exceptions.InvalidSchema	RequestException	src/requests/exceptions.py:114
+extends	python:type:src.requests.exceptions.InvalidSchema	ValueError	src/requests/exceptions.py:114
+extends	python:type:src.requests.exceptions.InvalidURL	RequestException	src/requests/exceptions.py:118
+extends	python:type:src.requests.exceptions.InvalidURL	ValueError	src/requests/exceptions.py:118
+extends	python:type:src.requests.exceptions.JSONDecodeError	CompatJSONDecodeError	src/requests/exceptions.py:42
+extends	python:type:src.requests.exceptions.JSONDecodeError	InvalidJSONError	src/requests/exceptions.py:42
+extends	python:type:src.requests.exceptions.MissingSchema	RequestException	src/requests/exceptions.py:110
+extends	python:type:src.requests.exceptions.MissingSchema	ValueError	src/requests/exceptions.py:110
+extends	python:type:src.requests.exceptions.ProxyError	ConnectionError	src/requests/exceptions.py:74
+extends	python:type:src.requests.exceptions.ReadTimeout	Timeout	src/requests/exceptions.py:98
+extends	python:type:src.requests.exceptions.RequestException	IOError	src/requests/exceptions.py:20
+extends	python:type:src.requests.exceptions.RequestsDependencyWarning	RequestsWarning	src/requests/exceptions.py:161
+extends	python:type:src.requests.exceptions.RequestsWarning	Warning	src/requests/exceptions.py:153
+extends	python:type:src.requests.exceptions.RetryError	RequestException	src/requests/exceptions.py:142
+extends	python:type:src.requests.exceptions.SSLError	ConnectionError	src/requests/exceptions.py:78
+extends	python:type:src.requests.exceptions.StreamConsumedError	RequestException	src/requests/exceptions.py:138
+extends	python:type:src.requests.exceptions.StreamConsumedError	TypeError	src/requests/exceptions.py:138
+extends	python:type:src.requests.exceptions.Timeout	RequestException	src/requests/exceptions.py:82
+extends	python:type:src.requests.exceptions.TooManyRedirects	RequestException	src/requests/exceptions.py:106
+extends	python:type:src.requests.exceptions.URLRequired	RequestException	src/requests/exceptions.py:102
+extends	python:type:src.requests.exceptions.UnrewindableBodyError	RequestException	src/requests/exceptions.py:146
+extends	python:type:src.requests.models.PreparedRequest	RequestEncodingMixin	src/requests/models.py:379
+extends	python:type:src.requests.models.PreparedRequest	RequestHooksMixin	src/requests/models.py:379
+extends	python:type:src.requests.models.Request	RequestHooksMixin	src/requests/models.py:285
+extends	python:type:src.requests.sessions.Session	SessionRedirectMixin	src/requests/sessions.py:395
+extends	python:type:tests.testserver.server.Server	threading.Thread	tests/testserver/server.py:25
+file	docs/_themes/flask_theme_support.py	python
+file	docs/conf.py	python
+file	pyproject.toml	toml
+file	setup.py	python
+file	src/requests/__init__.py	python
+file	src/requests/__version__.py	python
+file	src/requests/_internal_utils.py	python
+file	src/requests/_types.py	python
+file	src/requests/adapters.py	python
+file	src/requests/api.py	python
+file	src/requests/auth.py	python
+file	src/requests/certs.py	python
+file	src/requests/compat.py	python
+file	src/requests/cookies.py	python
+file	src/requests/exceptions.py	python
+file	src/requests/help.py	python
+file	src/requests/hooks.py	python
+file	src/requests/models.py	python
+file	src/requests/packages.py	python
+file	src/requests/sessions.py	python
+file	src/requests/status_codes.py	python
+file	src/requests/structures.py	python
+file	src/requests/utils.py	python
+file	tests/__init__.py	python
+file	tests/compat.py	python
+file	tests/conftest.py	python
+file	tests/test_adapters.py	python
+file	tests/test_help.py	python
+file	tests/test_hooks.py	python
+file	tests/test_lowlevel.py	python
+file	tests/test_packages.py	python
+file	tests/test_requests.py	python
+file	tests/test_structures.py	python
+file	tests/test_testserver.py	python
+file	tests/test_utils.py	python
+file	tests/testserver/__init__.py	python
+file	tests/testserver/server.py	python
+file	tests/utils.py	python
+function	src.requests._check_cryptography	src/requests/__init__.py:99	10	3	false
+function	src.requests._internal_utils.to_native_string	src/requests/_internal_utils.py:26	11	2	true
+function	src.requests._internal_utils.unicode_is_ascii	src/requests/_internal_utils.py:39	13	2	true
+function	src.requests._types.has_read	src/requests/_types.py:32	3	2	true
+function	src.requests._types.is_prepared	src/requests/_types.py:47	6	3	true
+function	src.requests.adapters.SOCKSProxyManager	src/requests/adapters.py:66	2	1	true
+function	src.requests.adapters._urllib3_request_context	src/requests/adapters.py:85	35	7	false
+function	src.requests.api.delete	src/requests/api.py:171	10	1	true
+function	src.requests.api.get	src/requests/api.py:74	14	1	true
+function	src.requests.api.head	src/requests/api.py:102	13	1	true
+function	src.requests.api.options	src/requests/api.py:90	10	1	true
+function	src.requests.api.patch	src/requests/api.py:154	15	1	true
+function	src.requests.api.post	src/requests/api.py:117	18	1	true
+function	src.requests.api.put	src/requests/api.py:137	15	1	true
+function	src.requests.api.request	src/requests/api.py:24	48	1	true
+function	src.requests.auth._basic_auth_str	src/requests/auth.py:34	42	5	false
+function	src.requests.check_compatibility	src/requests/__init__.py:60	37	5	true
+function	src.requests.compat._resolve_char_detection	src/requests/compat.py:36	10	4	false
+function	src.requests.cookies._copy_cookie_jar	src/requests/cookies.py:479	13	4	false
+function	src.requests.cookies.cookiejar_from_dict	src/requests/cookies.py:579	23	7	true
+function	src.requests.cookies.create_cookie	src/requests/cookies.py:494	35	2	true
+function	src.requests.cookies.extract_cookies_to_jar	src/requests/cookies.py:135	16	3	true
+function	src.requests.cookies.get_cookie_header	src/requests/cookies.py:153	9	1	true
+function	src.requests.cookies.merge_cookies	src/requests/cookies.py:604	22	6	true
+function	src.requests.cookies.morsel_to_cookie	src/requests/cookies.py:531	27	5	true
+function	src.requests.cookies.remove_cookie_by_name	src/requests/cookies.py:164	19	8	true
+function	src.requests.help._implementation	src/requests/help.py:35	30	6	false
+function	src.requests.help.info	src/requests/help.py:67	57	6	true
+function	src.requests.help.main	src/requests/help.py:126	3	1	true
+function	src.requests.hooks.default_hooks	src/requests/hooks.py:25	2	2	true
+function	src.requests.hooks.dispatch_hook	src/requests/hooks.py:32	17	6	true
+function	src.requests.sessions.merge_hooks	src/requests/sessions.py:108	17	5	true
+function	src.requests.sessions.merge_setting	src/requests/sessions.py:76	30	8	true
+function	src.requests.sessions.session	src/requests/sessions.py:908	13	1	true
+function	src.requests.status_codes._init	src/requests/status_codes.py:109	17	7	false
+function	src.requests.utils._parse_content_type_header	src/requests/utils.py:556	20	4	false
+function	src.requests.utils._validate_header_part	src/requests/utils.py:1107	22	5	false
+function	src.requests.utils.add_dict_to_cookiejar	src/requests/utils.py:520	9	1	true
+function	src.requests.utils.address_in_network	src/requests/utils.py:735	13	1	true
+function	src.requests.utils.atomic_open	src/requests/utils.py:338	10	2	true
+function	src.requests.utils.check_header_validity	src/requests/utils.py:1096	9	1	true
+function	src.requests.utils.default_headers	src/requests/utils.py:960	12	1	true
+function	src.requests.utils.default_user_agent	src/requests/utils.py:951	7	1	true
+function	src.requests.utils.dict_from_cookiejar	src/requests/utils.py:509	9	2	true
+function	src.requests.utils.dict_to_sequence	src/requests/utils.py:149	9	2	true
+function	src.requests.utils.dotted_netmask	src/requests/utils.py:750	9	1	true
+function	src.requests.utils.extract_zipped_paths	src/requests/utils.py:299	36	7	true
+function	src.requests.utils.from_key_val_list	src/requests/utils.py:350	27	3	true
+function	src.requests.utils.get_auth_from_url	src/requests/utils.py:1079	15	2	true
+function	src.requests.utils.get_encoding_from_headers	src/requests/utils.py:578	23	5	true
+function	src.requests.utils.get_encodings_from_content	src/requests/utils.py:531	23	1	true
+function	src.requests.utils.get_environ_proxies	src/requests/utils.py:882	10	2	true
+function	src.requests.utils.get_netrc_auth	src/requests/utils.py:231	50	16	true
+function	src.requests.utils.get_unicode_from_response	src/requests/utils.py:642	39	6	true
+function	src.requests.utils.guess_filename	src/requests/utils.py:283	14	8	true
+function	src.requests.utils.guess_json_utf	src/requests/utils.py:1017	30	11	true
+function	src.requests.utils.is_ipv4_address	src/requests/utils.py:761	9	2	true
+function	src.requests.utils.is_valid_cidr	src/requests/utils.py:772	22	6	true
+function	src.requests.utils.iter_slices	src/requests/utils.py:630	10	4	true
+function	src.requests.utils.parse_dict_header	src/requests/utils.py:449	32	4	true
+function	src.requests.utils.parse_header_links	src/requests/utils.py:974	35	6	true
+function	src.requests.utils.parse_list_header	src/requests/utils.py:417	29	3	true
+function	src.requests.utils.prepend_scheme_if_needed	src/requests/utils.py:1049	28	5	true
+function	src.requests.utils.proxy_bypass	src/requests/utils.py:137	10	2	true
+function	src.requests.utils.proxy_bypass_registry	src/requests/utils.py:99	37	9	true
+function	src.requests.utils.requote_uri	src/requests/utils.py:713	20	2	true
+function	src.requests.utils.resolve_proxies	src/requests/utils.py:920	29	5	true
+function	src.requests.utils.rewind_body	src/requests/utils.py:1148	17	4	true
+function	src.requests.utils.select_proxy	src/requests/utils.py:894	24	5	true
+function	src.requests.utils.set_environ	src/requests/utils.py:797	20	4	true
+function	src.requests.utils.should_bypass_proxies	src/requests/utils.py:819	61	20	true
+function	src.requests.utils.stream_decode_response_unicode	src/requests/utils.py:603	17	5	true
+function	src.requests.utils.super_len	src/requests/utils.py:160	69	16	true
+function	src.requests.utils.to_key_val_list	src/requests/utils.py:385	29	4	true
+function	src.requests.utils.unquote_header_value	src/requests/utils.py:484	23	5	true
+function	src.requests.utils.unquote_unreserved	src/requests/utils.py:689	22	6	true
+function	src.requests.utils.urldefragauth	src/requests/utils.py:1131	15	2	true
+import	docs/conf.py	requests	docs/conf.py:27
+import	src/requests/__init__.py	chardet.__version__	src/requests/__init__.py:55
+import	src/requests/__init__.py	charset_normalizer.__version__	src/requests/__init__.py:50
+import	src/requests/__init__.py	cryptography.__version__	src/requests/__init__.py:141
+import	src/requests/__init__.py	logging	src/requests/__init__.py:155
+import	src/requests/__init__.py	logging.NullHandler	src/requests/__init__.py:156
+import	src/requests/__init__.py	src.requests.__version__.__author__	src/requests/__init__.py:159
+import	src/requests/__init__.py	src.requests.__version__.__author_email__	src/requests/__init__.py:159
+import	src/requests/__init__.py	src.requests.__version__.__build__	src/requests/__init__.py:159
+import	src/requests/__init__.py	src.requests.__version__.__cake__	src/requests/__init__.py:159
+import	src/requests/__init__.py	src.requests.__version__.__copyright__	src/requests/__init__.py:159
+import	src/requests/__init__.py	src.requests.__version__.__description__	src/requests/__init__.py:159
+import	src/requests/__init__.py	src.requests.__version__.__license__	src/requests/__init__.py:159
+import	src/requests/__init__.py	src.requests.__version__.__title__	src/requests/__init__.py:159
+import	src/requests/__init__.py	src.requests.__version__.__url__	src/requests/__init__.py:159
+import	src/requests/__init__.py	src.requests.__version__.__version__	src/requests/__init__.py:159
+import	src/requests/__init__.py	src.requests.api.delete	src/requests/__init__.py:171
+import	src/requests/__init__.py	src.requests.api.get	src/requests/__init__.py:171
+import	src/requests/__init__.py	src.requests.api.head	src/requests/__init__.py:171
+import	src/requests/__init__.py	src.requests.api.options	src/requests/__init__.py:171
+import	src/requests/__init__.py	src.requests.api.patch	src/requests/__init__.py:171
+import	src/requests/__init__.py	src.requests.api.post	src/requests/__init__.py:171
+import	src/requests/__init__.py	src.requests.api.put	src/requests/__init__.py:171
+import	src/requests/__init__.py	src.requests.api.request	src/requests/__init__.py:171
+import	src/requests/__init__.py	src.requests.exceptions.ConnectTimeout	src/requests/__init__.py:172
+import	src/requests/__init__.py	src.requests.exceptions.ConnectionError	src/requests/__init__.py:172
+import	src/requests/__init__.py	src.requests.exceptions.FileModeWarning	src/requests/__init__.py:172
+import	src/requests/__init__.py	src.requests.exceptions.HTTPError	src/requests/__init__.py:172
+import	src/requests/__init__.py	src.requests.exceptions.JSONDecodeError	src/requests/__init__.py:172
+import	src/requests/__init__.py	src.requests.exceptions.ReadTimeout	src/requests/__init__.py:172
+import	src/requests/__init__.py	src.requests.exceptions.RequestException	src/requests/__init__.py:172
+import	src/requests/__init__.py	src.requests.exceptions.RequestsDependencyWarning	src/requests/__init__.py:47
+import	src/requests/__init__.py	src.requests.exceptions.Timeout	src/requests/__init__.py:172
+import	src/requests/__init__.py	src.requests.exceptions.TooManyRedirects	src/requests/__init__.py:172
+import	src/requests/__init__.py	src.requests.exceptions.URLRequired	src/requests/__init__.py:172
+import	src/requests/__init__.py	src.requests.models.PreparedRequest	src/requests/__init__.py:184
+import	src/requests/__init__.py	src.requests.models.Request	src/requests/__init__.py:184
+import	src/requests/__init__.py	src.requests.models.Response	src/requests/__init__.py:184
+import	src/requests/__init__.py	src.requests.packages	src/requests/__init__.py:158
+import	src/requests/__init__.py	src.requests.sessions.Session	src/requests/__init__.py:185
+import	src/requests/__init__.py	src.requests.sessions.session	src/requests/__init__.py:185
+import	src/requests/__init__.py	src.requests.status_codes.codes	src/requests/__init__.py:186
+import	src/requests/__init__.py	src.requests.utils	src/requests/__init__.py:158
+import	src/requests/__init__.py	ssl	src/requests/__init__.py:131
+import	src/requests/__init__.py	urllib3	src/requests/__init__.py:45
+import	src/requests/__init__.py	urllib3.contrib.pyopenssl	src/requests/__init__.py:136
+import	src/requests/__init__.py	urllib3.exceptions.DependencyWarning	src/requests/__init__.py:150
+import	src/requests/__init__.py	warnings	src/requests/__init__.py:43
+import	src/requests/_internal_utils.py	re	src/requests/_internal_utils.py:9
+import	src/requests/_internal_utils.py	src.requests.compat.builtin_str	src/requests/_internal_utils.py:11
+import	src/requests/_types.py	collections.abc.Callable	src/requests/_types.py:12
+import	src/requests/_types.py	collections.abc.Iterable	src/requests/_types.py:12
+import	src/requests/_types.py	collections.abc.Mapping	src/requests/_types.py:12
+import	src/requests/_types.py	collections.abc.MutableMapping	src/requests/_types.py:12
+import	src/requests/_types.py	collections.abc.Sequence	src/requests/_types.py:12
+import	src/requests/_types.py	http.cookiejar.CookieJar	src/requests/_types.py:56
+import	src/requests/_types.py	src.requests.auth.AuthBase	src/requests/_types.py:64
+import	src/requests/_types.py	src.requests.cookies.RequestsCookieJar	src/requests/_types.py:65
+import	src/requests/_types.py	src.requests.models.PreparedRequest	src/requests/_types.py:66
+import	src/requests/_types.py	src.requests.models.Response	src/requests/_types.py:66
+import	src/requests/_types.py	src.requests.structures.CaseInsensitiveDict	src/requests/_types.py:67
+import	src/requests/_types.py	typing.Any	src/requests/_types.py:13
+import	src/requests/_types.py	typing.Protocol	src/requests/_types.py:13
+import	src/requests/_types.py	typing.TYPE_CHECKING	src/requests/_types.py:13
+import	src/requests/_types.py	typing.TypeAlias	src/requests/_types.py:13
+import	src/requests/_types.py	typing.TypeAlias	src/requests/_types.py:57
+import	src/requests/_types.py	typing.TypeVar	src/requests/_types.py:13
+import	src/requests/_types.py	typing.TypedDict	src/requests/_types.py:57
+import	src/requests/_types.py	typing.runtime_checkable	src/requests/_types.py:13
+import	src/requests/_types.py	typing_extensions.Buffer	src/requests/_types.py:59
+import	src/requests/_types.py	typing_extensions.TypeIs	src/requests/_types.py:59
+import	src/requests/adapters.py	os.path	src/requests/adapters.py:11
+import	src/requests/adapters.py	socket	src/requests/adapters.py:12
+import	src/requests/adapters.py	src.requests._types	src/requests/adapters.py:74
+import	src/requests/adapters.py	src.requests._types.is_prepared	src/requests/adapters.py:77
+import	src/requests/adapters.py	src.requests.auth._basic_auth_str	src/requests/adapters.py:36
+import	src/requests/adapters.py	src.requests.compat.basestring	src/requests/adapters.py:37
+import	src/requests/adapters.py	src.requests.compat.urlparse	src/requests/adapters.py:37
+import	src/requests/adapters.py	src.requests.cookies.extract_cookies_to_jar	src/requests/adapters.py:38
+import	src/requests/adapters.py	src.requests.exceptions.ConnectTimeout	src/requests/adapters.py:39
+import	src/requests/adapters.py	src.requests.exceptions.ConnectionError	src/requests/adapters.py:39
+import	src/requests/adapters.py	src.requests.exceptions.InvalidHeader	src/requests/adapters.py:39
+import	src/requests/adapters.py	src.requests.exceptions.InvalidProxyURL	src/requests/adapters.py:39
+import	src/requests/adapters.py	src.requests.exceptions.InvalidSchema	src/requests/adapters.py:39
+import	src/requests/adapters.py	src.requests.exceptions.InvalidURL	src/requests/adapters.py:39
+import	src/requests/adapters.py	src.requests.exceptions.ProxyError	src/requests/adapters.py:39
+import	src/requests/adapters.py	src.requests.exceptions.ReadTimeout	src/requests/adapters.py:39
+import	src/requests/adapters.py	src.requests.exceptions.RetryError	src/requests/adapters.py:39
+import	src/requests/adapters.py	src.requests.exceptions.SSLError	src/requests/adapters.py:39
+import	src/requests/adapters.py	src.requests.models.PreparedRequest	src/requests/adapters.py:75
+import	src/requests/adapters.py	src.requests.models.Response	src/requests/adapters.py:51
+import	src/requests/adapters.py	src.requests.structures.CaseInsensitiveDict	src/requests/adapters.py:52
+import	src/requests/adapters.py	src.requests.utils.DEFAULT_CA_BUNDLE_PATH	src/requests/adapters.py:53
+import	src/requests/adapters.py	src.requests.utils.get_auth_from_url	src/requests/adapters.py:53
+import	src/requests/adapters.py	src.requests.utils.get_encoding_from_headers	src/requests/adapters.py:53
+import	src/requests/adapters.py	src.requests.utils.prepend_scheme_if_needed	src/requests/adapters.py:53
+import	src/requests/adapters.py	src.requests.utils.select_proxy	src/requests/adapters.py:53
+import	src/requests/adapters.py	src.requests.utils.urldefragauth	src/requests/adapters.py:53
+import	src/requests/adapters.py	typing	src/requests/adapters.py:13
+import	src/requests/adapters.py	typing.Any	src/requests/adapters.py:15
+import	src/requests/adapters.py	urllib3.connectionpool.HTTPConnectionPool	src/requests/adapters.py:71
+import	src/requests/adapters.py	urllib3.contrib.socks.SOCKSProxyManager	src/requests/adapters.py:63
+import	src/requests/adapters.py	urllib3.exceptions.ClosedPoolError	src/requests/adapters.py:17
+import	src/requests/adapters.py	urllib3.exceptions.ConnectTimeoutError	src/requests/adapters.py:17
+import	src/requests/adapters.py	urllib3.exceptions.HTTPError	src/requests/adapters.py:27
+import	src/requests/adapters.py	urllib3.exceptions.InvalidHeader	src/requests/adapters.py:28
+import	src/requests/adapters.py	urllib3.exceptions.LocationValueError	src/requests/adapters.py:17
+import	src/requests/adapters.py	urllib3.exceptions.MaxRetryError	src/requests/adapters.py:17
+import	src/requests/adapters.py	urllib3.exceptions.NewConnectionError	src/requests/adapters.py:17
+import	src/requests/adapters.py	urllib3.exceptions.ProtocolError	src/requests/adapters.py:17
+import	src/requests/adapters.py	urllib3.exceptions.ProxyError	src/requests/adapters.py:29
+import	src/requests/adapters.py	urllib3.exceptions.ReadTimeoutError	src/requests/adapters.py:17
+import	src/requests/adapters.py	urllib3.exceptions.ResponseError	src/requests/adapters.py:17
+import	src/requests/adapters.py	urllib3.exceptions.SSLError	src/requests/adapters.py:30
+import	src/requests/adapters.py	urllib3.poolmanager.PoolManager	src/requests/adapters.py:31
+import	src/requests/adapters.py	urllib3.poolmanager.PoolManager	src/requests/adapters.py:72
+import	src/requests/adapters.py	urllib3.poolmanager.proxy_from_url	src/requests/adapters.py:31
+import	src/requests/adapters.py	urllib3.util.Timeout	src/requests/adapters.py:32
+import	src/requests/adapters.py	urllib3.util.parse_url	src/requests/adapters.py:33
+import	src/requests/adapters.py	urllib3.util.retry.Retry	src/requests/adapters.py:34
+import	src/requests/adapters.py	warnings	src/requests/adapters.py:14
+import	src/requests/api.py	src.requests._types	src/requests/api.py:21
+import	src/requests/api.py	src.requests.models.Response	src/requests/api.py:16
+import	src/requests/api.py	src.requests.sessions	src/requests/api.py:15
+import	src/requests/api.py	typing.TYPE_CHECKING	src/requests/api.py:13
+import	src/requests/api.py	typing_extensions.Unpack	src/requests/api.py:19
+import	src/requests/auth.py	base64.b64encode	src/requests/auth.py:16
+import	src/requests/auth.py	hashlib	src/requests/auth.py:10
+import	src/requests/auth.py	http.cookiejar.CookieJar	src/requests/auth.py:25
+import	src/requests/auth.py	os	src/requests/auth.py:11
+import	src/requests/auth.py	re	src/requests/auth.py:12
+import	src/requests/auth.py	src.requests._internal_utils.to_native_string	src/requests/auth.py:19
+import	src/requests/auth.py	src.requests.compat.basestring	src/requests/auth.py:20
+import	src/requests/auth.py	src.requests.compat.str	src/requests/auth.py:20
+import	src/requests/auth.py	src.requests.compat.urlparse	src/requests/auth.py:20
+import	src/requests/auth.py	src.requests.cookies.extract_cookies_to_jar	src/requests/auth.py:21
+import	src/requests/auth.py	src.requests.models.PreparedRequest	src/requests/auth.py:28
+import	src/requests/auth.py	src.requests.models.Response	src/requests/auth.py:28
+import	src/requests/auth.py	src.requests.utils.parse_dict_header	src/requests/auth.py:22
+import	src/requests/auth.py	threading	src/requests/auth.py:13
+import	src/requests/auth.py	time	src/requests/auth.py:14
+import	src/requests/auth.py	typing.Any	src/requests/auth.py:17
+import	src/requests/auth.py	typing.Any	src/requests/auth.py:26
+import	src/requests/auth.py	typing.Final	src/requests/auth.py:17
+import	src/requests/auth.py	typing.TYPE_CHECKING	src/requests/auth.py:17
+import	src/requests/auth.py	typing.cast	src/requests/auth.py:17
+import	src/requests/auth.py	typing.overload	src/requests/auth.py:17
+import	src/requests/auth.py	warnings	src/requests/auth.py:15
+import	src/requests/certs.py	certifi.where	src/requests/certs.py:15
+import	src/requests/compat.py	chardet	src/requests/compat.py:49
+import	src/requests/compat.py	collections.OrderedDict	src/requests/compat.py:81
+import	src/requests/compat.py	collections.abc.Callable	src/requests/compat.py:82
+import	src/requests/compat.py	collections.abc.Mapping	src/requests/compat.py:82
+import	src/requests/compat.py	collections.abc.MutableMapping	src/requests/compat.py:82
+import	src/requests/compat.py	http.cookiejar	src/requests/compat.py:83
+import	src/requests/compat.py	http.cookies.Morsel	src/requests/compat.py:84
+import	src/requests/compat.py	importlib	src/requests/compat.py:14
+import	src/requests/compat.py	io.StringIO	src/requests/compat.py:85
+import	src/requests/compat.py	json	src/requests/compat.py:73
+import	src/requests/compat.py	json.JSONDecodeError	src/requests/compat.py:78
+import	src/requests/compat.py	simplejson	src/requests/compat.py:69
+import	src/requests/compat.py	simplejson.JSONDecodeError	src/requests/compat.py:76
+import	src/requests/compat.py	sys	src/requests/compat.py:15
+import	src/requests/compat.py	types.ModuleType	src/requests/compat.py:16
+import	src/requests/compat.py	typing.TYPE_CHECKING	src/requests/compat.py:17
+import	src/requests/compat.py	urllib.parse.quote	src/requests/compat.py:90
+import	src/requests/compat.py	urllib.parse.quote_plus	src/requests/compat.py:90
+import	src/requests/compat.py	urllib.parse.unquote	src/requests/compat.py:90
+import	src/requests/compat.py	urllib.parse.unquote_plus	src/requests/compat.py:90
+import	src/requests/compat.py	urllib.parse.urldefrag	src/requests/compat.py:90
+import	src/requests/compat.py	urllib.parse.urlencode	src/requests/compat.py:90
+import	src/requests/compat.py	urllib.parse.urljoin	src/requests/compat.py:90
+import	src/requests/compat.py	urllib.parse.urlparse	src/requests/compat.py:90
+import	src/requests/compat.py	urllib.parse.urlsplit	src/requests/compat.py:90
+import	src/requests/compat.py	urllib.parse.urlunparse	src/requests/compat.py:90
+import	src/requests/compat.py	urllib.request.getproxies	src/requests/compat.py:102
+import	src/requests/compat.py	urllib.request.getproxies_environment	src/requests/compat.py:102
+import	src/requests/compat.py	urllib.request.parse_http_list	src/requests/compat.py:102
+import	src/requests/compat.py	urllib.request.proxy_bypass	src/requests/compat.py:102
+import	src/requests/compat.py	urllib.request.proxy_bypass_environment	src/requests/compat.py:102
+import	src/requests/compat.py	urllib3.__version__	src/requests/compat.py:22
+import	src/requests/cookies.py	_typeshed.SupportsKeysAndGetItem	src/requests/cookies.py:24
+import	src/requests/cookies.py	calendar	src/requests/cookies.py:12
+import	src/requests/cookies.py	collections.abc.Iterator	src/requests/cookies.py:15
+import	src/requests/cookies.py	collections.abc.MutableMapping	src/requests/cookies.py:15
+import	src/requests/cookies.py	copy	src/requests/cookies.py:13
+import	src/requests/cookies.py	http.cookiejar.Cookie	src/requests/cookies.py:16
+import	src/requests/cookies.py	http.cookiejar.CookieJar	src/requests/cookies.py:16
+import	src/requests/cookies.py	http.cookiejar.CookiePolicy	src/requests/cookies.py:16
+import	src/requests/cookies.py	src.requests._internal_utils.to_native_string	src/requests/cookies.py:19
+import	src/requests/cookies.py	src.requests._types.is_prepared	src/requests/cookies.py:20
+import	src/requests/cookies.py	src.requests.compat.Morsel	src/requests/cookies.py:21
+import	src/requests/cookies.py	src.requests.compat.cookielib	src/requests/cookies.py:21
+import	src/requests/cookies.py	src.requests.compat.urlparse	src/requests/cookies.py:21
+import	src/requests/cookies.py	src.requests.compat.urlunparse	src/requests/cookies.py:21
+import	src/requests/cookies.py	src.requests.models.PreparedRequest	src/requests/cookies.py:26
+import	src/requests/cookies.py	threading	src/requests/cookies.py:28
+import	src/requests/cookies.py	time	src/requests/cookies.py:14
+import	src/requests/cookies.py	typing.Any	src/requests/cookies.py:17
+import	src/requests/cookies.py	typing.TYPE_CHECKING	src/requests/cookies.py:17
+import	src/requests/cookies.py	typing.TypeVar	src/requests/cookies.py:17
+import	src/requests/cookies.py	typing.overload	src/requests/cookies.py:17
+import	src/requests/exceptions.py	src.requests.compat.JSONDecodeError	src/requests/exceptions.py:14
+import	src/requests/exceptions.py	src.requests.models.PreparedRequest	src/requests/exceptions.py:17
+import	src/requests/exceptions.py	src.requests.models.Request	src/requests/exceptions.py:17
+import	src/requests/exceptions.py	src.requests.models.Response	src/requests/exceptions.py:17
+import	src/requests/exceptions.py	typing.Any	src/requests/exceptions.py:10
+import	src/requests/exceptions.py	typing.TYPE_CHECKING	src/requests/exceptions.py:10
+import	src/requests/exceptions.py	urllib3.exceptions.HTTPError	src/requests/exceptions.py:12
+import	src/requests/help.py	OpenSSL	src/requests/help.py:32
+import	src/requests/help.py	chardet	src/requests/help.py:20
+import	src/requests/help.py	charset_normalizer	src/requests/help.py:15
+import	src/requests/help.py	cryptography	src/requests/help.py:31
+import	src/requests/help.py	idna	src/requests/help.py:9
+import	src/requests/help.py	json	src/requests/help.py:3
+import	src/requests/help.py	platform	src/requests/help.py:4
+import	src/requests/help.py	src.requests.__version__	src/requests/help.py:12
+import	src/requests/help.py	ssl	src/requests/help.py:5
+import	src/requests/help.py	sys	src/requests/help.py:6
+import	src/requests/help.py	typing.Any	src/requests/help.py:7
+import	src/requests/help.py	urllib3	src/requests/help.py:10
+import	src/requests/help.py	urllib3.contrib.pyopenssl	src/requests/help.py:25
+import	src/requests/hooks.py	collections.abc.Callable	src/requests/hooks.py:15
+import	src/requests/hooks.py	collections.abc.Iterable	src/requests/hooks.py:15
+import	src/requests/hooks.py	src.requests._types	src/requests/hooks.py:19
+import	src/requests/hooks.py	src.requests.models.Response	src/requests/hooks.py:20
+import	src/requests/hooks.py	typing.Any	src/requests/hooks.py:16
+import	src/requests/hooks.py	typing.TYPE_CHECKING	src/requests/hooks.py:16
+import	src/requests/models.py	collections.abc.Callable	src/requests/models.py:16
+import	src/requests/models.py	collections.abc.Generator	src/requests/models.py:16
+import	src/requests/models.py	collections.abc.Iterable	src/requests/models.py:16
+import	src/requests/models.py	collections.abc.Iterator	src/requests/models.py:16
+import	src/requests/models.py	collections.abc.Mapping	src/requests/models.py:16
+import	src/requests/models.py	datetime	src/requests/models.py:10
+import	src/requests/models.py	encodings.idna	src/requests/models.py:15
+import	src/requests/models.py	http.cookiejar.CookieJar	src/requests/models.py:86
+import	src/requests/models.py	idna	src/requests/models.py:476
+import	src/requests/models.py	io.UnsupportedOperation	src/requests/models.py:17
+import	src/requests/models.py	src.requests._internal_utils.to_native_string	src/requests/models.py:39
+import	src/requests/models.py	src.requests._internal_utils.unicode_is_ascii	src/requests/models.py:39
+import	src/requests/models.py	src.requests._types	src/requests/models.py:38
+import	src/requests/models.py	src.requests.adapters.HTTPAdapter	src/requests/models.py:90
+import	src/requests/models.py	src.requests.auth.HTTPBasicAuth	src/requests/models.py:40
+import	src/requests/models.py	src.requests.compat.JSONDecodeError	src/requests/models.py:41
+import	src/requests/models.py	src.requests.compat.basestring	src/requests/models.py:41
+import	src/requests/models.py	src.requests.compat.builtin_str	src/requests/models.py:41
+import	src/requests/models.py	src.requests.compat.chardet	src/requests/models.py:41
+import	src/requests/models.py	src.requests.compat.cookielib	src/requests/models.py:41
+import	src/requests/models.py	src.requests.compat.json	src/requests/models.py:51
+import	src/requests/models.py	src.requests.compat.urlencode	src/requests/models.py:41
+import	src/requests/models.py	src.requests.compat.urlsplit	src/requests/models.py:41
+import	src/requests/models.py	src.requests.compat.urlunparse	src/requests/models.py:41
+import	src/requests/models.py	src.requests.cookies.RequestsCookieJar	src/requests/models.py:91
+import	src/requests/models.py	src.requests.cookies._copy_cookie_jar	src/requests/models.py:52
+import	src/requests/models.py	src.requests.cookies.cookiejar_from_dict	src/requests/models.py:52
+import	src/requests/models.py	src.requests.cookies.get_cookie_header	src/requests/models.py:52
+import	src/requests/models.py	src.requests.exceptions.ChunkedEncodingError	src/requests/models.py:57
+import	src/requests/models.py	src.requests.exceptions.ConnectionError	src/requests/models.py:57
+import	src/requests/models.py	src.requests.exceptions.ContentDecodingError	src/requests/models.py:57
+import	src/requests/models.py	src.requests.exceptions.HTTPError	src/requests/models.py:57
+import	src/requests/models.py	src.requests.exceptions.InvalidJSONError	src/requests/models.py:57
+import	src/requests/models.py	src.requests.exceptions.InvalidURL	src/requests/models.py:57
+import	src/requests/models.py	src.requests.exceptions.JSONDecodeError	src/requests/models.py:67
+import	src/requests/models.py	src.requests.exceptions.MissingSchema	src/requests/models.py:57
+import	src/requests/models.py	src.requests.exceptions.SSLError	src/requests/models.py:68
+import	src/requests/models.py	src.requests.exceptions.StreamConsumedError	src/requests/models.py:57
+import	src/requests/models.py	src.requests.hooks.default_hooks	src/requests/models.py:69
+import	src/requests/models.py	src.requests.status_codes.codes	src/requests/models.py:70
+import	src/requests/models.py	src.requests.structures.CaseInsensitiveDict	src/requests/models.py:71
+import	src/requests/models.py	src.requests.utils.check_header_validity	src/requests/models.py:72
+import	src/requests/models.py	src.requests.utils.get_auth_from_url	src/requests/models.py:72
+import	src/requests/models.py	src.requests.utils.guess_filename	src/requests/models.py:72
+import	src/requests/models.py	src.requests.utils.guess_json_utf	src/requests/models.py:72
+import	src/requests/models.py	src.requests.utils.iter_slices	src/requests/models.py:72
+import	src/requests/models.py	src.requests.utils.parse_header_links	src/requests/models.py:72
+import	src/requests/models.py	src.requests.utils.requote_uri	src/requests/models.py:72
+import	src/requests/models.py	src.requests.utils.stream_decode_response_unicode	src/requests/models.py:72
+import	src/requests/models.py	src.requests.utils.super_len	src/requests/models.py:72
+import	src/requests/models.py	src.requests.utils.to_key_val_list	src/requests/models.py:72
+import	src/requests/models.py	typing.Any	src/requests/models.py:18
+import	src/requests/models.py	typing.Final	src/requests/models.py:18
+import	src/requests/models.py	typing.Literal	src/requests/models.py:18
+import	src/requests/models.py	typing.TYPE_CHECKING	src/requests/models.py:18
+import	src/requests/models.py	typing.cast	src/requests/models.py:18
+import	src/requests/models.py	typing.overload	src/requests/models.py:18
+import	src/requests/models.py	typing_extensions.Self	src/requests/models.py:88
+import	src/requests/models.py	urllib3.exceptions.DecodeError	src/requests/models.py:27
+import	src/requests/models.py	urllib3.exceptions.LocationParseError	src/requests/models.py:27
+import	src/requests/models.py	urllib3.exceptions.ProtocolError	src/requests/models.py:27
+import	src/requests/models.py	urllib3.exceptions.ReadTimeoutError	src/requests/models.py:27
+import	src/requests/models.py	urllib3.exceptions.SSLError	src/requests/models.py:27
+import	src/requests/models.py	urllib3.fields.RequestField	src/requests/models.py:34
+import	src/requests/models.py	urllib3.filepost.encode_multipart_formdata	src/requests/models.py:35
+import	src/requests/models.py	urllib3.util.parse_url	src/requests/models.py:36
+import	src/requests/packages.py	src.requests.compat.chardet	src/requests/packages.py:3
+import	src/requests/packages.py	sys	src/requests/packages.py:1
+import	src/requests/sessions.py	collections.OrderedDict	src/requests/sessions.py:14
+import	src/requests/sessions.py	collections.abc.Generator	src/requests/sessions.py:15
+import	src/requests/sessions.py	collections.abc.Mapping	src/requests/sessions.py:15
+import	src/requests/sessions.py	collections.abc.MutableMapping	src/requests/sessions.py:15
+import	src/requests/sessions.py	datetime.timedelta	src/requests/sessions.py:16
+import	src/requests/sessions.py	http.cookiejar.CookieJar	src/requests/sessions.py:62
+import	src/requests/sessions.py	os	src/requests/sessions.py:11
+import	src/requests/sessions.py	src.requests._internal_utils.to_native_string	src/requests/sessions.py:19
+import	src/requests/sessions.py	src.requests._types	src/requests/sessions.py:66
+import	src/requests/sessions.py	src.requests._types.is_prepared	src/requests/sessions.py:20
+import	src/requests/sessions.py	src.requests.adapters.BaseAdapter	src/requests/sessions.py:67
+import	src/requests/sessions.py	src.requests.adapters.HTTPAdapter	src/requests/sessions.py:21
+import	src/requests/sessions.py	src.requests.auth._basic_auth_str	src/requests/sessions.py:22
+import	src/requests/sessions.py	src.requests.compat.cookielib	src/requests/sessions.py:23
+import	src/requests/sessions.py	src.requests.compat.urljoin	src/requests/sessions.py:23
+import	src/requests/sessions.py	src.requests.compat.urlparse	src/requests/sessions.py:23
+import	src/requests/sessions.py	src.requests.cookies.RequestsCookieJar	src/requests/sessions.py:24
+import	src/requests/sessions.py	src.requests.cookies.cookiejar_from_dict	src/requests/sessions.py:24
+import	src/requests/sessions.py	src.requests.cookies.extract_cookies_to_jar	src/requests/sessions.py:24
+import	src/requests/sessions.py	src.requests.cookies.merge_cookies	src/requests/sessions.py:24
+import	src/requests/sessions.py	src.requests.exceptions.ChunkedEncodingError	src/requests/sessions.py:30
+import	src/requests/sessions.py	src.requests.exceptions.ContentDecodingError	src/requests/sessions.py:30
+import	src/requests/sessions.py	src.requests.exceptions.InvalidSchema	src/requests/sessions.py:30
+import	src/requests/sessions.py	src.requests.exceptions.TooManyRedirects	src/requests/sessions.py:30
+import	src/requests/sessions.py	src.requests.hooks.default_hooks	src/requests/sessions.py:36
+import	src/requests/sessions.py	src.requests.hooks.dispatch_hook	src/requests/sessions.py:36
+import	src/requests/sessions.py	src.requests.models.DEFAULT_REDIRECT_LIMIT	src/requests/sessions.py:39
+import	src/requests/sessions.py	src.requests.models.PreparedRequest	src/requests/sessions.py:39
+import	src/requests/sessions.py	src.requests.models.REDIRECT_STATI	src/requests/sessions.py:39
+import	src/requests/sessions.py	src.requests.models.Request	src/requests/sessions.py:39
+import	src/requests/sessions.py	src.requests.models.Response	src/requests/sessions.py:39
+import	src/requests/sessions.py	src.requests.status_codes.codes	src/requests/sessions.py:46
+import	src/requests/sessions.py	src.requests.structures.CaseInsensitiveDict	src/requests/sessions.py:47
+import	src/requests/sessions.py	src.requests.utils.DEFAULT_PORTS	src/requests/sessions.py:48
+import	src/requests/sessions.py	src.requests.utils.default_headers	src/requests/sessions.py:48
+import	src/requests/sessions.py	src.requests.utils.get_auth_from_url	src/requests/sessions.py:48
+import	src/requests/sessions.py	src.requests.utils.get_environ_proxies	src/requests/sessions.py:48
+import	src/requests/sessions.py	src.requests.utils.get_netrc_auth	src/requests/sessions.py:48
+import	src/requests/sessions.py	src.requests.utils.requote_uri	src/requests/sessions.py:48
+import	src/requests/sessions.py	src.requests.utils.resolve_proxies	src/requests/sessions.py:48
+import	src/requests/sessions.py	src.requests.utils.rewind_body	src/requests/sessions.py:48
+import	src/requests/sessions.py	src.requests.utils.should_bypass_proxies	src/requests/sessions.py:48
+import	src/requests/sessions.py	src.requests.utils.to_key_val_list	src/requests/sessions.py:48
+import	src/requests/sessions.py	sys	src/requests/sessions.py:12
+import	src/requests/sessions.py	time	src/requests/sessions.py:13
+import	src/requests/sessions.py	typing.Any	src/requests/sessions.py:17
+import	src/requests/sessions.py	typing.TYPE_CHECKING	src/requests/sessions.py:17
+import	src/requests/sessions.py	typing.cast	src/requests/sessions.py:17
+import	src/requests/sessions.py	typing_extensions.Self	src/requests/sessions.py:64
+import	src/requests/sessions.py	typing_extensions.Unpack	src/requests/sessions.py:64
+import	src/requests/status_codes.py	src.requests.structures.LookupDict	src/requests/status_codes.py:21
+import	src/requests/structures.py	collections.OrderedDict	src/requests/structures.py:10
+import	src/requests/structures.py	collections.abc.Iterable	src/requests/structures.py:11
+import	src/requests/structures.py	collections.abc.Iterator	src/requests/structures.py:11
+import	src/requests/structures.py	collections.abc.Mapping	src/requests/structures.py:11
+import	src/requests/structures.py	src.requests.compat.MutableMapping	src/requests/structures.py:14
+import	src/requests/structures.py	typing.Any	src/requests/structures.py:12
+import	src/requests/structures.py	typing.Generic	src/requests/structures.py:12
+import	src/requests/structures.py	typing.TypeVar	src/requests/structures.py:12
+import	src/requests/structures.py	typing.overload	src/requests/structures.py:12
+import	src/requests/utils.py	codecs	src/requests/utils.py:11
+import	src/requests/utils.py	collections.OrderedDict	src/requests/utils.py:22
+import	src/requests/utils.py	collections.abc.Generator	src/requests/utils.py:23
+import	src/requests/utils.py	collections.abc.Iterable	src/requests/utils.py:23
+import	src/requests/utils.py	contextlib	src/requests/utils.py:12
+import	src/requests/utils.py	http.cookiejar.CookieJar	src/requests/utils.py:72
+import	src/requests/utils.py	io	src/requests/utils.py:13
+import	src/requests/utils.py	io.BufferedWriter	src/requests/utils.py:73
+import	src/requests/utils.py	netrc.NetrcParseError	src/requests/utils.py:246
+import	src/requests/utils.py	netrc.netrc	src/requests/utils.py:246
+import	src/requests/utils.py	os	src/requests/utils.py:14
+import	src/requests/utils.py	re	src/requests/utils.py:15
+import	src/requests/utils.py	socket	src/requests/utils.py:16
+import	src/requests/utils.py	src.requests.__version__.__version__	src/requests/utils.py:36
+import	src/requests/utils.py	src.requests._internal_utils.HEADER_VALIDATORS	src/requests/utils.py:39
+import	src/requests/utils.py	src.requests._internal_utils._HEADER_VALIDATORS_BYTE	src/requests/utils.py:39
+import	src/requests/utils.py	src.requests._internal_utils._HEADER_VALIDATORS_STR	src/requests/utils.py:39
+import	src/requests/utils.py	src.requests._internal_utils.to_native_string	src/requests/utils.py:39
+import	src/requests/utils.py	src.requests._types	src/requests/utils.py:75
+import	src/requests/utils.py	src.requests._types.SupportsItems	src/requests/utils.py:45
+import	src/requests/utils.py	src.requests.certs	src/requests/utils.py:35
+import	src/requests/utils.py	src.requests.compat.Mapping	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.bytes	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.getproxies	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.getproxies_environment	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.integer_types	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.is_urllib3_1	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.parse_http_list	src/requests/utils.py:61
+import	src/requests/utils.py	src.requests.compat.proxy_bypass	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.proxy_bypass_environment	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.quote	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.str	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.unquote	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.urlparse	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.compat.urlunparse	src/requests/utils.py:46
+import	src/requests/utils.py	src.requests.cookies.cookiejar_from_dict	src/requests/utils.py:62
+import	src/requests/utils.py	src.requests.exceptions.FileModeWarning	src/requests/utils.py:63
+import	src/requests/utils.py	src.requests.exceptions.InvalidHeader	src/requests/utils.py:63
+import	src/requests/utils.py	src.requests.exceptions.InvalidURL	src/requests/utils.py:63
+import	src/requests/utils.py	src.requests.exceptions.UnrewindableBodyError	src/requests/utils.py:63
+import	src/requests/utils.py	src.requests.models.PreparedRequest	src/requests/utils.py:76
+import	src/requests/utils.py	src.requests.models.Request	src/requests/utils.py:76
+import	src/requests/utils.py	src.requests.models.Response	src/requests/utils.py:76
+import	src/requests/utils.py	src.requests.structures.CaseInsensitiveDict	src/requests/utils.py:69
+import	src/requests/utils.py	struct	src/requests/utils.py:17
+import	src/requests/utils.py	sys	src/requests/utils.py:18
+import	src/requests/utils.py	tempfile	src/requests/utils.py:19
+import	src/requests/utils.py	typing.Any	src/requests/utils.py:24
+import	src/requests/utils.py	typing.Final	src/requests/utils.py:24
+import	src/requests/utils.py	typing.TYPE_CHECKING	src/requests/utils.py:24
+import	src/requests/utils.py	typing.TypeVar	src/requests/utils.py:24
+import	src/requests/utils.py	typing.cast	src/requests/utils.py:24
+import	src/requests/utils.py	typing.overload	src/requests/utils.py:24
+import	src/requests/utils.py	urllib3.util.make_headers	src/requests/utils.py:33
+import	src/requests/utils.py	urllib3.util.parse_url	src/requests/utils.py:33
+import	src/requests/utils.py	warnings	src/requests/utils.py:20
+import	src/requests/utils.py	winreg	src/requests/utils.py:101
+import	src/requests/utils.py	zipfile	src/requests/utils.py:21
+import	tests/conftest.py	requests.compat.urljoin	tests/conftest.py:12
+import	tests/test_adapters.py	requests.adapters	tests/test_adapters.py:1
+import	tests/test_help.py	requests.help.info	tests/test_help.py:3
+import	tests/test_hooks.py	requests.hooks	tests/test_hooks.py:3
+import	tests/test_lowlevel.py	requests	tests/test_lowlevel.py:5
+import	tests/test_lowlevel.py	requests.compat.JSONDecodeError	tests/test_lowlevel.py:6
+import	tests/test_packages.py	requests	tests/test_packages.py:1
+import	tests/test_requests.py	requests	tests/test_requests.py:19
+import	tests/test_requests.py	requests.adapters.HTTPAdapter	tests/test_requests.py:20
+import	tests/test_requests.py	requests.auth.HTTPDigestAuth	tests/test_requests.py:21
+import	tests/test_requests.py	requests.auth._basic_auth_str	tests/test_requests.py:21
+import	tests/test_requests.py	requests.compat.JSONDecodeError	tests/test_requests.py:22
+import	tests/test_requests.py	requests.compat.Morsel	tests/test_requests.py:22
+import	tests/test_requests.py	requests.compat.MutableMapping	tests/test_requests.py:22
+import	tests/test_requests.py	requests.compat.builtin_str	tests/test_requests.py:22
+import	tests/test_requests.py	requests.compat.cookielib	tests/test_requests.py:22
+import	tests/test_requests.py	requests.compat.getproxies	tests/test_requests.py:22
+import	tests/test_requests.py	requests.compat.is_urllib3_1	tests/test_requests.py:22
+import	tests/test_requests.py	requests.compat.urlparse	tests/test_requests.py:22
+import	tests/test_requests.py	requests.cookies.cookiejar_from_dict	tests/test_requests.py:32
+import	tests/test_requests.py	requests.cookies.morsel_to_cookie	tests/test_requests.py:32
+import	tests/test_requests.py	requests.exceptions.ChunkedEncodingError	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.ConnectTimeout	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.ConnectionError	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.ContentDecodingError	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.InvalidHeader	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.InvalidProxyURL	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.InvalidSchema	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.InvalidURL	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.MissingSchema	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.ProxyError	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.ReadTimeout	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.RequestException	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.RetryError	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.SSLError	tests/test_requests.py:51
+import	tests/test_requests.py	requests.exceptions.Timeout	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.TooManyRedirects	tests/test_requests.py:33
+import	tests/test_requests.py	requests.exceptions.UnrewindableBodyError	tests/test_requests.py:33
+import	tests/test_requests.py	requests.hooks.default_hooks	tests/test_requests.py:52
+import	tests/test_requests.py	requests.models.PreparedRequest	tests/test_requests.py:53
+import	tests/test_requests.py	requests.models.urlencode	tests/test_requests.py:53
+import	tests/test_requests.py	requests.packages.urllib3.poolmanager.PoolManager	tests/test_requests.py:97
+import	tests/test_requests.py	requests.sessions.SessionRedirectMixin	tests/test_requests.py:54
+import	tests/test_requests.py	requests.structures.CaseInsensitiveDict	tests/test_requests.py:55
+import	tests/test_structures.py	requests.structures.CaseInsensitiveDict	tests/test_structures.py:3
+import	tests/test_structures.py	requests.structures.LookupDict	tests/test_structures.py:3
+import	tests/test_testserver.py	requests	tests/test_testserver.py:7
+import	tests/test_utils.py	requests._internal_utils.unicode_is_ascii	tests/test_utils.py:14
+import	tests/test_utils.py	requests.compat	tests/test_utils.py:13
+import	tests/test_utils.py	requests.cookies.RequestsCookieJar	tests/test_utils.py:15
+import	tests/test_utils.py	requests.structures.CaseInsensitiveDict	tests/test_utils.py:16
+import	tests/test_utils.py	requests.utils._parse_content_type_header	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.add_dict_to_cookiejar	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.address_in_network	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.dotted_netmask	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.extract_zipped_paths	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.get_auth_from_url	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.get_encoding_from_headers	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.get_encodings_from_content	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.get_environ_proxies	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.get_netrc_auth	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.guess_filename	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.guess_json_utf	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.is_ipv4_address	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.is_valid_cidr	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.iter_slices	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.parse_dict_header	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.parse_header_links	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.prepend_scheme_if_needed	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.requote_uri	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.select_proxy	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.set_environ	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.should_bypass_proxies	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.super_len	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.to_key_val_list	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.to_native_string	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.unquote_header_value	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.unquote_unreserved	tests/test_utils.py:17
+import	tests/test_utils.py	requests.utils.urldefragauth	tests/test_utils.py:17
+inherits	python:type:src.requests._types.DataKwargs	python:type:src.requests._types.BaseRequestKwargs	src/requests/_types.py:184
+inherits	python:type:src.requests._types.GetKwargs	python:type:src.requests._types.BaseRequestKwargs	src/requests/_types.py:177
+inherits	python:type:src.requests._types.PostKwargs	python:type:src.requests._types.BaseRequestKwargs	src/requests/_types.py:181
+inherits	python:type:src.requests._types.RequestKwargs	python:type:src.requests._types.BaseRequestKwargs	src/requests/_types.py:170
+inherits	python:type:src.requests._types._ValidatedRequest	python:type:src.requests.models.PreparedRequest	src/requests/_types.py:69
+inherits	python:type:src.requests.adapters.HTTPAdapter	python:type:src.requests.adapters.BaseAdapter	src/requests/adapters.py:158
+inherits	python:type:src.requests.auth.HTTPBasicAuth	python:type:src.requests.auth.AuthBase	src/requests/auth.py:85
+inherits	python:type:src.requests.auth.HTTPDigestAuth	python:type:src.requests.auth.AuthBase	src/requests/auth.py:124
+inherits	python:type:src.requests.auth.HTTPProxyAuth	python:type:src.requests.auth.HTTPBasicAuth	src/requests/auth.py:116
+inherits	python:type:src.requests.exceptions.ChunkedEncodingError	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:130
+inherits	python:type:src.requests.exceptions.ConnectTimeout	python:type:src.requests.exceptions.ConnectionError	src/requests/exceptions.py:91
+inherits	python:type:src.requests.exceptions.ConnectTimeout	python:type:src.requests.exceptions.Timeout	src/requests/exceptions.py:91
+inherits	python:type:src.requests.exceptions.ConnectionError	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:70
+inherits	python:type:src.requests.exceptions.ContentDecodingError	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:134
+inherits	python:type:src.requests.exceptions.FileModeWarning	python:type:src.requests.exceptions.RequestsWarning	src/requests/exceptions.py:157
+inherits	python:type:src.requests.exceptions.HTTPError	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:66
+inherits	python:type:src.requests.exceptions.InvalidHeader	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:122
+inherits	python:type:src.requests.exceptions.InvalidJSONError	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:38
+inherits	python:type:src.requests.exceptions.InvalidProxyURL	python:type:src.requests.exceptions.InvalidURL	src/requests/exceptions.py:126
+inherits	python:type:src.requests.exceptions.InvalidSchema	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:114
+inherits	python:type:src.requests.exceptions.InvalidURL	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:118
+inherits	python:type:src.requests.exceptions.JSONDecodeError	python:type:src.requests.exceptions.InvalidJSONError	src/requests/exceptions.py:42
+inherits	python:type:src.requests.exceptions.MissingSchema	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:110
+inherits	python:type:src.requests.exceptions.ProxyError	python:type:src.requests.exceptions.ConnectionError	src/requests/exceptions.py:74
+inherits	python:type:src.requests.exceptions.ReadTimeout	python:type:src.requests.exceptions.Timeout	src/requests/exceptions.py:98
+inherits	python:type:src.requests.exceptions.RequestsDependencyWarning	python:type:src.requests.exceptions.RequestsWarning	src/requests/exceptions.py:161
+inherits	python:type:src.requests.exceptions.RetryError	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:142
+inherits	python:type:src.requests.exceptions.SSLError	python:type:src.requests.exceptions.ConnectionError	src/requests/exceptions.py:78
+inherits	python:type:src.requests.exceptions.StreamConsumedError	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:138
+inherits	python:type:src.requests.exceptions.Timeout	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:82
+inherits	python:type:src.requests.exceptions.TooManyRedirects	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:106
+inherits	python:type:src.requests.exceptions.URLRequired	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:102
+inherits	python:type:src.requests.exceptions.UnrewindableBodyError	python:type:src.requests.exceptions.RequestException	src/requests/exceptions.py:146
+inherits	python:type:src.requests.models.PreparedRequest	python:type:src.requests.models.RequestEncodingMixin	src/requests/models.py:379
+inherits	python:type:src.requests.models.PreparedRequest	python:type:src.requests.models.RequestHooksMixin	src/requests/models.py:379
+inherits	python:type:src.requests.models.Request	python:type:src.requests.models.RequestHooksMixin	src/requests/models.py:285
+inherits	python:type:src.requests.sessions.Session	python:type:src.requests.sessions.SessionRedirectMixin	src/requests/sessions.py:395
+method	src.requests._types.SupportsItems.items	src/requests/_types.py:39	1	1	true
+method	src.requests._types.SupportsRead.read	src/requests/_types.py:29	1	1	true
+method	src.requests.adapters.BaseAdapter.__init__	src/requests/adapters.py:125	2	1	true
+method	src.requests.adapters.BaseAdapter.close	src/requests/adapters.py:153	3	1	true
+method	src.requests.adapters.BaseAdapter.send	src/requests/adapters.py:128	24	1	true
+method	src.requests.adapters.HTTPAdapter.__getstate__	src/requests/adapters.py:223	2	2	true
+method	src.requests.adapters.HTTPAdapter.__init__	src/requests/adapters.py:201	21	2	true
+method	src.requests.adapters.HTTPAdapter.__setstate__	src/requests/adapters.py:226	12	2	true
+method	src.requests.adapters.HTTPAdapter.add_headers	src/requests/adapters.py:599	13	1	true
+method	src.requests.adapters.HTTPAdapter.build_connection_pool_key_attributes	src/requests/adapters.py:403	51	1	true
+method	src.requests.adapters.HTTPAdapter.build_response	src/requests/adapters.py:365	37	2	true
+method	src.requests.adapters.HTTPAdapter.cert_verify	src/requests/adapters.py:307	57	14	true
+method	src.requests.adapters.HTTPAdapter.close	src/requests/adapters.py:555	9	2	true
+method	src.requests.adapters.HTTPAdapter.get_connection	src/requests/adapters.py:512	42	3	true
+method	src.requests.adapters.HTTPAdapter.get_connection_with_tls_context	src/requests/adapters.py:455	56	4	true
+method	src.requests.adapters.HTTPAdapter.init_poolmanager	src/requests/adapters.py:239	29	1	true
+method	src.requests.adapters.HTTPAdapter.proxy_headers	src/requests/adapters.py:613	20	2	true
+method	src.requests.adapters.HTTPAdapter.proxy_manager_for	src/requests/adapters.py:269	37	3	true
+method	src.requests.adapters.HTTPAdapter.request_url	src/requests/adapters.py:565	33	5	true
+method	src.requests.adapters.HTTPAdapter.send	src/requests/adapters.py:634	115	19	true
+method	src.requests.auth.AuthBase.__call__	src/requests/auth.py:81	2	1	true
+method	src.requests.auth.HTTPBasicAuth.__call__	src/requests/auth.py:111	3	1	true
+method	src.requests.auth.HTTPBasicAuth.__eq__	src/requests/auth.py:100	7	1	true
+method	src.requests.auth.HTTPBasicAuth.__init__	src/requests/auth.py:96	3	1	true
+method	src.requests.auth.HTTPBasicAuth.__ne__	src/requests/auth.py:108	2	1	true
+method	src.requests.auth.HTTPDigestAuth.__call__	src/requests/auth.py:321	23	4	true
+method	src.requests.auth.HTTPDigestAuth.__eq__	src/requests/auth.py:345	7	1	true
+method	src.requests.auth.HTTPDigestAuth.__init__	src/requests/auth.py:141	5	1	true
+method	src.requests.auth.HTTPDigestAuth.__ne__	src/requests/auth.py:353	2	1	true
+method	src.requests.auth.HTTPDigestAuth.build_digest_header	src/requests/auth.py:157	110	23	true
+method	src.requests.auth.HTTPDigestAuth.handle_401	src/requests/auth.py:273	47	7	true
+method	src.requests.auth.HTTPDigestAuth.handle_redirect	src/requests/auth.py:268	4	2	true
+method	src.requests.auth.HTTPDigestAuth.init_per_thread_state	src/requests/auth.py:147	9	2	true
+method	src.requests.auth.HTTPProxyAuth.__call__	src/requests/auth.py:119	3	1	true
+method	src.requests.cookies.MockRequest.__init__	src/requests/cookies.py:45	5	1	true
+method	src.requests.cookies.MockRequest.add_header	src/requests/cookies.py:89	5	1	true
+method	src.requests.cookies.MockRequest.add_unredirected_header	src/requests/cookies.py:95	2	1	true
+method	src.requests.cookies.MockRequest.get_full_url	src/requests/cookies.py:60	19	2	true
+method	src.requests.cookies.MockRequest.get_header	src/requests/cookies.py:86	2	1	true
+method	src.requests.cookies.MockRequest.get_host	src/requests/cookies.py:54	2	1	true
+method	src.requests.cookies.MockRequest.get_new_headers	src/requests/cookies.py:98	2	1	true
+method	src.requests.cookies.MockRequest.get_origin_req_host	src/requests/cookies.py:57	2	1	true
+method	src.requests.cookies.MockRequest.get_type	src/requests/cookies.py:51	2	1	true
+method	src.requests.cookies.MockRequest.has_header	src/requests/cookies.py:83	2	2	true
+method	src.requests.cookies.MockRequest.host	src/requests/cookies.py:110	2	1	true
+method	src.requests.cookies.MockRequest.is_unverifiable	src/requests/cookies.py:80	2	1	true
+method	src.requests.cookies.MockRequest.origin_req_host	src/requests/cookies.py:106	2	1	true
+method	src.requests.cookies.MockRequest.unverifiable	src/requests/cookies.py:102	2	1	true
+method	src.requests.cookies.MockResponse.__init__	src/requests/cookies.py:121	6	1	true
+method	src.requests.cookies.MockResponse.getheaders	src/requests/cookies.py:131	2	1	true
+method	src.requests.cookies.MockResponse.info	src/requests/cookies.py:128	2	1	true
+method	src.requests.cookies.RequestsCookieJar.__contains__	src/requests/cookies.py:352	5	2	true
+method	src.requests.cookies.RequestsCookieJar.__delitem__	src/requests/cookies.py:376	5	1	true
+method	src.requests.cookies.RequestsCookieJar.__getitem__	src/requests/cookies.py:358	8	1	true
+method	src.requests.cookies.RequestsCookieJar.__getstate__	src/requests/cookies.py:454	6	1	true
+method	src.requests.cookies.RequestsCookieJar.__iter__	src/requests/cookies.py:348	3	1	true
+method	src.requests.cookies.RequestsCookieJar.__setitem__	src/requests/cookies.py:367	8	1	true
+method	src.requests.cookies.RequestsCookieJar.__setstate__	src/requests/cookies.py:461	5	2	true
+method	src.requests.cookies.RequestsCookieJar._find	src/requests/cookies.py:401	21	7	false
+method	src.requests.cookies.RequestsCookieJar._find_no_duplicates	src/requests/cookies.py:423	30	9	false
+method	src.requests.cookies.RequestsCookieJar.copy	src/requests/cookies.py:467	6	1	true
+method	src.requests.cookies.RequestsCookieJar.get	src/requests/cookies.py:211	17	2	true
+method	src.requests.cookies.RequestsCookieJar.get_dict	src/requests/cookies.py:331	16	6	true
+method	src.requests.cookies.RequestsCookieJar.get_policy	src/requests/cookies.py:474	3	1	true
+method	src.requests.cookies.RequestsCookieJar.items	src/requests/cookies.py:293	8	1	true
+method	src.requests.cookies.RequestsCookieJar.iteritems	src/requests/cookies.py:284	8	2	true
+method	src.requests.cookies.RequestsCookieJar.iterkeys	src/requests/cookies.py:250	8	2	true
+method	src.requests.cookies.RequestsCookieJar.itervalues	src/requests/cookies.py:267	8	2	true
+method	src.requests.cookies.RequestsCookieJar.keys	src/requests/cookies.py:259	7	1	true
+method	src.requests.cookies.RequestsCookieJar.list_domains	src/requests/cookies.py:302	7	3	true
+method	src.requests.cookies.RequestsCookieJar.list_paths	src/requests/cookies.py:310	7	3	true
+method	src.requests.cookies.RequestsCookieJar.multiple_domains	src/requests/cookies.py:318	12	4	true
+method	src.requests.cookies.RequestsCookieJar.set	src/requests/cookies.py:229	20	3	true
+method	src.requests.cookies.RequestsCookieJar.set_cookie	src/requests/cookies.py:382	8	4	true
+method	src.requests.cookies.RequestsCookieJar.update	src/requests/cookies.py:391	9	3	true
+method	src.requests.cookies.RequestsCookieJar.values	src/requests/cookies.py:276	7	1	true
+method	src.requests.exceptions.JSONDecodeError.__init__	src/requests/exceptions.py:45	9	1	true
+method	src.requests.exceptions.JSONDecodeError.__reduce__	src/requests/exceptions.py:55	9	1	true
+method	src.requests.exceptions.RequestException.__init__	src/requests/exceptions.py:28	8	4	true
+method	src.requests.models.PreparedRequest.__init__	src/requests/models.py:408	16	1	true
+method	src.requests.models.PreparedRequest.__repr__	src/requests/models.py:454	2	1	true
+method	src.requests.models.PreparedRequest._get_idna_encoded_host	src/requests/models.py:475	8	2	false
+method	src.requests.models.PreparedRequest.copy	src/requests/models.py:457	10	2	true
+method	src.requests.models.PreparedRequest.prepare	src/requests/models.py:425	28	1	true
+method	src.requests.models.PreparedRequest.prepare_auth	src/requests/models.py:671	28	6	true
+method	src.requests.models.PreparedRequest.prepare_body	src/requests/models.py:577	77	19	true
+method	src.requests.models.PreparedRequest.prepare_content_length	src/requests/models.py:655	15	5	true
+method	src.requests.models.PreparedRequest.prepare_cookies	src/requests/models.py:700	22	3	true
+method	src.requests.models.PreparedRequest.prepare_headers	src/requests/models.py:566	10	3	true
+method	src.requests.models.PreparedRequest.prepare_hooks	src/requests/models.py:723	8	3	true
+method	src.requests.models.PreparedRequest.prepare_method	src/requests/models.py:468	5	2	true
+method	src.requests.models.PreparedRequest.prepare_url	src/requests/models.py:484	81	18	true
+method	src.requests.models.Request.__init__	src/requests/models.py:324	33	7	true
+method	src.requests.models.Request.__repr__	src/requests/models.py:358	2	1	true
+method	src.requests.models.Request.prepare	src/requests/models.py:361	16	1	true
+method	src.requests.models.RequestEncodingMixin._encode_files	src/requests/models.py:183	70	21	false
+method	src.requests.models.RequestEncodingMixin._encode_params	src/requests/models.py:151	30	11	false
+method	src.requests.models.RequestEncodingMixin.path_url	src/requests/models.py:112	19	3	true
+method	src.requests.models.RequestHooksMixin.deregister_hook	src/requests/models.py:273	10	2	true
+method	src.requests.models.RequestHooksMixin.register_hook	src/requests/models.py:258	14	6	true
+method	src.requests.models.Response.__bool__	src/requests/models.py:838	9	1	true
+method	src.requests.models.Response.__enter__	src/requests/models.py:813	2	1	true
+method	src.requests.models.Response.__exit__	src/requests/models.py:816	2	1	true
+method	src.requests.models.Response.__getstate__	src/requests/models.py:819	7	3	true
+method	src.requests.models.Response.__init__	src/requests/models.py:766	46	1	true
+method	src.requests.models.Response.__iter__	src/requests/models.py:858	3	1	true
+method	src.requests.models.Response.__nonzero__	src/requests/models.py:848	9	1	true
+method	src.requests.models.Response.__repr__	src/requests/models.py:835	2	1	true
+method	src.requests.models.Response.__setstate__	src/requests/models.py:827	7	2	true
+method	src.requests.models.Response.apparent_encoding	src/requests/models.py:898	8	2	true
+method	src.requests.models.Response.close	src/requests/models.py:1174	12	3	true
+method	src.requests.models.Response.content	src/requests/models.py:1036	17	6	true
+method	src.requests.models.Response.is_permanent_redirect	src/requests/models.py:885	6	2	true
+method	src.requests.models.Response.is_redirect	src/requests/models.py:878	5	2	true
+method	src.requests.models.Response.iter_content	src/requests/models.py:915	64	14	true
+method	src.requests.models.Response.iter_lines	src/requests/models.py:995	39	9	true
+method	src.requests.models.Response.json	src/requests/models.py:1092	34	8	true
+method	src.requests.models.Response.links	src/requests/models.py:1128	16	5	true
+method	src.requests.models.Response.next	src/requests/models.py:893	3	1	true
+method	src.requests.models.Response.ok	src/requests/models.py:863	13	2	true
+method	src.requests.models.Response.raise_for_status	src/requests/models.py:1145	28	6	true
+method	src.requests.models.Response.text	src/requests/models.py:1055	36	5	true
+method	src.requests.sessions.Session.__enter__	src/requests/sessions.py:505	2	1	true
+method	src.requests.sessions.Session.__exit__	src/requests/sessions.py:508	2	1	true
+method	src.requests.sessions.Session.__getstate__	src/requests/sessions.py:899	3	2	true
+method	src.requests.sessions.Session.__init__	src/requests/sessions.py:442	62	1	true
+method	src.requests.sessions.Session.__setstate__	src/requests/sessions.py:903	3	2	true
+method	src.requests.sessions.Session.close	src/requests/sessions.py:883	4	2	true
+method	src.requests.sessions.Session.delete	src/requests/sessions.py:742	9	1	true
+method	src.requests.sessions.Session.get	src/requests/sessions.py:655	17	1	true
+method	src.requests.sessions.Session.get_adapter	src/requests/sessions.py:870	12	3	true
+method	src.requests.sessions.Session.head	src/requests/sessions.py:684	10	1	true
+method	src.requests.sessions.Session.merge_environment_settings	src/requests/sessions.py:831	38	9	true
+method	src.requests.sessions.Session.mount	src/requests/sessions.py:888	10	4	true
+method	src.requests.sessions.Session.options	src/requests/sessions.py:673	10	1	true
+method	src.requests.sessions.Session.patch	src/requests/sessions.py:728	13	1	true
+method	src.requests.sessions.Session.post	src/requests/sessions.py:695	18	1	true
+method	src.requests.sessions.Session.prepare_request	src/requests/sessions.py:511	45	6	true
+method	src.requests.sessions.Session.put	src/requests/sessions.py:714	13	1	true
+method	src.requests.sessions.Session.request	src/requests/sessions.py:557	97	5	true
+method	src.requests.sessions.Session.send	src/requests/sessions.py:752	78	11	true
+method	src.requests.sessions.SessionRedirectMixin.get_redirect_target	src/requests/sessions.py:134	19	2	true
+method	src.requests.sessions.SessionRedirectMixin.rebuild_auth	src/requests/sessions.py:309	24	5	true
+method	src.requests.sessions.SessionRedirectMixin.rebuild_method	src/requests/sessions.py:370	23	7	true
+method	src.requests.sessions.SessionRedirectMixin.rebuild_proxies	src/requests/sessions.py:334	35	6	true
+method	src.requests.sessions.SessionRedirectMixin.resolve_redirects	src/requests/sessions.py:186	122	15	true
+method	src.requests.sessions.SessionRedirectMixin.send	src/requests/sessions.py:132	1	1	true
+method	src.requests.sessions.SessionRedirectMixin.should_strip_auth	src/requests/sessions.py:154	31	10	true
+method	src.requests.structures.CaseInsensitiveDict.__delitem__	src/requests/structures.py:67	2	1	true
+method	src.requests.structures.CaseInsensitiveDict.__eq__	src/requests/structures.py:80	7	2	true
+method	src.requests.structures.CaseInsensitiveDict.__getitem__	src/requests/structures.py:64	2	1	true
+method	src.requests.structures.CaseInsensitiveDict.__init__	src/requests/structures.py:49	9	2	true
+method	src.requests.structures.CaseInsensitiveDict.__iter__	src/requests/structures.py:70	2	2	true
+method	src.requests.structures.CaseInsensitiveDict.__len__	src/requests/structures.py:73	2	1	true
+method	src.requests.structures.CaseInsensitiveDict.__repr__	src/requests/structures.py:92	2	1	true
+method	src.requests.structures.CaseInsensitiveDict.__setitem__	src/requests/structures.py:59	4	1	true
+method	src.requests.structures.CaseInsensitiveDict.copy	src/requests/structures.py:89	2	1	true
+method	src.requests.structures.CaseInsensitiveDict.lower_items	src/requests/structures.py:76	3	2	true
+method	src.requests.structures.LookupDict.__getattr__	src/requests/structures.py:108	9	2	true
+method	src.requests.structures.LookupDict.__getitem__	src/requests/structures.py:118	4	1	true
+method	src.requests.structures.LookupDict.__init__	src/requests/structures.py:101	3	1	true
+method	src.requests.structures.LookupDict.__repr__	src/requests/structures.py:105	2	1	true
+method	src.requests.structures.LookupDict.get	src/requests/structures.py:129	2	1	true
+module	docs._themes.flask_theme_support	docs/_themes/flask_theme_support.py
+module	docs.conf	docs/conf.py
+module	setup	setup.py
+module	src.requests	src/requests/__init__.py
+module	src.requests.__version__	src/requests/__version__.py
+module	src.requests._internal_utils	src/requests/_internal_utils.py
+module	src.requests._types	src/requests/_types.py
+module	src.requests.adapters	src/requests/adapters.py
+module	src.requests.api	src/requests/api.py
+module	src.requests.auth	src/requests/auth.py
+module	src.requests.certs	src/requests/certs.py
+module	src.requests.compat	src/requests/compat.py
+module	src.requests.cookies	src/requests/cookies.py
+module	src.requests.exceptions	src/requests/exceptions.py
+module	src.requests.help	src/requests/help.py
+module	src.requests.hooks	src/requests/hooks.py
+module	src.requests.models	src/requests/models.py
+module	src.requests.packages	src/requests/packages.py
+module	src.requests.sessions	src/requests/sessions.py
+module	src.requests.status_codes	src/requests/status_codes.py
+module	src.requests.structures	src/requests/structures.py
+module	src.requests.utils	src/requests/utils.py
+module	tests	tests/__init__.py
+module	tests.compat	tests/compat.py
+module	tests.conftest	tests/conftest.py
+module	tests.test_adapters	tests/test_adapters.py
+module	tests.test_help	tests/test_help.py
+module	tests.test_hooks	tests/test_hooks.py
+module	tests.test_lowlevel	tests/test_lowlevel.py
+module	tests.test_packages	tests/test_packages.py
+module	tests.test_requests	tests/test_requests.py
+module	tests.test_structures	tests/test_structures.py
+module	tests.test_testserver	tests/test_testserver.py
+module	tests.test_utils	tests/test_utils.py
+module	tests.testserver	tests/testserver/__init__.py
+module	tests.testserver.server	tests/testserver/server.py
+module	tests.utils	tests/utils.py

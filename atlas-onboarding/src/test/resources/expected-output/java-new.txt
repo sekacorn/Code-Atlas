@@ -46,13 +46,17 @@ Top components to read:
 Suggested reading order:
   1. pom.xml  - Build/project definition - shows modules, dependencies and how the system is assembled.
   2. com.example.mission.MissionApplication#main(String[])  - Application entry point (Java main method) - where execution begins.
-  3. POST /missions  - Application entry point (REST endpoint) - where execution begins.
-  4. com.example.mission.MissionRepository  - Public interface - a contract that decouples callers from implementations.
-  5. com.example.mission.MissionController  - Controller / input handler - receives external requests and starts the primary flow.
-  6. com.example.mission.MissionPlanningService  - Service / orchestration - the business logic the controller drives.
-  7. com.example.mission.AdaMissionAdapter#calculateRoute(long)  - Java/Ada boundary (UNRESOLVED_BOUNDARY) - where control/data crosses to the Ada side.
-  8. mission  - Data store - a table the system reads/writes.
-  9. java/com/example/mission/MissionServiceTest.java  - Test for the primary flow - an executable specification of expected behavior.
+  3. com.example.mission.MissionController  - Controller - handles 1 REST endpoint: POST /missions.
+  4. com.example.mission.MissionPlanningService  - Service / orchestration - the business logic the controller drives; used by 1 source file(s), uses 5.
+  5. com.example.mission.MissionMapper  - Main type - used by 1 source file(s), uses 3.
+  6. com.example.mission.AdaMissionAdapter  - Main type - used by 1 source file(s), uses 2.
+  7. com.example.mission.MissionResponse  - Main type - used by 3 source file(s), uses 0.
+  8. com.example.mission.MissionRequest  - Main type - used by 3 source file(s), uses 0.
+  9. com.example.mission.MissionEntity  - Main type - used by 2 source file(s), uses 0.
+  10. com.example.mission.MissionRepository  - Public interface - a contract that decouples callers from implementations; used by 1 source file(s), uses 0.
+  11. com.example.mission.AdaMissionAdapter#calculateRoute(long)  - Java/Ada boundary (UNRESOLVED_BOUNDARY) - where control/data crosses to the Ada side.
+  12. mission  - Data store - a table the system reads/writes.
+  13. java/com/example/mission/MissionServiceTest.java  - Test for the primary flow - an executable specification of expected behavior.
 
 Unresolved / risks:
   - [EXTERNAL_DEPENDENCY] External reference: org.springframework:spring-web

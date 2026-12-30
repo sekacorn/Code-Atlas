@@ -5,15 +5,13 @@ import com.codeatlas.onboarding.model.OnboardingResult;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.onboarding.model.RepositoryIntake;
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -30,10 +28,6 @@ import java.util.stream.Collectors;
  */
 public record StartHere(RepositoryIntake project, ScanStatus status, List<Group> path,
                         List<String> examples, List<String> tests, List<String> notShown) {
-
-    /** Many Java projects have a package such as "com.example". This name does not make the code an example. */
-    private static final Pattern PACKAGE_NAMED_EXAMPLE = Pattern.compile("(^|/)(?:com|org|net)/example(?=/)");
-    private static final Set<String> TEST_FOLDERS = Set.of("test", "tests", "testsuite");
 
     public StartHere {
         path = List.copyOf(path);
@@ -71,8 +65,8 @@ public record StartHere(RepositoryIntake project, ScanStatus status, List<Group>
                 .map(Views.FileResult::path).toList();
         return new StartHere(result.intake(), ScanStatus.of(api, result.scanHealth()),
                 groups(api, result.readingOrder()),
-                files.stream().filter(StartHere::isExample).toList(),
-                files.stream().filter(StartHere::isTest).toList(), OnboardingService.languagesNotShown(api));
+                files.stream().filter(FileRole::isExample).toList(),
+                files.stream().filter(FileRole::isTest).toList(), OnboardingService.languagesNotShown(api));
     }
 
     private static List<Group> groups(AtlasToolApi api, List<ReadingRecommendation> order) {
@@ -93,26 +87,6 @@ public record StartHere(RepositoryIntake project, ScanStatus status, List<Group>
         Optional<Views.EntityView> entity = api.getEntity(r.targetId()).value();
         String file = entity.map(OnboardingText::fileOf).orElse("");
         return new Step(r.order(), entity.isPresent() ? r.targetId() : "", r.displayName(), file, r.reason(),
-                isTest(file));
-    }
-
-    /** A file in an example folder. A folder below "src" is a package, such as "org/example", and does not count. */
-    public static boolean isExample(String path) {
-        int source = ("/" + path).indexOf("/src/");
-        String start = source < 0 ? path : path.substring(0, source);
-        return !isTest(path) && FileRole.of(PACKAGE_NAMED_EXAMPLE.matcher(start).replaceAll("$1")) == FileRole.EXAMPLE;
-    }
-
-    /**
-     * A file in a folder with the name "test" or "tests", or with the name of a Python test. The
-     * main source folder of Maven and Gradle has no tests, only packages that can have such a name.
-     */
-    public static boolean isTest(String path) {
-        if (("/" + path).contains("/src/main/")) {
-            return false;
-        }
-        String[] parts = path.replace('\\', '/').toLowerCase(Locale.ROOT).split("/");
-        return Arrays.stream(parts, 0, parts.length - 1).anyMatch(TEST_FOLDERS::contains)
-                || FileRole.of(path) == FileRole.TEST;
+                FileRole.isTest(file));
     }
 }

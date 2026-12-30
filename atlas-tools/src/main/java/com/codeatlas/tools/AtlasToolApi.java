@@ -384,6 +384,25 @@ public final class AtlasToolApi implements AutoCloseable {
         return limited(all, limit);
     }
 
+    /**
+     * The names that code calls ({@code CALLS}) or extends ({@code INHERITS}), before linking.
+     * The linker can match a name to several declarations, but these are the names in the code.
+     * A name that one function uses more than once is here once.
+     */
+    public ToolResult<List<Views.NameUse>> getNameUses(String kind, String language, int limit) {
+        List<Views.NameUse> all = model.relationships().stream()
+                .filter(r -> r.kind().name().equals(kind) && !r.resolved() && r.fromId().startsWith(language + ":"))
+                .map(r -> new Views.NameUse(r.fromId(), r.attributes().getOrDefault(EvidenceKeys.CALL_NAME,
+                        r.attributes().getOrDefault(EvidenceKeys.TYPE_NAME, r.toId())),
+                        r.location().or(() -> model.entity(r.fromId()).flatMap(Entity::location))
+                                .map(SourceLocation::filePath).orElse("")))
+                .distinct()
+                .sorted(Comparator.comparing(Views.NameUse::file).thenComparing(Views.NameUse::fromId)
+                        .thenComparing(Views.NameUse::name))
+                .toList();
+        return limited(all, limit);
+    }
+
     /** The result of every file that the scan read, by path. The diagnostics name the files that it did not read. */
     public ToolResult<List<Views.FileResult>> getFileResults() {
         return ToolResult.of(scanId(), store.cacheIndex().values().stream()

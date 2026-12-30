@@ -79,7 +79,8 @@ be falsifiable - every claim here is checkable against the code or the test suit
   twelve-stage, deterministic, read-only workflow (scan health, inventory, Java &
   Ada entry points, architecture orientation, **Java<->Ada boundary discovery**,
   representative lineage sampling, central components, risks & gaps, reading order,
-  expert questions, final summary) and writes an evidence-backed package
+  expert questions, final summary). The reading order shows the code that tests and examples use
+  most (the front doors) near the start. The workflow writes an evidence-backed package
   (deterministic JSON + self-contained HTML + text) **outside** the repository.
   It reuses the tool API and the deterministic agents; per-stage failures never
   abort the workflow. See [ONBOARDING.md](ONBOARDING.md).

@@ -47,28 +47,4 @@ class StartHereTest {
             assertFalse(start.tests().isEmpty());
         }
     }
-
-    @Test
-    void aTestIsKnownByItsPath() {
-        assertTrue(StartHere.isTest("src/test/java/com/example/PetClinicIntegrationTests.java"));
-        assertTrue(StartHere.isTest("tests/test_core.py"));
-        assertTrue(StartHere.isTest("testsuite/core/main.adb"));
-        assertTrue(StartHere.isTest("examples/tutorial/tests/test_blog.py"));
-        assertTrue(StartHere.isTest("src/pkg/test_thing.py"));
-        assertFalse(StartHere.isTest("src/main/java/com/example/Contest.java"));
-        assertFalse(StartHere.isTest("src/main/java/com/example/test/Runner.java"));
-        assertFalse(StartHere.isTest("src/testing.py"));
-        assertFalse(StartHere.isTest(""));
-    }
-
-    @Test
-    void anExampleIsInAnExampleFolderAndNotInAPackageWithThatName() {
-        assertTrue(StartHere.isExample("examples/aliases/aliases.py"));
-        assertTrue(StartHere.isExample("samples/shop/src/main/java/com/example/Shop.java"));
-        assertFalse(StartHere.isExample("src/main/java/org/springframework/samples/petclinic/Owner.java"));
-        assertFalse(StartHere.isExample("examples/tutorial/tests/test_blog.py"));
-        assertFalse(StartHere.isExample("src/click/core.py"));
-        assertFalse(StartHere.isExample("java/com/example/mission/Runner.java"));
-        assertTrue(StartHere.isExample("examples/com/example/Runner.java"));
-    }
 }

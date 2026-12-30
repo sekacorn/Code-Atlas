@@ -1,10 +1,13 @@
 package com.codeatlas.onboarding;
 
 import com.codeatlas.onboarding.model.EvidenceRef;
+import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Shared, side-effect-free helpers for the onboarding analyzers: language
@@ -48,6 +51,15 @@ final class OnboardingText {
     static int lineOf(String location) {
         String file = fileOf(location);
         return file.equals(location) ? 0 : Integer.parseInt(location.substring(file.length() + 1));
+    }
+
+    /** For example "used by 52 test and example files", from the files that use something. */
+    static String usedBy(Set<String> files) {
+        List<String> kinds = files.stream().map(f -> FileRole.isTest(f) ? "test"
+                : FileRole.isExample(f) ? "example" : "docs").distinct().sorted(Comparator.reverseOrder()).toList();
+        String kind = kinds.size() < 2 ? String.join("", kinds)
+                : String.join(", ", kinds.subList(0, kinds.size() - 1)) + " and " + kinds.get(kinds.size() - 1);
+        return "used by " + files.size() + " " + kind + (files.size() == 1 ? " file" : " files");
     }
 
     static EvidenceRef ref(Views.EntityView e) {

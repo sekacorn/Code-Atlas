@@ -113,7 +113,13 @@ build-declared main and the shape heuristic is skipped entirely. Otherwise: Java
 entry points are `main(String[])` methods (by JVM signature, not name) and REST
 endpoints (HTTP-verb mapping annotations); an Ada entry point falls back to the
 **top-level, parameterless library procedure** shape (the GNAT main-unit shape -
-`INFERRED`, and labelled as such). Ada tasks are reported too.
+`INFERRED`, and labelled as such). The procedure must be the first unit of its own body
+file and have more than one line. Ada tasks are reported too.
+
+**Tests and examples.** The path of a file shows if it is a test or an example. An entry
+point in such a file has "in a test" or "in an example" in its type. It comes after the
+entry points of the product. If the repository has only entry points in tests and
+examples, the summary says that no start was found outside them.
 
 Scheduled jobs and message listeners are **not** detected (their annotations are not
 persisted) and are listed as a limitation.
@@ -150,10 +156,32 @@ system.
 
 ## Suggested reading order
 
-A deterministic template adapted to the evidence: build files -> entry points -> public
-interfaces -> controllers -> services -> the Java/Ada boundary -> core Ada packages ->
-persistence/state -> output -> tests. Each recommendation states why it matters, the
-question it answers, prerequisites and evidence; nothing is recommended twice.
+A deterministic template adapted to the evidence: build files -> main methods ->
+controllers -> main Java types -> other interfaces and services -> the Java/Ada boundary ->
+core Ada packages -> persistence/state -> output -> examples -> tests. Each recommendation
+states why it matters, the question it answers, prerequisites and evidence; nothing is
+recommended twice.
+
+**Front doors.** A front door is code that a user of the project meets first. Code Atlas
+finds it from the tests and examples: they use the project as a user does. For Python, the
+docs count too. The report shows how many files use the front door, for example
+"Front door - used by 6 test files".
+
+**Controllers.** Each controller is one step. The controller with the most endpoints comes
+first. The step names at most three endpoints. The entry-point list shows all of them.
+
+**Main Java types.** The list has at most seven types. One front door comes first, then two
+types with the highest score, and so on. A type gets a higher score when more source files
+use it, when it uses more source files, and when its code is more complex. Only exact links
+between files count.
+
+**Core Ada packages.** The list has at most four packages. The packages that most tests and
+examples use come first. If no test or example uses a package, the largest packages come
+first.
+
+**Tests.** A test is not a central component or a main type. Test files that have a main
+method come first in the list of tests. The variables of Ada tests and examples are not in
+the package state.
 
 ## Python repositories
 
@@ -192,11 +220,22 @@ The known frameworks are Flask, Quart, Bottle, FastAPI, Starlette, Sanic and Dja
 
 **Component ranking.** A source file gets a higher score when more source files import it,
 when it imports more source files, when its code is more complex, and when the package file
-uses it. Imports from tests and examples do not count.
+uses it. Imports from tests and examples do not count in this score.
 
-**Reading order.** The order is: the project file, the package file, the top source files,
-the command-line file, and then the related tests. When a class in a file extends a class in
-another source file, the file of the base class comes next.
+**Reading order.** The order is: the project file, the package file, seven source files at
+most, the command-line file, and then the related tests. In the source files, one front door
+comes first, then two files with the highest score, and so on. When a class in a file extends
+a class in another source file, the file of the base class comes next.
+
+**Front doors.** A front door is a public source file that tests, examples or docs use. They
+can use it through a package file or import it directly. A file that a package file offers
+comes before a file that is only imported directly. A file with a name that starts with `_`
+is public only when a public package file offers its names. A file that has mostly exception
+classes is not a front door.
+
+**Large frameworks.** In some projects, users import most names from sub-packages and not from
+the top package. Then the list starts with the best front door of each sub-package, for six
+sub-packages at most.
 
 **Scan health.** Python code usually does not name the type of an object, so many calls
 stay unresolved.
@@ -250,6 +289,10 @@ underlying reporting, and reports cite source ranges rather than embedding whole
 - Entity scanning caps at 1000 per kind. Python files, classes and functions have no cap.
 - Python project facts come only from `pyproject.toml`. Optional dependencies and dependency
   groups are not listed.
+- Code Atlas matches Python calls to front doors by name. The number of files that use a front
+  door can be too high.
+- A project without tests, examples or docs has no front doors. Its list has only the files
+  or types with the highest score.
 - A Python source folder with a name such as `tests` or `tools` gets the wrong file role.
 - No build-file (Maven/Gradle/`.gpr`) parsing yet, so build membership does not inform
   the workflow.

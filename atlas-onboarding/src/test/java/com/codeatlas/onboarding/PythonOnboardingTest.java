@@ -243,14 +243,12 @@ class PythonOnboardingTest {
     }
 
     @Test
-    void onlyImportsFromSourceFilesByFullNameLiftAFile() throws IOException {
+    void onlyImportsByFullNameLiftAFile() throws IOException {
         List<String> facts = new ArrayList<>(file("shop/__init__.py"));
         facts.addAll(file("shop/used.py"));
         facts.addAll(file("shop/a.py", "shop.used.run", "elsewhere.db.connect"));
         facts.addAll(file("shop/db.py"));
-        facts.addAll(file("tests/test_db.py", "shop.db.connect"));
-        facts.addAll(file("examples/demo.py", "shop.db.connect"));
-        // Nothing in the source imports db.py: one import has another full name, two come from other roles.
+        // Nothing imports db.py: the import in a.py has another full name.
         assertEquals(List.of("shop/__init__.py", "shop/used.py", "shop/a.py"), reading(onboard(facts, null)));
     }
 

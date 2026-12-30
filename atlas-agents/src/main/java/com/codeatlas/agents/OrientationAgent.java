@@ -1,6 +1,7 @@
 package com.codeatlas.agents;
 
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.ToolResult;
 import com.codeatlas.tools.Views;
 
@@ -116,23 +117,28 @@ public final class OrientationAgent {
                     ? " (path not statically resolvable)" : ""));
             evidence.add(cite(e));
         }
-        for (Views.EntityView m : api.searchEntities("main", "METHOD", "java", CANDIDATE_CAP).value()) {
-            if (m.name().equals("main") && m.attributes().getOrDefault("signature", "").startsWith("main(")) {
-                confirmed.add("Java main method " + m.qualifiedName());
-                evidence.add(cite(m));
-            }
-        }
+        List<Views.EntityView> mains = api.searchEntities("main", "METHOD", "java", Integer.MAX_VALUE).value().stream()
+                .filter(m -> m.name().equals("main")
+                        && m.attributes().getOrDefault("signature", "").startsWith("main(")).toList();
+        mains.stream().filter(m -> !isInTest(m)).limit(CANDIDATE_CAP).forEach(m -> {
+            confirmed.add("Java main method " + m.qualifiedName());
+            evidence.add(cite(m));
+        });
         // A build file that declares a main unit is the strongest entry-point evidence
         // there is - no naming or shape heuristic involved.
         for (Views.EntityView module : api.searchEntities("", "MODULE", null, CANDIDATE_CAP).value()) {
             for (Views.NeighborView n : api.getDependencies(module.stableId(), CANDIDATE_CAP).value()) {
                 if (n.edge().kind().equals("DECLARES_MAIN")) {
-                    confirmed.add("Build-declared main " + n.entity().qualifiedName() + " (declared by "
+                    confirmed.add("Build-declared main " + (isInTest(n.entity()) ? "in a test " : "") + n.entity().qualifiedName() + " (declared by "
                             + module.attributes().getOrDefault("buildFile", module.name()) + ")");
                     evidence.add(new AgentAnswer.Citation(n.entity().stableId(), n.edge().evidence()));
                 }
             }
         }
+        mains.stream().filter(OrientationAgent::isInTest).limit(CANDIDATE_CAP).forEach(m -> {
+            confirmed.add("Java main method in a test " + m.qualifiedName());
+            evidence.add(cite(m));
+        });
         // Ada: procedures reading an input source are likely externally driven.
         for (Views.EntityView source : api.getDataSources().value()) {
             for (Views.NeighborView reader : api.getDependents(source.stableId(), 20).value()) {
@@ -158,9 +164,10 @@ public final class OrientationAgent {
 
     AgentAnswer whatIsMostCentral() {
         Set<String> candidates = new TreeSet<>();
-        api.searchEntities("", "CLASS", null, CANDIDATE_CAP).value().forEach(v -> candidates.add(v.stableId()));
-        api.searchEntities("", "INTERFACE", null, CANDIDATE_CAP).value().forEach(v -> candidates.add(v.stableId()));
-        api.searchEntities("", "VARIABLE", null, CANDIDATE_CAP).value().forEach(v -> candidates.add(v.stableId()));
+        for (String kind : List.of("CLASS", "INTERFACE", "VARIABLE")) {
+            api.searchEntities("", kind, null, Integer.MAX_VALUE).value().stream().filter(v -> !isInTest(v) && !isExampleState(v))
+                    .limit(CANDIDATE_CAP).forEach(v -> candidates.add(v.stableId()));
+        }
 
         TreeMap<String, Integer> fanIn = new TreeMap<>();
         for (String id : candidates) {
@@ -203,7 +210,8 @@ public final class OrientationAgent {
             touches.stream().limit(5).forEach(t ->
                     evidence.add(new AgentAnswer.Citation(t.entity().stableId(), t.edge().evidence())));
         }
-        for (Views.EntityView v : api.searchEntities("", "VARIABLE", "ada", CANDIDATE_CAP).value()) {
+        for (Views.EntityView v : api.searchEntities("", "VARIABLE", "ada", Integer.MAX_VALUE).value().stream()
+                .filter(v -> !isInTest(v) && !isExampleState(v)).limit(CANDIDATE_CAP).toList()) {
             int touches = api.getDependents(v.stableId(), 1).totalMatches();
             confirmed.add("Ada package state '" + v.qualifiedName() + "' - " + touches + " accessor(s)");
             evidence.add(cite(v));
@@ -312,7 +320,19 @@ public final class OrientationAgent {
     // ---- shared lookups ----
 
     private List<Views.EntityView> endpoints() {
-        return api.searchEntities("", "ENDPOINT", null, CANDIDATE_CAP).value();
+        return api.searchEntities("", "ENDPOINT", null, Integer.MAX_VALUE).value().stream()
+                .filter(e -> !isInTest(e)).limit(CANDIDATE_CAP).toList();
+    }
+
+    /** Decided from the path of the file, as in the onboarding report. */
+    private static boolean isInTest(Views.EntityView e) {
+        return FileRole.isTest(e.location().replaceFirst(":\\d+$", ""));
+    }
+
+    /** An Ada variable of an example is not state of the product. */
+    private static boolean isExampleState(Views.EntityView e) {
+        return e.kind().equals("VARIABLE") && e.language().equals("ada")
+                && FileRole.isExample(e.location().replaceFirst(":\\d+$", ""));
     }
 
     /** The handler method of an endpoint, read from its INVOKES edge in the graph. */

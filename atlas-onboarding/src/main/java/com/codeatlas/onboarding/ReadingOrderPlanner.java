@@ -1,32 +1,39 @@
 package com.codeatlas.onboarding;
 
+import com.codeatlas.model.Entity;
 import com.codeatlas.onboarding.model.BoundarySummary;
 import com.codeatlas.onboarding.model.EntryPointSummary;
 import com.codeatlas.onboarding.model.EvidenceRef;
 import com.codeatlas.onboarding.model.ReadingRecommendation;
 import com.codeatlas.tools.AtlasToolApi;
+import com.codeatlas.tools.FileRole;
 import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import static com.codeatlas.onboarding.OnboardingText.CANDIDATE_CAP;
 
 /**
  * Stage 10: a deterministic suggested reading order, adapted to the evidence
- * actually present. The template runs build files -> entry points -> public
- * interfaces -> controllers -> services -> the Java/Ada boundary -> core Ada packages
- * -> persistence/state -> output -> tests. Each recommendation states why it matters
+ * actually present. The template runs build files -> main methods -> controllers -> main
+ * types -> other interfaces and services -> the Java/Ada boundary -> core Ada packages
+ * -> persistence/state -> output -> examples -> tests. Each recommendation states why it matters
  * and what question it answers; nothing is recommended twice.
  */
 final class ReadingOrderPlanner {
 
     private static final Set<String> BUILD_FILES = Set.of("pom.xml", "build.gradle", "build.gradle.kts",
             "settings.gradle", "build.xml", "makefile", "cmakelists.txt");
+    private static final int MAX_EXAMPLES = 4;
 
     private final AtlasToolApi api;
     private final List<LanguageProfile> active;
@@ -52,9 +59,15 @@ final class ReadingOrderPlanner {
                     "How is the system built and what are its dependencies?", List.of(),
                     List.of(OnboardingText.ref(f)), "High - a build/project file");
         }
-        // 2. Application entry points.
+        // 2. Application entry points. Endpoints follow as one step for each controller.
+        Map<String, List<EntryPointSummary>> endpointsOf = new TreeMap<>();
         for (EntryPointSummary e : entryPoints) {
-            if (ownStart.contains(e.language())) {
+            if (ownStart.contains(e.language()) || EntryPointFinder.isInTest(e) || EntryPointFinder.isInExample(e)) {
+                continue;
+            }
+            Optional<String> controller = JavaProfile.controllerOf(api, e);
+            if (controller.isPresent()) {
+                endpointsOf.computeIfAbsent(controller.get(), k -> new ArrayList<>()).add(e);
                 continue;
             }
             add(out, seen, e.stableId(), e.displayName(),
@@ -62,6 +75,10 @@ final class ReadingOrderPlanner {
                     "How is the system started / invoked?", buildFilePrereq(),
                     e.evidence(), e.confidence());
         }
+        endpointsOf.entrySet().stream()
+                .sorted(Comparator.comparingInt((Map.Entry<String, List<EntryPointSummary>> c) -> -c.getValue().size())
+                        .thenComparing(Map.Entry::getKey))
+                .forEach(c -> addController(out, seen, c.getKey(), c.getValue()));
         // 3. Contracts and core code of each language.
         addLanguageSteps(out, seen, ReadingPhase.BEFORE_BOUNDARY);
         // 4. Java/Ada boundary components.
@@ -94,9 +111,13 @@ final class ReadingOrderPlanner {
                     "Where do results go?", List.of("the processing layer"),
                     List.of(OnboardingText.ref(s)), "Medium - a detected output sink");
         }
-        // 8. Tests for the primary flow.
+        // 8. Programs in examples.
+        entryPoints.stream().filter(EntryPointFinder::isInExample).limit(MAX_EXAMPLES).forEach(e ->
+                add(out, seen, e.stableId(), e.displayName(), "Example (" + e.type() + ") - shows how the code is used.",
+                        "How do other programs use this code?", List.of(), e.evidence(), e.confidence()));
+        // 9. Tests for the primary flow.
         addLanguageSteps(out, seen, ReadingPhase.TESTS);
-        for (Views.EntityView f : sourceOnly ? List.<Views.EntityView>of() : testFiles()) {
+        for (Views.EntityView f : sourceOnly ? List.<Views.EntityView>of() : testFiles(entryPoints)) {
             add(out, seen, f.stableId(), f.qualifiedName(),
                     "Test for the primary flow - an executable specification of expected behavior.",
                     "How is the primary flow expected to behave?", List.of("the primary flow components"),
@@ -106,6 +127,26 @@ final class ReadingOrderPlanner {
     }
 
     // ---- helpers ----
+
+    /** One step for a controller, whose reason names at most three of its endpoints. */
+    private void addController(List<ReadingRecommendation> out, Set<String> seen, String id,
+                               List<EntryPointSummary> endpoints) {
+        Views.EntityView controller = api.getEntity(id).value().orElseThrow();
+        List<String> names = endpoints.stream().filter(e -> api.getEntity(e.stableId()).value()
+                        .filter(v -> "true".equals(v.attributes().get(Entity.Attributes.HTTP_PATH_UNRESOLVED))).isEmpty())
+                .map(EntryPointSummary::displayName).toList();
+        int unread = endpoints.size() - names.size();
+        String listed = String.join(", ", names.stream().limit(3).toList())
+                + (names.size() > 3 ? " and " + (names.size() - 3) + " more" : "");
+        String unreadText = unread == 0 ? "" : unread + " with a path that the scan could not read";
+        List<EvidenceRef> evidence = new ArrayList<>(List.of(OnboardingText.ref(controller)));
+        endpoints.stream().limit(MAX_EXAMPLES).forEach(e -> evidence.add(e.evidence().get(0)));
+        add(out, seen, id, controller.qualifiedName(), "Controller - handles " + endpoints.size() + " REST endpoint"
+                        + (endpoints.size() == 1 ? "" : "s") + ": " + listed
+                        + (listed.isEmpty() || unread == 0 ? "" : ", and ") + unreadText + ".",
+                "How does an external request enter the system?", buildFilePrereq(), evidence,
+                "High - HTTP-verb mapping annotation");
+    }
 
     private static void add(List<ReadingRecommendation> out, Set<String> seen, String id, String name,
                             String reason, String question, List<String> prereqs,
@@ -138,15 +179,19 @@ final class ReadingOrderPlanner {
                 .sorted(Comparator.comparing(Views.EntityView::qualifiedName)).toList();
     }
 
-    private List<Views.EntityView> testFiles() {
+    /** At most four test files. Those that a developer can start come first. */
+    private List<Views.EntityView> testFiles(List<EntryPointSummary> entryPoints) {
+        Set<String> started = entryPoints.stream().filter(EntryPointFinder::isInTest)
+                .map(e -> OnboardingText.fileOf(e.location())).collect(Collectors.toSet());
         return api.searchEntities("", "FILE", null, CANDIDATE_CAP).value().stream()
                 .filter(f -> {
                     String p = f.qualifiedName().toLowerCase(Locale.ROOT);
                     String n = f.name().toLowerCase(Locale.ROOT);
-                    return p.contains("/test/") || p.contains("\\test\\")
+                    return started.contains(f.qualifiedName()) || p.contains("/test/") || p.contains("\\test\\")
                             || n.endsWith("test.java") || n.endsWith("tests.java") || n.contains("_test");
                 })
-                .sorted(Comparator.comparing(Views.EntityView::qualifiedName)).limit(4).toList();
+                .sorted(Comparator.comparing((Views.EntityView f) -> !started.contains(f.qualifiedName()))
+                        .thenComparing(Views.EntityView::qualifiedName)).limit(4).toList();
     }
 
     /** One step about one entity, which is also its evidence. The planner sets the number. */

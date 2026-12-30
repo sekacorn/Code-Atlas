@@ -1,0 +1,1868 @@
+call	python:function:examples.aliases.aliases.push	echo	examples/aliases/aliases.py:104
+call	python:function:examples.colors.colors.cli	echo	examples/colors/colors.py:32
+call	python:function:examples.colors.colors.cli	style	examples/colors/colors.py:32
+call	python:function:examples.completion.completion.list_users	CompletionItem	examples/completion/completion.py:45
+call	python:function:examples.completion.completion.ls	echo	examples/completion/completion.py:15
+call	python:function:examples.complex.complex.commands.cmd_init.cli	format_filename	examples/complex/complex/commands/cmd_init.py:13
+call	python:function:examples.imagepipe.imagepipe.convert_rotation	BadParameter	examples/imagepipe/imagepipe.py:175
+call	python:function:examples.imagepipe.imagepipe.open_cmd	echo	examples/imagepipe/imagepipe.py:90
+call	python:function:examples.imagepipe.imagepipe.open_cmd	get_binary_stdin	examples/imagepipe/imagepipe.py:92
+call	python:function:examples.naval.naval.ship_new	echo	examples/naval/naval.py:24
+call	python:function:examples.repo.repo.commit	edit	examples/repo/repo.py:140
+call	python:function:examples.termui.termui.clear	clear	examples/termui/termui.py:135
+call	python:function:examples.termui.termui.colordemo	echo	examples/termui/termui.py:18
+call	python:function:examples.termui.termui.colordemo	style	examples/termui/termui.py:18
+call	python:function:examples.termui.termui.edit	edit	examples/termui/termui.py:121
+call	python:function:examples.termui.termui.menu	getchar	examples/termui/termui.py:153
+call	python:function:examples.termui.termui.open	launch	examples/termui/termui.py:107
+call	python:function:examples.termui.termui.pager	echo_via_pager	examples/termui/termui.py:28
+call	python:function:examples.termui.termui.pause	pause	examples/termui/termui.py:141
+call	python:function:examples.termui.termui.progress	progressbar	examples/termui/termui.py:50
+call	python:function:examples.validation.validation.cli	echo	examples/validation/validation.py:46
+call	python:function:examples.validation.validation.validate_count	BadParameter	examples/validation/validation.py:8
+call	python:function:tests.conftest.runner	CliRunner	tests/conftest.py:8
+call	python:function:tests.integration.test__termui_impl.test_ProgressBar._create_progress	progressbar	tests/integration/test__termui_impl/test_ProgressBar.py:19
+call	python:function:tests.integration.test__termui_impl.test_ProgressBar.test_progressbar_item_show_func	echo	tests/integration/test__termui_impl/test_ProgressBar.py:138
+call	python:function:tests.integration.test__termui_impl.test_ProgressBar.test_progressbar_strip_regression	command	tests/integration/test__termui_impl/test_ProgressBar.py:28
+call	python:function:tests.integration.test__termui_impl.test__tempfilepager.test_tempfile_pager_handles_ansi	command	tests/integration/test__termui_impl/test__tempfilepager.py:56
+call	python:function:tests.integration.test__termui_impl.test__tempfilepager.test_tempfile_pager_handles_ansi	echo_via_pager	tests/integration/test__termui_impl/test__tempfilepager.py:58
+call	python:function:tests.integration.test_termui.test_confirm.test_confirm_repeat	Command	tests/integration/test_termui/test_confirm.py:45
+call	python:function:tests.integration.test_termui.test_confirm.test_confirm_repeat	Option	tests/integration/test_termui/test_confirm.py:46
+call	python:function:tests.integration.test_termui.test_confirm.test_prompts	command	tests/integration/test_termui/test_confirm.py:5
+call	python:function:tests.integration.test_termui.test_confirm.test_prompts	confirm	tests/integration/test_termui/test_confirm.py:7
+call	python:function:tests.integration.test_termui.test_confirm.test_prompts	echo	tests/integration/test_termui/test_confirm.py:8
+call	python:function:tests.integration.test_termui.test_echo_via_pager.test_echo_via_pager_tty_pager_missing	command	tests/integration/test_termui/test_echo_via_pager.py:18
+call	python:function:tests.integration.test_termui.test_echo_via_pager.test_echo_via_pager_tty_pager_missing	echo_via_pager	tests/integration/test_termui/test_echo_via_pager.py:20
+call	python:function:tests.integration.test_termui.test_prompt.test_prompts_eof	echo	tests/integration/test_termui/test_prompt.py:10
+call	python:function:tests.integration.test_termui.test_prompt.test_prompts_eof	prompt	tests/integration/test_termui/test_prompt.py:10
+call	python:function:tests.integration.test_types.test_Path.test_path_type	Argument	tests/integration/test_types/test_Path.py:20
+call	python:function:tests.integration.test_types.test_Path.test_path_type	Command	tests/integration/test_types/test_Path.py:18
+call	python:function:tests.integration.test_utils.test_echo.test_echo	command	tests/integration/test_utils/test_echo.py:16
+call	python:function:tests.integration.test_utils.test_echo.test_echo	echo	tests/integration/test_utils/test_echo.py:7
+call	python:function:tests.integration.test_utils.test_open_file.test_open_file	argument	tests/integration/test_utils/test_open_file.py:13
+call	python:function:tests.integration.test_utils.test_open_file.test_open_file	command	tests/integration/test_utils/test_open_file.py:12
+call	python:function:tests.integration.test_utils.test_open_file.test_open_file	echo	tests/integration/test_utils/test_open_file.py:16
+call	python:function:tests.integration.test_utils.test_open_file.test_open_file	open_file	tests/integration/test_utils/test_open_file.py:15
+call	python:function:tests.integration.test_utils.test_open_file.test_open_file_pathlib_dash	Path	tests/integration/test_utils/test_open_file.py:35
+call	python:function:tests.test_abort_interrupt._prompting_command	command	tests/test_abort_interrupt.py:56
+call	python:function:tests.test_abort_interrupt._prompting_command	echo	tests/test_abort_interrupt.py:59
+call	python:function:tests.test_abort_interrupt._prompting_command	option	tests/test_abort_interrupt.py:57
+call	python:function:tests.test_arguments.test_argument_name_can_collide_with_an_option	option	tests/test_arguments.py:197
+call	python:function:tests.test_arguments.test_deprecated_required	Argument	tests/test_arguments.py:640
+call	python:function:tests.test_arguments.test_file_args	File	tests/test_arguments.py:278
+call	python:function:tests.test_arguments.test_multiple_param_decls_not_allowed	Choice	tests/test_arguments.py:1018
+call	python:function:tests.test_arguments.test_nargs_star	argument	tests/test_arguments.py:14
+call	python:function:tests.test_arguments.test_nargs_star	command	tests/test_arguments.py:13
+call	python:function:tests.test_arguments.test_nargs_star	echo	tests/test_arguments.py:17
+call	python:function:tests.test_arguments.test_path_allow_dash	Path	tests/test_arguments.py:300
+call	python:function:tests.test_arguments.test_subcommand_help	group	tests/test_arguments.py:1024
+call	python:function:tests.test_arguments.test_variadic_then_optional_and_required	Command	tests/test_arguments.py:733
+call	python:function:tests.test_basic.test_basic_functionality	command	tests/test_basic.py:13
+call	python:function:tests.test_basic.test_basic_functionality	echo	tests/test_basic.py:16
+call	python:function:tests.test_basic.test_basic_group	group	tests/test_basic.py:110
+call	python:function:tests.test_basic.test_choice_option	Choice	tests/test_basic.py:540
+call	python:function:tests.test_basic.test_custom_version_option	custom_version_option	tests/test_basic.py:960
+call	python:function:tests.test_basic.test_datetime_argument_optional_metavar	DateTime	tests/test_basic.py:697
+call	python:function:tests.test_basic.test_file_option	File	tests/test_basic.py:435
+call	python:function:tests.test_basic.test_group_commands_dict	Group	tests/test_basic.py:142
+call	python:function:tests.test_basic.test_option_reusing_help_flag	option	tests/test_basic.py:94
+call	python:function:tests.test_basic.test_param_named_help	Command	tests/test_basic.py:50
+call	python:function:tests.test_basic.test_param_named_help	Context	tests/test_basic.py:57
+call	python:function:tests.test_basic.test_param_squatting_help_option_name	argument	tests/test_basic.py:77
+call	python:function:tests.test_basic.test_path_option	Path	tests/test_basic.py:496
+call	python:function:tests.test_basic.test_version_option_resolves_import_name_to_distribution	version_option	tests/test_basic.py:899
+call	python:function:tests.test_chain.debug	echo	tests/test_chain.py:9
+call	python:function:tests.test_chain.debug	get_current_context	tests/test_chain.py:11
+call	python:function:tests.test_chain.test_basic_chaining	command	tests/test_chain.py:20
+call	python:function:tests.test_chain.test_basic_chaining	group	tests/test_chain.py:16
+call	python:function:tests.test_chain.test_chaining_with_arguments	argument	tests/test_chain.py:113
+call	python:function:tests.test_chain.test_chaining_with_options	option	tests/test_chain.py:74
+call	python:function:tests.test_chain.test_pipeline	File	tests/test_chain.py:137
+call	python:function:tests.test_command_decorators.test_command_no_parens	echo	tests/test_command_decorators.py:7
+call	python:function:tests.test_command_decorators.test_custom_command_no_parens	group	tests/test_command_decorators.py:21
+call	python:function:tests.test_command_decorators.test_params_argument	Argument	tests/test_command_decorators.py:61
+call	python:function:tests.test_command_decorators.test_params_argument	argument	tests/test_command_decorators.py:64
+call	python:function:tests.test_command_decorators.test_params_argument	command	tests/test_command_decorators.py:63
+call	python:function:tests.test_commands.test_auto_shorthelp	group	tests/test_commands.py:67
+call	python:function:tests.test_commands.test_command_no_args_is_help	Command	tests/test_commands.py:99
+call	python:function:tests.test_commands.test_group_add_command_name	Option	tests/test_commands.py:351
+call	python:function:tests.test_commands.test_other_command_forward	Group	tests/test_commands.py:25
+call	python:function:tests.test_commands.test_other_command_forward	option	tests/test_commands.py:28
+call	python:function:tests.test_commands.test_other_command_invoke	argument	tests/test_commands.py:15
+call	python:function:tests.test_commands.test_other_command_invoke	command	tests/test_commands.py:9
+call	python:function:tests.test_commands.test_other_command_invoke	echo	tests/test_commands.py:17
+call	python:function:tests.test_context.test_ensure_context_objects	command	tests/test_context.py:26
+call	python:function:tests.test_context.test_ensure_context_objects	echo	tests/test_context.py:29
+call	python:function:tests.test_context.test_ensure_context_objects	group	tests/test_context.py:21
+call	python:function:tests.test_context.test_ensure_context_objects	make_pass_decorator	tests/test_context.py:19
+call	python:function:tests.test_context.test_global_context_object	get_current_context	tests/test_context.py:131
+call	python:function:tests.test_context.test_hiding_of_unset_sentinel_in_callbacks	CliRunner	tests/test_context.py:241
+call	python:function:tests.test_context.test_hiding_of_unset_sentinel_in_callbacks	argument	tests/test_context.py:226
+call	python:function:tests.test_context.test_hiding_of_unset_sentinel_in_callbacks	option	tests/test_context.py:227
+call	python:function:tests.test_context.test_make_pass_meta_decorator	pass_meta_key	tests/test_context.py:166
+call	python:function:tests.test_context.test_no_state_leaks	help_option	tests/test_context.py:449
+call	python:function:tests.test_context.test_propagate_show_default_setting	Command	tests/test_context.py:527
+call	python:function:tests.test_context.test_propagate_show_default_setting	Group	tests/test_context.py:525
+call	python:function:tests.test_context.test_propagate_show_default_setting	Option	tests/test_context.py:527
+call	python:function:tests.test_custom_classes.test_context_formatter_class	Command	tests/test_custom_classes.py:63
+call	python:function:tests.test_custom_classes.test_context_formatter_class	Option	tests/test_custom_classes.py:63
+call	python:function:tests.test_custom_classes.test_context_formatter_class	style	tests/test_custom_classes.py:56
+call	python:function:tests.test_custom_classes.test_context_invoke_type	argument	tests/test_custom_classes.py:34
+call	python:function:tests.test_custom_classes.test_context_invoke_type	command	tests/test_custom_classes.py:33
+call	python:function:tests.test_custom_classes.test_group_group_class	group	tests/test_custom_classes.py:98
+call	python:function:tests.test_custom_classes.test_handle_parse_result_rewrites_opts	option	tests/test_custom_classes.py:136
+call	python:function:tests.test_defaults.test_basic_defaults	command	tests/test_defaults.py:28
+call	python:function:tests.test_defaults.test_basic_defaults	echo	tests/test_defaults.py:32
+call	python:function:tests.test_defaults.test_basic_defaults	option	tests/test_defaults.py:29
+call	python:function:tests.test_defaults.test_flag_default_map	group	tests/test_defaults.py:113
+call	python:function:tests.test_defaults.test_lookup_default_callable_in_default_map	Command	tests/test_defaults.py:181
+call	python:function:tests.test_defaults.test_lookup_default_callable_in_default_map	Context	tests/test_defaults.py:182
+call	python:function:tests.test_defaults.test_parameter_source_during_eager_callback	get_current_context	tests/test_defaults.py:298
+call	python:function:tests.test_deprecations.test_parameter_consume_value_deprecated	Command	tests/test_deprecations.py:83
+call	python:function:tests.test_deprecations.test_parameter_consume_value_override_still_called	command	tests/test_deprecations.py:111
+call	python:function:tests.test_deprecations.test_parameter_consume_value_override_still_called	option	tests/test_deprecations.py:112
+call	python:function:tests.test_formatting.test_basic_functionality	command	tests/test_formatting.py:7
+call	python:function:tests.test_formatting.test_formatting_custom_type_metavar	help_option	tests/test_formatting.py:319
+call	python:function:tests.test_formatting.test_formatting_usage_error	echo	tests/test_formatting.py:151
+call	python:function:tests.test_formatting.test_formatting_with_options_metavar_empty	Argument	tests/test_formatting.py:420
+call	python:function:tests.test_formatting.test_formatting_with_options_metavar_empty	Command	tests/test_formatting.py:420
+call	python:function:tests.test_formatting.test_wrapping_long_options_strings	argument	tests/test_formatting.py:64
+call	python:function:tests.test_formatting.test_wrapping_long_options_strings	group	tests/test_formatting.py:55
+call	python:function:tests.test_info_dict.test_command	Context	tests/test_info_dict.py:254
+call	python:function:tests.test_info_dict.test_command_to_info_dict_multiple_arguments	argument	tests/test_info_dict.py:329
+call	python:function:tests.test_info_dict.test_command_to_info_dict_multiple_arguments	command	tests/test_info_dict.py:328
+call	python:function:tests.test_normalization.test_choice_normalization	Choice	tests/test_normalization.py:24
+call	python:function:tests.test_normalization.test_command_normalization	group	tests/test_normalization.py:56
+call	python:function:tests.test_normalization.test_option_normalization	command	tests/test_normalization.py:9
+call	python:function:tests.test_normalization.test_option_normalization	echo	tests/test_normalization.py:13
+call	python:function:tests.test_normalization.test_option_normalization	option	tests/test_normalization.py:10
+call	python:function:tests.test_options.test_argument_custom_class	argument	tests/test_options.py:1223
+call	python:function:tests.test_options.test_counting	IntRange	tests/test_options.py:126
+call	python:function:tests.test_options.test_custom_validation	BadParameter	tests/test_options.py:966
+call	python:function:tests.test_options.test_default_dual_option_callback	secho	tests/test_options.py:1890
+call	python:function:tests.test_options.test_dynamic_default_help_special_method	Context	tests/test_options.py:742
+call	python:function:tests.test_options.test_empty_envvar	Path	tests/test_options.py:468
+call	python:function:tests.test_options.test_flag_value_on_option_with_zero_or_one_args	CliRunner	tests/test_options.py:3896
+call	python:function:tests.test_options.test_help_option_custom_names_and_class	help_option	tests/test_options.py:1340
+call	python:function:tests.test_options.test_invalid_option	Option	tests/test_options.py:37
+call	python:function:tests.test_options.test_missing_choice	Choice	tests/test_options.py:1090
+call	python:function:tests.test_options.test_multiple_option_with_optional_value	Argument	tests/test_options.py:1685
+call	python:function:tests.test_options.test_prefixes	command	tests/test_options.py:20
+call	python:function:tests.test_options.test_prefixes	echo	tests/test_options.py:24
+call	python:function:tests.test_options.test_prefixes	option	tests/test_options.py:21
+call	python:function:tests.test_options.test_show_envvar_auto_prefix_dash_in_command	group	tests/test_options.py:932
+call	python:function:tests.test_options.test_suggest_possible_options	Command	tests/test_options.py:166
+call	python:function:tests.test_shell_completion._get_completions	ShellComplete	tests/test_shell_completion.py:19
+call	python:function:tests.test_shell_completion.test_chained_argument_nargs	Argument	tests/test_shell_completion.py:118
+call	python:function:tests.test_shell_completion.test_chained_argument_nargs	Choice	tests/test_shell_completion.py:118
+call	python:function:tests.test_shell_completion.test_command	Command	tests/test_shell_completion.py:28
+call	python:function:tests.test_shell_completion.test_command	Option	tests/test_shell_completion.py:28
+call	python:function:tests.test_shell_completion.test_files_closed	group	tests/test_shell_completion.py:511
+call	python:function:tests.test_shell_completion.test_files_closed	option	tests/test_shell_completion.py:512
+call	python:function:tests.test_shell_completion.test_group	Group	tests/test_shell_completion.py:38
+call	python:function:tests.test_stream_lifecycle.test_getvalue_after_isolation_exit	CliRunner	tests/test_stream_lifecycle.py:66
+call	python:function:tests.test_stream_lifecycle.test_getvalue_after_isolation_exit	command	tests/test_stream_lifecycle.py:68
+call	python:function:tests.test_stream_lifecycle.test_getvalue_after_isolation_exit	echo	tests/test_stream_lifecycle.py:70
+call	python:function:tests.test_stream_lifecycle.test_invoke_with_logger_and_prompt	option	tests/test_stream_lifecycle.py:106
+call	python:function:tests.test_stream_lifecycle.test_sequential_invokes_with_logging	argument	tests/test_stream_lifecycle.py:127
+call	python:function:tests.test_termui.test_choices_list_in_prompt	Choice	tests/test_termui.py:12
+call	python:function:tests.test_termui.test_choices_list_in_prompt	command	tests/test_termui.py:10
+call	python:function:tests.test_termui.test_choices_list_in_prompt	option	tests/test_termui.py:11
+call	python:function:tests.test_termui.test_file_prompt_default_format	File	tests/test_termui.py:39
+call	python:function:tests.test_termui.test_file_prompt_default_format	echo	tests/test_termui.py:41
+call	python:function:tests.test_termui.test_hide_input_value_never_leaks_when_err_true	prompt	tests/test_termui.py:683
+call	python:function:tests.test_termui.test_prompt_and_confirm_ansi_respects_color	style	tests/test_termui.py:155
+call	python:function:tests.test_testing.test_echo_stdin_prompts	echo	tests/test_testing.py:55
+call	python:function:tests.test_testing.test_echo_stdin_prompts	option	tests/test_testing.py:63
+call	python:function:tests.test_testing.test_file_stdin_attrs	File	tests/test_testing.py:562
+call	python:function:tests.test_testing.test_file_stdin_attrs	argument	tests/test_testing.py:562
+call	python:function:tests.test_testing.test_getchar	getchar	tests/test_testing.py:183
+call	python:function:tests.test_testing.test_runner	CliRunner	tests/test_testing.py:27
+call	python:function:tests.test_testing.test_runner	command	tests/test_testing.py:16
+call	python:function:tests.test_testing.test_tempdir_pattern	Path	tests/test_testing.py:580
+call	python:function:tests.test_testing.test_with_color	secho	tests/test_testing.py:259
+call	python:function:tests.test_testing.test_with_color	style	tests/test_testing.py:268
+call	python:function:tests.test_testing.test_with_color_but_pause_not_blocking	pause	tests/test_testing.py:295
+call	python:function:tests.test_testing.test_with_echo_via_pager	echo_via_pager	tests/test_testing.py:306
+call	python:function:tests.typing.typing_confirmation_option.dropdb	echo	tests/typing/typing_confirmation_option.py:11
+call	python:function:tests.typing.typing_help_option.hello	echo	tests/typing/typing_help_option.py:10
+call	python:function:tests.typing.typing_options.hello	echo	tests/typing/typing_options.py:13
+call	python:function:tests.typing.typing_password_option.encrypt	echo	tests/typing/typing_password_option.py:10
+call	python:function:tests.typing.typing_progressbar.test_length_is_int	progressbar	tests/typing/typing_progressbar.py:10
+call	python:function:tests.typing.typing_simple_example.hello	echo	tests/typing/typing_simple_example.py:14
+call	python:function:tests.typing.typing_version_option.hello	echo	tests/typing/typing_version_option.py:13
+call	python:function:tests.unit.test__compat.test_should_strip_ansi.test_should_strip_ansi	should_strip_ansi	tests/unit/test__compat/test_should_strip_ansi.py:46
+call	python:function:tests.unit.test__compat.test_strip_ansi.test_strip_ansi_removes_full_sequence	strip_ansi	tests/unit/test__compat/test_strip_ansi.py:74
+call	python:function:tests.unit.test__compat.test_strip_ansi.test_strip_ansi_removes_full_sequence	term_len	tests/unit/test__compat/test_strip_ansi.py:76
+call	python:function:tests.unit.test__compat.test_term_len.test_term_len	term_len	tests/unit/test__compat/test_term_len.py:23
+call	python:function:tests.unit.test__termui_impl.test_Editor.test_editor_path_normalization	Editor	tests/unit/test__termui_impl/test_Editor.py:107
+call	python:function:tests.unit.test__termui_impl.test_ProgressBar._create_progress	progressbar	tests/unit/test__termui_impl/test_ProgressBar.py:10
+call	python:function:tests.unit.test__termui_impl.test__pipepager.test_pipepager_less_detection_matches_stem	get_pager_file	tests/unit/test__termui_impl/test__pipepager.py:37
+call	python:function:tests.unit.test__termui_impl.test__pipepager.test_pipepager_less_raw_mode_detection	Path	tests/unit/test__termui_impl/test__pipepager.py:149
+call	python:function:tests.unit.test__termui_impl.test__tempfilepager._page_with_echo_via_pager	echo_via_pager	tests/unit/test__termui_impl/test__tempfilepager.py:37
+call	python:function:tests.unit.test__termui_impl.test__tempfilepager._page_with_get_pager_file	get_pager_file	tests/unit/test__termui_impl/test__tempfilepager.py:32
+call	python:function:tests.unit.test__utils.test_Sentinel.test_parameter_duplication	Option	tests/unit/test__utils/test_Sentinel.py:97
+call	python:function:tests.unit.test_core.test_Argument.test_argument_normalizes_an_identifier_decl	Argument	tests/unit/test_core/test_Argument.py:18
+call	python:function:tests.unit.test_core.test_Argument.test_argument_normalizes_an_identifier_decl	Option	tests/unit/test_core/test_Argument.py:21
+call	python:function:tests.unit.test_core.test_Argument.test_nargs_mismatch_with_tuple_type	argument	tests/unit/test_core/test_Argument.py:11
+call	python:function:tests.unit.test_core.test_Argument.test_nargs_mismatch_with_tuple_type	command	tests/unit/test_core/test_Argument.py:10
+call	python:function:tests.unit.test_core.test_Argument.test_required_argument	Command	tests/unit/test_core/test_Argument.py:65
+call	python:function:tests.unit.test_core.test_Argument.test_required_argument	Context	tests/unit/test_core/test_Argument.py:65
+call	python:function:tests.unit.test_core.test_Command.test_get_help_option_names	Command	tests/unit/test_core/test_Command.py:48
+call	python:function:tests.unit.test_core.test_Command.test_get_help_option_names	Context	tests/unit/test_core/test_Command.py:49
+call	python:function:tests.unit.test_core.test_Command.test_get_help_option_names	Option	tests/unit/test_core/test_Command.py:48
+call	python:function:tests.unit.test_core.test_Command.test_repr	group	tests/unit/test_core/test_Command.py:144
+call	python:function:tests.unit.test_core.test_Command.test_resilient_parsing_suppresses_usage_errors	argument	tests/unit/test_core/test_Command.py:79
+call	python:function:tests.unit.test_core.test_Command.test_resilient_parsing_suppresses_usage_errors	command	tests/unit/test_core/test_Command.py:75
+call	python:function:tests.unit.test_core.test_Command.test_resilient_parsing_suppresses_usage_errors	option	tests/unit/test_core/test_Command.py:76
+call	python:function:tests.unit.test_core.test_Context.test_context_pushing	Context	tests/unit/test_core/test_Context.py:17
+call	python:function:tests.unit.test_core.test_Context.test_context_pushing	command	tests/unit/test_core/test_Context.py:13
+call	python:function:tests.unit.test_core.test_Context.test_with_resource	Command	tests/unit/test_core/test_Context.py:43
+call	python:function:tests.unit.test_core.test_Group.test_group_parse_args_collects_base_option_prefixes	Context	tests/unit/test_core/test_Group.py:20
+call	python:function:tests.unit.test_core.test_Group.test_group_parse_args_collects_base_option_prefixes	command	tests/unit/test_core/test_Group.py:10
+call	python:function:tests.unit.test_core.test_Group.test_group_parse_args_collects_base_option_prefixes	group	tests/unit/test_core/test_Group.py:5
+call	python:function:tests.unit.test_core.test_Group.test_group_parse_args_collects_base_option_prefixes	option	tests/unit/test_core/test_Group.py:6
+call	python:function:tests.unit.test_core.test_Option.test_deprecated_empty_help_no_leading_space	Command	tests/unit/test_core/test_Option.py:21
+call	python:function:tests.unit.test_core.test_Option.test_deprecated_empty_help_no_leading_space	Context	tests/unit/test_core/test_Option.py:21
+call	python:function:tests.unit.test_core.test_Option.test_deprecated_empty_help_no_leading_space	Option	tests/unit/test_core/test_Option.py:20
+call	python:function:tests.unit.test_core.test_Option.test_file_type_help_default	File	tests/unit/test_core/test_Option.py:151
+call	python:function:tests.unit.test_core.test_iter_params_for_processing.test_iter_params_for_processing	Option	tests/unit/test_core/test_iter_params_for_processing.py:52
+call	python:function:tests.unit.test_core.test_iter_params_for_processing.test_iter_params_for_processing	iter_params_for_processing	tests/unit/test_core/test_iter_params_for_processing.py:64
+call	python:function:tests.unit.test_decorators.test_argument.test_when_argument_decorator_is_used_multiple_times_cls_is_preserved	argument	tests/unit/test_decorators/test_argument.py:8
+call	python:function:tests.unit.test_decorators.test_argument.test_when_argument_decorator_is_used_multiple_times_cls_is_preserved	command	tests/unit/test_decorators/test_argument.py:10
+call	python:function:tests.unit.test_decorators.test_command.test_generate_name	command	tests/unit/test_decorators/test_command.py:21
+call	python:function:tests.unit.test_decorators.test_pass_meta_key.test_make_pass_meta_decorator_doc	pass_meta_key	tests/unit/test_decorators/test_pass_meta_key.py:5
+call	python:function:tests.unit.test_exceptions.test_FileError.test_file_error_surrogates	FileError	tests/unit/test_exceptions/test_FileError.py:5
+call	python:function:tests.unit.test_formatting.test_HelpFormatter.test_help_formatter_write_text	HelpFormatter	tests/unit/test_formatting/test_HelpFormatter.py:9
+call	python:function:tests.unit.test_formatting.test_HelpFormatter.test_write_usage_styled_prefix_keeps_arguments_on_one_line	strip_ansi	tests/unit/test_formatting/test_HelpFormatter.py:27
+call	python:function:tests.unit.test_formatting.test_wrap_text.test_wrap_text_visible_width	strip_ansi	tests/unit/test_formatting/test_wrap_text.py:61
+call	python:function:tests.unit.test_formatting.test_wrap_text.test_wrap_text_visible_width	wrap_text	tests/unit/test_formatting/test_wrap_text.py:57
+call	python:function:tests.unit.test_shell_completion.test_CompletionItem.test_completion_item_data	CompletionItem	tests/unit/test_shell_completion/test_CompletionItem.py:5
+call	python:function:tests.unit.test_shell_completion.test_FishComplete.test_fish_format_completion_escapes_help	Command	tests/unit/test_shell_completion/test_FishComplete.py:7
+call	python:function:tests.unit.test_shell_completion.test_FishComplete.test_fish_format_completion_escapes_help	CompletionItem	tests/unit/test_shell_completion/test_FishComplete.py:8
+call	python:function:tests.unit.test_shell_completion.test_FishComplete.test_fish_format_completion_escapes_help	FishComplete	tests/unit/test_shell_completion/test_FishComplete.py:7
+call	python:function:tests.unit.test_shell_completion.test_PowerShellComplete.test_powershell_format_completion_escapes_help	Command	tests/unit/test_shell_completion/test_PowerShellComplete.py:7
+call	python:function:tests.unit.test_shell_completion.test_PowerShellComplete.test_powershell_format_completion_escapes_help	CompletionItem	tests/unit/test_shell_completion/test_PowerShellComplete.py:11
+call	python:function:tests.unit.test_shell_completion.test_PowerShellComplete.test_powershell_format_completion_escapes_help	PowerShellComplete	tests/unit/test_shell_completion/test_PowerShellComplete.py:7
+call	python:function:tests.unit.test_shell_completion.test_add_completion_class._restore_available_shells	clear	tests/unit/test_shell_completion/test_add_completion_class.py:11
+call	python:function:tests.unit.test_shell_completion.test_add_completion_class.test_add_completion_class	add_completion_class	tests/unit/test_shell_completion/test_add_completion_class.py:30
+call	python:function:tests.unit.test_shell_completion.test_shell_complete.test_source_uses_lf_line_endings	Command	tests/unit/test_shell_completion/test_shell_complete.py:13
+call	python:function:tests.unit.test_shell_completion.test_shell_complete.test_source_uses_lf_line_endings	Group	tests/unit/test_shell_completion/test_shell_complete.py:13
+call	python:function:tests.unit.test_shell_completion.test_shell_complete.test_source_uses_lf_line_endings	shell_complete	tests/unit/test_shell_completion/test_shell_complete.py:14
+call	python:function:tests.unit.test_shell_completion.test_split_arg_string.test_split_arg_string	split_arg_string	tests/unit/test_shell_completion/test_split_arg_string.py:17
+call	python:function:tests.unit.test_termui.test_echo_via_pager._test_gen_func_echo	echo	tests/unit/test_termui/test_echo_via_pager.py:49
+call	python:function:tests.unit.test_termui.test_echo_via_pager.test_echo_via_pager	echo_via_pager	tests/unit/test_termui/test_echo_via_pager.py:179
+call	python:function:tests.unit.test_termui.test_edit.test_fast_edit	edit	tests/unit/test_termui/test_edit.py:11
+call	python:function:tests.unit.test_termui.test_get_pager_file._run_get_pager_file_with_real_pager	get_pager_file	tests/unit/test_termui/test_get_pager_file.py:33
+call	python:function:tests.unit.test_termui.test_get_pager_file._write_pager_from_multiple_sites	echo	tests/unit/test_termui/test_get_pager_file.py:44
+call	python:function:tests.unit.test_termui.test_getchar.test_getchar_windows	getchar	tests/unit/test_termui/test_getchar.py:15
+call	python:function:tests.unit.test_termui.test_prompt.test_prompt_cast_default	prompt	tests/unit/test_termui/test_prompt.py:12
+call	python:function:tests.unit.test_termui.test_prompt.test_prompt_default_validated_by_type	IntRange	tests/unit/test_termui/test_prompt.py:38
+call	python:function:tests.unit.test_termui.test_prompt.test_prompts_abort	echo	tests/unit/test_termui/test_prompt.py:53
+call	python:function:tests.unit.test_termui.test_secho.test_secho	secho	tests/unit/test_termui/test_secho.py:10
+call	python:function:tests.unit.test_termui.test_style.test_styling	style	tests/unit/test_termui/test_style.py:107
+call	python:function:tests.unit.test_termui.test_style.test_styling	unstyle	tests/unit/test_termui/test_style.py:109
+call	python:function:tests.unit.test_termui.test_style.test_unstyle_exception_message	ClickException	tests/unit/test_termui/test_style.py:143
+call	python:function:tests.unit.test_testing.test_BytesIOCopy.test_bytesiocopy_writes_to_both	BytesIOCopy	tests/unit/test_testing/test_BytesIOCopy.py:9
+call	python:function:tests.unit.test_testing.test_StreamMixer.test_mixer_buffers_survive_wrapper_gc	StreamMixer	tests/unit/test_testing/test_StreamMixer.py:9
+call	python:function:tests.unit.test_types.test_Choice.test_choice_get_invalid_choice_message	Choice	tests/unit/test_types/test_Choice.py:5
+call	python:function:tests.unit.test_types.test_FuncParamType.test_func_param_type_uses_value_error_message	FuncParamType	tests/unit/test_types/test_FuncParamType.py:17
+call	python:function:tests.unit.test_types.test_Path.test_path_resolve_symlink	Argument	tests/unit/test_types/test_Path.py:59
+call	python:function:tests.unit.test_types.test_Path.test_path_resolve_symlink	Command	tests/unit/test_types/test_Path.py:60
+call	python:function:tests.unit.test_types.test_Path.test_path_resolve_symlink	Context	tests/unit/test_types/test_Path.py:60
+call	python:function:tests.unit.test_types.test_Path.test_path_resolve_symlink	Path	tests/unit/test_types/test_Path.py:58
+call	python:function:tests.unit.test_types.test_convert_type.test_convert_type_from_container_default	convert_type	tests/unit/test_types/test_convert_type.py:27
+call	python:function:tests.unit.test_utils.test_echo.test_echo_color_flag	style	tests/unit/test_utils/test_echo.py:42
+call	python:function:tests.unit.test_utils.test_echo.test_echo_custom_file	echo	tests/unit/test_utils/test_echo.py:14
+call	python:function:tests.unit.test_utils.test_echo.test_echo_writing_to_standard_error	confirm	tests/unit/test_utils/test_echo.py:110
+call	python:function:tests.unit.test_utils.test_echo.test_echo_writing_to_standard_error	pause	tests/unit/test_utils/test_echo.py:136
+call	python:function:tests.unit.test_utils.test_echo.test_echo_writing_to_standard_error	prompt	tests/unit/test_utils/test_echo.py:84
+call	python:function:tests.unit.test_utils.test_format_filename.test_filename_formatting	format_filename	tests/unit/test_utils/test_format_filename.py:5
+call	python:function:tests.unit.test_utils.test_open_file.test_open_file_respects_ignore	open_file	tests/unit/test_utils/test_open_file.py:10
+call	python:method:examples.complex.complex.cli.Environment.log	echo	examples/complex/complex/cli.py:19
+call	python:method:examples.repo.repo.Repo.set_config	echo	examples/repo/repo.py:17
+call	python:namespace:examples.aliases.aliases	Path	examples/aliases/aliases.py:92
+call	python:namespace:examples.aliases.aliases	argument	examples/aliases/aliases.py:134
+call	python:namespace:examples.aliases.aliases	command	examples/aliases/aliases.py:89
+call	python:namespace:examples.aliases.aliases	make_pass_decorator	examples/aliases/aliases.py:34
+call	python:namespace:examples.aliases.aliases	option	examples/aliases/aliases.py:90
+call	python:namespace:examples.colors.colors	command	examples/colors/colors.py:24
+call	python:namespace:examples.completion.completion	Path	examples/completion/completion.py:13
+call	python:namespace:examples.completion.completion	argument	examples/completion/completion.py:25
+call	python:namespace:examples.completion.completion	command	examples/completion/completion.py:12
+call	python:namespace:examples.completion.completion	group	examples/completion/completion.py:7
+call	python:namespace:examples.completion.completion	option	examples/completion/completion.py:13
+call	python:namespace:examples.complex.complex.cli	Path	examples/complex/complex/cli.py:51
+call	python:namespace:examples.complex.complex.cli	command	examples/complex/complex/cli.py:48
+call	python:namespace:examples.complex.complex.cli	make_pass_decorator	examples/complex/complex/cli.py:27
+call	python:namespace:examples.complex.complex.cli	option	examples/complex/complex/cli.py:49
+call	python:namespace:examples.complex.complex.commands.cmd_init	Path	examples/complex/complex/commands/cmd_init.py:7
+call	python:namespace:examples.complex.complex.commands.cmd_init	argument	examples/complex/complex/commands/cmd_init.py:7
+call	python:namespace:examples.complex.complex.commands.cmd_init	command	examples/complex/complex/commands/cmd_init.py:6
+call	python:namespace:examples.complex.complex.commands.cmd_status	command	examples/complex/complex/commands/cmd_status.py:6
+call	python:namespace:examples.imagepipe.imagepipe	Path	examples/imagepipe/imagepipe.py:79
+call	python:namespace:examples.imagepipe.imagepipe	command	examples/imagepipe/imagepipe.py:74
+call	python:namespace:examples.imagepipe.imagepipe	group	examples/imagepipe/imagepipe.py:10
+call	python:namespace:examples.imagepipe.imagepipe	option	examples/imagepipe/imagepipe.py:75
+call	python:namespace:examples.inout.inout	File	examples/inout/inout.py:5
+call	python:namespace:examples.inout.inout	argument	examples/inout/inout.py:5
+call	python:namespace:examples.inout.inout	command	examples/inout/inout.py:4
+call	python:namespace:examples.naval.naval	argument	examples/naval/naval.py:21
+call	python:namespace:examples.naval.naval	command	examples/naval/naval.py:20
+call	python:namespace:examples.naval.naval	group	examples/naval/naval.py:4
+call	python:namespace:examples.naval.naval	option	examples/naval/naval.py:31
+call	python:namespace:examples.naval.naval	version_option	examples/naval/naval.py:5
+call	python:namespace:examples.repo.repo	Path	examples/repo/repo.py:124
+call	python:namespace:examples.repo.repo	argument	examples/repo/repo.py:61
+call	python:namespace:examples.repo.repo	command	examples/repo/repo.py:60
+call	python:namespace:examples.repo.repo	confirmation_option	examples/repo/repo.py:89
+call	python:namespace:examples.repo.repo	group	examples/repo/repo.py:26
+call	python:namespace:examples.repo.repo	make_pass_decorator	examples/repo/repo.py:23
+call	python:namespace:examples.repo.repo	option	examples/repo/repo.py:27
+call	python:namespace:examples.repo.repo	password_option	examples/repo/repo.py:103
+call	python:namespace:examples.repo.repo	version_option	examples/repo/repo.py:42
+call	python:namespace:examples.termui.termui	IntRange	examples/termui/termui.py:35
+call	python:namespace:examples.termui.termui	argument	examples/termui/termui.py:104
+call	python:namespace:examples.termui.termui	command	examples/termui/termui.py:14
+call	python:namespace:examples.termui.termui	group	examples/termui/termui.py:8
+call	python:namespace:examples.termui.termui	option	examples/termui/termui.py:32
+call	python:namespace:examples.validation.validation	command	examples/validation/validation.py:27
+call	python:namespace:examples.validation.validation	option	examples/validation/validation.py:28
+call	python:namespace:examples.validation.validation	version_option	examples/validation/validation.py:33
+call	python:namespace:tests.integration.test__termui_impl.test__tempfilepager	style	tests/integration/test__termui_impl/test__tempfilepager.py:35
+call	python:namespace:tests.integration.test_types.test_Path	Path	tests/integration/test_types/test_Path.py:14
+call	python:namespace:tests.test_arguments	Tuple	tests/test_arguments.py:43
+call	python:namespace:tests.test_basic	Argument	tests/test_basic.py:35
+call	python:namespace:tests.test_basic	Option	tests/test_basic.py:38
+call	python:namespace:tests.test_commands	Choice	tests/test_commands.py:250
+call	python:namespace:tests.test_commands	Path	tests/test_commands.py:252
+call	python:namespace:tests.test_deprecations	Argument	tests/test_deprecations.py:40
+call	python:namespace:tests.test_deprecations	Option	tests/test_deprecations.py:39
+call	python:namespace:tests.test_formatting	option	tests/test_formatting.py:258
+call	python:namespace:tests.test_info_dict	Argument	tests/test_info_dict.py:31
+call	python:namespace:tests.test_info_dict	Choice	tests/test_info_dict.py:110
+call	python:namespace:tests.test_info_dict	Command	tests/test_info_dict.py:68
+call	python:namespace:tests.test_info_dict	DateTime	tests/test_info_dict.py:120
+call	python:namespace:tests.test_info_dict	File	tests/test_info_dict.py:159
+call	python:namespace:tests.test_info_dict	FloatRange	tests/test_info_dict.py:142
+call	python:namespace:tests.test_info_dict	FuncParamType	tests/test_info_dict.py:99
+call	python:namespace:tests.test_info_dict	Group	tests/test_info_dict.py:80
+call	python:namespace:tests.test_info_dict	IntRange	tests/test_info_dict.py:126
+call	python:namespace:tests.test_info_dict	Option	tests/test_info_dict.py:47
+call	python:namespace:tests.test_info_dict	Path	tests/test_info_dict.py:164
+call	python:namespace:tests.test_info_dict	Tuple	tests/test_info_dict.py:178
+call	python:namespace:tests.test_shell_completion	File	tests/test_shell_completion.py:212
+call	python:namespace:tests.test_shell_completion	Path	tests/test_shell_completion.py:212
+call	python:namespace:tests.test_termui	IntRange	tests/test_termui.py:571
+call	python:namespace:tests.typing.typing_aliased_group	command	tests/typing/typing_aliased_group.py:31
+call	python:namespace:tests.typing.typing_confirmation_option	command	tests/typing/typing_confirmation_option.py:8
+call	python:namespace:tests.typing.typing_confirmation_option	confirmation_option	tests/typing/typing_confirmation_option.py:9
+call	python:namespace:tests.typing.typing_edit	Path	tests/typing/typing_edit.py:8
+call	python:namespace:tests.typing.typing_edit	edit	tests/typing/typing_edit.py:7
+call	python:namespace:tests.typing.typing_group_kw_options	group	tests/typing/typing_group_kw_options.py:6
+call	python:namespace:tests.typing.typing_help_option	command	tests/typing/typing_help_option.py:6
+call	python:namespace:tests.typing.typing_help_option	help_option	tests/typing/typing_help_option.py:7
+call	python:namespace:tests.typing.typing_options	argument	tests/typing/typing_options.py:10
+call	python:namespace:tests.typing.typing_options	command	tests/typing/typing_options.py:8
+call	python:namespace:tests.typing.typing_options	option	tests/typing/typing_options.py:9
+call	python:namespace:tests.typing.typing_password_option	command	tests/typing/typing_password_option.py:7
+call	python:namespace:tests.typing.typing_password_option	password_option	tests/typing/typing_password_option.py:8
+call	python:namespace:tests.typing.typing_path	Path	tests/typing/typing_path.py:8
+call	python:namespace:tests.typing.typing_path	prompt	tests/typing/typing_path.py:9
+call	python:namespace:tests.typing.typing_prompt	IntRange	tests/typing/typing_prompt.py:13
+call	python:namespace:tests.typing.typing_prompt	prompt	tests/typing/typing_prompt.py:7
+call	python:namespace:tests.typing.typing_simple_example	command	tests/typing/typing_simple_example.py:8
+call	python:namespace:tests.typing.typing_simple_example	option	tests/typing/typing_simple_example.py:9
+call	python:namespace:tests.typing.typing_version_option	command	tests/typing/typing_version_option.py:10
+call	python:namespace:tests.typing.typing_version_option	version_option	tests/typing/typing_version_option.py:11
+call	python:namespace:tests.unit.test_core.test_Option	IntRange	tests/unit/test_core/test_Option.py:120
+call	python:namespace:tests.unit.test_termui.test_echo_via_pager	style	tests/unit/test_termui/test_echo_via_pager.py:285
+call	python:namespace:tests.unit.test_termui.test_get_pager_file	style	tests/unit/test_termui/test_get_pager_file.py:65
+call	python:namespace:tests.unit.test_termui.test_prompt	confirm	tests/unit/test_termui/test_prompt.py:67
+call	python:namespace:tests.unit.test_types.test_File	File	tests/unit/test_types/test_File.py:9
+call	python:namespace:tests.unit.test_types.test_FloatRange	FloatRange	tests/unit/test_types/test_FloatRange.py:9
+call	python:namespace:tests.unit.test_types.test_IntRange	IntRange	tests/unit/test_types/test_IntRange.py:9
+call	python:namespace:tests.unit.test_utils.test__detect_program_name	Path	tests/unit/test_utils/test__detect_program_name.py:19
+class	src.click._compat._AtomicFile	src/click/_compat.py:448	34	0	false
+class	src.click._compat._FixupStream	src/click/_compat.py:85	67	0	false
+class	src.click._compat._NonClosingTextIOWrapper	src/click/_compat.py:59	24	0	false
+class	src.click._termui_impl.Editor	src/click/_termui_impl.py:681	114	0	true
+class	src.click._termui_impl.ProgressBar	src/click/_termui_impl.py:43	338	0	true
+class	src.click._termui_impl._PagerWriter	src/click/_termui_impl.py:383	38	0	false
+class	src.click._textwrap.TextWrapper	src/click/_textwrap.py:10	93	0	true
+class	src.click._utils.Sentinel	src/click/_utils.py:7	16	0	true
+class	src.click._winconsole.ConsoleStream	src/click/_winconsole.py:190	30	0	true
+class	src.click._winconsole.Py_buffer	src/click/_winconsole.py:83	14	0	true
+class	src.click._winconsole._WindowsConsoleRawIOBase	src/click/_winconsole.py:114	7	0	false
+class	src.click._winconsole._WindowsConsoleReader	src/click/_winconsole.py:123	33	0	false
+class	src.click._winconsole._WindowsConsoleWriter	src/click/_winconsole.py:158	30	0	false
+class	src.click.core.Argument	src/click/core.py:4284	118	0	true
+class	src.click.core.Command	src/click/core.py:995	1106	0	true
+class	src.click.core.CommandCollection	src/click/core.py:2553	56	0	true
+class	src.click.core.Context	src/click/core.py:239	730	0	true
+class	src.click.core.Group	src/click/core.py:2103	448	0	true
+class	src.click.core.Option	src/click/core.py:3493	789	0	true
+class	src.click.core.Parameter	src/click/core.py:2621	870	0	true
+class	src.click.core.ParameterSource	src/click/core.py:200	37	0	true
+class	src.click.core._OptTables	src/click/core.py:972	21	0	true
+class	src.click.exceptions.Abort	src/click/exceptions.py:362	2	0	true
+class	src.click.exceptions.BadArgumentUsage	src/click/exceptions.py:323	7	0	true
+class	src.click.exceptions.BadOptionUsage	src/click/exceptions.py:304	17	0	true
+class	src.click.exceptions.BadParameter	src/click/exceptions.py:114	43	0	true
+class	src.click.exceptions.ClickException	src/click/exceptions.py:35	31	0	true
+class	src.click.exceptions.Exit	src/click/exceptions.py:366	13	0	true
+class	src.click.exceptions.FileError	src/click/exceptions.py:342	18	0	true
+class	src.click.exceptions.MissingParameter	src/click/exceptions.py:159	71	0	true
+class	src.click.exceptions.NoArgsIsHelpError	src/click/exceptions.py:332	8	0	true
+class	src.click.exceptions.NoSuchCommand	src/click/exceptions.py:268	34	0	true
+class	src.click.exceptions.NoSuchOption	src/click/exceptions.py:232	34	0	true
+class	src.click.exceptions.UsageError	src/click/exceptions.py:68	44	0	true
+class	src.click.formatting.HelpFormatter	src/click/formatting.py:119	190	0	true
+class	src.click.shell_completion.BashComplete	src/click/shell_completion.py:388	57	0	true
+class	src.click.shell_completion.CompletionItem	src/click/shell_completion.py:67	35	0	true
+class	src.click.shell_completion.FishComplete	src/click/shell_completion.py:479	35	0	true
+class	src.click.shell_completion.PowerShellComplete	src/click/shell_completion.py:516	32	0	true
+class	src.click.shell_completion.ShellComplete	src/click/shell_completion.py:277	109	0	true
+class	src.click.shell_completion.ZshComplete	src/click/shell_completion.py:447	30	0	true
+class	src.click.shell_completion._SourceVarsDict	src/click/shell_completion.py:271	4	0	false
+class	src.click.testing.BytesIOCopy	src/click/testing.py:141	19	0	true
+class	src.click.testing.CliRunner	src/click/testing.py:341	442	0	true
+class	src.click.testing.EchoingStdin	src/click/testing.py:41	51	0	true
+class	src.click.testing.Result	src/click/testing.py:255	84	0	true
+class	src.click.testing.StreamMixer	src/click/testing.py:162	16	0	true
+class	src.click.testing._FDCapture	src/click/testing.py:104	35	0	false
+class	src.click.testing._NamedTextIOWrapper	src/click/testing.py:180	53	0	false
+class	src.click.types.BoolParamType	src/click/types.py:790	67	0	true
+class	src.click.types.Choice	src/click/types.py:324	174	0	true
+class	src.click.types.ChoiceInfoDict	src/click/types.py:319	3	0	true
+class	src.click.types.CompositeParamType	src/click/types.py:242	6	0	true
+class	src.click.types.DateTime	src/click/types.py:504	69	0	true
+class	src.click.types.DateTimeInfoDict	src/click/types.py:500	2	0	true
+class	src.click.types.File	src/click/types.py:886	129	0	true
+class	src.click.types.FileInfoDict	src/click/types.py:881	3	0	true
+class	src.click.types.FloatParamType	src/click/types.py:739	6	0	true
+class	src.click.types.FloatRange	src/click/types.py:747	41	0	true
+class	src.click.types.FuncParamType	src/click/types.py:254	26	0	true
+class	src.click.types.FuncParamTypeInfoDict	src/click/types.py:250	2	0	true
+class	src.click.types.IntParamType	src/click/types.py:707	6	0	true
+class	src.click.types.IntRange	src/click/types.py:715	22	0	true
+class	src.click.types.NumberRangeInfoDict	src/click/types.py:595	6	0	true
+class	src.click.types.OptionHelpExtra	src/click/types.py:1404	5	0	true
+class	src.click.types.ParamType	src/click/types.py:65	175	0	true
+class	src.click.types.ParamTypeInfoDict	src/click/types.py:60	3	0	true
+class	src.click.types.Path	src/click/types.py:1030	193	0	true
+class	src.click.types.PathInfoDict	src/click/types.py:1021	7	0	true
+class	src.click.types.StringParamType	src/click/types.py:294	23	0	true
+class	src.click.types.Tuple	src/click/types.py:1229	51	0	true
+class	src.click.types.TupleInfoDict	src/click/types.py:1225	2	0	true
+class	src.click.types.UUIDParameterType	src/click/types.py:859	20	0	true
+class	src.click.types.UnprocessedParamType	src/click/types.py:282	10	0	true
+class	src.click.types._NumberParamTypeBase	src/click/types.py:575	18	0	false
+class	src.click.types._NumberRangeBase	src/click/types.py:603	102	0	false
+class	src.click.utils._KeepOpenFile	src/click/utils.py:192	39	0	false
+class	src.click.utils._LazyFile	src/click/utils.py:96	94	0	false
+class	src.click.utils._PacifyFlushWrapper	src/click/utils.py:470	27	0	false
+extends	python:type:examples.aliases.aliases.AliasedGroup	click.Group	examples/aliases/aliases.py:37
+extends	python:type:examples.complex.complex.cli.ComplexCLI	click.Group	examples/complex/complex/cli.py:31
+extends	python:type:src.click._compat._NonClosingTextIOWrapper	io.TextIOWrapper	src/click/_compat.py:59
+extends	python:type:src.click._textwrap.TextWrapper	textwrap.TextWrapper	src/click/_textwrap.py:10
+extends	python:type:src.click._utils.Sentinel	enum.Enum	src/click/_utils.py:7
+extends	python:type:src.click._winconsole.Py_buffer	Structure	src/click/_winconsole.py:83
+extends	python:type:src.click._winconsole._WindowsConsoleRawIOBase	io.RawIOBase	src/click/_winconsole.py:114
+extends	python:type:src.click._winconsole._WindowsConsoleReader	_WindowsConsoleRawIOBase	src/click/_winconsole.py:123
+extends	python:type:src.click._winconsole._WindowsConsoleWriter	_WindowsConsoleRawIOBase	src/click/_winconsole.py:158
+extends	python:type:src.click.core.Argument	Parameter	src/click/core.py:4284
+extends	python:type:src.click.core.CommandCollection	Group	src/click/core.py:2553
+extends	python:type:src.click.core.Group	Command	src/click/core.py:2103
+extends	python:type:src.click.core.Option	Parameter	src/click/core.py:3493
+extends	python:type:src.click.core.Parameter	ABC	src/click/core.py:2621
+extends	python:type:src.click.core.ParameterSource	enum.IntEnum	src/click/core.py:200
+extends	python:type:src.click.exceptions.Abort	RuntimeError	src/click/exceptions.py:362
+extends	python:type:src.click.exceptions.BadArgumentUsage	UsageError	src/click/exceptions.py:323
+extends	python:type:src.click.exceptions.BadOptionUsage	UsageError	src/click/exceptions.py:304
+extends	python:type:src.click.exceptions.BadParameter	UsageError	src/click/exceptions.py:114
+extends	python:type:src.click.exceptions.ClickException	Exception	src/click/exceptions.py:35
+extends	python:type:src.click.exceptions.Exit	RuntimeError	src/click/exceptions.py:366
+extends	python:type:src.click.exceptions.FileError	ClickException	src/click/exceptions.py:342
+extends	python:type:src.click.exceptions.MissingParameter	BadParameter	src/click/exceptions.py:159
+extends	python:type:src.click.exceptions.NoArgsIsHelpError	UsageError	src/click/exceptions.py:332
+extends	python:type:src.click.exceptions.NoSuchCommand	UsageError	src/click/exceptions.py:268
+extends	python:type:src.click.exceptions.NoSuchOption	UsageError	src/click/exceptions.py:232
+extends	python:type:src.click.exceptions.UsageError	ClickException	src/click/exceptions.py:68
+extends	python:type:src.click.shell_completion.BashComplete	ShellComplete	src/click/shell_completion.py:388
+extends	python:type:src.click.shell_completion.FishComplete	ShellComplete	src/click/shell_completion.py:479
+extends	python:type:src.click.shell_completion.PowerShellComplete	ShellComplete	src/click/shell_completion.py:516
+extends	python:type:src.click.shell_completion.ZshComplete	ShellComplete	src/click/shell_completion.py:447
+extends	python:type:src.click.shell_completion._SourceVarsDict	t.TypedDict	src/click/shell_completion.py:271
+extends	python:type:src.click.testing.BytesIOCopy	io.BytesIO	src/click/testing.py:141
+extends	python:type:src.click.testing._NamedTextIOWrapper	io.TextIOWrapper	src/click/testing.py:180
+extends	python:type:src.click.types.ChoiceInfoDict	ParamTypeInfoDict	src/click/types.py:319
+extends	python:type:src.click.types.DateTimeInfoDict	ParamTypeInfoDict	src/click/types.py:500
+extends	python:type:src.click.types.FileInfoDict	ParamTypeInfoDict	src/click/types.py:881
+extends	python:type:src.click.types.FloatRange	FloatParamType	src/click/types.py:747
+extends	python:type:src.click.types.FuncParamTypeInfoDict	ParamTypeInfoDict	src/click/types.py:250
+extends	python:type:src.click.types.IntRange	IntParamType	src/click/types.py:715
+extends	python:type:src.click.types.NumberRangeInfoDict	ParamTypeInfoDict	src/click/types.py:595
+extends	python:type:src.click.types.OptionHelpExtra	t.TypedDict	src/click/types.py:1404
+extends	python:type:src.click.types.ParamType	abc.ABC	src/click/types.py:65
+extends	python:type:src.click.types.ParamTypeInfoDict	t.TypedDict	src/click/types.py:60
+extends	python:type:src.click.types.PathInfoDict	ParamTypeInfoDict	src/click/types.py:1021
+extends	python:type:src.click.types.TupleInfoDict	ParamTypeInfoDict	src/click/types.py:1225
+extends	python:type:tests.test_options.Color	enum.Flag	tests/test_options.py:2042
+extends	python:type:tests.test_options.ColorInt	enum.IntFlag	tests/test_options.py:2048
+extends	python:type:tests.test_options.EngineType	enum.Enum	tests/test_options.py:2327
+extends	python:type:tests.test_options.EnumSentinel	enum.Enum	tests/test_options.py:2201
+extends	python:type:tests.test_options.HashType	enum.Enum	tests/test_options.py:2025
+extends	python:type:tests.test_options.Letter	enum.StrEnum	tests/test_options.py:2036
+extends	python:type:tests.test_options.Number	enum.IntEnum	tests/test_options.py:2031
+extends	python:type:tests.test_termui._ApostropheReprType	click.ParamType	tests/test_termui.py:521
+extends	python:type:tests.test_termui._CustomTypeNoValue	click.ParamType	tests/test_termui.py:443
+extends	python:type:tests.test_termui._CustomTypeWithRawValue	click.ParamType	tests/test_termui.py:452
+extends	python:type:tests.test_termui._MixedQuotedAndRawType	click.ParamType	tests/test_termui.py:474
+extends	python:type:tests.test_termui._MultiRawType	click.ParamType	tests/test_termui.py:503
+extends	python:type:tests.test_termui._MultiReprType	click.ParamType	tests/test_termui.py:512
+extends	python:type:tests.test_termui._PasswordLengthType	click.ParamType	tests/test_termui.py:461
+extends	python:type:tests.test_termui._RejectAllRawType	click.ParamType	tests/test_termui.py:494
+extends	python:type:tests.test_termui._StaticMessageType	click.ParamType	tests/test_termui.py:485
+extends	python:type:tests.typing.typing_aliased_group.AliasedGroup	click.Group	tests/typing/typing_aliased_group.py:10
+extends	python:type:tests.unit.test_core.test_Option.EngineType	enum.Enum	tests/unit/test_core/test_Option.py:286
+file	docs/conf.py	python
+file	examples/aliases/aliases.py	python
+file	examples/colors/colors.py	python
+file	examples/completion/completion.py	python
+file	examples/complex/complex/__init__.py	python
+file	examples/complex/complex/cli.py	python
+file	examples/complex/complex/commands/__init__.py	python
+file	examples/complex/complex/commands/cmd_init.py	python
+file	examples/complex/complex/commands/cmd_status.py	python
+file	examples/imagepipe/imagepipe.py	python
+file	examples/inout/inout.py	python
+file	examples/naval/naval.py	python
+file	examples/repo/repo.py	python
+file	examples/termui/termui.py	python
+file	examples/validation/validation.py	python
+file	pyproject.toml	toml
+file	src/click/__init__.py	python
+file	src/click/_base_utils.py	python
+file	src/click/_compat.py	python
+file	src/click/_termui_impl.py	python
+file	src/click/_textwrap.py	python
+file	src/click/_utils.py	python
+file	src/click/_winconsole.py	python
+file	src/click/core.py	python
+file	src/click/decorators.py	python
+file	src/click/exceptions.py	python
+file	src/click/formatting.py	python
+file	src/click/globals.py	python
+file	src/click/shell_completion.py	python
+file	src/click/termui.py	python
+file	src/click/testing.py	python
+file	src/click/types.py	python
+file	src/click/utils.py	python
+file	tests/conftest.py	python
+file	tests/integration/__init__.py	python
+file	tests/integration/test__termui_impl/__init__.py	python
+file	tests/integration/test__termui_impl/test_ProgressBar.py	python
+file	tests/integration/test__termui_impl/test__tempfilepager.py	python
+file	tests/integration/test_termui/__init__.py	python
+file	tests/integration/test_termui/test_confirm.py	python
+file	tests/integration/test_termui/test_echo_via_pager.py	python
+file	tests/integration/test_termui/test_prompt.py	python
+file	tests/integration/test_types/__init__.py	python
+file	tests/integration/test_types/test_Path.py	python
+file	tests/integration/test_utils/__init__.py	python
+file	tests/integration/test_utils/test_echo.py	python
+file	tests/integration/test_utils/test_open_file.py	python
+file	tests/test_abort_interrupt.py	python
+file	tests/test_arguments.py	python
+file	tests/test_basic.py	python
+file	tests/test_chain.py	python
+file	tests/test_command_decorators.py	python
+file	tests/test_commands.py	python
+file	tests/test_context.py	python
+file	tests/test_custom_classes.py	python
+file	tests/test_defaults.py	python
+file	tests/test_deprecations.py	python
+file	tests/test_formatting.py	python
+file	tests/test_imports.py	python
+file	tests/test_info_dict.py	python
+file	tests/test_normalization.py	python
+file	tests/test_options.py	python
+file	tests/test_shell_completion.py	python
+file	tests/test_stream_lifecycle.py	python
+file	tests/test_termui.py	python
+file	tests/test_testing.py	python
+file	tests/typing/typing_aliased_group.py	python
+file	tests/typing/typing_confirmation_option.py	python
+file	tests/typing/typing_edit.py	python
+file	tests/typing/typing_group_kw_options.py	python
+file	tests/typing/typing_help_option.py	python
+file	tests/typing/typing_options.py	python
+file	tests/typing/typing_password_option.py	python
+file	tests/typing/typing_path.py	python
+file	tests/typing/typing_progressbar.py	python
+file	tests/typing/typing_prompt.py	python
+file	tests/typing/typing_simple_example.py	python
+file	tests/typing/typing_version_option.py	python
+file	tests/unit/__init__.py	python
+file	tests/unit/test__compat/__init__.py	python
+file	tests/unit/test__compat/test__is_jupyter_kernel_output.py	python
+file	tests/unit/test__compat/test_should_strip_ansi.py	python
+file	tests/unit/test__compat/test_strip_ansi.py	python
+file	tests/unit/test__compat/test_term_len.py	python
+file	tests/unit/test__termui_impl/__init__.py	python
+file	tests/unit/test__termui_impl/test_Editor.py	python
+file	tests/unit/test__termui_impl/test_ProgressBar.py	python
+file	tests/unit/test__termui_impl/test__pager_contextmanager.py	python
+file	tests/unit/test__termui_impl/test__pipepager.py	python
+file	tests/unit/test__termui_impl/test__tempfilepager.py	python
+file	tests/unit/test__utils/__init__.py	python
+file	tests/unit/test__utils/test_Sentinel.py	python
+file	tests/unit/test_core/__init__.py	python
+file	tests/unit/test_core/test_Argument.py	python
+file	tests/unit/test_core/test_Command.py	python
+file	tests/unit/test_core/test_Context.py	python
+file	tests/unit/test_core/test_Group.py	python
+file	tests/unit/test_core/test_Option.py	python
+file	tests/unit/test_core/test_Parameter.py	python
+file	tests/unit/test_core/test_iter_params_for_processing.py	python
+file	tests/unit/test_decorators/__init__.py	python
+file	tests/unit/test_decorators/test_argument.py	python
+file	tests/unit/test_decorators/test_command.py	python
+file	tests/unit/test_decorators/test_pass_meta_key.py	python
+file	tests/unit/test_exceptions/__init__.py	python
+file	tests/unit/test_exceptions/test_FileError.py	python
+file	tests/unit/test_formatting/__init__.py	python
+file	tests/unit/test_formatting/test_HelpFormatter.py	python
+file	tests/unit/test_formatting/test_wrap_text.py	python
+file	tests/unit/test_shell_completion/__init__.py	python
+file	tests/unit/test_shell_completion/test_CompletionItem.py	python
+file	tests/unit/test_shell_completion/test_FishComplete.py	python
+file	tests/unit/test_shell_completion/test_PowerShellComplete.py	python
+file	tests/unit/test_shell_completion/test_add_completion_class.py	python
+file	tests/unit/test_shell_completion/test_shell_complete.py	python
+file	tests/unit/test_shell_completion/test_split_arg_string.py	python
+file	tests/unit/test_termui/__init__.py	python
+file	tests/unit/test_termui/test_echo_via_pager.py	python
+file	tests/unit/test_termui/test_edit.py	python
+file	tests/unit/test_termui/test_get_pager_file.py	python
+file	tests/unit/test_termui/test_getchar.py	python
+file	tests/unit/test_termui/test_prompt.py	python
+file	tests/unit/test_termui/test_secho.py	python
+file	tests/unit/test_termui/test_style.py	python
+file	tests/unit/test_testing/__init__.py	python
+file	tests/unit/test_testing/test_BytesIOCopy.py	python
+file	tests/unit/test_testing/test_StreamMixer.py	python
+file	tests/unit/test_testing/test__NamedTextIOWrapper.py	python
+file	tests/unit/test_types/__init__.py	python
+file	tests/unit/test_types/test_Choice.py	python
+file	tests/unit/test_types/test_File.py	python
+file	tests/unit/test_types/test_FloatRange.py	python
+file	tests/unit/test_types/test_FuncParamType.py	python
+file	tests/unit/test_types/test_IntRange.py	python
+file	tests/unit/test_types/test_ParamType.py	python
+file	tests/unit/test_types/test_Path.py	python
+file	tests/unit/test_types/test_convert_type.py	python
+file	tests/unit/test_utils/__init__.py	python
+file	tests/unit/test_utils/test__KeepOpenFile.py	python
+file	tests/unit/test_utils/test__LazyFile.py	python
+file	tests/unit/test_utils/test__detect_program_name.py	python
+file	tests/unit/test_utils/test__expand_args.py	python
+file	tests/unit/test_utils/test__make_default_short_help.py	python
+file	tests/unit/test_utils/test_echo.py	python
+file	tests/unit/test_utils/test_format_filename.py	python
+file	tests/unit/test_utils/test_open_file.py	python
+function	src.click.__getattr__	src/click/__init__.py:77	16	2	true
+function	src.click._base_utils._split_opt	src/click/_base_utils.py:7	8	3	false
+function	src.click._compat._find_binary_reader	src/click/_compat.py:176	16	4	false
+function	src.click._compat._find_binary_writer	src/click/_compat.py:194	16	4	false
+function	src.click._compat._force_correct_text_reader	src/click/_compat.py:287	14	1	false
+function	src.click._compat._force_correct_text_stream	src/click/_compat.py:241	44	7	false
+function	src.click._compat._force_correct_text_writer	src/click/_compat.py:303	14	1	false
+function	src.click._compat._get_argv_encoding	src/click/_compat.py:520	2	2	false
+function	src.click._compat._get_windows_console_stream	src/click/_compat.py:523	4	1	false
+function	src.click._compat._is_binary_reader	src/click/_compat.py:154	7	2	false
+function	src.click._compat._is_binary_writer	src/click/_compat.py:163	11	3	false
+function	src.click._compat._is_compat_stream_attr	src/click/_compat.py:221	7	3	false
+function	src.click._compat._is_compatible_text_stream	src/click/_compat.py:230	9	2	false
+function	src.click._compat._is_jupyter_kernel_output	src/click/_compat.py:488	5	2	false
+function	src.click._compat._make_cached_stream_func	src/click/_compat.py:540	26	5	false
+function	src.click._compat._make_text_stream	src/click/_compat.py:22	19	3	false
+function	src.click._compat._stream_is_misconfigured	src/click/_compat.py:212	7	2	false
+function	src.click._compat._wrap_io_open	src/click/_compat.py:354	11	2	false
+function	src.click._compat.get_best_encoding	src/click/_compat.py:51	6	3	true
+function	src.click._compat.get_binary_stdin	src/click/_compat.py:319	5	2	true
+function	src.click._compat.get_binary_stdout	src/click/_compat.py:326	5	2	true
+function	src.click._compat.get_text_stderr	src/click/_compat.py:347	5	2	true
+function	src.click._compat.get_text_stdin	src/click/_compat.py:333	5	2	true
+function	src.click._compat.get_text_stdout	src/click/_compat.py:340	5	2	true
+function	src.click._compat.is_ascii_encoding	src/click/_compat.py:43	6	2	true
+function	src.click._compat.isatty	src/click/_compat.py:533	5	2	true
+function	src.click._compat.open_stream	src/click/_compat.py:367	79	21	true
+function	src.click._compat.should_strip_ansi	src/click/_compat.py:495	12	5	true
+function	src.click._compat.strip_ansi	src/click/_compat.py:484	2	1	true
+function	src.click._compat.term_len	src/click/_compat.py:529	2	1	true
+function	src.click._termui_impl._less_uses_raw_mode	src/click/_termui_impl.py:518	26	8	false
+function	src.click._termui_impl._nullpager	src/click/_termui_impl.py:669	10	1	true
+function	src.click._termui_impl._pager_contextmanager	src/click/_termui_impl.py:449	43	10	false
+function	src.click._termui_impl._pipepager	src/click/_termui_impl.py:547	84	12	true
+function	src.click._termui_impl._resolve_pager_command	src/click/_termui_impl.py:423	24	3	false
+function	src.click._termui_impl._tempfilepager	src/click/_termui_impl.py:634	32	1	true
+function	src.click._termui_impl._translate_ch_to_exc	src/click/_termui_impl.py:867	9	6	false
+function	src.click._termui_impl.get_pager_file	src/click/_termui_impl.py:495	21	1	true
+function	src.click._termui_impl.getchar	src/click/_termui_impl.py:885	45	3	true
+function	src.click._termui_impl.open_url	src/click/_termui_impl.py:797	68	20	true
+function	src.click._termui_impl.raw_terminal	src/click/_termui_impl.py:936	25	4	true
+function	src.click._winconsole._get_text_stderr	src/click/_winconsole.py:242	8	1	false
+function	src.click._winconsole._get_text_stdin	src/click/_winconsole.py:222	8	1	false
+function	src.click._winconsole._get_text_stdout	src/click/_winconsole.py:232	8	1	false
+function	src.click._winconsole._get_windows_console_stream	src/click/_winconsole.py:272	21	7	false
+function	src.click._winconsole._is_console	src/click/_winconsole.py:259	11	3	false
+function	src.click._winconsole.get_buffer	src/click/_winconsole.py:101	11	2	true
+function	src.click.core._check_iter	src/click/core.py:2611	8	2	false
+function	src.click.core._check_nested_chain	src/click/core.py:84	18	4	false
+function	src.click.core._complete_visible_commands	src/click/core.py:65	17	5	false
+function	src.click.core._echo_aborted	src/click/core.py:104	3	1	false
+function	src.click.core._format_deprecated_label	src/click/core.py:133	6	2	false
+function	src.click.core._format_deprecated_suffix	src/click/core.py:141	7	2	false
+function	src.click.core._outside_click_stacklevel	src/click/core.py:109	22	5	false
+function	src.click.core.augment_usage_errors	src/click/core.py:155	16	7	true
+function	src.click.core.batch	src/click/core.py:150	2	1	true
+function	src.click.core.iter_params_for_processing	src/click/core.py:173	25	2	true
+function	src.click.decorators._param_memo	src/click/decorators.py:310	8	3	false
+function	src.click.decorators.argument	src/click/decorators.py:320	26	2	true
+function	src.click.decorators.command	src/click/decorators.py:164	88	12	true
+function	src.click.decorators.confirmation_option	src/click/decorators.py:376	22	3	true
+function	src.click.decorators.custom_version_option	src/click/decorators.py:555	40	4	true
+function	src.click.decorators.group	src/click/decorators.py:289	19	3	true
+function	src.click.decorators.help_option	src/click/decorators.py:597	25	4	true
+function	src.click.decorators.make_pass_decorator	src/click/decorators.py:47	47	3	true
+function	src.click.decorators.option	src/click/decorators.py:348	26	2	true
+function	src.click.decorators.pass_context	src/click/decorators.py:24	9	1	true
+function	src.click.decorators.pass_meta_key	src/click/decorators.py:96	31	2	true
+function	src.click.decorators.pass_obj	src/click/decorators.py:35	10	1	true
+function	src.click.decorators.password_option	src/click/decorators.py:400	15	2	true
+function	src.click.decorators.version_option	src/click/decorators.py:417	136	19	true
+function	src.click.exceptions._format_possibilities	src/click/exceptions.py:26	7	2	false
+function	src.click.exceptions._join_param_hints	src/click/exceptions.py:19	5	4	false
+function	src.click.formatting.iter_rows	src/click/formatting.py:24	5	2	true
+function	src.click.formatting.join_options	src/click/formatting.py:311	19	4	true
+function	src.click.formatting.measure_table	src/click/formatting.py:14	8	4	true
+function	src.click.formatting.wrap_text	src/click/formatting.py:31	86	11	true
+function	src.click.globals.get_current_context	src/click/globals.py:20	22	3	true
+function	src.click.globals.pop_context	src/click/globals.py:49	3	1	true
+function	src.click.globals.push_context	src/click/globals.py:44	3	1	true
+function	src.click.globals.resolve_color_default	src/click/globals.py:54	14	3	true
+function	src.click.shell_completion._is_incomplete_argument	src/click/shell_completion.py:637	21	6	false
+function	src.click.shell_completion._is_incomplete_option	src/click/shell_completion.py:669	23	8	false
+function	src.click.shell_completion._resolve_context	src/click/shell_completion.py:694	63	8	false
+function	src.click.shell_completion._resolve_incomplete	src/click/shell_completion.py:759	45	10	false
+function	src.click.shell_completion._start_of_option	src/click/shell_completion.py:660	7	2	false
+function	src.click.shell_completion.add_completion_class	src/click/shell_completion.py:560	18	2	true
+function	src.click.shell_completion.get_completion_class	src/click/shell_completion.py:588	8	1	true
+function	src.click.shell_completion.shell_complete	src/click/shell_completion.py:19	37	4	true
+function	src.click.shell_completion.split_arg_string	src/click/shell_completion.py:598	37	2	true
+function	src.click.termui._build_prompt	src/click/termui.py:108	18	7	false
+function	src.click.termui._format_default	src/click/termui.py:128	8	3	false
+function	src.click.termui._interpret_color	src/click/termui.py:616	23	12	false
+function	src.click.termui._mask_hidden_input	src/click/termui.py:61	16	2	false
+function	src.click.termui._readline_prompt	src/click/termui.py:85	21	4	false
+function	src.click.termui.clear	src/click/termui.py:602	12	2	true
+function	src.click.termui.confirm	src/click/termui.py:289	57	11	true
+function	src.click.termui.echo_via_pager	src/click/termui.py:367	33	6	true
+function	src.click.termui.edit	src/click/termui.py:848	73	3	true
+function	src.click.termui.get_pager_file	src/click/termui.py:348	17	1	true
+function	src.click.termui.getchar	src/click/termui.py:957	28	2	true
+function	src.click.termui.hidden_prompt_func	src/click/termui.py:79	4	1	true
+function	src.click.termui.launch	src/click/termui.py:923	27	1	true
+function	src.click.termui.pause	src/click/termui.py:993	32	7	true
+function	src.click.termui.progressbar	src/click/termui.py:443	157	1	true
+function	src.click.termui.prompt	src/click/termui.py:168	119	19	true
+function	src.click.termui.raw_terminal	src/click/termui.py:987	4	1	true
+function	src.click.termui.secho	src/click/termui.py:780	32	3	true
+function	src.click.termui.style	src/click/termui.py:641	125	21	true
+function	src.click.termui.unstyle	src/click/termui.py:768	10	1	true
+function	src.click.testing._pause_echo	src/click/testing.py:95	7	2	true
+function	src.click.testing.make_input_stream	src/click/testing.py:235	18	5	true
+function	src.click.types._guess_type	src/click/types.py:1282	33	6	false
+function	src.click.types._is_file_like	src/click/types.py:1017	2	2	false
+function	src.click.types.convert_type	src/click/types.py:1327	42	12	true
+function	src.click.utils._detect_program_name	src/click/utils.py:499	53	9	false
+function	src.click.utils._expand_args	src/click/utils.py:554	50	6	false
+function	src.click.utils._make_default_short_help	src/click/utils.py:55	39	10	false
+function	src.click.utils._posixify	src/click/utils.py:25	2	1	false
+function	src.click.utils._safecall	src/click/utils.py:29	14	2	false
+function	src.click.utils.echo	src/click/utils.py:233	95	13	true
+function	src.click.utils.format_filename	src/click/utils.py:379	40	3	true
+function	src.click.utils.get_app_dir	src/click/utils.py:421	47	6	true
+function	src.click.utils.make_str	src/click/utils.py:45	8	3	true
+function	src.click.utils.open_file	src/click/utils.py:330	47	3	true
+import	examples/aliases/aliases.py	click	examples/aliases/aliases.py:4
+import	examples/colors/colors.py	click	examples/colors/colors.py:1
+import	examples/completion/completion.py	click	examples/completion/completion.py:3
+import	examples/completion/completion.py	click.shell_completion.CompletionItem	examples/completion/completion.py:4
+import	examples/complex/complex/cli.py	click	examples/complex/complex/cli.py:4
+import	examples/complex/complex/commands/cmd_init.py	click	examples/complex/complex/commands/cmd_init.py:3
+import	examples/complex/complex/commands/cmd_status.py	click	examples/complex/complex/commands/cmd_status.py:3
+import	examples/imagepipe/imagepipe.py	click	examples/imagepipe/imagepipe.py:7
+import	examples/inout/inout.py	click	examples/inout/inout.py:1
+import	examples/naval/naval.py	click	examples/naval/naval.py:1
+import	examples/repo/repo.py	click	examples/repo/repo.py:5
+import	examples/termui/termui.py	click	examples/termui/termui.py:5
+import	examples/validation/validation.py	click	examples/validation/validation.py:3
+import	src/click/__init__.py	importlib.metadata	src/click/__init__.py:81
+import	src/click/__init__.py	src.click.core.Argument	src/click/__init__.py:10
+import	src/click/__init__.py	src.click.core.Command	src/click/__init__.py:11
+import	src/click/__init__.py	src.click.core.CommandCollection	src/click/__init__.py:12
+import	src/click/__init__.py	src.click.core.Context	src/click/__init__.py:13
+import	src/click/__init__.py	src.click.core.Group	src/click/__init__.py:14
+import	src/click/__init__.py	src.click.core.Option	src/click/__init__.py:15
+import	src/click/__init__.py	src.click.core.Parameter	src/click/__init__.py:16
+import	src/click/__init__.py	src.click.core.ParameterSource	src/click/__init__.py:17
+import	src/click/__init__.py	src.click.decorators.argument	src/click/__init__.py:18
+import	src/click/__init__.py	src.click.decorators.command	src/click/__init__.py:19
+import	src/click/__init__.py	src.click.decorators.confirmation_option	src/click/__init__.py:20
+import	src/click/__init__.py	src.click.decorators.custom_version_option	src/click/__init__.py:21
+import	src/click/__init__.py	src.click.decorators.group	src/click/__init__.py:22
+import	src/click/__init__.py	src.click.decorators.help_option	src/click/__init__.py:23
+import	src/click/__init__.py	src.click.decorators.make_pass_decorator	src/click/__init__.py:24
+import	src/click/__init__.py	src.click.decorators.option	src/click/__init__.py:25
+import	src/click/__init__.py	src.click.decorators.pass_context	src/click/__init__.py:26
+import	src/click/__init__.py	src.click.decorators.pass_obj	src/click/__init__.py:27
+import	src/click/__init__.py	src.click.decorators.password_option	src/click/__init__.py:28
+import	src/click/__init__.py	src.click.decorators.version_option	src/click/__init__.py:29
+import	src/click/__init__.py	src.click.exceptions.Abort	src/click/__init__.py:30
+import	src/click/__init__.py	src.click.exceptions.BadArgumentUsage	src/click/__init__.py:31
+import	src/click/__init__.py	src.click.exceptions.BadOptionUsage	src/click/__init__.py:32
+import	src/click/__init__.py	src.click.exceptions.BadParameter	src/click/__init__.py:33
+import	src/click/__init__.py	src.click.exceptions.ClickException	src/click/__init__.py:34
+import	src/click/__init__.py	src.click.exceptions.FileError	src/click/__init__.py:35
+import	src/click/__init__.py	src.click.exceptions.MissingParameter	src/click/__init__.py:36
+import	src/click/__init__.py	src.click.exceptions.NoSuchCommand	src/click/__init__.py:37
+import	src/click/__init__.py	src.click.exceptions.NoSuchOption	src/click/__init__.py:38
+import	src/click/__init__.py	src.click.exceptions.UsageError	src/click/__init__.py:39
+import	src/click/__init__.py	src.click.formatting.HelpFormatter	src/click/__init__.py:40
+import	src/click/__init__.py	src.click.formatting.wrap_text	src/click/__init__.py:41
+import	src/click/__init__.py	src.click.globals.get_current_context	src/click/__init__.py:42
+import	src/click/__init__.py	src.click.shell_completion.split_arg_string	src/click/__init__.py:43
+import	src/click/__init__.py	src.click.termui.clear	src/click/__init__.py:44
+import	src/click/__init__.py	src.click.termui.confirm	src/click/__init__.py:45
+import	src/click/__init__.py	src.click.termui.echo_via_pager	src/click/__init__.py:46
+import	src/click/__init__.py	src.click.termui.edit	src/click/__init__.py:47
+import	src/click/__init__.py	src.click.termui.get_pager_file	src/click/__init__.py:48
+import	src/click/__init__.py	src.click.termui.getchar	src/click/__init__.py:49
+import	src/click/__init__.py	src.click.termui.launch	src/click/__init__.py:50
+import	src/click/__init__.py	src.click.termui.pause	src/click/__init__.py:51
+import	src/click/__init__.py	src.click.termui.progressbar	src/click/__init__.py:52
+import	src/click/__init__.py	src.click.termui.prompt	src/click/__init__.py:53
+import	src/click/__init__.py	src.click.termui.secho	src/click/__init__.py:54
+import	src/click/__init__.py	src.click.termui.style	src/click/__init__.py:55
+import	src/click/__init__.py	src.click.termui.unstyle	src/click/__init__.py:56
+import	src/click/__init__.py	src.click.types.BOOL	src/click/__init__.py:57
+import	src/click/__init__.py	src.click.types.Choice	src/click/__init__.py:58
+import	src/click/__init__.py	src.click.types.DateTime	src/click/__init__.py:59
+import	src/click/__init__.py	src.click.types.FLOAT	src/click/__init__.py:61
+import	src/click/__init__.py	src.click.types.File	src/click/__init__.py:60
+import	src/click/__init__.py	src.click.types.FloatRange	src/click/__init__.py:62
+import	src/click/__init__.py	src.click.types.INT	src/click/__init__.py:63
+import	src/click/__init__.py	src.click.types.IntRange	src/click/__init__.py:64
+import	src/click/__init__.py	src.click.types.ParamType	src/click/__init__.py:65
+import	src/click/__init__.py	src.click.types.Path	src/click/__init__.py:66
+import	src/click/__init__.py	src.click.types.STRING	src/click/__init__.py:67
+import	src/click/__init__.py	src.click.types.Tuple	src/click/__init__.py:68
+import	src/click/__init__.py	src.click.types.UNPROCESSED	src/click/__init__.py:69
+import	src/click/__init__.py	src.click.types.UUID	src/click/__init__.py:70
+import	src/click/__init__.py	src.click.utils.echo	src/click/__init__.py:71
+import	src/click/__init__.py	src.click.utils.format_filename	src/click/__init__.py:72
+import	src/click/__init__.py	src.click.utils.get_app_dir	src/click/__init__.py:73
+import	src/click/__init__.py	src.click.utils.open_file	src/click/__init__.py:74
+import	src/click/__init__.py	warnings	src/click/__init__.py:78
+import	src/click/_compat.py	codecs	src/click/_compat.py:3
+import	src/click/_compat.py	collections.abc	src/click/_compat.py:4
+import	src/click/_compat.py	errno	src/click/_compat.py:409
+import	src/click/_compat.py	io	src/click/_compat.py:5
+import	src/click/_compat.py	locale	src/click/_compat.py:514
+import	src/click/_compat.py	os	src/click/_compat.py:6
+import	src/click/_compat.py	random	src/click/_compat.py:410
+import	src/click/_compat.py	re	src/click/_compat.py:7
+import	src/click/_compat.py	src.click._winconsole._get_windows_console_stream	src/click/_compat.py:511
+import	src/click/_compat.py	sys	src/click/_compat.py:8
+import	src/click/_compat.py	types.TracebackType	src/click/_compat.py:10
+import	src/click/_compat.py	typing	src/click/_compat.py:9
+import	src/click/_compat.py	weakref.WeakKeyDictionary	src/click/_compat.py:11
+import	src/click/_termui_impl.py	collections.abc	src/click/_termui_impl.py:9
+import	src/click/_termui_impl.py	contextlib	src/click/_termui_impl.py:10
+import	src/click/_termui_impl.py	gettext.gettext	src/click/_termui_impl.py:17
+import	src/click/_termui_impl.py	io.StringIO	src/click/_termui_impl.py:18
+import	src/click/_termui_impl.py	math	src/click/_termui_impl.py:11
+import	src/click/_termui_impl.py	msvcrt	src/click/_termui_impl.py:879
+import	src/click/_termui_impl.py	operator.length_hint	src/click/_termui_impl.py:90
+import	src/click/_termui_impl.py	os	src/click/_termui_impl.py:12
+import	src/click/_termui_impl.py	pathlib.Path	src/click/_termui_impl.py:19
+import	src/click/_termui_impl.py	shlex	src/click/_termui_impl.py:13
+import	src/click/_termui_impl.py	shlex	src/click/_termui_impl.py:713
+import	src/click/_termui_impl.py	shutil	src/click/_termui_impl.py:264
+import	src/click/_termui_impl.py	shutil	src/click/_termui_impl.py:436
+import	src/click/_termui_impl.py	shutil.which	src/click/_termui_impl.py:704
+import	src/click/_termui_impl.py	src.click._compat.CYGWIN	src/click/_termui_impl.py:23
+import	src/click/_termui_impl.py	src.click._compat.WIN	src/click/_termui_impl.py:28
+import	src/click/_termui_impl.py	src.click._compat._default_text_stdout	src/click/_termui_impl.py:22
+import	src/click/_termui_impl.py	src.click._compat.get_best_encoding	src/click/_termui_impl.py:24
+import	src/click/_termui_impl.py	src.click._compat.isatty	src/click/_termui_impl.py:25
+import	src/click/_termui_impl.py	src.click._compat.strip_ansi	src/click/_termui_impl.py:26
+import	src/click/_termui_impl.py	src.click._compat.term_len	src/click/_termui_impl.py:27
+import	src/click/_termui_impl.py	src.click.exceptions.ClickException	src/click/_termui_impl.py:29
+import	src/click/_termui_impl.py	src.click.utils.echo	src/click/_termui_impl.py:30
+import	src/click/_termui_impl.py	subprocess	src/click/_termui_impl.py:558
+import	src/click/_termui_impl.py	subprocess	src/click/_termui_impl.py:644
+import	src/click/_termui_impl.py	subprocess	src/click/_termui_impl.py:714
+import	src/click/_termui_impl.py	subprocess	src/click/_termui_impl.py:798
+import	src/click/_termui_impl.py	sys	src/click/_termui_impl.py:14
+import	src/click/_termui_impl.py	tempfile	src/click/_termui_impl.py:645
+import	src/click/_termui_impl.py	tempfile	src/click/_termui_impl.py:750
+import	src/click/_termui_impl.py	termios	src/click/_termui_impl.py:932
+import	src/click/_termui_impl.py	time	src/click/_termui_impl.py:15
+import	src/click/_termui_impl.py	tty	src/click/_termui_impl.py:933
+import	src/click/_termui_impl.py	types.TracebackType	src/click/_termui_impl.py:20
+import	src/click/_termui_impl.py	typing	src/click/_termui_impl.py:16
+import	src/click/_termui_impl.py	urllib.parse.unquote	src/click/_termui_impl.py:801
+import	src/click/_termui_impl.py	webbrowser	src/click/_termui_impl.py:860
+import	src/click/_textwrap.py	collections.abc	src/click/_textwrap.py:3
+import	src/click/_textwrap.py	contextlib.contextmanager	src/click/_textwrap.py:5
+import	src/click/_textwrap.py	src.click._compat.term_len	src/click/_textwrap.py:7
+import	src/click/_textwrap.py	textwrap	src/click/_textwrap.py:4
+import	src/click/_utils.py	enum	src/click/_utils.py:3
+import	src/click/_utils.py	typing	src/click/_utils.py:4
+import	src/click/_winconsole.py	collections.abc	src/click/_winconsole.py:11
+import	src/click/_winconsole.py	collections.abc.Buffer	src/click/_winconsole.py:71
+import	src/click/_winconsole.py	ctypes.Array	src/click/_winconsole.py:16
+import	src/click/_winconsole.py	ctypes.POINTER	src/click/_winconsole.py:24
+import	src/click/_winconsole.py	ctypes.Structure	src/click/_winconsole.py:26
+import	src/click/_winconsole.py	ctypes.WINFUNCTYPE	src/click/_winconsole.py:38
+import	src/click/_winconsole.py	ctypes.byref	src/click/_winconsole.py:17
+import	src/click/_winconsole.py	ctypes.c_char	src/click/_winconsole.py:18
+import	src/click/_winconsole.py	ctypes.c_char_p	src/click/_winconsole.py:19
+import	src/click/_winconsole.py	ctypes.c_int	src/click/_winconsole.py:20
+import	src/click/_winconsole.py	ctypes.c_ssize_t	src/click/_winconsole.py:21
+import	src/click/_winconsole.py	ctypes.c_ulong	src/click/_winconsole.py:22
+import	src/click/_winconsole.py	ctypes.c_void_p	src/click/_winconsole.py:23
+import	src/click/_winconsole.py	ctypes.py_object	src/click/_winconsole.py:25
+import	src/click/_winconsole.py	ctypes.pythonapi	src/click/_winconsole.py:76
+import	src/click/_winconsole.py	ctypes.windll	src/click/_winconsole.py:37
+import	src/click/_winconsole.py	ctypes.wintypes.DWORD	src/click/_winconsole.py:27
+import	src/click/_winconsole.py	ctypes.wintypes.HANDLE	src/click/_winconsole.py:28
+import	src/click/_winconsole.py	ctypes.wintypes.LPCWSTR	src/click/_winconsole.py:29
+import	src/click/_winconsole.py	ctypes.wintypes.LPWSTR	src/click/_winconsole.py:30
+import	src/click/_winconsole.py	gettext.gettext	src/click/_winconsole.py:31
+import	src/click/_winconsole.py	io	src/click/_winconsole.py:12
+import	src/click/_winconsole.py	msvcrt	src/click/_winconsole.py:36
+import	src/click/_winconsole.py	src.click._compat._NonClosingTextIOWrapper	src/click/_winconsole.py:33
+import	src/click/_winconsole.py	sys	src/click/_winconsole.py:13
+import	src/click/_winconsole.py	time	src/click/_winconsole.py:14
+import	src/click/_winconsole.py	typing	src/click/_winconsole.py:15
+import	src/click/_winconsole.py	typing_extensions.Buffer	src/click/_winconsole.py:73
+import	src/click/core.py	abc.ABC	src/click/core.py:10
+import	src/click/core.py	abc.abstractmethod	src/click/core.py:11
+import	src/click/core.py	click.shell_completion.CompletionItem	src/click/core.py:1875
+import	src/click/core.py	click.shell_completion.CompletionItem	src/click/core.py:2543
+import	src/click/core.py	click.shell_completion.CompletionItem	src/click/core.py:3484
+import	src/click/core.py	collections.Counter	src/click/core.py:13
+import	src/click/core.py	collections.abc	src/click/core.py:12
+import	src/click/core.py	collections.abc	src/click/core.py:3
+import	src/click/core.py	collections.defaultdict	src/click/core.py:14
+import	src/click/core.py	contextlib.AbstractContextManager	src/click/core.py:15
+import	src/click/core.py	contextlib.ExitStack	src/click/core.py:17
+import	src/click/core.py	contextlib.contextmanager	src/click/core.py:16
+import	src/click/core.py	dataclasses.dataclass	src/click/core.py:18
+import	src/click/core.py	enum	src/click/core.py:4
+import	src/click/core.py	errno	src/click/core.py:5
+import	src/click/core.py	functools.update_wrapper	src/click/core.py:19
+import	src/click/core.py	gettext.gettext	src/click/core.py:20
+import	src/click/core.py	gettext.ngettext	src/click/core.py:21
+import	src/click/core.py	inspect	src/click/core.py:6
+import	src/click/core.py	itertools.repeat	src/click/core.py:22
+import	src/click/core.py	keyword	src/click/core.py:2937
+import	src/click/core.py	os	src/click/core.py:7
+import	src/click/core.py	src.click._base_utils._split_opt	src/click/core.py:27
+import	src/click/core.py	src.click._utils.FLAG_NEEDS_VALUE	src/click/core.py:28
+import	src/click/core.py	src.click._utils.UNSET	src/click/core.py:29
+import	src/click/core.py	src.click.decorators.command	src/click/core.py:2270
+import	src/click/core.py	src.click.decorators.group	src/click/core.py:2319
+import	src/click/core.py	src.click.decorators.help_option	src/click/core.py:1239
+import	src/click/core.py	src.click.exceptions.Abort	src/click/core.py:30
+import	src/click/core.py	src.click.exceptions.BadArgumentUsage	src/click/core.py:31
+import	src/click/core.py	src.click.exceptions.BadOptionUsage	src/click/core.py:32
+import	src/click/core.py	src.click.exceptions.BadParameter	src/click/core.py:33
+import	src/click/core.py	src.click.exceptions.ClickException	src/click/core.py:34
+import	src/click/core.py	src.click.exceptions.Exit	src/click/core.py:35
+import	src/click/core.py	src.click.exceptions.MissingParameter	src/click/core.py:36
+import	src/click/core.py	src.click.exceptions.NoArgsIsHelpError	src/click/core.py:37
+import	src/click/core.py	src.click.exceptions.NoSuchCommand	src/click/core.py:38
+import	src/click/core.py	src.click.exceptions.NoSuchOption	src/click/core.py:39
+import	src/click/core.py	src.click.exceptions.UsageError	src/click/core.py:40
+import	src/click/core.py	src.click.formatting.HelpFormatter	src/click/core.py:41
+import	src/click/core.py	src.click.formatting.join_options	src/click/core.py:42
+import	src/click/core.py	src.click.globals.pop_context	src/click/core.py:43
+import	src/click/core.py	src.click.globals.push_context	src/click/core.py:44
+import	src/click/core.py	src.click.shell_completion.CompletionItem	src/click/core.py:55
+import	src/click/core.py	src.click.shell_completion.shell_complete	src/click/core.py:2093
+import	src/click/core.py	src.click.termui.confirm	src/click/core.py:45
+import	src/click/core.py	src.click.termui.prompt	src/click/core.py:46
+import	src/click/core.py	src.click.termui.style	src/click/core.py:47
+import	src/click/core.py	src.click.types	src/click/core.py:26
+import	src/click/core.py	src.click.utils._PacifyFlushWrapper	src/click/core.py:51
+import	src/click/core.py	src.click.utils._detect_program_name	src/click/core.py:48
+import	src/click/core.py	src.click.utils._expand_args	src/click/core.py:49
+import	src/click/core.py	src.click.utils._make_default_short_help	src/click/core.py:50
+import	src/click/core.py	src.click.utils.echo	src/click/core.py:52
+import	src/click/core.py	sys	src/click/core.py:8
+import	src/click/core.py	types.FrameType	src/click/core.py:23
+import	src/click/core.py	types.TracebackType	src/click/core.py:24
+import	src/click/core.py	typing	src/click/core.py:9
+import	src/click/core.py	warnings	src/click/core.py:1146
+import	src/click/core.py	warnings	src/click/core.py:2776
+import	src/click/core.py	warnings	src/click/core.py:2787
+import	src/click/core.py	warnings	src/click/core.py:2946
+import	src/click/core.py	warnings	src/click/core.py:2982
+import	src/click/core.py	warnings	src/click/core.py:3075
+import	src/click/core.py	warnings	src/click/core.py:3876
+import	src/click/decorators.py	functools.update_wrapper	src/click/decorators.py:5
+import	src/click/decorators.py	gettext.gettext	src/click/decorators.py:6
+import	src/click/decorators.py	importlib.metadata	src/click/decorators.py:507
+import	src/click/decorators.py	inspect	src/click/decorators.py:3
+import	src/click/decorators.py	src.click.core.Argument	src/click/decorators.py:8
+import	src/click/decorators.py	src.click.core.Command	src/click/decorators.py:9
+import	src/click/decorators.py	src.click.core.Context	src/click/decorators.py:10
+import	src/click/decorators.py	src.click.core.Group	src/click/decorators.py:11
+import	src/click/decorators.py	src.click.core.Option	src/click/decorators.py:12
+import	src/click/decorators.py	src.click.core.Parameter	src/click/decorators.py:13
+import	src/click/decorators.py	src.click.globals.get_current_context	src/click/decorators.py:14
+import	src/click/decorators.py	src.click.utils.echo	src/click/decorators.py:15
+import	src/click/decorators.py	typing	src/click/decorators.py:4
+import	src/click/exceptions.py	collections.abc	src/click/exceptions.py:3
+import	src/click/exceptions.py	difflib.get_close_matches	src/click/exceptions.py:255
+import	src/click/exceptions.py	difflib.get_close_matches	src/click/exceptions.py:291
+import	src/click/exceptions.py	gettext.gettext	src/click/exceptions.py:5
+import	src/click/exceptions.py	gettext.ngettext	src/click/exceptions.py:6
+import	src/click/exceptions.py	src.click._compat.get_text_stderr	src/click/exceptions.py:8
+import	src/click/exceptions.py	src.click.core.Command	src/click/exceptions.py:14
+import	src/click/exceptions.py	src.click.core.Context	src/click/exceptions.py:15
+import	src/click/exceptions.py	src.click.core.Parameter	src/click/exceptions.py:16
+import	src/click/exceptions.py	src.click.globals.resolve_color_default	src/click/exceptions.py:9
+import	src/click/exceptions.py	src.click.utils.echo	src/click/exceptions.py:10
+import	src/click/exceptions.py	src.click.utils.format_filename	src/click/exceptions.py:11
+import	src/click/exceptions.py	typing	src/click/exceptions.py:4
+import	src/click/formatting.py	collections.abc	src/click/formatting.py:3
+import	src/click/formatting.py	contextlib.contextmanager	src/click/formatting.py:4
+import	src/click/formatting.py	gettext.gettext	src/click/formatting.py:5
+import	src/click/formatting.py	shutil	src/click/formatting.py:146
+import	src/click/formatting.py	src.click._base_utils._split_opt	src/click/formatting.py:7
+import	src/click/formatting.py	src.click._compat.term_len	src/click/formatting.py:8
+import	src/click/formatting.py	src.click._textwrap.TextWrapper	src/click/formatting.py:67
+import	src/click/globals.py	src.click.core.Context	src/click/globals.py:7
+import	src/click/globals.py	threading.local	src/click/globals.py:4
+import	src/click/globals.py	typing	src/click/globals.py:3
+import	src/click/shell_completion.py	collections.abc	src/click/shell_completion.py:3
+import	src/click/shell_completion.py	gettext.gettext	src/click/shell_completion.py:7
+import	src/click/shell_completion.py	os	src/click/shell_completion.py:4
+import	src/click/shell_completion.py	re	src/click/shell_completion.py:5
+import	src/click/shell_completion.py	shlex	src/click/shell_completion.py:619
+import	src/click/shell_completion.py	shutil	src/click/shell_completion.py:396
+import	src/click/shell_completion.py	src.click.core.Argument	src/click/shell_completion.py:9
+import	src/click/shell_completion.py	src.click.core.Command	src/click/shell_completion.py:10
+import	src/click/shell_completion.py	src.click.core.Context	src/click/shell_completion.py:11
+import	src/click/shell_completion.py	src.click.core.Group	src/click/shell_completion.py:12
+import	src/click/shell_completion.py	src.click.core.Option	src/click/shell_completion.py:13
+import	src/click/shell_completion.py	src.click.core.Parameter	src/click/shell_completion.py:14
+import	src/click/shell_completion.py	src.click.core.ParameterSource	src/click/shell_completion.py:15
+import	src/click/shell_completion.py	src.click.utils.echo	src/click/shell_completion.py:16
+import	src/click/shell_completion.py	subprocess	src/click/shell_completion.py:397
+import	src/click/shell_completion.py	typing	src/click/shell_completion.py:6
+import	src/click/shell_completion.py	typing_extensions.TypeVar	src/click/shell_completion.py:59
+import	src/click/termui.py	collections.abc	src/click/termui.py:3
+import	src/click/termui.py	contextlib.AbstractContextManager	src/click/termui.py:11
+import	src/click/termui.py	contextlib.redirect_stdout	src/click/termui.py:12
+import	src/click/termui.py	getpass	src/click/termui.py:80
+import	src/click/termui.py	gettext.gettext	src/click/termui.py:13
+import	src/click/termui.py	inspect	src/click/termui.py:4
+import	src/click/termui.py	io	src/click/termui.py:5
+import	src/click/termui.py	itertools	src/click/termui.py:6
+import	src/click/termui.py	os	src/click/termui.py:7
+import	src/click/termui.py	re	src/click/termui.py:8
+import	src/click/termui.py	src.click._compat	src/click/termui.py:15
+import	src/click/termui.py	src.click._compat.isatty	src/click/termui.py:16
+import	src/click/termui.py	src.click._compat.strip_ansi	src/click/termui.py:17
+import	src/click/termui.py	src.click._termui_impl.Editor	src/click/termui.py:909
+import	src/click/termui.py	src.click._termui_impl.ProgressBar	src/click/termui.py:28
+import	src/click/termui.py	src.click._termui_impl.ProgressBar	src/click/termui.py:579
+import	src/click/termui.py	src.click._termui_impl.get_pager_file	src/click/termui.py:360
+import	src/click/termui.py	src.click._termui_impl.getchar	src/click/termui.py:980
+import	src/click/termui.py	src.click._termui_impl.open_url	src/click/termui.py:947
+import	src/click/termui.py	src.click._termui_impl.raw_terminal	src/click/termui.py:988
+import	src/click/termui.py	src.click.exceptions.Abort	src/click/termui.py:18
+import	src/click/termui.py	src.click.exceptions.UsageError	src/click/termui.py:19
+import	src/click/termui.py	src.click.globals.resolve_color_default	src/click/termui.py:20
+import	src/click/termui.py	src.click.types.Choice	src/click/termui.py:21
+import	src/click/termui.py	src.click.types.ParamType	src/click/termui.py:23
+import	src/click/termui.py	src.click.types.convert_type	src/click/termui.py:22
+import	src/click/termui.py	src.click.utils._LazyFile	src/click/termui.py:24
+import	src/click/termui.py	src.click.utils.echo	src/click/termui.py:25
+import	src/click/termui.py	sys	src/click/termui.py:9
+import	src/click/termui.py	typing	src/click/termui.py:10
+import	src/click/testing.py	_typeshed.ReadableBuffer	src/click/testing.py:21
+import	src/click/testing.py	collections.abc	src/click/testing.py:3
+import	src/click/testing.py	contextlib	src/click/testing.py:4
+import	src/click/testing.py	io	src/click/testing.py:5
+import	src/click/testing.py	os	src/click/testing.py:6
+import	src/click/testing.py	pdb	src/click/testing.py:7
+import	src/click/testing.py	shlex	src/click/testing.py:8
+import	src/click/testing.py	src.click._compat	src/click/testing.py:14
+import	src/click/testing.py	src.click._compat._find_binary_reader	src/click/testing.py:18
+import	src/click/testing.py	src.click.core.Command	src/click/testing.py:23
+import	src/click/testing.py	src.click.formatting	src/click/testing.py:15
+import	src/click/testing.py	src.click.termui	src/click/testing.py:16
+import	src/click/testing.py	src.click.utils	src/click/testing.py:17
+import	src/click/testing.py	sys	src/click/testing.py:9
+import	src/click/testing.py	tempfile	src/click/testing.py:10
+import	src/click/testing.py	types.TracebackType	src/click/testing.py:12
+import	src/click/testing.py	typing	src/click/testing.py:11
+import	src/click/types.py	abc	src/click/types.py:3
+import	src/click/types.py	click.shell_completion.CompletionItem	src/click/types.py:1012
+import	src/click/types.py	click.shell_completion.CompletionItem	src/click/types.py:1219
+import	src/click/types.py	click.shell_completion.CompletionItem	src/click/types.py:488
+import	src/click/types.py	collections.abc	src/click/types.py:4
+import	src/click/types.py	datetime.datetime	src/click/types.py:11
+import	src/click/types.py	enum	src/click/types.py:5
+import	src/click/types.py	gettext.gettext	src/click/types.py:12
+import	src/click/types.py	gettext.ngettext	src/click/types.py:13
+import	src/click/types.py	operator	src/click/types.py:640
+import	src/click/types.py	os	src/click/types.py:6
+import	src/click/types.py	src.click._compat._get_argv_encoding	src/click/types.py:15
+import	src/click/types.py	src.click._compat.open_stream	src/click/types.py:16
+import	src/click/types.py	src.click.core.Context	src/click/types.py:25
+import	src/click/types.py	src.click.core.Parameter	src/click/types.py:26
+import	src/click/types.py	src.click.exceptions.BadParameter	src/click/types.py:17
+import	src/click/types.py	src.click.shell_completion.CompletionItem	src/click/types.py:27
+import	src/click/types.py	src.click.utils._LazyFile	src/click/types.py:18
+import	src/click/types.py	src.click.utils._safecall	src/click/types.py:19
+import	src/click/types.py	src.click.utils.format_filename	src/click/types.py:20
+import	src/click/types.py	stat	src/click/types.py:7
+import	src/click/types.py	sys	src/click/types.py:8
+import	src/click/types.py	typing	src/click/types.py:9
+import	src/click/types.py	typing_extensions	src/click/types.py:23
+import	src/click/types.py	uuid	src/click/types.py:10
+import	src/click/utils.py	collections.abc	src/click/utils.py:3
+import	src/click/utils.py	errno	src/click/utils.py:490
+import	src/click/utils.py	functools.update_wrapper	src/click/utils.py:8
+import	src/click/utils.py	glob.glob	src/click/utils.py:582
+import	src/click/utils.py	os	src/click/utils.py:4
+import	src/click/utils.py	re	src/click/utils.py:5
+import	src/click/utils.py	src.click._compat.WIN	src/click/utils.py:18
+import	src/click/utils.py	src.click._compat._default_text_stderr	src/click/utils.py:12
+import	src/click/utils.py	src.click._compat._default_text_stdout	src/click/utils.py:13
+import	src/click/utils.py	src.click._compat._find_binary_writer	src/click/utils.py:14
+import	src/click/utils.py	src.click._compat.open_stream	src/click/utils.py:15
+import	src/click/utils.py	src.click._compat.should_strip_ansi	src/click/utils.py:16
+import	src/click/utils.py	src.click._compat.strip_ansi	src/click/utils.py:17
+import	src/click/utils.py	src.click.exceptions.FileError	src/click/utils.py:158
+import	src/click/utils.py	src.click.globals.resolve_color_default	src/click/utils.py:19
+import	src/click/utils.py	sys	src/click/utils.py:6
+import	src/click/utils.py	textwrap	src/click/utils.py:90
+import	src/click/utils.py	types.ModuleType	src/click/utils.py:9
+import	src/click/utils.py	types.TracebackType	src/click/utils.py:10
+import	src/click/utils.py	typing	src/click/utils.py:7
+import	tests/conftest.py	click.testing.CliRunner	tests/conftest.py:3
+import	tests/integration/test__termui_impl/test_ProgressBar.py	click	tests/integration/test__termui_impl/test_ProgressBar.py:3
+import	tests/integration/test__termui_impl/test_ProgressBar.py	click._termui_impl	tests/integration/test__termui_impl/test_ProgressBar.py:4
+import	tests/integration/test__termui_impl/test__tempfilepager.py	click	tests/integration/test__termui_impl/test__tempfilepager.py:6
+import	tests/integration/test__termui_impl/test__tempfilepager.py	click._termui_impl	tests/integration/test__termui_impl/test__tempfilepager.py:7
+import	tests/integration/test_termui/test_confirm.py	click	tests/integration/test_termui/test_confirm.py:1
+import	tests/integration/test_termui/test_echo_via_pager.py	click	tests/integration/test_termui/test_echo_via_pager.py:1
+import	tests/integration/test_termui/test_echo_via_pager.py	click._termui_impl	tests/integration/test_termui/test_echo_via_pager.py:2
+import	tests/integration/test_termui/test_prompt.py	click	tests/integration/test_termui/test_prompt.py:1
+import	tests/integration/test_types/test_Path.py	click	tests/integration/test_types/test_Path.py:5
+import	tests/integration/test_utils/test_echo.py	click._termui_impl	tests/integration/test_utils/test_echo.py:1
+import	tests/integration/test_utils/test_echo.py	click.utils	tests/integration/test_utils/test_echo.py:2
+import	tests/integration/test_utils/test_open_file.py	click	tests/integration/test_utils/test_open_file.py:7
+import	tests/integration/test_utils/test_open_file.py	click._compat.WIN	tests/integration/test_utils/test_open_file.py:8
+import	tests/test_abort_interrupt.py	click	tests/test_abort_interrupt.py:18
+import	tests/test_arguments.py	click	tests/test_arguments.py:8
+import	tests/test_arguments.py	click._utils.UNSET	tests/test_arguments.py:9
+import	tests/test_basic.py	click	tests/test_basic.py:8
+import	tests/test_basic.py	click._utils.UNSET	tests/test_basic.py:9
+import	tests/test_chain.py	click	tests/test_chain.py:5
+import	tests/test_command_decorators.py	click	tests/test_command_decorators.py:1
+import	tests/test_commands.py	click	tests/test_commands.py:5
+import	tests/test_context.py	click	tests/test_context.py:5
+import	tests/test_context.py	click.Context	tests/test_context.py:6
+import	tests/test_context.py	click.Option	tests/test_context.py:7
+import	tests/test_context.py	click.Parameter	tests/test_context.py:8
+import	tests/test_context.py	click.core.ParameterSource	tests/test_context.py:9
+import	tests/test_context.py	click.decorators.help_option	tests/test_context.py:10
+import	tests/test_context.py	click.decorators.pass_meta_key	tests/test_context.py:11
+import	tests/test_custom_classes.py	click	tests/test_custom_classes.py:3
+import	tests/test_defaults.py	click	tests/test_defaults.py:5
+import	tests/test_defaults.py	click.UNPROCESSED	tests/test_defaults.py:6
+import	tests/test_defaults.py	click._utils.UNSET	tests/test_defaults.py:7
+import	tests/test_defaults.py	click.core.ParameterSource	tests/test_defaults.py:8
+import	tests/test_deprecations.py	click	tests/test_deprecations.py:6
+import	tests/test_deprecations.py	click.core	tests/test_deprecations.py:7
+import	tests/test_deprecations.py	click.utils	tests/test_deprecations.py:8
+import	tests/test_formatting.py	click	tests/test_formatting.py:3
+import	tests/test_imports.py	click._compat.WIN	tests/test_imports.py:5
+import	tests/test_info_dict.py	click.types	tests/test_info_dict.py:3
+import	tests/test_normalization.py	click	tests/test_normalization.py:3
+import	tests/test_options.py	click	tests/test_options.py:13
+import	tests/test_options.py	click.UNPROCESSED	tests/test_options.py:14
+import	tests/test_options.py	click._utils.UNSET	tests/test_options.py:15
+import	tests/test_options.py	click.testing.CliRunner	tests/test_options.py:16
+import	tests/test_shell_completion.py	click.core.Argument	tests/test_shell_completion.py:8
+import	tests/test_shell_completion.py	click.core.Command	tests/test_shell_completion.py:9
+import	tests/test_shell_completion.py	click.core.Group	tests/test_shell_completion.py:10
+import	tests/test_shell_completion.py	click.core.Option	tests/test_shell_completion.py:11
+import	tests/test_shell_completion.py	click.shell_completion	tests/test_shell_completion.py:7
+import	tests/test_shell_completion.py	click.shell_completion.ShellComplete	tests/test_shell_completion.py:12
+import	tests/test_shell_completion.py	click.types.Choice	tests/test_shell_completion.py:13
+import	tests/test_shell_completion.py	click.types.File	tests/test_shell_completion.py:14
+import	tests/test_shell_completion.py	click.types.Path	tests/test_shell_completion.py:15
+import	tests/test_stream_lifecycle.py	click	tests/test_stream_lifecycle.py:56
+import	tests/test_stream_lifecycle.py	click.testing.CliRunner	tests/test_stream_lifecycle.py:57
+import	tests/test_termui.py	click	tests/test_termui.py:3
+import	tests/test_termui.py	click._utils.UNSET	tests/test_termui.py:4
+import	tests/test_termui.py	click.exceptions.BadParameter	tests/test_termui.py:5
+import	tests/test_termui.py	click.exceptions.MissingParameter	tests/test_termui.py:6
+import	tests/test_testing.py	click	tests/test_testing.py:10
+import	tests/test_testing.py	click.exceptions.ClickException	tests/test_testing.py:11
+import	tests/test_testing.py	click.testing.CliRunner	tests/test_testing.py:12
+import	tests/typing/typing_aliased_group.py	click	tests/typing/typing_aliased_group.py:7
+import	tests/typing/typing_confirmation_option.py	click	tests/typing/typing_confirmation_option.py:5
+import	tests/typing/typing_edit.py	click	tests/typing/typing_edit.py:4
+import	tests/typing/typing_group_kw_options.py	click	tests/typing/typing_group_kw_options.py:3
+import	tests/typing/typing_help_option.py	click	tests/typing/typing_help_option.py:3
+import	tests/typing/typing_options.py	click	tests/typing/typing_options.py:5
+import	tests/typing/typing_password_option.py	click	tests/typing/typing_password_option.py:4
+import	tests/typing/typing_path.py	click	tests/typing/typing_path.py:5
+import	tests/typing/typing_progressbar.py	click._termui_impl.ProgressBar	tests/typing/typing_progressbar.py:6
+import	tests/typing/typing_progressbar.py	click.progressbar	tests/typing/typing_progressbar.py:5
+import	tests/typing/typing_prompt.py	click	tests/typing/typing_prompt.py:3
+import	tests/typing/typing_simple_example.py	click	tests/typing/typing_simple_example.py:5
+import	tests/typing/typing_version_option.py	click	tests/typing/typing_version_option.py:7
+import	tests/unit/test__compat/test__is_jupyter_kernel_output.py	click._compat	tests/unit/test__compat/test__is_jupyter_kernel_output.py:1
+import	tests/unit/test__compat/test_should_strip_ansi.py	click._compat	tests/unit/test__compat/test_should_strip_ansi.py:7
+import	tests/unit/test__compat/test_strip_ansi.py	click._compat._ansi_re	tests/unit/test__compat/test_strip_ansi.py:5
+import	tests/unit/test__compat/test_strip_ansi.py	click._compat.strip_ansi	tests/unit/test__compat/test_strip_ansi.py:6
+import	tests/unit/test__compat/test_strip_ansi.py	click._compat.term_len	tests/unit/test__compat/test_strip_ansi.py:7
+import	tests/unit/test__compat/test_term_len.py	click._compat.term_len	tests/unit/test__compat/test_term_len.py:3
+import	tests/unit/test__termui_impl/test_Editor.py	click	tests/unit/test__termui_impl/test_Editor.py:5
+import	tests/unit/test__termui_impl/test_Editor.py	click._compat.WIN	tests/unit/test__termui_impl/test_Editor.py:6
+import	tests/unit/test__termui_impl/test_Editor.py	click._termui_impl.Editor	tests/unit/test__termui_impl/test_Editor.py:7
+import	tests/unit/test__termui_impl/test_ProgressBar.py	click	tests/unit/test__termui_impl/test_ProgressBar.py:5
+import	tests/unit/test__termui_impl/test_ProgressBar.py	click._termui_impl	tests/unit/test__termui_impl/test_ProgressBar.py:6
+import	tests/unit/test__termui_impl/test__pipepager.py	click	tests/unit/test__termui_impl/test__pipepager.py:7
+import	tests/unit/test__termui_impl/test__pipepager.py	click._compat.WIN	tests/unit/test__termui_impl/test__pipepager.py:9
+import	tests/unit/test__termui_impl/test__pipepager.py	click._termui_impl	tests/unit/test__termui_impl/test__pipepager.py:8
+import	tests/unit/test__termui_impl/test__tempfilepager.py	click	tests/unit/test__termui_impl/test__tempfilepager.py:8
+import	tests/unit/test__termui_impl/test__tempfilepager.py	click._termui_impl	tests/unit/test__termui_impl/test__tempfilepager.py:9
+import	tests/unit/test__utils/test_Sentinel.py	click	tests/unit/test__utils/test_Sentinel.py:8
+import	tests/unit/test__utils/test_Sentinel.py	click._utils.Sentinel	tests/unit/test__utils/test_Sentinel.py:9
+import	tests/unit/test__utils/test_Sentinel.py	click._utils.UNSET	tests/unit/test__utils/test_Sentinel.py:10
+import	tests/unit/test_core/test_Argument.py	click	tests/unit/test_core/test_Argument.py:3
+import	tests/unit/test_core/test_Argument.py	click._utils.UNSET	tests/unit/test_core/test_Argument.py:4
+import	tests/unit/test_core/test_Command.py	click	tests/unit/test_core/test_Command.py:3
+import	tests/unit/test_core/test_Context.py	click	tests/unit/test_core/test_Context.py:7
+import	tests/unit/test_core/test_Group.py	click	tests/unit/test_core/test_Group.py:1
+import	tests/unit/test_core/test_Option.py	click	tests/unit/test_core/test_Option.py:5
+import	tests/unit/test_core/test_Option.py	click.Option	tests/unit/test_core/test_Option.py:6
+import	tests/unit/test_core/test_Option.py	click._base_utils._split_opt	tests/unit/test_core/test_Option.py:7
+import	tests/unit/test_core/test_Option.py	click._utils.UNSET	tests/unit/test_core/test_Option.py:8
+import	tests/unit/test_core/test_Parameter.py	click	tests/unit/test_core/test_Parameter.py:7
+import	tests/unit/test_core/test_iter_params_for_processing.py	click	tests/unit/test_core/test_iter_params_for_processing.py:3
+import	tests/unit/test_decorators/test_argument.py	click	tests/unit/test_decorators/test_argument.py:1
+import	tests/unit/test_decorators/test_command.py	click	tests/unit/test_decorators/test_command.py:3
+import	tests/unit/test_decorators/test_pass_meta_key.py	click.decorators.pass_meta_key	tests/unit/test_decorators/test_pass_meta_key.py:1
+import	tests/unit/test_exceptions/test_FileError.py	click	tests/unit/test_exceptions/test_FileError.py:1
+import	tests/unit/test_formatting/test_HelpFormatter.py	click	tests/unit/test_formatting/test_HelpFormatter.py:3
+import	tests/unit/test_formatting/test_HelpFormatter.py	click._compat.strip_ansi	tests/unit/test_formatting/test_HelpFormatter.py:4
+import	tests/unit/test_formatting/test_wrap_text.py	click	tests/unit/test_formatting/test_wrap_text.py:5
+import	tests/unit/test_formatting/test_wrap_text.py	click._compat.strip_ansi	tests/unit/test_formatting/test_wrap_text.py:6
+import	tests/unit/test_shell_completion/test_CompletionItem.py	click.shell_completion.CompletionItem	tests/unit/test_shell_completion/test_CompletionItem.py:1
+import	tests/unit/test_shell_completion/test_FishComplete.py	click.core.Command	tests/unit/test_shell_completion/test_FishComplete.py:1
+import	tests/unit/test_shell_completion/test_FishComplete.py	click.shell_completion.CompletionItem	tests/unit/test_shell_completion/test_FishComplete.py:2
+import	tests/unit/test_shell_completion/test_FishComplete.py	click.shell_completion.FishComplete	tests/unit/test_shell_completion/test_FishComplete.py:3
+import	tests/unit/test_shell_completion/test_PowerShellComplete.py	click.core.Command	tests/unit/test_shell_completion/test_PowerShellComplete.py:1
+import	tests/unit/test_shell_completion/test_PowerShellComplete.py	click.shell_completion.CompletionItem	tests/unit/test_shell_completion/test_PowerShellComplete.py:2
+import	tests/unit/test_shell_completion/test_PowerShellComplete.py	click.shell_completion.PowerShellComplete	tests/unit/test_shell_completion/test_PowerShellComplete.py:3
+import	tests/unit/test_shell_completion/test_add_completion_class.py	click.shell_completion	tests/unit/test_shell_completion/test_add_completion_class.py:3
+import	tests/unit/test_shell_completion/test_add_completion_class.py	click.shell_completion.ShellComplete	tests/unit/test_shell_completion/test_add_completion_class.py:5
+import	tests/unit/test_shell_completion/test_add_completion_class.py	click.shell_completion.add_completion_class	tests/unit/test_shell_completion/test_add_completion_class.py:4
+import	tests/unit/test_shell_completion/test_shell_complete.py	click.core.Command	tests/unit/test_shell_completion/test_shell_complete.py:3
+import	tests/unit/test_shell_completion/test_shell_complete.py	click.core.Group	tests/unit/test_shell_completion/test_shell_complete.py:4
+import	tests/unit/test_shell_completion/test_shell_complete.py	click.shell_completion.shell_complete	tests/unit/test_shell_completion/test_shell_complete.py:5
+import	tests/unit/test_shell_completion/test_split_arg_string.py	click.shell_completion.split_arg_string	tests/unit/test_shell_completion/test_split_arg_string.py:3
+import	tests/unit/test_termui/test_echo_via_pager.py	click	tests/unit/test_termui/test_echo_via_pager.py:13
+import	tests/unit/test_termui/test_echo_via_pager.py	click._compat.WIN	tests/unit/test_termui/test_echo_via_pager.py:15
+import	tests/unit/test_termui/test_echo_via_pager.py	click._termui_impl	tests/unit/test_termui/test_echo_via_pager.py:14
+import	tests/unit/test_termui/test_edit.py	click	tests/unit/test_termui/test_edit.py:5
+import	tests/unit/test_termui/test_edit.py	click._compat.WIN	tests/unit/test_termui/test_edit.py:6
+import	tests/unit/test_termui/test_get_pager_file.py	click	tests/unit/test_termui/test_get_pager_file.py:9
+import	tests/unit/test_termui/test_get_pager_file.py	click._compat.WIN	tests/unit/test_termui/test_get_pager_file.py:11
+import	tests/unit/test_termui/test_get_pager_file.py	click._termui_impl	tests/unit/test_termui/test_get_pager_file.py:10
+import	tests/unit/test_termui/test_getchar.py	click	tests/unit/test_termui/test_getchar.py:3
+import	tests/unit/test_termui/test_getchar.py	click._compat.WIN	tests/unit/test_termui/test_getchar.py:5
+import	tests/unit/test_termui/test_getchar.py	click._termui_impl	tests/unit/test_termui/test_getchar.py:4
+import	tests/unit/test_termui/test_prompt.py	click	tests/unit/test_termui/test_prompt.py:6
+import	tests/unit/test_termui/test_prompt.py	click._compat.WIN	tests/unit/test_termui/test_prompt.py:7
+import	tests/unit/test_termui/test_secho.py	click	tests/unit/test_termui/test_secho.py:5
+import	tests/unit/test_termui/test_style.py	click	tests/unit/test_termui/test_style.py:3
+import	tests/unit/test_testing/test_BytesIOCopy.py	click.testing.BytesIOCopy	tests/unit/test_testing/test_BytesIOCopy.py:3
+import	tests/unit/test_testing/test_StreamMixer.py	click.testing.StreamMixer	tests/unit/test_testing/test_StreamMixer.py:4
+import	tests/unit/test_testing/test_StreamMixer.py	click.testing._NamedTextIOWrapper	tests/unit/test_testing/test_StreamMixer.py:3
+import	tests/unit/test_testing/test__NamedTextIOWrapper.py	click.testing._NamedTextIOWrapper	tests/unit/test_testing/test__NamedTextIOWrapper.py:4
+import	tests/unit/test_types/test_Choice.py	click	tests/unit/test_types/test_Choice.py:1
+import	tests/unit/test_types/test_File.py	click	tests/unit/test_types/test_File.py:3
+import	tests/unit/test_types/test_FloatRange.py	click	tests/unit/test_types/test_FloatRange.py:3
+import	tests/unit/test_types/test_FuncParamType.py	click	tests/unit/test_types/test_FuncParamType.py:3
+import	tests/unit/test_types/test_IntRange.py	click	tests/unit/test_types/test_IntRange.py:3
+import	tests/unit/test_types/test_ParamType.py	click	tests/unit/test_types/test_ParamType.py:3
+import	tests/unit/test_types/test_ParamType.py	click.types	tests/unit/test_types/test_ParamType.py:4
+import	tests/unit/test_types/test_Path.py	click	tests/unit/test_types/test_Path.py:11
+import	tests/unit/test_types/test_convert_type.py	click	tests/unit/test_types/test_convert_type.py:6
+import	tests/unit/test_utils/test__KeepOpenFile.py	click	tests/unit/test_utils/test__KeepOpenFile.py:1
+import	tests/unit/test_utils/test__LazyFile.py	click	tests/unit/test_utils/test__LazyFile.py:1
+import	tests/unit/test_utils/test__detect_program_name.py	click	tests/unit/test_utils/test__detect_program_name.py:5
+import	tests/unit/test_utils/test__expand_args.py	click	tests/unit/test_utils/test__expand_args.py:3
+import	tests/unit/test_utils/test__make_default_short_help.py	click	tests/unit/test_utils/test__make_default_short_help.py:3
+import	tests/unit/test_utils/test_echo.py	click._compat.WIN	tests/unit/test_utils/test_echo.py:9
+import	tests/unit/test_utils/test_echo.py	click._termui_impl	tests/unit/test_utils/test_echo.py:7
+import	tests/unit/test_utils/test_echo.py	click.utils	tests/unit/test_utils/test_echo.py:8
+import	tests/unit/test_utils/test_format_filename.py	click	tests/unit/test_utils/test_format_filename.py:1
+import	tests/unit/test_utils/test_open_file.py	click	tests/unit/test_utils/test_open_file.py:3
+inherits	python:type:src.click._winconsole._WindowsConsoleReader	python:type:src.click._winconsole._WindowsConsoleRawIOBase	src/click/_winconsole.py:123
+inherits	python:type:src.click._winconsole._WindowsConsoleWriter	python:type:src.click._winconsole._WindowsConsoleRawIOBase	src/click/_winconsole.py:158
+inherits	python:type:src.click.core.Argument	python:type:src.click.core.Parameter	src/click/core.py:4284
+inherits	python:type:src.click.core.CommandCollection	python:type:src.click.core.Group	src/click/core.py:2553
+inherits	python:type:src.click.core.Group	python:type:src.click.core.Command	src/click/core.py:2103
+inherits	python:type:src.click.core.Option	python:type:src.click.core.Parameter	src/click/core.py:3493
+inherits	python:type:src.click.exceptions.BadArgumentUsage	python:type:src.click.exceptions.UsageError	src/click/exceptions.py:323
+inherits	python:type:src.click.exceptions.BadOptionUsage	python:type:src.click.exceptions.UsageError	src/click/exceptions.py:304
+inherits	python:type:src.click.exceptions.BadParameter	python:type:src.click.exceptions.UsageError	src/click/exceptions.py:114
+inherits	python:type:src.click.exceptions.FileError	python:type:src.click.exceptions.ClickException	src/click/exceptions.py:342
+inherits	python:type:src.click.exceptions.MissingParameter	python:type:src.click.exceptions.BadParameter	src/click/exceptions.py:159
+inherits	python:type:src.click.exceptions.NoArgsIsHelpError	python:type:src.click.exceptions.UsageError	src/click/exceptions.py:332
+inherits	python:type:src.click.exceptions.NoSuchCommand	python:type:src.click.exceptions.UsageError	src/click/exceptions.py:268
+inherits	python:type:src.click.exceptions.NoSuchOption	python:type:src.click.exceptions.UsageError	src/click/exceptions.py:232
+inherits	python:type:src.click.exceptions.UsageError	python:type:src.click.exceptions.ClickException	src/click/exceptions.py:68
+inherits	python:type:src.click.shell_completion.BashComplete	python:type:src.click.shell_completion.ShellComplete	src/click/shell_completion.py:388
+inherits	python:type:src.click.shell_completion.FishComplete	python:type:src.click.shell_completion.ShellComplete	src/click/shell_completion.py:479
+inherits	python:type:src.click.shell_completion.PowerShellComplete	python:type:src.click.shell_completion.ShellComplete	src/click/shell_completion.py:516
+inherits	python:type:src.click.shell_completion.ZshComplete	python:type:src.click.shell_completion.ShellComplete	src/click/shell_completion.py:447
+inherits	python:type:src.click.types.ChoiceInfoDict	python:type:src.click.types.ParamTypeInfoDict	src/click/types.py:319
+inherits	python:type:src.click.types.DateTimeInfoDict	python:type:src.click.types.ParamTypeInfoDict	src/click/types.py:500
+inherits	python:type:src.click.types.FileInfoDict	python:type:src.click.types.ParamTypeInfoDict	src/click/types.py:881
+inherits	python:type:src.click.types.FloatRange	python:type:src.click.types.FloatParamType	src/click/types.py:747
+inherits	python:type:src.click.types.FuncParamTypeInfoDict	python:type:src.click.types.ParamTypeInfoDict	src/click/types.py:250
+inherits	python:type:src.click.types.IntRange	python:type:src.click.types.IntParamType	src/click/types.py:715
+inherits	python:type:src.click.types.NumberRangeInfoDict	python:type:src.click.types.ParamTypeInfoDict	src/click/types.py:595
+inherits	python:type:src.click.types.PathInfoDict	python:type:src.click.types.ParamTypeInfoDict	src/click/types.py:1021
+inherits	python:type:src.click.types.TupleInfoDict	python:type:src.click.types.ParamTypeInfoDict	src/click/types.py:1225
+method	src.click._compat._AtomicFile.__enter__	src/click/_compat.py:469	2	1	true
+method	src.click._compat._AtomicFile.__exit__	src/click/_compat.py:472	7	1	true
+method	src.click._compat._AtomicFile.__getattr__	src/click/_compat.py:466	2	1	true
+method	src.click._compat._AtomicFile.__init__	src/click/_compat.py:449	5	1	true
+method	src.click._compat._AtomicFile.__repr__	src/click/_compat.py:480	2	1	true
+method	src.click._compat._AtomicFile.close	src/click/_compat.py:459	6	2	true
+method	src.click._compat._AtomicFile.name	src/click/_compat.py:456	2	1	true
+method	src.click._compat._FixupStream.__getattr__	src/click/_compat.py:105	2	1	true
+method	src.click._compat._FixupStream.__init__	src/click/_compat.py:95	9	1	true
+method	src.click._compat._FixupStream.read1	src/click/_compat.py:108	7	2	true
+method	src.click._compat._FixupStream.readable	src/click/_compat.py:116	11	4	true
+method	src.click._compat._FixupStream.seekable	src/click/_compat.py:143	9	3	true
+method	src.click._compat._FixupStream.writable	src/click/_compat.py:128	14	5	true
+method	src.click._compat._NonClosingTextIOWrapper.__del__	src/click/_compat.py:74	5	2	true
+method	src.click._compat._NonClosingTextIOWrapper.__init__	src/click/_compat.py:60	13	1	true
+method	src.click._compat._NonClosingTextIOWrapper.isatty	src/click/_compat.py:80	3	1	true
+method	src.click._termui_impl.Editor.__init__	src/click/_termui_impl.py:682	11	1	true
+method	src.click._termui_impl.Editor.edit	src/click/_termui_impl.py:749	46	9	true
+method	src.click._termui_impl.Editor.edit_files	src/click/_termui_impl.py:711	29	4	true
+method	src.click._termui_impl.Editor.get_editor	src/click/_termui_impl.py:694	16	7	true
+method	src.click._termui_impl.ProgressBar.__enter__	src/click/_termui_impl.py:115	4	1	true
+method	src.click._termui_impl.ProgressBar.__exit__	src/click/_termui_impl.py:120	7	1	true
+method	src.click._termui_impl.ProgressBar.__init__	src/click/_termui_impl.py:44	70	8	true
+method	src.click._termui_impl.ProgressBar.__iter__	src/click/_termui_impl.py:128	5	2	true
+method	src.click._termui_impl.ProgressBar.__next__	src/click/_termui_impl.py:134	7	1	true
+method	src.click._termui_impl.ProgressBar.eta	src/click/_termui_impl.py:169	4	3	true
+method	src.click._termui_impl.ProgressBar.finish	src/click/_termui_impl.py:344	4	1	true
+method	src.click._termui_impl.ProgressBar.format_bar	src/click/_termui_impl.py:204	18	5	true
+method	src.click._termui_impl.ProgressBar.format_eta	src/click/_termui_impl.py:174	20	3	true
+method	src.click._termui_impl.ProgressBar.format_pct	src/click/_termui_impl.py:201	2	1	true
+method	src.click._termui_impl.ProgressBar.format_pos	src/click/_termui_impl.py:195	5	2	true
+method	src.click._termui_impl.ProgressBar.format_progress_line	src/click/_termui_impl.py:223	26	10	true
+method	src.click._termui_impl.ProgressBar.generator	src/click/_termui_impl.py:349	32	5	true
+method	src.click._termui_impl.ProgressBar.make_step	src/click/_termui_impl.py:296	21	5	true
+method	src.click._termui_impl.ProgressBar.pct	src/click/_termui_impl.py:157	4	4	true
+method	src.click._termui_impl.ProgressBar.render_finish	src/click/_termui_impl.py:142	13	4	true
+method	src.click._termui_impl.ProgressBar.render_progress	src/click/_termui_impl.py:250	45	11	true
+method	src.click._termui_impl.ProgressBar.time_per_iteration	src/click/_termui_impl.py:163	4	2	true
+method	src.click._termui_impl.ProgressBar.update	src/click/_termui_impl.py:318	25	3	true
+method	src.click._termui_impl._PagerWriter.__getattr__	src/click/_termui_impl.py:419	2	1	true
+method	src.click._termui_impl._PagerWriter.__init__	src/click/_termui_impl.py:397	3	1	true
+method	src.click._termui_impl._PagerWriter.close	src/click/_termui_impl.py:414	4	1	true
+method	src.click._termui_impl._PagerWriter.flush	src/click/_termui_impl.py:411	2	1	true
+method	src.click._termui_impl._PagerWriter.write	src/click/_termui_impl.py:401	5	2	true
+method	src.click._termui_impl._PagerWriter.writelines	src/click/_termui_impl.py:407	3	2	true
+method	src.click._textwrap.TextWrapper._wrap_chunks	src/click/_textwrap.py:20	57	15	false
+method	src.click._textwrap.TextWrapper.extra_indent	src/click/_textwrap.py:79	11	1	true
+method	src.click._textwrap.TextWrapper.indent_only	src/click/_textwrap.py:91	12	3	true
+method	src.click._utils.Sentinel.__reduce_ex__	src/click/_utils.py:21	2	1	true
+method	src.click._utils.Sentinel.__repr__	src/click/_utils.py:18	2	1	true
+method	src.click._winconsole.ConsoleStream.__getattr__	src/click/_winconsole.py:212	2	1	true
+method	src.click._winconsole.ConsoleStream.__init__	src/click/_winconsole.py:191	3	1	true
+method	src.click._winconsole.ConsoleStream.__repr__	src/click/_winconsole.py:218	2	1	true
+method	src.click._winconsole.ConsoleStream.isatty	src/click/_winconsole.py:215	2	1	true
+method	src.click._winconsole.ConsoleStream.name	src/click/_winconsole.py:196	2	1	true
+method	src.click._winconsole.ConsoleStream.write	src/click/_winconsole.py:199	8	3	true
+method	src.click._winconsole.ConsoleStream.writelines	src/click/_winconsole.py:208	3	2	true
+method	src.click._winconsole._WindowsConsoleRawIOBase.__init__	src/click/_winconsole.py:115	2	1	true
+method	src.click._winconsole._WindowsConsoleRawIOBase.isatty	src/click/_winconsole.py:118	3	1	true
+method	src.click._winconsole._WindowsConsoleReader.readable	src/click/_winconsole.py:124	2	1	true
+method	src.click._winconsole._WindowsConsoleReader.readinto	src/click/_winconsole.py:127	29	6	true
+method	src.click._winconsole._WindowsConsoleWriter._get_error_message	src/click/_winconsole.py:163	6	3	false
+method	src.click._winconsole._WindowsConsoleWriter.writable	src/click/_winconsole.py:159	2	1	true
+method	src.click._winconsole._WindowsConsoleWriter.write	src/click/_winconsole.py:170	18	3	true
+method	src.click.core.Argument.__init__	src/click/core.py:4299	21	4	true
+method	src.click.core.Argument._parse_decls	src/click/core.py:4353	20	4	false
+method	src.click.core.Argument.get_error_hint	src/click/core.py:4398	4	2	true
+method	src.click.core.Argument.get_help_record	src/click/core.py:4385	12	2	true
+method	src.click.core.Argument.get_help_spec	src/click/core.py:4377	7	1	true
+method	src.click.core.Argument.get_usage_pieces	src/click/core.py:4374	2	1	true
+method	src.click.core.Argument.make_metavar	src/click/core.py:4334	18	8	true
+method	src.click.core.Argument.spec	src/click/core.py:4322	11	2	true
+method	src.click.core.Command.__call__	src/click/core.py:2098	3	1	true
+method	src.click.core.Command.__init__	src/click/core.py:1071	43	3	true
+method	src.click.core.Command.__repr__	src/click/core.py:1126	2	1	true
+method	src.click.core.Command._assign_args	src/click/core.py:1775	71	17	false
+method	src.click.core.Command._build_opt_tables	src/click/core.py:1449	99	21	false
+method	src.click.core.Command._main_shell_completion	src/click/core.py:2066	31	3	false
+method	src.click.core.Command._parse_args	src/click/core.py:1385	62	16	false
+method	src.click.core.Command._scan_tokens	src/click/core.py:1550	223	38	false
+method	src.click.core.Command.collect_usage_pieces	src/click/core.py:1189	10	3	true
+method	src.click.core.Command.format_arguments	src/click/core.py:1323	12	6	true
+method	src.click.core.Command.format_epilog	src/click/core.py:1336	8	2	true
+method	src.click.core.Command.format_help	src/click/core.py:1274	18	1	true
+method	src.click.core.Command.format_help_text	src/click/core.py:1293	17	5	true
+method	src.click.core.Command.format_options	src/click/core.py:1311	11	5	true
+method	src.click.core.Command.format_usage	src/click/core.py:1181	7	1	true
+method	src.click.core.Command.get_help	src/click/core.py:1249	8	1	true
+method	src.click.core.Command.get_help_option	src/click/core.py:1215	33	4	true
+method	src.click.core.Command.get_help_option_names	src/click/core.py:1200	14	3	true
+method	src.click.core.Command.get_params	src/click/core.py:1138	42	12	true
+method	src.click.core.Command.get_short_help_str	src/click/core.py:1258	15	4	true
+method	src.click.core.Command.get_usage	src/click/core.py:1129	8	1	true
+method	src.click.core.Command.invoke	src/click/core.py:1847	15	3	true
+method	src.click.core.Command.main	src/click/core.py:1930	135	19	true
+method	src.click.core.Command.make_context	src/click/core.py:1345	36	3	true
+method	src.click.core.Command.parse_args	src/click/core.py:1382	2	1	true
+method	src.click.core.Command.shell_complete	src/click/core.py:1863	46	15	true
+method	src.click.core.Command.to_info_dict	src/click/core.py:1115	10	2	true
+method	src.click.core.CommandCollection.__init__	src/click/core.py:2571	9	2	true
+method	src.click.core.CommandCollection.add_source	src/click/core.py:2581	3	1	true
+method	src.click.core.CommandCollection.get_command	src/click/core.py:2585	16	5	true
+method	src.click.core.CommandCollection.list_commands	src/click/core.py:2602	7	2	true
+method	src.click.core.Context.__enter__	src/click/core.py:564	4	1	true
+method	src.click.core.Context.__exit__	src/click/core.py:569	13	2	true
+method	src.click.core.Context.__init__	src/click/core.py:373	169	28	true
+method	src.click.core.Context._close_with_exception_info	src/click/core.py:711	17	1	false
+method	src.click.core.Context._default_map_has	src/click/core.py:776	13	4	false
+method	src.click.core.Context._make_sub_context	src/click/core.py:856	7	1	false
+method	src.click.core.Context.abort	src/click/core.py:830	3	1	true
+method	src.click.core.Context.call_on_close	src/click/core.py:692	11	1	true
+method	src.click.core.Context.close	src/click/core.py:704	6	1	true
+method	src.click.core.Context.command_path	src/click/core.py:730	17	5	true
+method	src.click.core.Context.ensure_object	src/click/core.py:767	8	2	true
+method	src.click.core.Context.exit	src/click/core.py:834	9	1	true
+method	src.click.core.Context.fail	src/click/core.py:822	7	1	true
+method	src.click.core.Context.find_object	src/click/core.py:755	11	3	true
+method	src.click.core.Context.find_root	src/click/core.py:748	6	2	true
+method	src.click.core.Context.forward	src/click/core.py:924	18	4	true
+method	src.click.core.Context.get_help	src/click/core.py:850	5	1	true
+method	src.click.core.Context.get_parameter_source	src/click/core.py:952	17	1	true
+method	src.click.core.Context.get_usage	src/click/core.py:844	5	1	true
+method	src.click.core.Context.invoke	src/click/core.py:872	51	7	true
+method	src.click.core.Context.lookup_default	src/click/core.py:800	21	4	true
+method	src.click.core.Context.make_formatter	src/click/core.py:649	13	1	true
+method	src.click.core.Context.meta	src/click/core.py:622	26	1	true
+method	src.click.core.Context.scope	src/click/core.py:584	36	3	true
+method	src.click.core.Context.set_parameter_source	src/click/core.py:943	8	1	true
+method	src.click.core.Context.to_info_dict	src/click/core.py:543	20	1	true
+method	src.click.core.Context.with_resource	src/click/core.py:663	28	1	true
+method	src.click.core.Group.__init__	src/click/core.py:2162	54	14	true
+method	src.click.core.Group.add_command	src/click/core.py:2235	9	3	true
+method	src.click.core.Group.collect_usage_pieces	src/click/core.py:2401	4	1	true
+method	src.click.core.Group.command	src/click/core.py:2253	40	7	true
+method	src.click.core.Group.format_commands	src/click/core.py:2410	27	8	true
+method	src.click.core.Group.format_options	src/click/core.py:2406	3	1	true
+method	src.click.core.Group.get_command	src/click/core.py:2391	5	1	true
+method	src.click.core.Group.group	src/click/core.py:2302	43	8	true
+method	src.click.core.Group.invoke	src/click/core.py:2438	65	9	true
+method	src.click.core.Group.list_commands	src/click/core.py:2397	3	1	true
+method	src.click.core.Group.resolve_command	src/click/core.py:2504	28	6	true
+method	src.click.core.Group.result_callback	src/click/core.py:2346	44	3	true
+method	src.click.core.Group.shell_complete	src/click/core.py:2533	18	2	true
+method	src.click.core.Group.to_info_dict	src/click/core.py:2217	17	3	true
+method	src.click.core.Option.__init__	src/click/core.py:3585	76	6	true
+method	src.click.core.Option._check_name_is_normalized	src/click/core.py:3866	19	2	false
+method	src.click.core.Option._consume_value	src/click/core.py:4213	55	18	false
+method	src.click.core.Option._infer_flag_kind	src/click/core.py:3684	32	9	false
+method	src.click.core.Option._parse_decls	src/click/core.py:3886	66	18	false
+method	src.click.core.Option._pick_type	src/click/core.py:3717	38	9	false
+method	src.click.core.Option._resolve_lazy_default	src/click/core.py:3756	23	11	false
+method	src.click.core.Option._validate	src/click/core.py:3780	21	13	false
+method	src.click.core.Option.flag_activation_value	src/click/core.py:3672	11	3	true
+method	src.click.core.Option.get_default	src/click/core.py:3824	31	4	true
+method	src.click.core.Option.get_error_hint	src/click/core.py:3856	9	5	true
+method	src.click.core.Option.get_help_extra	src/click/core.py:4009	82	35	true
+method	src.click.core.Option.get_help_record	src/click/core.py:3984	24	9	true
+method	src.click.core.Option.get_help_spec	src/click/core.py:3953	30	6	true
+method	src.click.core.Option.is_bool_flag	src/click/core.py:3663	7	2	true
+method	src.click.core.Option.process_value	src/click/core.py:4269	13	6	true
+method	src.click.core.Option.prompt_for_value	src/click/core.py:4092	48	4	true
+method	src.click.core.Option.resolve_envvar_value	src/click/core.py:4141	23	6	true
+method	src.click.core.Option.to_info_dict	src/click/core.py:3802	21	1	true
+method	src.click.core.Option.value_from_envvar	src/click/core.py:4165	47	10	true
+method	src.click.core.Parameter.__init__	src/click/core.py:2796	80	12	true
+method	src.click.core.Parameter.__init_subclass__	src/click/core.py:2772	23	3	true
+method	src.click.core.Parameter.__repr__	src/click/core.py:2911	2	1	true
+method	src.click.core.Parameter._check_name_is_usable	src/click/core.py:2919	36	3	false
+method	src.click.core.Parameter._consume_value	src/click/core.py:3084	48	11	false
+method	src.click.core.Parameter._handle_parse_result	src/click/core.py:3362	90	18	false
+method	src.click.core.Parameter._hide_unset	src/click/core.py:2878	6	2	false
+method	src.click.core.Parameter._parse_decls	src/click/core.py:2915	3	1	true
+method	src.click.core.Parameter.consume_value	src/click/core.py:3064	19	1	true
+method	src.click.core.Parameter.get_default	src/click/core.py:3031	32	5	true
+method	src.click.core.Parameter.get_error_hint	src/click/core.py:3459	9	3	true
+method	src.click.core.Parameter.get_help_record	src/click/core.py:3453	2	1	true
+method	src.click.core.Parameter.get_help_spec	src/click/core.py:2992	14	1	true
+method	src.click.core.Parameter.get_usage_pieces	src/click/core.py:3456	2	1	true
+method	src.click.core.Parameter.handle_parse_result	src/click/core.py:3330	31	1	true
+method	src.click.core.Parameter.human_readable_name	src/click/core.py:2973	18	1	true
+method	src.click.core.Parameter.make_metavar	src/click/core.py:3007	13	4	true
+method	src.click.core.Parameter.process_value	src/click/core.py:3207	61	14	true
+method	src.click.core.Parameter.resolve_envvar_value	src/click/core.py:3269	44	6	true
+method	src.click.core.Parameter.shell_complete	src/click/core.py:3469	22	5	true
+method	src.click.core.Parameter.spec	src/click/core.py:2957	14	2	true
+method	src.click.core.Parameter.to_info_dict	src/click/core.py:2885	25	1	true
+method	src.click.core.Parameter.type_cast_value	src/click/core.py:3133	55	13	true
+method	src.click.core.Parameter.value_from_envvar	src/click/core.py:3314	15	3	true
+method	src.click.core.Parameter.value_is_missing	src/click/core.py:3189	17	5	true
+method	src.click.exceptions.BadOptionUsage.__init__	src/click/exceptions.py:316	5	1	true
+method	src.click.exceptions.BadParameter.__init__	src/click/exceptions.py:135	10	1	true
+method	src.click.exceptions.BadParameter.format_message	src/click/exceptions.py:146	11	3	true
+method	src.click.exceptions.ClickException.__init__	src/click/exceptions.py:44	6	1	true
+method	src.click.exceptions.ClickException.__str__	src/click/exceptions.py:54	2	1	true
+method	src.click.exceptions.ClickException.format_message	src/click/exceptions.py:51	2	1	true
+method	src.click.exceptions.ClickException.show	src/click/exceptions.py:57	9	2	true
+method	src.click.exceptions.Exit.__init__	src/click/exceptions.py:377	2	1	true
+method	src.click.exceptions.FileError.__init__	src/click/exceptions.py:348	7	2	true
+method	src.click.exceptions.FileError.format_message	src/click/exceptions.py:356	4	1	true
+method	src.click.exceptions.MissingParameter.__init__	src/click/exceptions.py:173	10	2	true
+method	src.click.exceptions.MissingParameter.__str__	src/click/exceptions.py:224	6	3	true
+method	src.click.exceptions.MissingParameter.format_message	src/click/exceptions.py:184	39	13	true
+method	src.click.exceptions.NoArgsIsHelpError.__init__	src/click/exceptions.py:335	2	1	true
+method	src.click.exceptions.NoArgsIsHelpError.show	src/click/exceptions.py:338	2	1	true
+method	src.click.exceptions.NoSuchCommand.__init__	src/click/exceptions.py:277	20	3	true
+method	src.click.exceptions.NoSuchCommand.format_message	src/click/exceptions.py:298	4	2	true
+method	src.click.exceptions.NoSuchOption.__init__	src/click/exceptions.py:241	20	3	true
+method	src.click.exceptions.NoSuchOption.format_message	src/click/exceptions.py:262	4	2	true
+method	src.click.exceptions.UsageError.__init__	src/click/exceptions.py:82	4	2	true
+method	src.click.exceptions.UsageError.show	src/click/exceptions.py:87	25	5	true
+method	src.click.formatting.HelpFormatter.__init__	src/click/formatting.py:136	18	4	true
+method	src.click.formatting.HelpFormatter.dedent	src/click/formatting.py:163	3	1	true
+method	src.click.formatting.HelpFormatter.getvalue	src/click/formatting.py:306	3	1	true
+method	src.click.formatting.HelpFormatter.indent	src/click/formatting.py:159	3	1	true
+method	src.click.formatting.HelpFormatter.indentation	src/click/formatting.py:298	7	1	true
+method	src.click.formatting.HelpFormatter.section	src/click/formatting.py:283	13	1	true
+method	src.click.formatting.HelpFormatter.write	src/click/formatting.py:155	3	1	true
+method	src.click.formatting.HelpFormatter.write_dl	src/click/formatting.py:238	43	7	true
+method	src.click.formatting.HelpFormatter.write_heading	src/click/formatting.py:213	3	1	true
+method	src.click.formatting.HelpFormatter.write_paragraph	src/click/formatting.py:217	4	2	true
+method	src.click.formatting.HelpFormatter.write_text	src/click/formatting.py:222	15	1	true
+method	src.click.formatting.HelpFormatter.write_usage	src/click/formatting.py:167	45	4	true
+method	src.click.shell_completion.BashComplete._check_version	src/click/shell_completion.py:395	31	6	false
+method	src.click.shell_completion.BashComplete.format_completion	src/click/shell_completion.py:443	2	1	true
+method	src.click.shell_completion.BashComplete.get_completion_args	src/click/shell_completion.py:431	11	2	true
+method	src.click.shell_completion.BashComplete.source	src/click/shell_completion.py:427	3	1	true
+method	src.click.shell_completion.CompletionItem.__getattr__	src/click/shell_completion.py:100	2	1	true
+method	src.click.shell_completion.CompletionItem.__init__	src/click/shell_completion.py:88	11	1	true
+method	src.click.shell_completion.FishComplete.format_completion	src/click/shell_completion.py:499	15	2	true
+method	src.click.shell_completion.FishComplete.get_completion_args	src/click/shell_completion.py:485	13	5	true
+method	src.click.shell_completion.PowerShellComplete.format_completion	src/click/shell_completion.py:537	11	2	true
+method	src.click.shell_completion.PowerShellComplete.get_completion_args	src/click/shell_completion.py:525	11	2	true
+method	src.click.shell_completion.ShellComplete.__init__	src/click/shell_completion.py:306	11	1	true
+method	src.click.shell_completion.ShellComplete.complete	src/click/shell_completion.py:375	11	2	true
+method	src.click.shell_completion.ShellComplete.format_completion	src/click/shell_completion.py:367	7	1	true
+method	src.click.shell_completion.ShellComplete.func_name	src/click/shell_completion.py:319	6	1	true
+method	src.click.shell_completion.ShellComplete.get_completion_args	src/click/shell_completion.py:346	6	1	true
+method	src.click.shell_completion.ShellComplete.get_completions	src/click/shell_completion.py:353	13	1	true
+method	src.click.shell_completion.ShellComplete.source	src/click/shell_completion.py:338	7	1	true
+method	src.click.shell_completion.ShellComplete.source_vars	src/click/shell_completion.py:326	11	1	true
+method	src.click.shell_completion.ZshComplete.format_completion	src/click/shell_completion.py:465	12	3	true
+method	src.click.shell_completion.ZshComplete.get_completion_args	src/click/shell_completion.py:453	11	2	true
+method	src.click.testing.BytesIOCopy.__init__	src/click/testing.py:149	3	1	true
+method	src.click.testing.BytesIOCopy.flush	src/click/testing.py:153	3	1	true
+method	src.click.testing.BytesIOCopy.write	src/click/testing.py:157	3	1	true
+method	src.click.testing.CliRunner.__init__	src/click/testing.py:389	21	5	true
+method	src.click.testing.CliRunner.get_default_prog_name	src/click/testing.py:411	6	2	true
+method	src.click.testing.CliRunner.invoke	src/click/testing.py:625	158	20	true
+method	src.click.testing.CliRunner.isolation	src/click/testing.py:428	196	17	true
+method	src.click.testing.CliRunner.make_env	src/click/testing.py:418	8	2	true
+method	src.click.testing.EchoingStdin.__getattr__	src/click/testing.py:51	2	1	true
+method	src.click.testing.EchoingStdin.__init__	src/click/testing.py:46	4	1	true
+method	src.click.testing.EchoingStdin.__iter__	src/click/testing.py:86	3	3	true
+method	src.click.testing.EchoingStdin.__repr__	src/click/testing.py:90	2	1	true
+method	src.click.testing.EchoingStdin._echo	src/click/testing.py:54	17	3	false
+method	src.click.testing.EchoingStdin.read	src/click/testing.py:72	2	1	true
+method	src.click.testing.EchoingStdin.read1	src/click/testing.py:75	2	1	true
+method	src.click.testing.EchoingStdin.readline	src/click/testing.py:78	2	1	true
+method	src.click.testing.EchoingStdin.readlines	src/click/testing.py:81	4	3	true
+method	src.click.testing.Result.__init__	src/click/testing.py:286	19	1	true
+method	src.click.testing.Result.__repr__	src/click/testing.py:336	3	2	true
+method	src.click.testing.Result.output	src/click/testing.py:307	10	1	true
+method	src.click.testing.Result.stderr	src/click/testing.py:326	9	1	true
+method	src.click.testing.Result.stdout	src/click/testing.py:319	5	1	true
+method	src.click.testing.StreamMixer.__init__	src/click/testing.py:174	4	1	true
+method	src.click.testing._FDCapture.__init__	src/click/testing.py:119	4	1	true
+method	src.click.testing._FDCapture.start	src/click/testing.py:124	4	1	true
+method	src.click.testing._FDCapture.stop	src/click/testing.py:129	10	1	true
+method	src.click.testing._NamedTextIOWrapper.__init__	src/click/testing.py:196	11	1	true
+method	src.click.testing._NamedTextIOWrapper.close	src/click/testing.py:208	7	1	true
+method	src.click.testing._NamedTextIOWrapper.fileno	src/click/testing.py:216	9	2	true
+method	src.click.testing._NamedTextIOWrapper.mode	src/click/testing.py:231	2	1	true
+method	src.click.testing._NamedTextIOWrapper.name	src/click/testing.py:227	2	1	true
+method	src.click.types.BoolParamType.__repr__	src/click/types.py:855	2	1	true
+method	src.click.types.BoolParamType.convert	src/click/types.py:841	13	2	true
+method	src.click.types.BoolParamType.str_to_bool	src/click/types.py:827	13	2	true
+method	src.click.types.Choice.__init__	src/click/types.py:357	5	1	true
+method	src.click.types.Choice.__repr__	src/click/types.py:474	2	1	true
+method	src.click.types.Choice._normalized_mapping	src/click/types.py:370	17	2	false
+method	src.click.types.Choice.convert	src/click/types.py:436	23	4	true
+method	src.click.types.Choice.get_invalid_choice_message	src/click/types.py:460	13	1	true
+method	src.click.types.Choice.get_metavar	src/click/types.py:408	17	7	true
+method	src.click.types.Choice.get_missing_message	src/click/types.py:426	9	1	true
+method	src.click.types.Choice.normalize_choice	src/click/types.py:388	19	5	true
+method	src.click.types.Choice.shell_complete	src/click/types.py:477	21	8	true
+method	src.click.types.Choice.to_info_dict	src/click/types.py:363	6	1	true
+method	src.click.types.CompositeParamType.arity	src/click/types.py:247	1	1	true
+method	src.click.types.DateTime.__init__	src/click/types.py:529	6	2	true
+method	src.click.types.DateTime.__repr__	src/click/types.py:571	2	1	true
+method	src.click.types.DateTime._try_to_convert_date	src/click/types.py:542	5	2	false
+method	src.click.types.DateTime.convert	src/click/types.py:548	22	4	true
+method	src.click.types.DateTime.get_metavar	src/click/types.py:539	2	1	true
+method	src.click.types.DateTime.to_info_dict	src/click/types.py:536	2	1	true
+method	src.click.types.File.__init__	src/click/types.py:925	13	1	true
+method	src.click.types.File.convert	src/click/types.py:955	44	7	true
+method	src.click.types.File.resolve_lazy_flag	src/click/types.py:946	8	4	true
+method	src.click.types.File.shell_complete	src/click/types.py:1000	15	1	true
+method	src.click.types.File.to_info_dict	src/click/types.py:939	6	1	true
+method	src.click.types.FloatParamType.__repr__	src/click/types.py:743	2	1	true
+method	src.click.types.FloatRange.__init__	src/click/types.py:765	14	4	true
+method	src.click.types.FloatRange._clamp	src/click/types.py:780	8	2	false
+method	src.click.types.FuncParamType.__init__	src/click/types.py:258	3	1	true
+method	src.click.types.FuncParamType.convert	src/click/types.py:265	15	4	true
+method	src.click.types.FuncParamType.to_info_dict	src/click/types.py:262	2	1	true
+method	src.click.types.IntParamType.__repr__	src/click/types.py:711	2	1	true
+method	src.click.types.IntRange._clamp	src/click/types.py:732	5	2	false
+method	src.click.types.ParamType.__call__	src/click/types.py:159	9	2	true
+method	src.click.types.ParamType.__class_getitem__	src/click/types.py:113	8	4	true
+method	src.click.types.ParamType.convert	src/click/types.py:179	25	1	true
+method	src.click.types.ParamType.fail	src/click/types.py:215	8	1	true
+method	src.click.types.ParamType.get_metavar	src/click/types.py:169	2	1	true
+method	src.click.types.ParamType.get_missing_message	src/click/types.py:172	6	1	true
+method	src.click.types.ParamType.shell_complete	src/click/types.py:224	16	1	true
+method	src.click.types.ParamType.split_envvar_value	src/click/types.py:205	9	2	true
+method	src.click.types.ParamType.to_info_dict	src/click/types.py:122	20	2	true
+method	src.click.types.Path.__init__	src/click/types.py:1078	28	5	true
+method	src.click.types.Path.coerce_path_result	src/click/types.py:1118	13	5	true
+method	src.click.types.Path.convert	src/click/types.py:1132	73	18	true
+method	src.click.types.Path.shell_complete	src/click/types.py:1206	17	3	true
+method	src.click.types.Path.to_info_dict	src/click/types.py:1107	10	1	true
+method	src.click.types.StringParamType.__repr__	src/click/types.py:315	2	1	true
+method	src.click.types.StringParamType.convert	src/click/types.py:297	17	5	true
+method	src.click.types.Tuple.__init__	src/click/types.py:1243	2	2	true
+method	src.click.types.Tuple.arity	src/click/types.py:1257	2	1	true
+method	src.click.types.Tuple.convert	src/click/types.py:1260	20	3	true
+method	src.click.types.Tuple.name	src/click/types.py:1253	2	2	true
+method	src.click.types.Tuple.to_info_dict	src/click/types.py:1246	5	2	true
+method	src.click.types.UUIDParameterType.__repr__	src/click/types.py:877	2	1	true
+method	src.click.types.UUIDParameterType.convert	src/click/types.py:862	14	3	true
+method	src.click.types.UnprocessedParamType.__repr__	src/click/types.py:290	2	1	true
+method	src.click.types.UnprocessedParamType.convert	src/click/types.py:285	4	1	true
+method	src.click.types._NumberParamTypeBase.convert	src/click/types.py:580	13	2	true
+method	src.click.types._NumberRangeBase.__init__	src/click/types.py:613	13	1	true
+method	src.click.types._NumberRangeBase.__repr__	src/click/types.py:702	3	2	true
+method	src.click.types._NumberRangeBase._clamp	src/click/types.py:671	16	1	true
+method	src.click.types._NumberRangeBase._describe_range	src/click/types.py:688	13	7	false
+method	src.click.types._NumberRangeBase.convert	src/click/types.py:637	32	12	true
+method	src.click.types._NumberRangeBase.to_info_dict	src/click/types.py:627	9	1	true
+method	src.click.utils._KeepOpenFile.__enter__	src/click/utils.py:215	2	1	true
+method	src.click.utils._KeepOpenFile.__exit__	src/click/utils.py:218	7	1	true
+method	src.click.utils._KeepOpenFile.__getattr__	src/click/utils.py:212	2	1	true
+method	src.click.utils._KeepOpenFile.__init__	src/click/utils.py:209	2	1	true
+method	src.click.utils._KeepOpenFile.__iter__	src/click/utils.py:229	2	1	true
+method	src.click.utils._KeepOpenFile.__repr__	src/click/utils.py:226	2	1	true
+method	src.click.utils._LazyFile.__enter__	src/click/utils.py:176	2	1	true
+method	src.click.utils._LazyFile.__exit__	src/click/utils.py:179	7	1	true
+method	src.click.utils._LazyFile.__getattr__	src/click/utils.py:138	2	1	true
+method	src.click.utils._LazyFile.__init__	src/click/utils.py:113	24	3	true
+method	src.click.utils._LazyFile.__iter__	src/click/utils.py:187	3	1	true
+method	src.click.utils._LazyFile.__repr__	src/click/utils.py:141	4	2	true
+method	src.click.utils._LazyFile.close	src/click/utils.py:164	4	2	true
+method	src.click.utils._LazyFile.close_intelligently	src/click/utils.py:169	6	2	true
+method	src.click.utils._LazyFile.open	src/click/utils.py:146	17	3	true
+method	src.click.utils._PacifyFlushWrapper.__getattr__	src/click/utils.py:495	2	1	true
+method	src.click.utils._PacifyFlushWrapper.__init__	src/click/utils.py:483	2	1	true
+method	src.click.utils._PacifyFlushWrapper.flush	src/click/utils.py:486	8	3	true
+module	docs.conf	docs/conf.py
+module	examples.aliases.aliases	examples/aliases/aliases.py
+module	examples.colors.colors	examples/colors/colors.py
+module	examples.completion.completion	examples/completion/completion.py
+module	examples.complex.complex	examples/complex/complex/__init__.py
+module	examples.complex.complex.cli	examples/complex/complex/cli.py
+module	examples.complex.complex.commands	examples/complex/complex/commands/__init__.py
+module	examples.complex.complex.commands.cmd_init	examples/complex/complex/commands/cmd_init.py
+module	examples.complex.complex.commands.cmd_status	examples/complex/complex/commands/cmd_status.py
+module	examples.imagepipe.imagepipe	examples/imagepipe/imagepipe.py
+module	examples.inout.inout	examples/inout/inout.py
+module	examples.naval.naval	examples/naval/naval.py
+module	examples.repo.repo	examples/repo/repo.py
+module	examples.termui.termui	examples/termui/termui.py
+module	examples.validation.validation	examples/validation/validation.py
+module	src.click	src/click/__init__.py
+module	src.click._base_utils	src/click/_base_utils.py
+module	src.click._compat	src/click/_compat.py
+module	src.click._termui_impl	src/click/_termui_impl.py
+module	src.click._textwrap	src/click/_textwrap.py
+module	src.click._utils	src/click/_utils.py
+module	src.click._winconsole	src/click/_winconsole.py
+module	src.click.core	src/click/core.py
+module	src.click.decorators	src/click/decorators.py
+module	src.click.exceptions	src/click/exceptions.py
+module	src.click.formatting	src/click/formatting.py
+module	src.click.globals	src/click/globals.py
+module	src.click.shell_completion	src/click/shell_completion.py
+module	src.click.termui	src/click/termui.py
+module	src.click.testing	src/click/testing.py
+module	src.click.types	src/click/types.py
+module	src.click.utils	src/click/utils.py
+module	tests.conftest	tests/conftest.py
+module	tests.integration	tests/integration/__init__.py
+module	tests.integration.test__termui_impl	tests/integration/test__termui_impl/__init__.py
+module	tests.integration.test__termui_impl.test_ProgressBar	tests/integration/test__termui_impl/test_ProgressBar.py
+module	tests.integration.test__termui_impl.test__tempfilepager	tests/integration/test__termui_impl/test__tempfilepager.py
+module	tests.integration.test_termui	tests/integration/test_termui/__init__.py
+module	tests.integration.test_termui.test_confirm	tests/integration/test_termui/test_confirm.py
+module	tests.integration.test_termui.test_echo_via_pager	tests/integration/test_termui/test_echo_via_pager.py
+module	tests.integration.test_termui.test_prompt	tests/integration/test_termui/test_prompt.py
+module	tests.integration.test_types	tests/integration/test_types/__init__.py
+module	tests.integration.test_types.test_Path	tests/integration/test_types/test_Path.py
+module	tests.integration.test_utils	tests/integration/test_utils/__init__.py
+module	tests.integration.test_utils.test_echo	tests/integration/test_utils/test_echo.py
+module	tests.integration.test_utils.test_open_file	tests/integration/test_utils/test_open_file.py
+module	tests.test_abort_interrupt	tests/test_abort_interrupt.py
+module	tests.test_arguments	tests/test_arguments.py
+module	tests.test_basic	tests/test_basic.py
+module	tests.test_chain	tests/test_chain.py
+module	tests.test_command_decorators	tests/test_command_decorators.py
+module	tests.test_commands	tests/test_commands.py
+module	tests.test_context	tests/test_context.py
+module	tests.test_custom_classes	tests/test_custom_classes.py
+module	tests.test_defaults	tests/test_defaults.py
+module	tests.test_deprecations	tests/test_deprecations.py
+module	tests.test_formatting	tests/test_formatting.py
+module	tests.test_imports	tests/test_imports.py
+module	tests.test_info_dict	tests/test_info_dict.py
+module	tests.test_normalization	tests/test_normalization.py
+module	tests.test_options	tests/test_options.py
+module	tests.test_shell_completion	tests/test_shell_completion.py
+module	tests.test_stream_lifecycle	tests/test_stream_lifecycle.py
+module	tests.test_termui	tests/test_termui.py
+module	tests.test_testing	tests/test_testing.py
+module	tests.typing.typing_aliased_group	tests/typing/typing_aliased_group.py
+module	tests.typing.typing_confirmation_option	tests/typing/typing_confirmation_option.py
+module	tests.typing.typing_edit	tests/typing/typing_edit.py
+module	tests.typing.typing_group_kw_options	tests/typing/typing_group_kw_options.py
+module	tests.typing.typing_help_option	tests/typing/typing_help_option.py
+module	tests.typing.typing_options	tests/typing/typing_options.py
+module	tests.typing.typing_password_option	tests/typing/typing_password_option.py
+module	tests.typing.typing_path	tests/typing/typing_path.py
+module	tests.typing.typing_progressbar	tests/typing/typing_progressbar.py
+module	tests.typing.typing_prompt	tests/typing/typing_prompt.py
+module	tests.typing.typing_simple_example	tests/typing/typing_simple_example.py
+module	tests.typing.typing_version_option	tests/typing/typing_version_option.py
+module	tests.unit	tests/unit/__init__.py
+module	tests.unit.test__compat	tests/unit/test__compat/__init__.py
+module	tests.unit.test__compat.test__is_jupyter_kernel_output	tests/unit/test__compat/test__is_jupyter_kernel_output.py
+module	tests.unit.test__compat.test_should_strip_ansi	tests/unit/test__compat/test_should_strip_ansi.py
+module	tests.unit.test__compat.test_strip_ansi	tests/unit/test__compat/test_strip_ansi.py
+module	tests.unit.test__compat.test_term_len	tests/unit/test__compat/test_term_len.py
+module	tests.unit.test__termui_impl	tests/unit/test__termui_impl/__init__.py
+module	tests.unit.test__termui_impl.test_Editor	tests/unit/test__termui_impl/test_Editor.py
+module	tests.unit.test__termui_impl.test_ProgressBar	tests/unit/test__termui_impl/test_ProgressBar.py
+module	tests.unit.test__termui_impl.test__pager_contextmanager	tests/unit/test__termui_impl/test__pager_contextmanager.py
+module	tests.unit.test__termui_impl.test__pipepager	tests/unit/test__termui_impl/test__pipepager.py
+module	tests.unit.test__termui_impl.test__tempfilepager	tests/unit/test__termui_impl/test__tempfilepager.py
+module	tests.unit.test__utils	tests/unit/test__utils/__init__.py
+module	tests.unit.test__utils.test_Sentinel	tests/unit/test__utils/test_Sentinel.py
+module	tests.unit.test_core	tests/unit/test_core/__init__.py
+module	tests.unit.test_core.test_Argument	tests/unit/test_core/test_Argument.py
+module	tests.unit.test_core.test_Command	tests/unit/test_core/test_Command.py
+module	tests.unit.test_core.test_Context	tests/unit/test_core/test_Context.py
+module	tests.unit.test_core.test_Group	tests/unit/test_core/test_Group.py
+module	tests.unit.test_core.test_Option	tests/unit/test_core/test_Option.py
+module	tests.unit.test_core.test_Parameter	tests/unit/test_core/test_Parameter.py
+module	tests.unit.test_core.test_iter_params_for_processing	tests/unit/test_core/test_iter_params_for_processing.py
+module	tests.unit.test_decorators	tests/unit/test_decorators/__init__.py
+module	tests.unit.test_decorators.test_argument	tests/unit/test_decorators/test_argument.py
+module	tests.unit.test_decorators.test_command	tests/unit/test_decorators/test_command.py
+module	tests.unit.test_decorators.test_pass_meta_key	tests/unit/test_decorators/test_pass_meta_key.py
+module	tests.unit.test_exceptions	tests/unit/test_exceptions/__init__.py
+module	tests.unit.test_exceptions.test_FileError	tests/unit/test_exceptions/test_FileError.py
+module	tests.unit.test_formatting	tests/unit/test_formatting/__init__.py
+module	tests.unit.test_formatting.test_HelpFormatter	tests/unit/test_formatting/test_HelpFormatter.py
+module	tests.unit.test_formatting.test_wrap_text	tests/unit/test_formatting/test_wrap_text.py
+module	tests.unit.test_shell_completion	tests/unit/test_shell_completion/__init__.py
+module	tests.unit.test_shell_completion.test_CompletionItem	tests/unit/test_shell_completion/test_CompletionItem.py
+module	tests.unit.test_shell_completion.test_FishComplete	tests/unit/test_shell_completion/test_FishComplete.py
+module	tests.unit.test_shell_completion.test_PowerShellComplete	tests/unit/test_shell_completion/test_PowerShellComplete.py
+module	tests.unit.test_shell_completion.test_add_completion_class	tests/unit/test_shell_completion/test_add_completion_class.py
+module	tests.unit.test_shell_completion.test_shell_complete	tests/unit/test_shell_completion/test_shell_complete.py
+module	tests.unit.test_shell_completion.test_split_arg_string	tests/unit/test_shell_completion/test_split_arg_string.py
+module	tests.unit.test_termui	tests/unit/test_termui/__init__.py
+module	tests.unit.test_termui.test_echo_via_pager	tests/unit/test_termui/test_echo_via_pager.py
+module	tests.unit.test_termui.test_edit	tests/unit/test_termui/test_edit.py
+module	tests.unit.test_termui.test_get_pager_file	tests/unit/test_termui/test_get_pager_file.py
+module	tests.unit.test_termui.test_getchar	tests/unit/test_termui/test_getchar.py
+module	tests.unit.test_termui.test_prompt	tests/unit/test_termui/test_prompt.py
+module	tests.unit.test_termui.test_secho	tests/unit/test_termui/test_secho.py
+module	tests.unit.test_termui.test_style	tests/unit/test_termui/test_style.py
+module	tests.unit.test_testing	tests/unit/test_testing/__init__.py
+module	tests.unit.test_testing.test_BytesIOCopy	tests/unit/test_testing/test_BytesIOCopy.py
+module	tests.unit.test_testing.test_StreamMixer	tests/unit/test_testing/test_StreamMixer.py
+module	tests.unit.test_testing.test__NamedTextIOWrapper	tests/unit/test_testing/test__NamedTextIOWrapper.py
+module	tests.unit.test_types	tests/unit/test_types/__init__.py
+module	tests.unit.test_types.test_Choice	tests/unit/test_types/test_Choice.py
+module	tests.unit.test_types.test_File	tests/unit/test_types/test_File.py
+module	tests.unit.test_types.test_FloatRange	tests/unit/test_types/test_FloatRange.py
+module	tests.unit.test_types.test_FuncParamType	tests/unit/test_types/test_FuncParamType.py
+module	tests.unit.test_types.test_IntRange	tests/unit/test_types/test_IntRange.py
+module	tests.unit.test_types.test_ParamType	tests/unit/test_types/test_ParamType.py
+module	tests.unit.test_types.test_Path	tests/unit/test_types/test_Path.py
+module	tests.unit.test_types.test_convert_type	tests/unit/test_types/test_convert_type.py
+module	tests.unit.test_utils	tests/unit/test_utils/__init__.py
+module	tests.unit.test_utils.test__KeepOpenFile	tests/unit/test_utils/test__KeepOpenFile.py
+module	tests.unit.test_utils.test__LazyFile	tests/unit/test_utils/test__LazyFile.py
+module	tests.unit.test_utils.test__detect_program_name	tests/unit/test_utils/test__detect_program_name.py
+module	tests.unit.test_utils.test__expand_args	tests/unit/test_utils/test__expand_args.py
+module	tests.unit.test_utils.test__make_default_short_help	tests/unit/test_utils/test__make_default_short_help.py
+module	tests.unit.test_utils.test_echo	tests/unit/test_utils/test_echo.py
+module	tests.unit.test_utils.test_format_filename	tests/unit/test_utils/test_format_filename.py
+module	tests.unit.test_utils.test_open_file	tests/unit/test_utils/test_open_file.py
