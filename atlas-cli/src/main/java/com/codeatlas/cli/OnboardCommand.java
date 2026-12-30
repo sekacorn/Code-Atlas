@@ -5,6 +5,7 @@ import com.codeatlas.core.CodeAtlasPipeline;
 import com.codeatlas.core.PipelineConfig;
 import com.codeatlas.core.PipelineResult;
 import com.codeatlas.core.SavedScanCoverage;
+import com.codeatlas.core.SavedScans;
 import com.codeatlas.index.AtlasStore;
 import com.codeatlas.onboarding.OnboardingReport;
 import com.codeatlas.onboarding.OnboardingReportWriter;
@@ -53,7 +54,7 @@ public final class OnboardCommand implements Callable<Integer> {
     @Option(names = {"--scan"}, description = "Force a fresh scan even if a completed scan exists.")
     private boolean scan;
 
-    @Option(names = {"--reuse-latest"}, description = "Reuse the latest completed scan when compatible (default).")
+    @Option(names = {"--reuse-latest"}, description = "Reuse the latest completed scan when this version of Code Atlas made it (default).")
     private boolean reuseLatest;
 
     @Option(names = {"--full-rebuild"}, description = "Discard the cached index and reparse everything.")
@@ -100,8 +101,13 @@ public final class OnboardCommand implements Callable<Integer> {
             if (fullRebuild) {
                 deleteIndexFiles(index);
             }
-            boolean needScan = fullRebuild || scan || !completedScanExists(index);
-            if (needScan) {
+            boolean exists = completedScanExists(index);
+            boolean outdated = exists && !SavedScans.isCurrent(index);
+            if (scan || !exists || outdated) {
+                if (outdated) {
+                    System.out.println("The saved scan was made by an older or different version of Code Atlas,"
+                            + " so the repository is scanned again.");
+                }
                 System.out.println("Scanning " + repository.toAbsolutePath() + " ...");
                 PipelineResult result = runScan(repository, index);
                 coverage = result.coverage();

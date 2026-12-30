@@ -32,10 +32,12 @@ class ScanLifecycleTest {
     void completedScanBecomesCurrentAndHistoryIsKept() {
         try (AtlasStore store = AtlasStore.inMemory()) {
             long s1 = store.beginScan("scan-aaa", "/repo", 1);
-            store.persistCompletedScan(s1, modelWith("A"), Map.of("A.java", "h1"), List.of(), Set.of("A.java"));
+            store.persistCompletedScan(s1, modelWith("A"), Map.of("A.java", "h1"), List.of(), Set.of("A.java"),
+                    Map.of());
 
             long s2 = store.beginScan("scan-bbb", "/repo", 1);
-            store.persistCompletedScan(s2, modelWith("B"), Map.of("B.java", "h2"), List.of(), Set.of("B.java"));
+            store.persistCompletedScan(s2, modelWith("B"), Map.of("B.java", "h2"), List.of(), Set.of("B.java"),
+                    Map.of());
 
             ScanRecord latest = store.latestCompletedScan().orElseThrow();
             assertEquals("scan-bbb", latest.scanKey());
@@ -47,10 +49,12 @@ class ScanLifecycleTest {
     void failedScanNeverReplacesThePreviousCompletedModel() {
         try (AtlasStore store = AtlasStore.inMemory()) {
             long s1 = store.beginScan("scan-good", "/repo", 1);
-            store.persistCompletedScan(s1, modelWith("Keep"), Map.of("Keep.java", "h1"), List.of(), Set.of("Keep.java"));
+            store.persistCompletedScan(s1, modelWith("Keep"), Map.of("Keep.java", "h1"), List.of(),
+                    Set.of("Keep.java"), Map.of("made by", "this version"));
 
             long s2 = store.beginScan("scan-bad", "/repo", 1);
             store.markScanFailed(s2);
+            assertEquals(Map.of("made by", "this version"), store.scanNotes());
 
             ScanRecord latest = store.latestCompletedScan().orElseThrow();
             assertEquals("scan-good", latest.scanKey(), "failed run must not become current");
@@ -80,7 +84,7 @@ class ScanLifecycleTest {
 
             long s1 = store.beginScan("scan-c", "/repo", 1);
             store.persistCompletedScan(s1, modelWith("A"), Map.of("A.java", "hash-1"),
-                    List.of(new CacheEntry(meta, List.of(method), List.of(call))), Set.of("A.java"));
+                    List.of(new CacheEntry(meta, List.of(method), List.of(call))), Set.of("A.java"), Map.of());
 
             CachedFileMeta loadedMeta = store.cacheIndex().get("A.java");
             assertEquals(meta, loadedMeta, "cache header round-trips");
@@ -109,11 +113,12 @@ class ScanLifecycleTest {
             long s1 = store.beginScan("scan-1", "/repo", 2);
             store.persistCompletedScan(s1, modelWith("A"), Map.of("A.java", "h1", "B.java", "h2"),
                     List.of(new CacheEntry(a, List.of(), List.of()), new CacheEntry(b, List.of(), List.of())),
-                    Set.of("A.java", "B.java"));
+                    Set.of("A.java", "B.java"), Map.of());
 
             // Next scan: B.java was deleted.
             long s2 = store.beginScan("scan-2", "/repo", 1);
-            store.persistCompletedScan(s2, modelWith("A"), Map.of("A.java", "h1"), List.of(), Set.of("A.java"));
+            store.persistCompletedScan(s2, modelWith("A"), Map.of("A.java", "h1"), List.of(), Set.of("A.java"),
+                    Map.of());
 
             assertTrue(store.cacheIndex().containsKey("A.java"));
             assertTrue(!store.cacheIndex().containsKey("B.java"), "stale cache rows must be pruned");
@@ -139,6 +144,20 @@ class ScanLifecycleTest {
             assertEquals("TEST-RULE-001", r.attributes().get("ruleId"));
             assertEquals("0.75", r.attributes().get("confidence"));
             assertEquals("A.java:4", r.location().orElseThrow().toString());
+        }
+    }
+
+    @Test
+    void theNotesBelongToOneScanOnly() {
+        try (AtlasStore store = AtlasStore.inMemory()) {
+            assertEquals(Map.of(), store.scanNotes(), "there is no scan");
+            long s1 = store.beginScan("scan-1", "/repo", 0);
+            store.persistCompletedScan(s1, modelWith("A"), Map.of(), List.of(), Set.of(), Map.of("a", "1", "b", "2"));
+            assertEquals(Map.of("a", "1", "b", "2"), store.scanNotes());
+
+            long s2 = store.beginScan("scan-2", "/repo", 0);
+            store.persistCompletedScan(s2, modelWith("A"), Map.of(), List.of(), Set.of(), Map.of("b", "3"));
+            assertEquals(Map.of("b", "3"), store.scanNotes(), "notes of the earlier scan must be gone");
         }
     }
 }

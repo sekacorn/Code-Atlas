@@ -78,7 +78,7 @@ class FilePageTest {
         Path index = Files.createTempDirectory(work, "facts").resolve("atlas");
         try (AtlasStore store = AtlasStore.atPath(index)) {
             store.persistCompletedScan(store.beginScan("scan-facts", "facts", files.size()), model, Map.of(), results,
-                    files.stream().collect(Collectors.toSet()));
+                    files.stream().collect(Collectors.toSet()), Map.of());
         }
         return AtlasToolApi.open(index);
     }

@@ -46,6 +46,23 @@ class SavedScanNumbersTest {
                       Many (3);
                    end Run;
                 """ + many() + "end Ops;\n", "1, 1, 1, 33"),
+        /** Only the use clause makes it certain which Many is called: Inner is a part of Outer. */
+        ADA_USE("outer.adb", """
+                package body Outer is
+                   package body Inner is
+                      procedure Many (A : Integer) is
+                      begin
+                         null;
+                      end Many;
+                   end Inner;
+                """ + many() + """
+                end Outer;
+                with Outer; use Outer;
+                procedure Main is
+                begin
+                   Inner.Many (1);
+                end Main;
+                """, "2, 0, 0, 100"),
         /** Only the Java class names the table customer. It is not declared in a file. */
         TABLE_FROM_JAVA("Customer.java", """
                 import javax.persistence.Entity;

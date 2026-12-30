@@ -56,6 +56,7 @@ public final class GraphCommand implements Callable<Integer> {
                     + " — run 'atlas scan " + repository + "' first.");
             return 4;
         }
+        OldScans.warn(repository, indexPath);
         try (AtlasStore store = AtlasStore.atPathReadOnly(index)) {
             if (store.latestCompletedScan().isEmpty()) {
                 System.err.println("The index has no completed scan — run 'atlas scan' first.");

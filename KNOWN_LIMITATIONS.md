@@ -87,8 +87,6 @@ expectations. It is updated as limitations are addressed.
   wrong. Data lineage does not follow renamed packages in calls yet.
 - When a body has a version for each operating system, or test programs have the same name,
   they have one id. The report shows the highest complexity of them.
-- A saved scan of an older version keeps the older Ada facts. Use `atlas onboard --scan` to
-  scan again.
 - **Configuration** (Spring/JEE XML, `.properties`, YAML) is parsed for code
   references, which sharpen dead-code (wired classes are not dead). Limits: JSON
   config is not parsed; only dotted class-name *values* become references (SpEL,
@@ -268,8 +266,7 @@ What is **not**:
   from a name alone are in a separate list, "Possible uses", and can be wrong. Some real uses
   are missing, and the page says which ones:
   - **Python:** names in quotes, names that a file imports with `*`, names that can mean more
-    than one thing at the same place, and calls on objects. A scan by an older version has no
-    uses through a package, such as `click.Option`. Scan the repository again to get them.
+    than one thing at the same place, and calls on objects.
   - **Java:** types of local variables, types in angle brackets, calls on objects and
     reflection. Most uses in Java have no line.
   - **Ada:** calls to single procedures and functions.

@@ -43,7 +43,8 @@ final class Facts {
     static AtlasToolApi index(Path dir, SoftwareModel model) {
         Path index = dir.resolve("atlas");
         try (AtlasStore store = AtlasStore.atPath(index)) {
-            store.persistCompletedScan(store.beginScan("scan-facts", "facts", 1), model, Map.of(), List.of(), Set.of());
+            store.persistCompletedScan(store.beginScan("scan-facts", "facts", 1), model, Map.of(), List.of(), Set.of(),
+                    Map.of());
         }
         return AtlasToolApi.open(index);
     }

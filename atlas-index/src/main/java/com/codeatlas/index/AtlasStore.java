@@ -57,6 +57,9 @@ public final class AtlasStore implements AutoCloseable {
 
     private static final Logger log = LoggerFactory.getLogger(AtlasStore.class);
     private static final String SCHEMA_VERSION = "3";
+    /** Rows of the meta table that belong to one completed scan start with this. */
+    private static final String SCAN_NOTE = "scan.";
+    private static final String NOTES_OF_SCAN = "notes_of_scan";
 
     /** The index schema version this build reads/writes (for provenance reporting). */
     public static String schemaVersion() {
@@ -363,26 +366,55 @@ public final class AtlasStore implements AutoCloseable {
     /** The most recent successfully completed scan, if any. */
     public Optional<ScanRecord> latestCompletedScan() {
         try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT id, scan_key, status, file_count FROM scan WHERE status = ? ORDER BY id DESC LIMIT 1")) {
+                "SELECT id, scan_key, status, root, file_count FROM scan WHERE status = ? ORDER BY id DESC LIMIT 1")) {
             ps.setString(1, ScanRecord.COMPLETED);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
                     return Optional.empty();
                 }
-                return Optional.of(new ScanRecord(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getInt(4)));
+                return Optional.of(scanRecord(rs));
             }
         } catch (SQLException e) {
             throw new IndexException("Cannot read scan history", e);
         }
     }
 
+    private static ScanRecord scanRecord(ResultSet rs) throws SQLException {
+        return new ScanRecord(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5));
+    }
+
+    /**
+     * What the pipeline noted about the latest completed scan, see {@link #persistCompletedScan}.
+     * It is empty when a version of Code Atlas made that scan that does not write notes, also
+     * when it scanned into an index that has the notes of an earlier scan.
+     */
+    public Map<String, String> scanNotes() {
+        Map<String, String> notes = new HashMap<>();
+        Optional<ScanRecord> latest = latestCompletedScan();
+        try (PreparedStatement ps = connection.prepareStatement("SELECT k, v FROM meta WHERE k LIKE ?")) {
+            if (latest.isEmpty()
+                    || !metaValue(NOTES_OF_SCAN).equals(Optional.of(Long.toString(latest.get().id())))) {
+                return notes;
+            }
+            ps.setString(1, SCAN_NOTE + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    notes.put(rs.getString(1).substring(SCAN_NOTE.length()), rs.getString(2));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IndexException("Cannot read the notes of the scan", e);
+        }
+        return notes;
+    }
+
     /** All recorded scan runs, newest first (history stays distinguishable). */
     public List<ScanRecord> scanHistory() {
         List<ScanRecord> out = new ArrayList<>();
         try (Statement st = connection.createStatement();
-             ResultSet rs = st.executeQuery("SELECT id, scan_key, status, file_count FROM scan ORDER BY id DESC")) {
+             ResultSet rs = st.executeQuery("SELECT id, scan_key, status, root, file_count FROM scan ORDER BY id DESC")) {
             while (rs.next()) {
-                out.add(new ScanRecord(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getInt(4)));
+                out.add(scanRecord(rs));
             }
         } catch (SQLException e) {
             throw new IndexException("Cannot read scan history", e);
@@ -400,9 +432,11 @@ public final class AtlasStore implements AutoCloseable {
      * @param pathToHash current file hashes
      * @param newCache   parse results produced fresh in this scan, to upsert into the cache
      * @param livePaths  all paths present in this scan; cache rows for other paths are pruned
+     * @param notes      short facts about the scan as a whole, for {@link #scanNotes}
      */
     public void persistCompletedScan(long scanId, SoftwareModel model, Map<String, String> pathToHash,
-                                     Collection<CacheEntry> newCache, Set<String> livePaths) {
+                                     Collection<CacheEntry> newCache, Set<String> livePaths,
+                                     Map<String, String> notes) {
         try {
             clearModelTables();
             insertModel(model);
@@ -411,6 +445,7 @@ public final class AtlasStore implements AutoCloseable {
                 upsertCacheEntry(entry);
             }
             pruneCache(livePaths);
+            replaceNotes(scanId, notes);
             try (PreparedStatement ps = connection.prepareStatement(
                     "UPDATE scan SET status = ?, completed = ? WHERE id = ?")) {
                 ps.setString(1, ScanRecord.COMPLETED);
@@ -424,6 +459,17 @@ public final class AtlasStore implements AutoCloseable {
         } catch (SQLException e) {
             rollbackQuietly();
             throw new IndexException("Cannot persist scan " + scanId + " (previous scan preserved)", e);
+        }
+    }
+
+    private void replaceNotes(long scanId, Map<String, String> notes) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM meta WHERE k LIKE ?")) {
+            ps.setString(1, SCAN_NOTE + "%");
+            ps.executeUpdate();
+        }
+        setMeta(NOTES_OF_SCAN, Long.toString(scanId));
+        for (var note : notes.entrySet()) {
+            setMeta(SCAN_NOTE + note.getKey(), note.getValue());
         }
     }
 
