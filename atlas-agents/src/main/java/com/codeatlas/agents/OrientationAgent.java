@@ -165,7 +165,7 @@ public final class OrientationAgent {
     AgentAnswer whatIsMostCentral() {
         Set<String> candidates = new TreeSet<>();
         for (String kind : List.of("CLASS", "INTERFACE", "VARIABLE")) {
-            api.searchEntities("", kind, null, Integer.MAX_VALUE).value().stream().filter(v -> !isInTest(v))
+            api.searchEntities("", kind, null, Integer.MAX_VALUE).value().stream().filter(v -> !isInTest(v) && !isExampleState(v))
                     .limit(CANDIDATE_CAP).forEach(v -> candidates.add(v.stableId()));
         }
 
@@ -211,7 +211,7 @@ public final class OrientationAgent {
                     evidence.add(new AgentAnswer.Citation(t.entity().stableId(), t.edge().evidence())));
         }
         for (Views.EntityView v : api.searchEntities("", "VARIABLE", "ada", Integer.MAX_VALUE).value().stream()
-                .filter(v -> !isInTest(v)).limit(CANDIDATE_CAP).toList()) {
+                .filter(v -> !isInTest(v) && !isExampleState(v)).limit(CANDIDATE_CAP).toList()) {
             int touches = api.getDependents(v.stableId(), 1).totalMatches();
             confirmed.add("Ada package state '" + v.qualifiedName() + "' - " + touches + " accessor(s)");
             evidence.add(cite(v));
@@ -327,6 +327,12 @@ public final class OrientationAgent {
     /** Decided from the path of the file, as in the onboarding report. */
     private static boolean isInTest(Views.EntityView e) {
         return FileRole.isTest(e.location().replaceFirst(":\\d+$", ""));
+    }
+
+    /** An Ada variable of an example is not state of the product. */
+    private static boolean isExampleState(Views.EntityView e) {
+        return e.kind().equals("VARIABLE") && e.language().equals("ada")
+                && FileRole.isExample(e.location().replaceFirst(":\\d+$", ""));
     }
 
     /** The handler method of an endpoint, read from its INVOKES edge in the graph. */

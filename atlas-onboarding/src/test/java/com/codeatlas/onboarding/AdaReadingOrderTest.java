@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Ada: only real programs are starts, tests and examples are apart, and packages follow their use. */
@@ -120,6 +121,30 @@ class AdaReadingOrderTest {
                 order.stream().map(ReadingRecommendation::displayName).limit(6).toList());
         assertEquals("Front door - used by 2 test and example files.", order.get(1).reason());
         assertEquals("Core Ada package - a primary unit of the Ada side.", order.get(2).reason());
+    }
+
+    @Test
+    void stateOfExamplesIsLeftOutOfTheListTheMostUsedItemsAndTheQuestion() throws IOException {
+        // The names sort before Big.Level, so they would come first in each list.
+        file("examples/args.ads", """
+                package Args is
+                   Parser : Integer := 0;
+                end Args;
+                """);
+        file("examples/use_args.adb", """
+                with Args;
+                procedure Use_Args is
+                begin
+                   Args.Parser := 1;
+                end Use_Args;
+                """);
+        OnboardingResult r = onboard();
+        assertTrue(r.readingOrder().stream().noneMatch(s -> s.displayName().equals("Args.Parser")));
+        assertTrue(r.readingOrder().stream().anyMatch(s -> s.displayName().equals("Big.Level")));
+        assertFalse(r.orientation().toString().contains("Args.Parser"), r.orientation().toString());
+        assertTrue(r.orientation().toString().contains("Big.Level"), r.orientation().toString());
+        assertTrue(r.expertQuestions().stream().anyMatch(q -> q.question().contains("package state Big.Level")),
+                r.expertQuestions().toString());
     }
 
     @Test

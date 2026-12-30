@@ -98,7 +98,7 @@ final class AdaProfile implements LanguageProfile {
         if (phase == ReadingPhase.AFTER_BOUNDARY) {
             out.addAll(corePackages(api));
         } else if (phase == ReadingPhase.STATE) {
-            for (Views.EntityView v : firstById(outsideTests(api, "VARIABLE", "ada"))) {
+            for (Views.EntityView v : firstById(packageState(api))) {
                 out.add(step(v, "Ada package state - shared mutable state on the Ada side.",
                         "Where does the Ada side keep its state?", List.of("the core Ada packages"),
                         "Medium - package-level state"));
@@ -111,7 +111,7 @@ final class AdaProfile implements LanguageProfile {
     @Override
     public Optional<ExpertQuestion> specialistQuestion(AtlasToolApi api, List<CentralComponentSummary> central) {
         Comparator<Views.EntityView> byId = Comparator.comparing(Views.EntityView::stableId);
-        Optional<ExpertQuestion> aboutState = outsideTests(api, "VARIABLE", "ada")
+        Optional<ExpertQuestion> aboutState = packageState(api)
                 .stream().min(byId).map(v -> question(v,
                         "The Ada side keeps package state " + v.qualifiedName() + ". Is this the intended "
                                 + "system-of-record for that data, or is it a cache in front of a database?"));
@@ -124,6 +124,13 @@ final class AdaProfile implements LanguageProfile {
     private static ExpertQuestion question(Views.EntityView about, String text) {
         return new ExpertQuestion("Ada specialist", text, List.of(about.stableId()), List.of(ref(about)),
                 ExpertQuestion.BASIS_UNRESOLVED);
+    }
+
+    /** The variables of the product. Those of tests and examples say nothing about its state. */
+    private static List<Views.EntityView> packageState(AtlasToolApi api) {
+        return api.searchEntities("", "VARIABLE", "ada", Integer.MAX_VALUE).value().stream()
+                .filter(v -> !FileRole.isTest(OnboardingText.fileOf(v)) && !FileRole.isExample(OnboardingText.fileOf(v)))
+                .limit(CANDIDATE_CAP).toList();
     }
 
     /** Four packages: first those that most tests and examples use, then the largest. */
