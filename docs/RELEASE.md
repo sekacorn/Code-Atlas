@@ -5,24 +5,29 @@ controlled environments. The release artifacts contain the runnable jar, local
 launcher scripts, the Apache License 2.0, third-party notices, CycloneDX SBOM,
 assurance documents, checksums, screenshots, and this deployment guidance.
 
-## Supported release targets
+## Downloads
 
-- Red Hat compatible Linux: `code-atlas-<version>-rhel-linux.tar.gz`
-- Ubuntu Linux: `code-atlas-<version>-ubuntu-linux.tar.gz`
-- Debian Linux: `code-atlas-<version>-debian-linux.tar.gz`
-- Windows 10: `code-atlas-<version>-windows10.zip`
+There are two editions. Most users need the one with Python.
 
-The application is Java-based, so **the packaged jar is byte-identical across all
-targets** - the archives differ only in format (`.tar.gz` vs `.zip`) and in which
-launcher you will use. They exist to make review, transfer and local installation
-straightforward for each operating system family, not because the code differs.
+| Edition | Windows | Linux and macOS | Native code |
+|---|---|---|---|
+| Java, Ada and Python (recommended) | `code-atlas-<version>-with-python.zip` | `code-atlas-<version>-with-python.tar.gz` | yes |
+| Java and Ada | `code-atlas-<version>.zip` | `code-atlas-<version>.tar.gz` | no |
 
-These are portable archives, not native installers: there is no RPM, DEB or MSI,
-and no bundled Java runtime. Each archive needs a JDK 21 already on `PATH`.
+The edition for Java and Ada is for computers where native code is not permitted. The other
+edition is built with the Maven profile `treesitter`. Its native files are for Windows x64, Linux
+x64 and ARM64 (with glibc), and macOS x64 and ARM64. The Python parser copies them to
+`~/.code-atlas/native` when it runs.
+
+The `.zip` and the `.tar.gz` of one edition contain the same program. They are portable archives,
+not installers, and they do not contain Java.
+
+Each edition has its own SBOM and license notices. Only the edition with Python contains the folder
+`third-party-licenses/python-parser`.
 
 ## Runtime requirements
 
-- JDK 21 or newer on `PATH`
+- Java 21 or newer. The start scripts look in `JAVA_HOME` first, and then on `PATH`.
 - Maven 3.9 or newer only when building from source
 - No network access is required at any point after the jar is built
 - No administrator privileges are required
@@ -36,11 +41,8 @@ From the repository root:
 .\scripts\package-release.ps1
 ```
 
-To package a specific version label:
-
-```powershell
-.\scripts\package-release.ps1 -Version 0.3.0
-```
+The script makes a full build with all tests for each edition, and then the packages. The version
+comes from `pom.xml`. `scripts/release-editions.ps1` has the list of the editions.
 
 Artifacts are written to `dist/`.
 
@@ -55,45 +57,55 @@ For a dry run, start the "Publish Release" workflow manually. It builds and
 verifies all packages, and keeps them for seven days as a workflow artifact. It
 publishes nothing.
 
-## Verify artifacts
+## Verify a download
 
-Each archive and SBOM is accompanied by a `.sha256` file. The distribution also
-contains `release-manifest.json`, which records the source commit, build tools,
-artifact sizes, and hashes. Verify the complete package first:
+Each archive and each SBOM has a `.sha256` file. Put both files into one folder and compare them.
+
+Windows PowerShell shows `True` when the file is correct:
+
+```powershell
+$file = "code-atlas-0.4.0-with-python.zip"
+(Get-FileHash $file).Hash -eq (Get-Content "$file.sha256").Split(" ")[0]
+```
+
+Linux:
+
+```bash
+sha256sum -c code-atlas-0.4.0-with-python.tar.gz.sha256
+```
+
+macOS:
+
+```bash
+shasum -a 256 -c code-atlas-0.4.0-with-python.tar.gz.sha256
+```
+
+`release-manifest.json` has the source commit, the build tools, the two editions, and the size and
+hash of each file. In a copy of the source, this command checks a full set of release files:
 
 ```powershell
 .\scripts\verify-release.ps1 -DistPath .\dist
 ```
 
-On Linux, an individual sidecar can also be checked with:
-
-```bash
-sha256sum -c code-atlas-0.3.0-rhel-linux.tar.gz.sha256
-```
-
-On Windows PowerShell:
-
-```powershell
-Get-FileHash .\code-atlas-0.3.0-windows10.zip -Algorithm SHA256
-Get-Content .\code-atlas-0.3.0-windows10.zip.sha256
-```
+It unpacks each archive and checks that the program, the SBOM and the license notices belong to the
+edition. It also checks that the edition for Java and Ada has no native code.
 
 ## Local operation
 
-Linux:
+Linux and macOS:
 
 ```bash
-tar -xzf code-atlas-0.3.0-rhel-linux.tar.gz     # or ubuntu / debian
-cd code-atlas-0.3.0
-./atlas.sh                       # menu: build, scan, report, onboard, explore
-./atlas.sh scan /path/to/repo    # or drive it directly
+tar -xzf code-atlas-0.4.0-with-python.tar.gz
+cd code-atlas-0.4.0-with-python
+./atlas.sh scan /path/to/repo
 ```
 
-Windows 10:
+Windows:
 
 ```powershell
-Expand-Archive .\code-atlas-0.3.0-windows10.zip
-cd .\code-atlas-0.3.0-windows10\code-atlas-0.3.0
+Expand-Archive .\code-atlas-0.4.0-with-python.zip -DestinationPath .
+cd .\code-atlas-0.4.0-with-python
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 .\atlas.ps1 scan C:\path\to\repo
 ```
 

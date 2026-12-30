@@ -122,8 +122,8 @@ expectations. It is updated as limitations are addressed.
 
 ## Python
 
-- The Python parser is optional. Only a build with `-Ptreesitter` contains it. The default
-  build counts Python files as skipped.
+- Only the edition with Python contains the Python parser: the download with `with-python` in its
+  name, or a build with `-Ptreesitter`. The other edition counts Python files as skipped.
 - **Python dead-code results are experimental.** Do not remove code because of such a result
   alone. Code Atlas cannot see these uses: names that code builds at run time (`getattr`,
   `globals()`, plugin names in text), uses in templates and in configuration, and a call that

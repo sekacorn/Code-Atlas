@@ -11,7 +11,7 @@
 | Product type | Offline-first source-code indexing and static-analysis command-line application |
 | Implementation | Java 21, Maven multi-module build |
 | Primary interfaces | Command line, generated HTML/JSON/CSV/DOT reports, optional loopback-only explorer |
-| Supported source inputs | Java, Ada, SQL/DDL, Maven, Gradle, GNAT project files, and selected configuration formats |
+| Supported source inputs | Java, Ada, Python (only in the edition with Python), SQL/DDL, Maven, Gradle, GNAT project files, and selected configuration formats |
 
 The exact product version is stored in the root `pom.xml`, printed by
 `atlas --version`, and recorded in each release manifest. A reviewer should
@@ -30,20 +30,29 @@ monitor, dynamic taint tracker, formal verifier, or substitute for source review
 
 ## Supported release targets
 
-- Red Hat Enterprise Linux compatible systems with a Java 21 runtime
-- Ubuntu Linux with a Java 21 runtime
-- Debian Linux with a Java 21 runtime
-- Windows 10 with a Java 21 runtime and PowerShell
+- Windows 10 or newer with a Java 21 runtime and PowerShell
+- Linux with a Java 21 runtime
+- macOS with a Java 21 runtime
 
-Release archives contain the same platform-independent Java application plus
-platform launch scripts. Java 21 is an external prerequisite and is not bundled.
+There are two editions:
+
+- `code-atlas-<version>` reads Java and Ada. It is a platform-independent Java
+  application with no native code.
+- `code-atlas-<version>-with-python` also reads Python. Its parser contains native
+  files for Windows x64, Linux x64 and ARM64 (with glibc), and macOS x64 and ARM64.
+  It copies them to `~/.code-atlas/native` and loads them when it scans Python files.
+
+Choose the edition with no native code where policy does not permit native code.
+Each edition has its own SBOM and license notices. Both contain start scripts for
+all platforms. Java 21 is an external prerequisite and is not bundled.
 The operating system, Java distribution, update level, and lifecycle remain the
 responsibility of the deploying organization.
 
 ## Runtime dependencies
 
 The distributed application includes Java libraries for Java parsing, embedded
-H2 indexing, command-line parsing, and logging. The generated CycloneDX SBOM and
+H2 indexing, command-line parsing, and logging. The edition with Python also
+includes tree-sitter. The generated CycloneDX SBOM and
 `THIRD_PARTY_NOTICES.txt` identify exact versions and licenses. No application
 dependency is downloaded at runtime.
 

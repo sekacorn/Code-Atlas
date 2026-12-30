@@ -188,12 +188,12 @@ Linker resolves cross-refs -> persist to H2 -> AnalysisEngine -> assemble Report
 ## Current build health
 
 - **Build:** `mvn clean verify` -> **BUILD SUCCESS** (18 modules).
-- **Test:** `mvn clean verify` -> **220 tests, 0 failures, 0 errors, 1 intentional
-  skip** across model, scanner,
+- **Test:** `mvn clean verify` -> **683 tests, 0 failures, 0 errors** and
+  `mvn -Ptreesitter clean verify` -> **743 tests, 0 failures, 0 errors** across model, scanner,
   parsers (Java, Ada, configuration, build, SQL), index, analysis, core, graph,
   tools, agents, onboarding and the explorer UI.
 - **Static analysis:** SpotBugs completed with 0 findings at medium confidence or
-  higher. CycloneDX 1.6 generation produced a 32-component runtime SBOM.
+  higher. CycloneDX 1.6 generation produced a 33-component runtime SBOM.
 - **Warnings:** benign SLF4J "no providers" notices during test runs (no logging
   binding on the test classpath); the CLI ships `slf4j-simple` at runtime.
 - **Determinism:** verified - two scans of the same repo produce byte-identical
