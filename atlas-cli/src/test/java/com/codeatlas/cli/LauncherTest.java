@@ -294,7 +294,8 @@ class LauncherTest {
     @Test
     void aRepositoryThatContainsCodeAtlasIsRefused() throws Exception {
         for (Path repo : List.of(temp, home)) {
-            CliRun run = launch(THIS_JAVA, null, "scan", repo.toString());
+            // The temporary folder can have a short Windows name. atlas.jar refuses that one itself.
+            CliRun run = launch(THIS_JAVA, null, "scan", repo.toRealPath().toString());
             assertEquals(1, run.exit(), run.output());
             assertTrue(run.output().contains("Move the folder of Code Atlas"), run.output());
             assertFalse(Files.exists(home.resolve("called.txt")), run.output());
