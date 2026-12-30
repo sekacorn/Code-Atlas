@@ -1,0 +1,19 @@
+Code Atlas Third-Party Notices: Python Parser
+=============================================
+
+The edition of Code Atlas with Python contains the components below, in addition to
+the components in THIRD_PARTY_NOTICES.txt. A build of the source contains them only
+with the Maven profile "treesitter". The licenses are in the same folder as this file.
+
+- tree-sitter 0.26.6, Max Brunsfeld (MIT License)
+  TREE-SITTER-LICENSE.txt
+- tree-sitter-python 0.25.0, Max Brunsfeld (MIT License)
+  TREE-SITTER-PYTHON-LICENSE.txt
+- tree-sitter-ng, the Java binding and native files for both, Wang Liang (MIT License)
+  TREE-SITTER-NG-LICENSE.txt
+- Parts of ICU, Unicode, Inc. and International Business Machines Corporation and
+  others, embedded in tree-sitter (Unicode license and ICU license)
+  ICU-LICENSE.txt
+- Parts of the MinGW-w64 runtime, the mingw-w64 project, embedded in the native files
+  for Windows (Zope Public License 2.1 and others)
+  MINGW-W64-RUNTIME-LICENSE.txt

@@ -109,7 +109,7 @@ class PythonOnboardingTest {
                 assertEquals("FAILED", r.status());
                 String text = OnboardingReport.toText(r);
                 assertTrue(text.contains("Python was not analyzed: none of the 2 Python file(s) was parsed."), text);
-                assertTrue(text.contains("Build it with -Ptreesitter"), text);
+                assertTrue(text.contains("Use the download with 'with-python' in its name"), text);
                 assertFalse(text.contains("defines no public"), "nothing is known about the content");
                 // The project file needs no Python parser.
                 assertTrue(text.contains("Dependencies: 1 declared: click (>=8)"), text);

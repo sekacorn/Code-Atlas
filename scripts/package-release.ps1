@@ -1,11 +1,11 @@
 param(
     [string]$Version = "",
     [string]$OutputDir = "dist",
-    [switch]$SkipBuild,
     [switch]$AllowDirty
 )
 
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "release-editions.ps1")
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $PomPath = Join-Path $RepoRoot "pom.xml"
@@ -15,6 +15,8 @@ $DistPath = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $OutputDir))
 $Utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 
 function Invoke-Checked([string]$Program, [string[]]$Arguments) {
+    # Windows PowerShell can stop at a warning of the program. Only the exit code counts.
+    $ErrorActionPreference = "Continue"
     & $Program @Arguments
     if ($LASTEXITCODE -ne 0) {
         throw "$Program failed with exit code $LASTEXITCODE"
@@ -28,6 +30,26 @@ function Get-ProjectVersion {
         throw "Could not read project version from pom.xml"
     }
     return ($raw -replace "-SNAPSHOT$", "")
+}
+
+# Makes a .tar.gz of one folder. The start script gets the right to run, also on Windows,
+# where files do not have that right.
+function New-TarArchive([string]$Archive, [string]$StageRoot, [string]$FolderName) {
+    $script = Join-Path (Join-Path $StageRoot $FolderName) "atlas.sh"
+    Push-Location $StageRoot
+    try {
+        if ($env:OS -eq "Windows_NT") {
+            Move-Item -LiteralPath $script -Destination (Join-Path $StageRoot "start-script")
+            [System.IO.File]::WriteAllText((Join-Path $StageRoot "start-script.mtree"),
+                    "#mtree`n$FolderName/atlas.sh type=file mode=0755 contents=start-script`n", $Utf8NoBom)
+            Invoke-Checked $TarProgram @("-czf", $Archive, $FolderName, "@start-script.mtree")
+        } else {
+            Invoke-Checked "chmod" @("755", $script)
+            Invoke-Checked $TarProgram @("-czf", $Archive, $FolderName)
+        }
+    } finally {
+        Pop-Location
+    }
 }
 
 function Get-GitValue([string[]]$Arguments) {
@@ -50,6 +72,10 @@ function Get-NativeFirstLine([string]$Program, [string[]]$Arguments) {
     } finally {
         $ErrorActionPreference = $previousPreference
     }
+}
+
+function Write-Text([string]$Path, [string]$Value) {
+    [System.IO.File]::WriteAllText($Path, $Value + "`n", $Utf8NoBom)
 }
 
 function Write-Checksum([string]$Path) {
@@ -84,73 +110,71 @@ if ($Dirty -and -not $AllowDirty) {
 }
 $OutputTimestamp = [DateTimeOffset]::Parse($SourceTimestamp).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 
-if (-not $SkipBuild) {
-    Push-Location $RepoRoot
-    try {
-        Invoke-Checked "mvn" @("-B", "-ntp", "clean", "verify",
-                "-Dproject.build.outputTimestamp=$OutputTimestamp")
-    } finally {
-        Pop-Location
-    }
-}
-
-if (-not (Test-Path $JarPath)) {
-    throw "Runnable jar not found: $JarPath"
-}
-if (-not (Test-Path $SbomPath)) {
-    throw "CycloneDX SBOM not found: $SbomPath"
-}
+$JavaVersion = Get-NativeFirstLine "java" @("-version")
+$MavenVersion = Get-NativeFirstLine "mvn" @("-version")
 
 Remove-Item -LiteralPath $DistPath -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $DistPath | Out-Null
 
-$ReleaseSbom = Join-Path $DistPath "code-atlas-$Version.cdx.json"
-Copy-Item -LiteralPath $SbomPath -Destination $ReleaseSbom
-$Sbom = Get-Content -LiteralPath $ReleaseSbom -Raw | ConvertFrom-Json
-if ($Sbom.bomFormat -ne "CycloneDX" -or [string]::IsNullOrWhiteSpace($Sbom.specVersion)) {
-    throw "Generated SBOM is not valid CycloneDX JSON"
-}
-if ([string]::IsNullOrWhiteSpace($Sbom.serialNumber)) {
-    $Sbom | Add-Member -NotePropertyName serialNumber -NotePropertyValue `
-            (Get-DeterministicUuidUrn "Code Atlas|$Version|$SourceCommit")
-}
-[System.IO.File]::WriteAllText($ReleaseSbom,
-        ($Sbom | ConvertTo-Json -Depth 100) + "`n", $Utf8NoBom)
-Write-Checksum $ReleaseSbom
+$Editions = @()
+foreach ($edition in $ReleaseEditions) {
+    $Name = "code-atlas-$Version$($edition.suffix)"
+    Write-Host "Building $Name"
 
-$PackageRootName = "code-atlas-$Version"
-$Targets = @(
-    @{ Name = "rhel-linux"; Type = "tar" },
-    @{ Name = "ubuntu-linux"; Type = "tar" },
-    @{ Name = "debian-linux"; Type = "tar" },
-    @{ Name = "windows10"; Type = "zip" }
-)
+    # Each edition has its own full build with all tests, because the program and the SBOM differ.
+    Push-Location $RepoRoot
+    try {
+        Invoke-Checked "mvn" (@("-B", "-ntp") + $edition.mavenArguments + @("clean", "verify",
+                "-Dproject.build.outputTimestamp=$OutputTimestamp"))
+    } finally {
+        Pop-Location
+    }
+    if (-not (Test-Path $JarPath)) {
+        throw "Runnable jar not found: $JarPath"
+    }
+    if (-not (Test-Path $SbomPath)) {
+        throw "CycloneDX SBOM not found: $SbomPath"
+    }
 
-$JavaVersion = Get-NativeFirstLine "java" @("-version")
-$MavenVersion = Get-NativeFirstLine "mvn" @("-version")
+    $ReleaseSbom = Join-Path $DistPath "$Name.cdx.json"
+    $Sbom = Get-Content -LiteralPath $SbomPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($Sbom.bomFormat -ne "CycloneDX" -or [string]::IsNullOrWhiteSpace($Sbom.specVersion)) {
+        throw "Generated SBOM is not valid CycloneDX JSON"
+    }
+    if ([string]::IsNullOrWhiteSpace($Sbom.serialNumber)) {
+        $Sbom | Add-Member -NotePropertyName serialNumber -NotePropertyValue `
+                (Get-DeterministicUuidUrn "Code Atlas|$Version|$($edition.id)|$SourceCommit")
+    }
+    Write-Text $ReleaseSbom ($Sbom | ConvertTo-Json -Depth 100)
+    Write-Checksum $ReleaseSbom
 
-foreach ($target in $Targets) {
-    $StageRoot = Join-Path $DistPath "stage-$($target.Name)"
-    $PackageRoot = Join-Path $StageRoot $PackageRootName
-    $PackagedJarDir = Join-Path $PackageRoot "atlas-cli\target"
-    New-Item -ItemType Directory -Force -Path $PackagedJarDir | Out-Null
+    $StageRoot = Join-Path $DistPath "stage-$($edition.id)"
+    $PackageRoot = Join-Path $StageRoot $Name
+    New-Item -ItemType Directory -Force -Path (Join-Path $PackageRoot "docs") | Out-Null
 
     Copy-Item -LiteralPath $JarPath -Destination (Join-Path $PackageRoot "atlas.jar")
-    Copy-Item -LiteralPath $JarPath -Destination (Join-Path $PackagedJarDir "atlas.jar")
     Copy-Item -LiteralPath $ReleaseSbom -Destination (Join-Path $PackageRoot "bom.cdx.json")
-    Copy-Item -LiteralPath (Join-Path $RepoRoot "docs\RELEASE.md") -Destination $PackageRoot
+    Copy-Item -LiteralPath (Join-Path $RepoRoot "docs/RELEASE.md") -Destination (Join-Path $PackageRoot "docs")
     Copy-Item -LiteralPath (Join-Path $RepoRoot "LICENSE") -Destination $PackageRoot
     Copy-Item -LiteralPath (Join-Path $RepoRoot "SECURITY.md") -Destination $PackageRoot
     Copy-Item -LiteralPath (Join-Path $RepoRoot "THIRD_PARTY_NOTICES.txt") -Destination $PackageRoot
     Copy-Item -LiteralPath (Join-Path $RepoRoot "third-party-licenses") -Destination $PackageRoot -Recurse
-    Copy-Item -LiteralPath (Join-Path $RepoRoot "atlas.sh") -Destination $PackageRoot
-    Copy-Item -LiteralPath (Join-Path $RepoRoot "atlas.ps1") -Destination $PackageRoot
-    Copy-Item -LiteralPath (Join-Path $RepoRoot "assurance") -Destination $PackageRoot -Recurse
-
-    $ReleaseNotes = Join-Path $RepoRoot "docs\RELEASE_NOTES_$Version.md"
-    if (Test-Path $ReleaseNotes) {
-        Copy-Item -LiteralPath $ReleaseNotes -Destination $PackageRoot
+    if (-not $edition.nativeCode) {
+        Remove-Item -LiteralPath (Join-Path $PackageRoot $PythonNotices) -Recurse -Force
     }
+    Copy-Item -LiteralPath (Join-Path $RepoRoot "atlas.ps1") -Destination $PackageRoot
+    [System.IO.File]::WriteAllText((Join-Path $PackageRoot "atlas.sh"),
+            [System.IO.File]::ReadAllText((Join-Path $RepoRoot "atlas.sh")).Replace("`r`n", "`n"), $Utf8NoBom)
+    Copy-Item -LiteralPath (Join-Path $RepoRoot "assurance") -Destination $PackageRoot -Recurse
+    New-Item -ItemType Directory -Force -Path (Join-Path $PackageRoot "atlas-parser-treesitter") | Out-Null
+    Copy-Item -LiteralPath (Join-Path $RepoRoot "atlas-parser-treesitter/README.md") `
+            -Destination (Join-Path $PackageRoot "atlas-parser-treesitter")
+
+    $ReleaseNotes = Join-Path $RepoRoot "docs/RELEASE_NOTES_$Version.md"
+    if (-not (Test-Path $ReleaseNotes)) {
+        throw "Release notes missing: $ReleaseNotes"
+    }
+    Copy-Item -LiteralPath $ReleaseNotes -Destination (Join-Path $PackageRoot "docs")
 
     $ImageSource = Join-Path $RepoRoot "docs\images"
     $ImageDestination = Join-Path $PackageRoot "docs\images"
@@ -175,6 +199,8 @@ foreach ($target in $Targets) {
         schemaVersion = 1
         product = "Code Atlas"
         version = $Version
+        edition = $edition.id
+        nativeCode = $edition.nativeCode
         sourceRepository = "https://github.com/sekacorn/Code-Atlas"
         sourceCommit = $SourceCommit
         sourceCommitTimestamp = $SourceTimestamp
@@ -182,23 +208,28 @@ foreach ($target in $Targets) {
         java = $JavaVersion
         maven = $MavenVersion
         sbom = "bom.cdx.json"
+        jarSha256 = (Get-FileHash -LiteralPath $JarPath -Algorithm SHA256).Hash.ToLowerInvariant()
     }
-    [System.IO.File]::WriteAllText((Join-Path $PackageRoot "BUILD-INFO.json"),
-            ($BuildInfo | ConvertTo-Json -Depth 5) + "`n", $Utf8NoBom)
+    Write-Text (Join-Path $PackageRoot "BUILD-INFO.json") ($BuildInfo | ConvertTo-Json -Depth 5)
 
-    if ($target.Type -eq "zip") {
-        $Archive = Join-Path $DistPath "code-atlas-$Version-$($target.Name).zip"
-        Compress-Archive -Path $PackageRoot -DestinationPath $Archive -Force
-    } else {
-        $Archive = Join-Path $DistPath "code-atlas-$Version-$($target.Name).tar.gz"
-        Push-Location $StageRoot
-        try {
-            Invoke-Checked "tar" @("-czf", $Archive, $PackageRootName)
-        } finally {
-            Pop-Location
-        }
+    # The .zip is for Windows, and the .tar.gz is for Linux and macOS.
+    $Zip = Join-Path $DistPath "$Name.zip"
+    Compress-Archive -Path $PackageRoot -DestinationPath $Zip -Force
+    Write-Checksum $Zip
+    $Tar = Join-Path $DistPath "$Name.tar.gz"
+    New-TarArchive $Tar $StageRoot $Name
+    Write-Checksum $Tar
+
+    $Editions += [ordered]@{
+        id = $edition.id
+        name = $Name
+        description = $edition.description
+        recommended = $edition.recommended
+        nativeCode = $edition.nativeCode
+        jarSha256 = $BuildInfo.jarSha256
+        sbom = "$Name.cdx.json"
+        archives = @("$Name.zip", "$Name.tar.gz")
     }
-    Write-Checksum $Archive
 }
 
 Get-ChildItem -LiteralPath $DistPath -Directory -Filter "stage-*" |
@@ -206,7 +237,7 @@ Get-ChildItem -LiteralPath $DistPath -Directory -Filter "stage-*" |
 
 & (Join-Path $PSScriptRoot "generate-release-manifest.ps1") `
         -Version $Version -DistPath $DistPath -SourceCommit $SourceCommit `
-        -SourceTimestamp $SourceTimestamp -SourceDirty:$Dirty
+        -SourceTimestamp $SourceTimestamp -SourceDirty:$Dirty -Editions $Editions
 Write-Checksum (Join-Path $DistPath "release-manifest.json")
 
 Write-Host "Release artifacts written to $DistPath"

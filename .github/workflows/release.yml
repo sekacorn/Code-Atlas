@@ -16,7 +16,7 @@ jobs:
   build:
     name: Build and verify
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -97,12 +97,20 @@ jobs:
             dist/*.tar.gz
             dist/*.cdx.json
             dist/release-manifest.json
-      - name: Attest release SBOM
+      # Each edition has its own SBOM.
+      - name: Attest the SBOM of the edition with Python
         uses: actions/attest@f7c74d28b9d84cb8768d0b8ca14a4bac6ef463e6 # v4
         with:
           subject-path: |
-            dist/*.zip
-            dist/*.tar.gz
+            dist/code-atlas-${{ needs.build.outputs.version }}-with-python.zip
+            dist/code-atlas-${{ needs.build.outputs.version }}-with-python.tar.gz
+          sbom-path: dist/code-atlas-${{ needs.build.outputs.version }}-with-python.cdx.json
+      - name: Attest the SBOM of the edition for Java and Ada
+        uses: actions/attest@f7c74d28b9d84cb8768d0b8ca14a4bac6ef463e6 # v4
+        with:
+          subject-path: |
+            dist/code-atlas-${{ needs.build.outputs.version }}.zip
+            dist/code-atlas-${{ needs.build.outputs.version }}.tar.gz
           sbom-path: dist/code-atlas-${{ needs.build.outputs.version }}.cdx.json
       - name: Publish versioned release
         env:

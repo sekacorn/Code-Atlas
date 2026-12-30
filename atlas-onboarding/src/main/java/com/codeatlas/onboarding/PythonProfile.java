@@ -61,8 +61,9 @@ final class PythonProfile implements LanguageProfile {
         int analyzed = PythonCode.search(api, EntityKind.NAMESPACE).size(); // the parser adds one for each file
         String note;
         if (analyzed == 0) {
-            note = "Python was not analyzed: none of the " + found + " Python file(s) was parsed. The default "
-                    + "build of Code Atlas has no Python parser. Build it with -Ptreesitter, then run "
+            note = "Python was not analyzed: none of the " + found + " Python file(s) was parsed. This "
+                    + "edition of Code Atlas has no Python parser. Use the download with 'with-python' in its "
+                    + "name, or build the source with -Ptreesitter. Then run "
                     + "'atlas onboard' with --scan.";
         } else {
             note = "Python code usually does not name the type of an object, so many calls cannot be linked. "

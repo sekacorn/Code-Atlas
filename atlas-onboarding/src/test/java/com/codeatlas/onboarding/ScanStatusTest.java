@@ -85,8 +85,8 @@ class ScanStatusTest {
     void aBuildWithoutThePythonParserSaysWhatToDo() throws IOException {
         ScanStatus status = status(0, 0, List.of("file\ta.py\tpython", "file\tb.py\tpython"));
         assertEquals("None of the 2 Python files was read. No file failed.", status.files());
-        assertEquals("The build of Code Atlas that made this scan cannot read Python. "
-                + "Build Code Atlas with -Ptreesitter, then scan the repository again.", status.links());
+        assertEquals("The edition of Code Atlas that made this scan cannot read Python. "
+                + "Use the download with 'with-python' in its name, then scan the repository again.", status.links());
         assertTrue(status.needsAttention());
     }
 
