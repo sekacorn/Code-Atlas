@@ -97,7 +97,7 @@ function Do-Build {
     if (-not (Have "mvn"))  { Fail "Maven (mvn) not found - needed only to build."; return $false }
     Write-Host "Building Code Atlas (mvn clean install)..."
     $savedJavaHome = $env:JAVA_HOME
-    Push-Location $AtlasHome
+    Push-Location -LiteralPath $AtlasHome
     try {
         # Maven also prefers JAVA_HOME. If that Java is too old, let Maven use the one on PATH.
         if ($JavaFromPath) { $env:JAVA_HOME = $null }
@@ -117,7 +117,7 @@ function Ensure-Jar {
 
 function Save-Repo($p) { [System.IO.File]::WriteAllText($RepoFile, $p) }
 function Last-Repo {
-    if (Test-Path $RepoFile) { return ([System.IO.File]::ReadAllText($RepoFile)).Trim() } else { return "" }
+    if (Test-Path -LiteralPath $RepoFile) { return ([System.IO.File]::ReadAllText($RepoFile)).Trim() } else { return "" }
 }
 function Require-Repo {
     $r = Last-Repo
@@ -139,40 +139,59 @@ function Do-Scan($repo) {
     } else { Fail "Scan failed." }
 }
 
-function Server-Running {
-    if (-not (Test-Path $PidFile)) { return $false }
-    try { $procId = [int]([System.IO.File]::ReadAllText($PidFile).Trim()) } catch { return $false }
-    return [bool](Get-Process -Id $procId -ErrorAction SilentlyContinue)
+# --- the programs that run in the background ------------------------------
+# A state file has the process id and the start time. Windows gives the id of a program that ended
+# to another program, so the id alone does not prove that it is the program that this script started.
+function Save-Process($file, $process) {
+    [System.IO.File]::WriteAllText($file, "$($process.Id) $($process.StartTime.ToFileTimeUtc())")
 }
+function Get-Saved($file) {
+    if (-not (Test-Path -LiteralPath $file)) { return @() }
+    return @(([System.IO.File]::ReadAllText($file)).Trim() -split '\s+')
+}
+function Is-Running($file) {
+    $saved = @(Get-Saved $file)
+    if ($saved.Count -ne 2) { return $false }
+    $p = Get-Process -Id $saved[0] -ErrorAction SilentlyContinue
+    return ($null -ne $p) -and ($null -ne $p.StartTime) -and ("$($p.StartTime.ToFileTimeUtc())" -eq $saved[1])
+}
+function Remove-Saved($file) { Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue }
+function Stop-Saved($file, $name) {
+    $saved = @(Get-Saved $file)
+    if (Is-Running $file) {
+        Stop-Process -Id $saved[0] -Force -ErrorAction SilentlyContinue
+        Ok "$name stopped."
+    } elseif ($saved.Count -gt 0 -and (Get-Process -Id $saved[0] -ErrorAction SilentlyContinue)) {
+        Warn "Process $($saved[0]) is not the one that Code Atlas started, so it was not stopped."
+    } else {
+        Write-Host "  $name is not running."
+    }
+    Remove-Saved $file
+}
+# Start-Process reads "[" in the current folder and in the paths of the log files as a wildcard, and
+# no form of the path prevents that. So it gets another current folder, and other log files if needed.
+$LogDir = if ($StateDir -match '[\[\]]') { [System.IO.Path]::GetTempPath() } else { $StateDir }
+function Start-InBackground($name, $arguments) {
+    return Start-Process -FilePath $Java -ArgumentList $arguments -NoNewWindow -PassThru `
+        -WorkingDirectory ([System.IO.Path]::GetPathRoot($AtlasHome)) `
+        -RedirectStandardOutput (Join-Path $LogDir "$name.log") -RedirectStandardError (Join-Path $LogDir "$name.err")
+}
+function Open-Page($url) { if (-not $env:ATLAS_NO_BROWSER) { Start-Process $url } }
 
 function Do-Start {
-    if (-not (Test-Path (Join-Path $ReportDir "report.html"))) { Fail "No report yet - run a scan first."; return }
+    if (-not (Test-Path -LiteralPath (Join-Path $ReportDir "report.html"))) { Fail "No report yet - run a scan first."; return }
     $url = "http://127.0.0.1:$Port/report.html"
-    if (Server-Running) { Ok "Already serving: $url"; Start-Process $url; return }
-    $log = Join-Path $StateDir "server.log"
-    $errlog = Join-Path $StateDir "server.err"
+    if (Is-Running $PidFile) { Ok "Already serving: $url"; Open-Page $url; return }
     if (-not (Need-Java)) { return }
     # The web server of the JDK, the same one as the command "jwebserver".
-    $p = Start-Process -FilePath $Java `
-        -ArgumentList @("-m", "jdk.httpserver", "-b", "127.0.0.1", "-p", "$Port", "-d", (Quote $ReportDir)) `
-        -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError $errlog
-    [System.IO.File]::WriteAllText($PidFile, "$($p.Id)")
+    $p = Start-InBackground "server" @("-m", "jdk.httpserver", "-b", "127.0.0.1", "-p", "$Port", "-d", (Quote $ReportDir))
+    Save-Process $PidFile $p
     Start-Sleep -Seconds 1
-    if (Server-Running) { Ok "Report server started (loopback only): $url"; Start-Process $url }
-    else { Fail "Server did not start; see $errlog"; Remove-Item $PidFile -ErrorAction SilentlyContinue }
+    if (Is-Running $PidFile) { Ok "Report server started (loopback only): $url"; Open-Page $url }
+    else { Fail "Server did not start; see $(Join-Path $LogDir "server.err")"; Remove-Saved $PidFile }
 }
 
-function Do-Stop {
-    if (Server-Running) {
-        $procId = [int]([System.IO.File]::ReadAllText($PidFile).Trim())
-        Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
-        Remove-Item $PidFile -ErrorAction SilentlyContinue
-        Ok "Report server stopped."
-    } else {
-        Remove-Item $PidFile -ErrorAction SilentlyContinue
-        Write-Host "  No report server is running."
-    }
-}
+function Do-Stop { Stop-Saved $PidFile "Report server" }
 
 function Do-Orient {
     if (-not (Ensure-Jar)) { return }
@@ -195,43 +214,24 @@ function Do-Graph($type) {
     if ($LASTEXITCODE -eq 0) { Ok "Graph written: $out (view via the report server or open directly)" } else { Fail "The graph was not written." }
 }
 
-function Explorer-Running {
-    if (-not (Test-Path $UiPidFile)) { return $false }
-    try { $procId = [int]([System.IO.File]::ReadAllText($UiPidFile).Trim()) } catch { return $false }
-    return [bool](Get-Process -Id $procId -ErrorAction SilentlyContinue)
-}
-
 function Do-Explore {
     if (-not (Ensure-Jar)) { return }
     $r = Require-Repo; if (-not $r) { return }
     $url = "http://127.0.0.1:$UiPort/"
-    if (Explorer-Running) { Ok "Explorer already running: $url"; Start-Process $url; return }
-    $p = Start-Process -FilePath $Java `
-        -ArgumentList @("-jar", (Quote $Jar), "serve", "--repo", (Quote $r), "--port", "$UiPort") `
-        -NoNewWindow -PassThru `
-        -RedirectStandardOutput (Join-Path $StateDir "explorer.log") `
-        -RedirectStandardError (Join-Path $StateDir "explorer.err")
-    [System.IO.File]::WriteAllText($UiPidFile, "$($p.Id)")
+    if (Is-Running $UiPidFile) { Ok "Explorer already running: $url"; Open-Page $url; return }
+    $p = Start-InBackground "explorer" @("-jar", (Quote $Jar), "serve", "--repo", (Quote $r), "--port", "$UiPort")
+    Save-Process $UiPidFile $p
     Start-Sleep -Seconds 2
-    if (Explorer-Running) {
+    if (Is-Running $UiPidFile) {
         Ok "Explorer (read-only, loopback only): $url"
-        Start-Process $url
+        Open-Page $url
     } else {
-        Fail "Explorer did not start; see $StateDir\explorer.err"
-        Remove-Item $UiPidFile -ErrorAction SilentlyContinue
+        Fail "Explorer did not start; see $(Join-Path $LogDir "explorer.err")"
+        Remove-Saved $UiPidFile
     }
 }
 
-function Do-ExploreStop {
-    if (Explorer-Running) {
-        Stop-Process -Id ([int]([System.IO.File]::ReadAllText($UiPidFile).Trim())) -Force -ErrorAction SilentlyContinue
-        Remove-Item $UiPidFile -ErrorAction SilentlyContinue
-        Ok "Explorer stopped."
-    } else {
-        Remove-Item $UiPidFile -ErrorAction SilentlyContinue
-        Write-Host "  No explorer is running."
-    }
-}
+function Do-ExploreStop { Stop-Saved $UiPidFile "Explorer" }
 
 function Do-Onboard {
     if (-not (Ensure-Jar)) { return }
@@ -243,10 +243,10 @@ function Do-Onboard {
 
 function Do-Status {
     Write-Host "  Code Atlas status"
-    if (Test-Path $Jar) { Ok "jar: $Jar" } elseif ($IsSource) { Warn "jar not built (option 1)" } else { Fail "atlas.jar is missing. Unpack the download again." }
+    if (Test-Path -LiteralPath $Jar) { Ok "jar: $Jar" } elseif ($IsSource) { Warn "jar not built (option 1)" } else { Fail "atlas.jar is missing. Unpack the download again." }
     $r = Last-Repo
     if (-not [string]::IsNullOrWhiteSpace($r)) { Ok "last scan: $r" } else { Warn "no repository scanned yet (option 2)" }
-    if (Server-Running) { Ok "report server: http://127.0.0.1:$Port/report.html (running)" }
+    if (Is-Running $PidFile) { Ok "report server: http://127.0.0.1:$Port/report.html (running)" }
     else { Write-Host "  report server: stopped" }
 }
 

@@ -5,6 +5,7 @@ import com.codeatlas.index.AtlasStore;
 import com.codeatlas.index.IndexException;
 
 import java.net.URISyntaxException;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.security.CodeSource;
 
@@ -59,10 +60,17 @@ final class OldScans {
         if (repository.equals(Path.of("."))) {
             // Only --index was given, so the current folder can be any folder. An older version
             // could save a relative path. Nobody can say today what it was relative to.
-            boolean known = scannedRoot != null && Path.of(scannedRoot).isAbsolute();
-            folder = known ? scannedRoot : "<folder of the repository>";
+            folder = isAbsolute(scannedRoot) ? scannedRoot : "<folder of the repository>";
         }
         return program() + " scan " + quoted(folder) + " --index " + quoted(indexOption.toAbsolutePath().toString());
+    }
+
+    private static boolean isAbsolute(String path) {
+        try {
+            return path != null && Path.of(path).isAbsolute();
+        } catch (InvalidPathException e) {
+            return false; // the scan is from another system
+        }
     }
 
     /** How this program was started: from its jar, or by a launcher with the name atlas. */

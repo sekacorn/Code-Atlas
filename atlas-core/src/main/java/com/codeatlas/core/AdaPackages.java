@@ -1,5 +1,6 @@
 package com.codeatlas.core;
 
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.EvidenceKeys;
@@ -47,9 +48,9 @@ final class AdaPackages {
 
     /** The {@code use} clauses of one file. Each is resolved once, with the help of those before it. */
     private static final class Uses {
-        final List<Use> clauses = new ArrayList<>();
-        /** A scope and the full name of a package that a clause opens there. */
-        final Set<Use> opened = new LinkedHashSet<>();
+        final Set<Use> clauses = new LinkedHashSet<>();
+        /** The full name of each package that a clause opens, and the scopes where it does that. */
+        final Map<String, Set<String>> opened = new HashMap<>();
         boolean resolved;
     }
 
@@ -59,7 +60,10 @@ final class AdaPackages {
     private static final int MOST_RENAMINGS = 50;
 
     private final SoftwareModel model;
+    private final Deadline deadline;
     private final Map<String, Entity> packages = new HashMap<>();
+    /** The full names of all packages that have the same last name. */
+    private final Map<String, List<String>> packagesByLastName = new HashMap<>();
     /** Procedures and functions by full name without the parameters. */
     private final Map<String, List<Entity>> subprograms = new HashMap<>();
     /** Everything else that has a name, because it can hide a package. */
@@ -77,9 +81,11 @@ final class AdaPackages {
     /** Entities that are inside another entity. */
     private final Set<String> nested = new HashSet<>();
     private final Map<String, Set<String>> visibleByFile = new HashMap<>();
+    private final Map<String, Map<String, List<String>>> visibleByLastName = new HashMap<>();
 
-    AdaPackages(SoftwareModel model) {
+    AdaPackages(SoftwareModel model, Deadline deadline) {
         this.model = model;
+        this.deadline = deadline;
         for (Entity e : model.entities()) {
             if (!e.language().equals("ada") || e.kind() == EntityKind.FILE) {
                 continue;
@@ -91,6 +97,7 @@ final class AdaPackages {
                 default -> others.add(name);
             }
         }
+        packages.keySet().forEach(name -> packagesByLastName.computeIfAbsent(afterLast(name), k -> new ArrayList<>()).add(name));
         for (Relationship r : model.relationships()) {
             if (r.resolved() && r.kind() != RelationshipKind.CONTAINS || !isAda(r)) {
                 continue;
@@ -182,6 +189,7 @@ final class AdaPackages {
         if (steps > MOST_RENAMINGS || name.isEmpty()) {
             return NOTHING;
         }
+        deadline.check("linking references");
         int point = name.indexOf('.');
         String first = point < 0 ? name : name.substring(0, point);
         String rest = point < 0 ? "" : name.substring(point + 1);
@@ -206,30 +214,64 @@ final class AdaPackages {
 
     /** A package that is visible only because a {@code use} clause names the package around it. */
     private Found throughUse(String first, String rest, String scope, String file, int steps) {
-        Set<String> found = new TreeSet<>();
-        for (Use use : openedIn(file, steps)) {
-            boolean inScope = use.scope().isEmpty() || scope.equals(use.scope()) || scope.startsWith(use.scope() + ".");
-            String full = use.name() + "." + first;
-            if (inScope && (isPackage(full, file) || visible(file).contains(full))) {
-                found.add(full);
+        Map<String, Set<String>> opened = openedIn(file, steps);
+        if (opened.isEmpty()) {
+            return NOTHING;
+        }
+        // Few packages have this last name, but a file can have thousands of use clauses.
+        String found = null;
+        List<String> visible = visibleByLastName.computeIfAbsent(file, f -> byLastName(visible(f)))
+                .getOrDefault(first, List.of());
+        for (List<String> names : List.of(packagesByLastName.getOrDefault(first, List.of()), visible)) {
+            for (String full : names) {
+                deadline.check("linking references");
+                if (!full.equals(found) && isOpen(opened.get(beforeLast(full)), scope)
+                        && (names == visible || isPackage(full, file))) {
+                    if (found != null) {
+                        return NOTHING; // two packages, so neither is certain
+                    }
+                    found = full;
+                }
             }
         }
-        return found.size() == 1 ? inside(found.iterator().next(), rest, file, steps) : NOTHING;
+        return found == null ? NOTHING : inside(found, rest, file, steps);
     }
 
-    private Set<Use> openedIn(String file, int steps) {
+    private static Map<String, List<String>> byLastName(Set<String> names) {
+        Map<String, List<String>> all = new HashMap<>();
+        names.forEach(name -> all.computeIfAbsent(afterLast(name), k -> new ArrayList<>()).add(name));
+        return all;
+    }
+
+    /** Whether a clause in this scope, or in a scope around it, opens the package. */
+    private static boolean isOpen(Set<String> scopesOfClauses, String scope) {
+        if (scopesOfClauses == null) {
+            return false;
+        }
+        if (scopesOfClauses.contains("") || scopesOfClauses.contains(scope)) {
+            return true;
+        }
+        for (int point = scope.indexOf('.'); point >= 0; point = scope.indexOf('.', point + 1)) {
+            if (scopesOfClauses.contains(scope.substring(0, point))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Map<String, Set<String>> openedIn(String file, int steps) {
         Uses uses = usesByFile.get(file);
         if (uses == null) {
-            return Set.of();
+            return Map.of();
         }
         if (!uses.resolved) {
             uses.resolved = true; // so that a clause sees only the clauses before it
             for (Use use : uses.clauses) {
                 Found used = find(use.name(), use.scope(), file, steps + 1);
-                if (used.entity() != null) {
-                    uses.opened.add(new Use(lower(used.entity().qualifiedName()), use.scope()));
-                } else if (visible(file).contains(use.name())) {
-                    uses.opened.add(use); // a package outside the repository, or one that only its children show
+                if (used.entity() != null || visible(file).contains(use.name())) {
+                    // Without an entity it is outside the repository, or only its children show it.
+                    String full = used.entity() != null ? lower(used.entity().qualifiedName()) : use.name();
+                    uses.opened.computeIfAbsent(full, k -> new HashSet<>()).add(use.scope());
                 }
             }
         }
@@ -339,14 +381,16 @@ final class AdaPackages {
     private Set<String> withsOf(String file) {
         return allWiths.computeIfAbsent(file, f -> {
             Set<String> withs = new LinkedHashSet<>(withsByFile.getOrDefault(f, Set.of()));
+            Set<String> read = new HashSet<>(Set.of(f));
             for (String unit : unitsOfFile.getOrDefault(f, Set.of())) {
                 for (String around = unit; !around.isEmpty(); around = scopeAround(around)) {
+                    deadline.check("linking references");
                     Entity e = packages.get(around);
                     List<Entity> units = e != null ? List.of(e) : subprograms.getOrDefault(around, List.of());
                     for (Entity other : units) {
                         Set<String> files = filesOfUnit.getOrDefault(other.id(), Set.of());
                         long bodies = files.stream().filter(x -> !x.endsWith(".ads")).count();
-                        files.stream().filter(x -> x.endsWith(".ads") || bodies == 1)
+                        files.stream().filter(x -> (x.endsWith(".ads") || bodies == 1) && read.add(x))
                                 .forEach(x -> withs.addAll(withsByFile.getOrDefault(x, Set.of())));
                     }
                 }

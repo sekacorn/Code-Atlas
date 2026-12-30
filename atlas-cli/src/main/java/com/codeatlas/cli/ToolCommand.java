@@ -11,6 +11,7 @@ import picocli.CommandLine.Parameters;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.concurrent.Callable;
 
 /**
@@ -116,7 +117,7 @@ public final class ToolCommand implements Callable<Integer> {
         };
 
         if (operation.equals("trace_data_lineage")) {
-            LineageQuery.Direction dir = switch (direction.toLowerCase()) {
+            LineageQuery.Direction dir = switch (direction.toLowerCase(Locale.ROOT)) {
                 case "upstream" -> LineageQuery.Direction.UPSTREAM;
                 case "both" -> LineageQuery.Direction.BOTH;
                 default -> LineageQuery.Direction.DOWNSTREAM;

@@ -14,6 +14,7 @@ import com.codeatlas.tools.Views;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -141,7 +142,7 @@ final class CentralComponentRanker {
         List<String> callers = new ArrayList<>();
         List<String> dependents = new ArrayList<>();
         api.getDependents(c.stableId(), 8).value().forEach(n -> {
-            callers.add(n.entity().qualifiedName() + " (" + n.edge().kind().toLowerCase() + ")");
+            callers.add(n.entity().qualifiedName() + " (" + n.edge().kind().toLowerCase(Locale.ROOT) + ")");
             dependents.add(n.entity().qualifiedName());
         });
         List<String> callees = new ArrayList<>();
@@ -154,7 +155,7 @@ final class CentralComponentRanker {
         for (Views.NeighborView n : api.getDependencies(c.stableId(), CANDIDATE_CAP).value()) {
             String kind = n.edge().kind();
             String qn = n.entity().qualifiedName();
-            callees.add(qn + " (" + kind.toLowerCase() + ")");
+            callees.add(qn + " (" + kind.toLowerCase(Locale.ROOT) + ")");
             dependencies.add(qn);
             switch (kind) {
                 case "WRITES_TO", "PERSISTS_TO" -> {

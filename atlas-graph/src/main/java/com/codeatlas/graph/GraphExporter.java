@@ -4,6 +4,8 @@ import com.codeatlas.analysis.AnalysisEngine;
 import com.codeatlas.analysis.AnalysisResult;
 import com.codeatlas.model.SoftwareModel;
 
+import java.util.Locale;
+
 /**
  * Facade: builds and renders a graph in one call. Deterministic and offline.
  */
@@ -13,7 +15,7 @@ public final class GraphExporter {
         DOT, SVG;
 
         public static Format from(String s) {
-            return switch (s.toLowerCase()) {
+            return switch (s.toLowerCase(Locale.ROOT)) {
                 case "dot", "gv" -> DOT;
                 case "svg" -> SVG;
                 default -> throw new IllegalArgumentException("Unknown format '" + s + "'. Use: dot, svg.");

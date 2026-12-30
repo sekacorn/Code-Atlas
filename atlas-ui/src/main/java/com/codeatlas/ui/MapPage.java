@@ -39,7 +39,16 @@ final class MapPage {
 
     MapPage(List<Views.FileResult> all, FileLinks links) {
         this.links = links;
-        all.stream().filter(f -> LINKED_LANGUAGES.contains(f.language())).forEach(f -> files.put(f.path(), f));
+        all.stream().filter(MapPage::shows).forEach(f -> files.put(f.path(), f));
+    }
+
+    private static boolean shows(Views.FileResult file) {
+        return LINKED_LANGUAGES.contains(file.language());
+    }
+
+    /** Whether there is a map of this file. */
+    static boolean shows(List<Views.FileResult> all, String file) {
+        return all.stream().anyMatch(f -> f.path().equals(file) && shows(f));
     }
 
     static String folderUrl(String folder) {

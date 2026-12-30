@@ -7,6 +7,7 @@ import com.codeatlas.index.AtlasStore;
 import com.codeatlas.index.CacheEntry;
 import com.codeatlas.index.CachedFileMeta;
 import com.codeatlas.index.ChangeSet;
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.Diagnostic;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
@@ -65,8 +66,9 @@ import java.util.Set;
  *
  * Every stage is deterministic and offline. Reuse is conservative: a file's cached
  * facts are used only when its content hash, parser id and parser version all
- * match, and the version of the shared code (see {@link SavedScans}) is also the same. Reusing them is byte-for-byte equivalent to re-parsing. A scan that
- * fails never replaces the previous completed scan in the index.
+ * match, and the version of the shared code (see {@link SavedScans}) is also the same. The
+ * saved facts are then the same as those of a new scan. A scan that fails never replaces the
+ * previous completed scan in the index.
  */
 public final class CodeAtlasPipeline {
 
@@ -95,9 +97,9 @@ public final class CodeAtlasPipeline {
 
     public PipelineResult run(Path repositoryRoot, PipelineConfig config) {
         long start = System.currentTimeMillis();
-        long deadlineNanos = deadlineFrom(config.scanOptions().maxDurationMillis());
+        Deadline deadline = Deadline.after(config.scanOptions().maxDurationMillis());
         ScanResult scan = scanner.scan(repositoryRoot, config.scanOptions());
-        checkDeadline(deadlineNanos, "starting model construction");
+        deadline.check("starting model construction");
 
         Map<String, String> pathToHash = new HashMap<>();
         for (ScannedFile f : scan.files()) {
@@ -112,7 +114,7 @@ public final class CodeAtlasPipeline {
                     scan.fileCount());
             try {
                 PipelineResult result = buildAndPersist(repositoryRoot, config, scan, pathToHash,
-                        scanId, scanRowId, store, changes, start, deadlineNanos);
+                        scanId, scanRowId, store, changes, start, deadline);
                 return result;
             } catch (RuntimeException e) {
                 store.markScanFailed(scanRowId);
@@ -124,7 +126,7 @@ public final class CodeAtlasPipeline {
     private PipelineResult buildAndPersist(Path repositoryRoot, PipelineConfig config, ScanResult scan,
                                            Map<String, String> pathToHash, String scanId, long scanRowId,
                                            AtlasStore store, ChangeSet changes, long start,
-                                           long deadlineNanos) {
+                                           Deadline deadline) {
         SoftwareModel model = new SoftwareModel();
         Coverage cov = new Coverage();
 
@@ -133,35 +135,39 @@ public final class CodeAtlasPipeline {
         // A scan of an older version has nothing to reuse, see SavedScans.
         Map<String, CachedFileMeta> cacheIndex = SavedScans.hasSharedVersion(store) ? store.cacheIndex() : Map.of();
         List<ScannedFile> toParse = new ArrayList<>();
-        List<CachedFileMeta> toReuse = new ArrayList<>();
+        Map<String, CachedFileMeta> toReuse = new HashMap<>();
         for (ScannedFile f : scan.files()) {
             CachedFileMeta cached = cacheIndex.get(f.relativePath());
             if (cached != null && isReusable(cached, f)) {
-                toReuse.add(cached);
+                toReuse.put(f.relativePath(), cached);
             } else {
                 toParse.add(f);
             }
         }
 
         // Parse changed/new files in parallel (pure CPU + file reads, no store access).
-        Map<String, ParsedFile> parsed = parseFiles(toParse, config.scanOptions().threads(), deadlineNanos);
-        checkDeadline(deadlineNanos, "merging parser results");
+        Map<String, ParsedFile> parsed = parseFiles(toParse, config.scanOptions().threads(), deadline);
 
-        // Merge cached facts (single-threaded store reads), then fresh results.
+        // Merge cached and fresh facts in one order, the order of the paths. Files can declare
+        // parts of one entity, so another order would give other facts than a new scan.
+        // A failed file is never reused (see isReusable), so every failure is a fresh result.
         List<CacheEntry> newCacheEntries = new ArrayList<>();
-        for (CachedFileMeta meta : toReuse) {
-            CacheEntry entry = store.loadCachedFacts(meta);
-            model.addEntities(entry.entities());
-            model.addRelationships(entry.relationships());
-            model.addEntity(fileEntityFrom(meta, findFile(scan, meta.path())));
-            cov.reused++;
-            cov.countStatus(meta.parseStatus(), findFile(scan, meta.path()));
-        }
-        // Deterministic merge order for fresh results. A failed file is never reused
-        // (see isReusable), so every failure is among them.
         List<FileFailure> failures = new ArrayList<>();
-        for (var e : new TreeMap<>(parsed).entrySet()) {
-            ParsedFile pf = e.getValue();
+        List<ScannedFile> inOrder = scan.files().stream()
+                .sorted(Comparator.comparing(ScannedFile::relativePath)).toList();
+        for (ScannedFile file : inOrder) {
+            deadline.check("merging parser results");
+            CachedFileMeta meta = toReuse.get(file.relativePath());
+            if (meta != null) {
+                CacheEntry entry = store.loadCachedFacts(meta);
+                model.addEntities(entry.entities());
+                model.addRelationships(entry.relationships());
+                model.addEntity(fileEntityFrom(meta, file));
+                cov.reused++;
+                cov.countStatus(meta.parseStatus(), file);
+                continue;
+            }
+            ParsedFile pf = parsed.get(file.relativePath());
             if (pf.result != null) {
                 model.addEntities(pf.result.entities());
                 model.addRelationships(pf.result.relationships());
@@ -199,27 +205,24 @@ public final class CodeAtlasPipeline {
             model.addRelationship(Relationship.builder(RelationshipKind.CONTAINS, project.id(), file.id()).build());
         }
 
-        LinkStats linkStats = linker.link(model);
-        checkDeadline(deadlineNanos, "linking references");
+        LinkStats linkStats = linker.link(model, deadline);
 
         // Build membership is a cross-file fact: assign each file to the deepest
         // build module whose directory contains it. Runs after linking so module
         // entities exist and their declared dependencies are already resolved.
-        new BuildMembershipLinker().apply(model);
-        checkDeadline(deadlineNanos, "assigning build membership");
+        new BuildMembershipLinker().apply(model, deadline);
 
         // Lineage rules run after linking (they need resolved type/impl edges) and
         // before persistence (lineage facts belong to the scan snapshot).
-        new com.codeatlas.analysis.lineage.LineageAnalyzer().apply(model);
-        new com.codeatlas.analysis.lineage.AdaLineageAnalyzer().apply(model);
-        checkDeadline(deadlineNanos, "analyzing data lineage");
+        new com.codeatlas.analysis.lineage.LineageAnalyzer().apply(model, deadline);
+        new com.codeatlas.analysis.lineage.AdaLineageAnalyzer().apply(model, deadline);
 
-        checkDeadline(deadlineNanos, "starting completed-scan persistence");
-        store.persistCompletedScan(scanRowId, model, pathToHash, newCacheEntries, pathToHash.keySet(),
-                SavedScans.notes(linkStats));
-
+        // Before the scan is saved: when the time ends here, the last completed scan must stay.
         AnalysisResult analysis = new AnalysisEngine(
-                config.complexityThreshold(), config.deadCodeMinConfidence()).analyze(model);
+                config.complexityThreshold(), config.deadCodeMinConfidence()).analyze(model, deadline);
+
+        store.persistCompletedScan(scanRowId, model, pathToHash, newCacheEntries, pathToHash.keySet(),
+                SavedScans.notes(linkStats), deadline);
 
         AnalysisCoverage coverage = new AnalysisCoverage(
                 scan.fileCount(), cov.analyzed, cov.skipped, cov.failed, cov.unreadable, cov.reused,
@@ -284,7 +287,7 @@ public final class CodeAtlasPipeline {
     }
 
     private Map<String, ParsedFile> parseFiles(List<ScannedFile> files, int configuredThreads,
-                                               long deadlineNanos) {
+                                               Deadline deadline) {
         if (files.isEmpty()) {
             return Map.of();
         }
@@ -305,14 +308,14 @@ public final class CodeAtlasPipeline {
             Map<String, ParsedFile> parsed = new HashMap<>();
             // Join in submission order so a failure always names the same file.
             for (int i = 0; i < futures.size(); i++) {
-                parsed.put(normal.get(i).relativePath(), join(futures.get(i), normal.get(i), deadlineNanos));
+                parsed.put(normal.get(i).relativePath(), join(futures.get(i), normal.get(i), deadline));
             }
             // The large files come last, one at a time, so each one can use all free memory
             // and the normal files do not wait for them.
             for (ScannedFile file : large) {
                 OptionalLong used = OptionalLong.of(usedMemory(files.size(), parsed.values()));
                 parsed.put(file.relativePath(),
-                        join(pool.submit(() -> parseFile(file, used)), file, deadlineNanos));
+                        join(pool.submit(() -> parseFile(file, used)), file, deadline));
             }
             return parsed;
         } finally {
@@ -320,9 +323,9 @@ public final class CodeAtlasPipeline {
         }
     }
 
-    private static ParsedFile join(Future<ParsedFile> future, ScannedFile file, long deadlineNanos) {
+    private static ParsedFile join(Future<ParsedFile> future, ScannedFile file, Deadline deadline) {
         try {
-            long remaining = deadlineNanos - System.nanoTime();
+            long remaining = deadline.remainingNanos();
             if (remaining <= 0) {
                 throw new TimeoutException("scan deadline reached");
             }
@@ -438,28 +441,16 @@ public final class CodeAtlasPipeline {
         return SavedScans.isFromParser(cached, parsers.parserFor(probe));
     }
 
-    private static ScannedFile findFile(ScanResult scan, String path) {
-        for (ScannedFile f : scan.files()) {
-            if (f.relativePath().equals(path)) {
-                return f;
-            }
-        }
-        return null;
-    }
-
     private Entity fileEntityFrom(CachedFileMeta meta, ScannedFile f) {
         Entity.Builder b = Entity.builder(EntityKind.FILE, fileName(meta.path()))
                 .qualifiedName(meta.path())
-                .language(f != null ? f.languageId() : "unknown")
+                .language(f.languageId())
                 .location(SourceLocation.ofFile(meta.path()))
                 .attribute(Entity.Attributes.FILE_HASH, meta.contentHash())
                 .attribute(Entity.Attributes.LINES_OF_CODE, meta.totalLines())
                 .attribute(Entity.Attributes.COMMENT_LINES, meta.commentLines())
                 .attribute(Entity.Attributes.BLANK_LINES, meta.blankLines());
-        if (f != null) {
-            b.attribute("category", f.category().name());
-        }
-        return b.build();
+        return b.attribute("category", f.category().name()).build();
     }
 
     /**
@@ -538,17 +529,5 @@ public final class CodeAtlasPipeline {
         String name = fileName(path);
         int dot = name.lastIndexOf('.');
         return dot > 0 ? name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT) : "";
-    }
-
-    private static long deadlineFrom(long durationMillis) {
-        long durationNanos = TimeUnit.MILLISECONDS.toNanos(durationMillis);
-        long now = System.nanoTime();
-        return durationNanos >= Long.MAX_VALUE - now ? Long.MAX_VALUE : now + durationNanos;
-    }
-
-    private static void checkDeadline(long deadlineNanos, String operation) {
-        if (System.nanoTime() >= deadlineNanos) {
-            throw new IllegalStateException("Scan duration limit exceeded while " + operation);
-        }
     }
 }

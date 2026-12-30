@@ -43,6 +43,17 @@ class PagesTest {
         }
     }
 
+    /** A "pyproject.toml" has the language Python, but the map has only source files. */
+    @Test
+    void onlyAFileThatIsOnTheMapHasALinkToTheMap() throws IOException {
+        try (AtlasToolApi api = FilePageTest.scan(work, Map.of(
+                "pyproject.toml", "[project]\nname = \"shop\"\n", "a/Shop.java", "package a;\nclass Shop { }\n"))) {
+            Pages pages = new Pages(api, "repo");
+            assertFalse(pages.entity("project:pyproject.toml", VIEW).contains("/map?file="));
+            assertTrue(pages.entity("java:type:a.Shop", VIEW).contains("/map?file=a%2FShop.java"));
+        }
+    }
+
     @Test
     void eachPlaceLinksToThePageOfTheFile() {
         assertEquals("<span class=\"loc\"><a href=\"/file?path=src%2Fa.py\">src/a.py:12</a></span>",

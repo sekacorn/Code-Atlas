@@ -42,6 +42,9 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 .\atlas.ps1 explore
 ```
 
+If your company does not permit scripts, you do not need them. The `java -jar` command is in
+[The start script](#the-start-script).
+
 **Linux and macOS:**
 
 ```bash
@@ -95,7 +98,8 @@ In a copy of the source, the menu also has `1) Build`.
 - The script keeps its state in `.atlas-run/`. It writes reports to `atlas-report/` and
   `atlas-onboarding-report/`, all in the folder of Code Atlas.
 - The explorer uses port `8138` and the report server uses port `8137`. To change them, set
-  `ATLAS_UI_PORT` and `ATLAS_PORT`. Both listen only on `127.0.0.1`.
+  `ATLAS_UI_PORT` and `ATLAS_PORT`. Both listen only on `127.0.0.1`. To open no browser, set
+  `ATLAS_NO_BROWSER` to `1`.
 - If the first argument starts with `--`, the script gives all arguments to `atlas.jar`. Example:
   `.\atlas.ps1 --hardened scan C:\path\to\repo`.
 - If a policy of your organization does not permit scripts, use `atlas.jar` directly:
@@ -186,7 +190,7 @@ no AI, no network, no writes into the analyzed repository.**
 | **Cross-reference linker** | Resolves symbolic call/type targets across files; conservative on ambiguity so dead-code is never overstated |
 | **Analysis** | Repository metrics (files, LOC, comments, language distribution, entity counts), complexity hotspots with risk bands, **dead-code detection with an evidence + confidence model**, package coupling & circular-dependency detection |
 | **Local index** | **File-backed H2 by default** (`~/.code-atlas/index/...`, never inside the analyzed repo) with scan versioning, atomic snapshot replacement (a failed scan never clobbers the last good one), and full relationship metadata - see [PERSISTENCE.md](PERSISTENCE.md) |
-| **Incremental scanning** | Per-file SHA-256 change detection plus **conservative reuse of unchanged parser results** (same content + same parser version), verified byte-identical to re-parsing - see [INCREMENTAL_ANALYSIS.md](INCREMENTAL_ANALYSIS.md) |
+| **Incremental scanning** | Per-file SHA-256 change detection plus **conservative reuse of unchanged parser results** (same content + same parser version). Tests compare the saved facts with those of a new scan - see [INCREMENTAL_ANALYSIS.md](INCREMENTAL_ANALYSIS.md) |
 | **Data lineage (Java + Ada)** | Deterministic tracing with a rule id, confidence and source evidence on every edge - Java: endpoint->controller->service->transformation->repository->**table**; Ada: **console input->procedure->transformation->package state->output**; ambiguity and unresolvable calls surface as explicit gaps; `atlas lineage` queries the persisted index up- or downstream - see [DATA_LINEAGE.md](DATA_LINEAGE.md) |
 | **Analysis coverage** | Every scan reports files analyzed/skipped/failed/not scanned and reference resolution rate, and is labelled **PARTIAL** when coverage is incomplete - incomplete analysis is never presented as complete |
 | **Resolution status** | Relationships expose `DISCOVERED` / `RESOLVED` / `INFERRED` / `UNRESOLVED` so uncertainty is explicit (see [EVIDENCE_MODEL.md](EVIDENCE_MODEL.md)) |

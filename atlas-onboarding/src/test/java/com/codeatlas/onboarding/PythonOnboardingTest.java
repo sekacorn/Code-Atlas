@@ -14,12 +14,14 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Onboarding of Python repositories, from stored facts: the default build has no Python parser. */
@@ -512,6 +514,21 @@ class PythonOnboardingTest {
         List<String> facts = List.of("file\ta.py\tpython", "file\tA.java\tjava", "file\tB.java\tjava");
         try (AtlasToolApi api = PythonFacts.index(work.resolve("index"), facts)) {
             assertEquals(List.of(), OnboardingService.languagesNotShown(api));
+        }
+    }
+
+    @Test
+    void thousandsOfPackagesAreNotSlow(@TempDir Path dir) throws IOException {
+        List<String> facts = new ArrayList<>();
+        for (int i = 0; i < 3000; i++) {
+            facts.add("file\tp" + i + "/__init__.py\tpython");
+            facts.add("module\tp" + i + "\tp" + i + "/__init__.py");
+        }
+        try (AtlasToolApi api = PythonFacts.index(dir, facts)) {
+            OnboardingResult result = assertTimeoutPreemptively(Duration.ofSeconds(20),
+                    () -> run(api, work, flaskCoverage(0)));
+            String text = OnboardingReport.toText(result);
+            assertTrue(text.contains("1. p0/__init__.py"), text);
         }
     }
 }

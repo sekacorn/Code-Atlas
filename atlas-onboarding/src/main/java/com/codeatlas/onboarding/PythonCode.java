@@ -7,9 +7,12 @@ import com.codeatlas.tools.Views;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 
@@ -28,6 +31,9 @@ final class PythonCode {
     private final Map<String, List<Views.ImportView>> imports = new HashMap<>();
 
     private final boolean parsed;
+    /** The files of each role. */
+    private final Map<FileRole, List<String>> byRole = new EnumMap<>(FileRole.class);
+    private final List<String> packages;
 
     PythonCode(AtlasToolApi api) {
         parsed = !search(api, EntityKind.NAMESPACE).isEmpty();
@@ -38,6 +44,8 @@ final class PythonCode {
                 imports.computeIfAbsent(file, k -> new ArrayList<>()).add(i);
             }
         }
+        files.forEach(f -> byRole.computeIfAbsent(FileRole.of(f), k -> new ArrayList<>()).add(f));
+        packages = outermostPackages();
     }
 
     static List<Views.EntityView> search(AtlasToolApi api, EntityKind kind) {
@@ -50,7 +58,8 @@ final class PythonCode {
     }
 
     List<String> files(Predicate<FileRole> role) {
-        return files.stream().filter(f -> role.test(FileRole.of(f))).toList();
+        return byRole.entrySet().stream().filter(e -> role.test(e.getKey())).flatMap(e -> e.getValue().stream())
+                .sorted().toList();
     }
 
     List<Views.ImportView> imports(String file) {
@@ -59,18 +68,36 @@ final class PythonCode {
 
     /** The {@code __init__.py} of each outermost source package, the largest package first. */
     List<String> packages() {
-        List<String> all = files(role -> role == FileRole.SOURCE).stream()
-                .filter(f -> f.endsWith(PACKAGE_FILE)).toList();
-        return all.stream()
-                .filter(f -> all.stream().noneMatch(outer -> !outer.equals(f) && f.startsWith(folder(outer))))
-                .sorted(Comparator.comparingInt(this::sourceFilesIn).reversed()
+        return packages;
+    }
+
+    private List<String> outermostPackages() {
+        Set<String> folders = new HashSet<>();
+        for (String file : byRole.getOrDefault(FileRole.SOURCE, List.of())) {
+            if (file.endsWith(PACKAGE_FILE)) {
+                folders.add(folder(file));
+            }
+        }
+        Map<String, Integer> sizes = new HashMap<>();
+        return folders.stream().filter(f -> !isInside(f, folders)).map(f -> f + PACKAGE_FILE.substring(1))
+                .sorted(Comparator.comparingInt((String f) -> sizes.computeIfAbsent(f, this::sourceFilesIn)).reversed()
                         .thenComparing(Comparator.naturalOrder()))
                 .toList();
     }
 
+    /** Whether one of the folders is around this one. */
+    private static boolean isInside(String folder, Set<String> folders) {
+        for (int slash = folder.indexOf('/'); slash < folder.length() - 1; slash = folder.indexOf('/', slash + 1)) {
+            if (folders.contains(folder.substring(0, slash + 1))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     int sourceFilesIn(String packageFile) {
-        return (int) files(role -> role == FileRole.SOURCE).stream()
-                .filter(f -> f.startsWith(folder(packageFile))).count();
+        String folder = folder(packageFile);
+        return (int) byRole.getOrDefault(FileRole.SOURCE, List.of()).stream().filter(f -> f.startsWith(folder)).count();
     }
 
     /** The dotted form of the whole path, as the parser writes it: {@code src/shop/db.py} is {@code src.shop.db}. */

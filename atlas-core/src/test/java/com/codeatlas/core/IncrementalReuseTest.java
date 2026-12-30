@@ -68,6 +68,46 @@ class IncrementalReuseTest {
         assertEquals(2, second.changes().unchanged().size());
     }
 
+    /** Several files declare parts of one entity, so the order in which they are merged has an effect. */
+    @Test
+    void aScanThatReusesSomeFilesSavesTheSameFactsAsANewScan(@TempDir Path repo, @TempDir Path indexDir)
+            throws IOException {
+        for (String unit : List.of("a", "b", "c")) {
+            Files.writeString(repo.resolve(unit + ".ads"),
+                    "package " + unit + " is\n   procedure Run (X : Integer);\nend " + unit + ";\n");
+            Files.writeString(repo.resolve(unit + ".adb"), "package body " + unit + " is\n"
+                    + "   procedure Run (X : Integer) is\n   begin\n      null;\n   end Run;\nend " + unit + ";\n");
+        }
+        for (String folder : List.of("t1", "t2", "t3")) { // three programs with the same names
+            Files.createDirectories(repo.resolve(folder));
+            Files.writeString(repo.resolve(folder + "/test.adb"), "-- " + folder + "\n".repeat(folder.charAt(1) - '0')
+                    + "procedure Test is\n   package Arg is\n      procedure Go;\n   end Arg;\n"
+                    + "begin\n   null;\nend Test;\n");
+        }
+        CodeAtlasPipeline pipeline = CodeAtlasPipeline.withDiscoveredParsers();
+        pipeline.run(repo, configWith(indexDir.resolve("reused")));
+        for (String changed : List.of("a.adb", "b.ads", "t1/test.adb")) {
+            Files.writeString(repo.resolve(changed), "\n" + Files.readString(repo.resolve(changed)));
+        }
+        PipelineResult reused = pipeline.run(repo, configWith(indexDir.resolve("reused")));
+        assertEquals(6, reused.coverage().filesReused());
+        pipeline.run(repo, configWith(indexDir.resolve("new")));
+        assertEquals(savedFacts(indexDir.resolve("new")), savedFacts(indexDir.resolve("reused")));
+    }
+
+    /** Everything that a saved scan has, in the saved order of the relationships and diagnostics. */
+    private static List<String> savedFacts(Path index) {
+        try (AtlasStore store = AtlasStore.atPathReadOnly(index)) {
+            SoftwareModel model = store.loadModel();
+            List<String> facts = new java.util.ArrayList<>(model.entities().stream()
+                    .map(e -> e.id() + " " + e.location() + " " + new java.util.TreeMap<>(e.attributes())).sorted().toList());
+            model.relationships().forEach(r -> facts.add(r.kind() + " " + r.fromId() + " " + r.toId() + " "
+                    + r.location() + " " + r.status() + " " + new java.util.TreeMap<>(r.attributes())));
+            store.loadDiagnostics().forEach(d -> facts.add(d.code() + " " + d.message()));
+            return facts;
+        }
+    }
+
     @Test
     void changedFileIsReparsedAndItsFactsReplaced(@TempDir Path repo, @TempDir Path indexDir) throws IOException {
         writeFixture(repo);

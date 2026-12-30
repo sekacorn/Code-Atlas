@@ -139,14 +139,45 @@ require_repo() {
 }
 
 # --- report server (start / stop) ------------------------------------------
-server_running() {
-  [[ -f "$PID_FILE" ]] || return 1
-  local pid; pid="$(cat "$PID_FILE" 2>/dev/null)"
-  [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null
+# A state file has the process id and the start time. The system gives the id of a program that ended
+# to another program, so the id alone does not prove that it is the program that this script started.
+start_time() {
+  if [[ -r "/proc/$1/stat" ]]; then
+    local stat; stat="$(cat "/proc/$1/stat" 2>/dev/null)"
+    # The name of the program is in parentheses and can have spaces. The start time is value 20 after it.
+    set -- ${stat##*) }
+    printf '%s' "${20:-}"
+  else
+    LC_ALL=C ps -p "$1" -o lstart= 2>/dev/null | sed 's/ //g'
+  fi
+}
+
+save_process() { printf '%s %s' "$2" "$(start_time "$2")" > "$1"; }
+
+is_running() {
+  local pid="" started=""
+  [[ -f "$1" ]] && read -r pid started < "$1"
+  [[ -n "$started" ]] && kill -0 "$pid" 2>/dev/null && [[ "$(start_time "$pid")" == "$started" ]]
+}
+
+stop_saved() {
+  local pid="" started=""
+  [[ -f "$1" ]] && read -r pid started < "$1"
+  if is_running "$1"; then
+    kill "$pid" 2>/dev/null; sleep 1
+    is_running "$1" && kill -9 "$pid" 2>/dev/null
+    ok "$2 stopped."
+  elif [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+    warn "Process $pid is not the one that Code Atlas started, so it was not stopped."
+  else
+    log "  $2 is not running."
+  fi
+  rm -f "$1"
 }
 
 open_url() {
   local url="$1"
+  [[ -z "${ATLAS_NO_BROWSER:-}" ]] || return 0
   if have cmd.exe;  then cmd.exe /c start "" "$url" >/dev/null 2>&1 &
   elif have xdg-open; then xdg-open "$url" >/dev/null 2>&1 &
   elif have open;     then open "$url" >/dev/null 2>&1 &
@@ -156,25 +187,17 @@ open_url() {
 do_start() {
   [[ -f "$REPORT_DIR/report.html" ]] || { err "No report yet - run a scan first."; return 1; }
   local url="http://127.0.0.1:$PORT/report.html"
-  if server_running; then ok "Already serving: $url"; open_url "$url"; return 0; fi
+  if is_running "$PID_FILE"; then ok "Already serving: $url"; open_url "$url"; return 0; fi
   need_java || return 1
   # The web server of the JDK, the same one as the command "jwebserver".
   "$JAVA" -m jdk.httpserver -b 127.0.0.1 -p "$PORT" -d "$REPORT_DIR" >"$STATE_DIR/server.log" 2>&1 &
-  echo "$!" > "$PID_FILE"
+  save_process "$PID_FILE" "$!"
   sleep 1
-  if server_running; then ok "Report server started (loopback only): $url"; open_url "$url"
+  if is_running "$PID_FILE"; then ok "Report server started (loopback only): $url"; open_url "$url"
   else err "Server did not start; see $STATE_DIR/server.log"; rm -f "$PID_FILE"; return 1; fi
 }
 
-do_stop() {
-  if server_running; then
-    local pid; pid="$(cat "$PID_FILE")"
-    kill "$pid" 2>/dev/null; sleep 1; kill -9 "$pid" 2>/dev/null
-    rm -f "$PID_FILE"; ok "Report server stopped."
-  else
-    rm -f "$PID_FILE"; log "  No report server is running."
-  fi
-}
+do_stop() { stop_saved "$PID_FILE" "Report server"; }
 
 # --- queries ---------------------------------------------------------------
 do_orient()  { ensure_jar || return 1; local r; r="$(require_repo)" || return 1; "$JAVA" -jar "$JAR" orient --repo "$r"; }
@@ -200,13 +223,13 @@ do_graph() {
 
 do_explore() {
   ensure_jar || return 1; local r; r="$(require_repo)" || return 1
-  if [[ -f "$UI_PID_FILE" ]] && kill -0 "$(cat "$UI_PID_FILE" 2>/dev/null)" 2>/dev/null; then
+  if is_running "$UI_PID_FILE"; then
     ok "Explorer already running: http://127.0.0.1:$UI_PORT/"; open_url "http://127.0.0.1:$UI_PORT/"; return 0
   fi
   "$JAVA" -jar "$JAR" serve --repo "$r" --port "$UI_PORT" >"$STATE_DIR/explorer.log" 2>&1 &
-  echo "$!" > "$UI_PID_FILE"
+  save_process "$UI_PID_FILE" "$!"
   sleep 2
-  if kill -0 "$(cat "$UI_PID_FILE")" 2>/dev/null; then
+  if is_running "$UI_PID_FILE"; then
     ok "Explorer (read-only, loopback only): http://127.0.0.1:$UI_PORT/"
     open_url "http://127.0.0.1:$UI_PORT/"
   else
@@ -214,13 +237,7 @@ do_explore() {
   fi
 }
 
-do_explore_stop() {
-  if [[ -f "$UI_PID_FILE" ]] && kill -0 "$(cat "$UI_PID_FILE" 2>/dev/null)" 2>/dev/null; then
-    kill "$(cat "$UI_PID_FILE")" 2>/dev/null; rm -f "$UI_PID_FILE"; ok "Explorer stopped."
-  else
-    rm -f "$UI_PID_FILE"; log "  No explorer is running."
-  fi
-}
+do_explore_stop() { stop_saved "$UI_PID_FILE" "Explorer"; }
 
 do_onboard() {
   ensure_jar || return 1; local r; r="$(require_repo)" || return 1
@@ -240,7 +257,7 @@ do_status() {
   else err "atlas.jar is missing. Unpack the download again."; fi
   local r; r="$(last_repo)"
   [[ -n "$r" ]] && ok "last scan: $r" || warn "no repository scanned yet (option 2)"
-  if server_running; then ok "report server: http://127.0.0.1:$PORT/report.html (running)"
+  if is_running "$PID_FILE"; then ok "report server: http://127.0.0.1:$PORT/report.html (running)"
   else log "  report server: stopped"; fi
 }
 

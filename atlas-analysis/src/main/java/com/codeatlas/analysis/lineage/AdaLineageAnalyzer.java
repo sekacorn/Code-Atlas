@@ -1,5 +1,6 @@
 package com.codeatlas.analysis.lineage;
 
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.EvidenceKeys;
@@ -38,7 +39,10 @@ public final class AdaLineageAnalyzer {
             Set.of("to_", "convert", "from_", "make_", "build_", "transform");
     private static final String TEXT_IO_UNIT = "ada.text_io";
 
+    private static final String WORK = "analyzing data lineage";
+
     private SoftwareModel model;
+    private Deadline deadline;
     private final Map<String, List<Entity>> callablesBySimpleName = new HashMap<>();
     private final Map<String, List<Entity>> callablesByQnPrefix = new HashMap<>();
     private final Map<String, Entity> variablesByQn = new HashMap<>();
@@ -50,7 +54,13 @@ public final class AdaLineageAnalyzer {
     private final List<Entity> retagged = new ArrayList<>();
 
     public void apply(SoftwareModel model) {
+        apply(model, Deadline.NONE);
+    }
+
+    public void apply(SoftwareModel model, Deadline deadline) {
         this.model = model;
+        this.deadline = deadline;
+        deadline.check(WORK);
         buildIndexes();
         ruleState();
         ruleCallsAndIo();
@@ -111,6 +121,7 @@ public final class AdaLineageAnalyzer {
     private void ruleState() {
         for (Relationship candidate : sortedUnresolved(
                 Set.of(RelationshipKind.WRITES_TO, RelationshipKind.READS_FROM))) {
+            deadline.check(WORK);
             String stateName = candidate.attributes().get(EvidenceKeys.STATE_NAME);
             if (stateName == null || !isAdaCaller(candidate.fromId())) {
                 continue;
@@ -157,6 +168,7 @@ public final class AdaLineageAnalyzer {
     /** Resolves Ada calls into INVOKES edges, console I/O edges, or explicit external gaps. */
     private void ruleCallsAndIo() {
         for (Relationship call : sortedUnresolved(Set.of(RelationshipKind.CALLS))) {
+            deadline.check(WORK);
             Entity caller = model.entity(call.fromId()).orElse(null);
             if (caller == null || !"ada".equals(caller.language())) {
                 continue;
@@ -181,6 +193,7 @@ public final class AdaLineageAnalyzer {
                 }
                 if (byQn.size() > 1) {
                     for (Entity target : byQn) {
+                        deadline.check(WORK);
                         emitAmbiguous(caller.id(), target.id(), LineageRules.ADA_CALL_AMBIGUOUS, loc);
                     }
                     continue;
@@ -208,6 +221,7 @@ public final class AdaLineageAnalyzer {
             }
             if (bySimple.size() > 1) {
                 for (Entity target : bySimple) {
+                    deadline.check(WORK);
                     emitAmbiguous(caller.id(), target.id(), LineageRules.ADA_CALL_AMBIGUOUS, loc);
                 }
                 continue;
@@ -255,6 +269,7 @@ public final class AdaLineageAnalyzer {
                 .sorted(Comparator.comparing(Entity::id))
                 .toList();
         for (Entity fn : functions) {
+            deadline.check(WORK);
             String paramTypes = fn.attribute(Entity.Attributes.PARAM_TYPES).orElse(null);
             String returnType = fn.attribute(Entity.Attributes.RETURN_TYPE).orElse(null);
             if (paramTypes == null || returnType == null || paramTypes.contains(",")) {

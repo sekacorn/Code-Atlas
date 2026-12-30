@@ -112,7 +112,7 @@ public final class ScanCommand implements Callable<Integer> {
         PipelineResult result;
         try {
             result = CodeAtlasPipeline.withDiscoveredParsers().run(repository, config);
-        } catch (com.codeatlas.scanner.ScanException | IllegalStateException e) {
+        } catch (com.codeatlas.scanner.ScanException | IndexException | IllegalStateException e) {
             System.err.println("Scan failed: " + e.getMessage());
             return 3;
         }

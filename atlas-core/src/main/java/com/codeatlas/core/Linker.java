@@ -1,5 +1,6 @@
 package com.codeatlas.core;
 
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.EvidenceKeys;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -43,6 +45,10 @@ public final class Linker {
             EnumSet.of(EntityKind.CLASS, EntityKind.INTERFACE, EntityKind.ENUM, EntityKind.RECORD, EntityKind.TYPE);
 
     public LinkStats link(SoftwareModel model) {
+        return link(model, Deadline.NONE);
+    }
+
+    public LinkStats link(SoftwareModel model, Deadline deadline) {
         Map<String, List<Entity>> callablesByName = new HashMap<>();
         Map<String, List<Entity>> typesByName = new HashMap<>();
         Map<String, List<Entity>> byQualifiedName = new HashMap<>();
@@ -50,28 +56,29 @@ public final class Linker {
         Map<String, List<Entity>> tablesByName = new HashMap<>();
 
         for (Entity e : model.entities()) {
-            byQualifiedName.computeIfAbsent(e.qualifiedName().toLowerCase(), k -> new ArrayList<>()).add(e);
+            byQualifiedName.computeIfAbsent(e.qualifiedName().toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(e);
             if (CALLABLES.contains(e.kind())) {
-                callablesByName.computeIfAbsent(e.name().toLowerCase(), k -> new ArrayList<>()).add(e);
+                callablesByName.computeIfAbsent(e.name().toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(e);
             } else if (TYPES.contains(e.kind())) {
-                typesByName.computeIfAbsent(e.name().toLowerCase(), k -> new ArrayList<>()).add(e);
+                typesByName.computeIfAbsent(e.name().toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(e);
             } else if (e.kind() == EntityKind.DATABASE_OBJECT) {
-                tablesByName.computeIfAbsent(e.name().toLowerCase(), k -> new ArrayList<>()).add(e);
+                tablesByName.computeIfAbsent(e.name().toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(e);
             } else if (e.kind() == EntityKind.MODULE) {
                 // A build dependency may name a module by coordinate (group:artifact)
                 // or by bare name (a Gradle/GNAT project), so index both.
-                modulesByKey.computeIfAbsent(e.qualifiedName().toLowerCase(), k -> new ArrayList<>()).add(e);
-                modulesByKey.computeIfAbsent(e.name().toLowerCase(), k -> new ArrayList<>()).add(e);
+                modulesByKey.computeIfAbsent(e.qualifiedName().toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(e);
+                modulesByKey.computeIfAbsent(e.name().toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(e);
             }
         }
 
-        AdaPackages ada = new AdaPackages(model);
+        AdaPackages ada = new AdaPackages(model, deadline);
         List<Relationship> resolved = new ArrayList<>();
         int edgesAdded = 0;
         int refResolved = 0;
         int refUnresolved = 0;
         int refAmbiguous = 0;
         for (Relationship r : model.relationships()) {
+            deadline.check("linking references");
             if (r.resolved()) {
                 continue;
             }
@@ -150,7 +157,7 @@ public final class Linker {
     }
 
     private List<Entity> resolveCall(Relationship r, Map<String, List<Entity>> callablesByName) {
-        String name = r.attributes().getOrDefault("callName", r.toId()).toLowerCase();
+        String name = r.attributes().getOrDefault("callName", r.toId()).toLowerCase(Locale.ROOT);
         List<Entity> candidates = callablesByName.get(name);
         if (candidates == null) {
             return List.of();
@@ -172,7 +179,7 @@ public final class Linker {
      * signal for a third-party dependency, not a failure.
      */
     private List<Entity> resolveModule(Relationship r, Map<String, List<Entity>> modulesByKey) {
-        String target = r.attributes().getOrDefault("typeName", r.toId()).toLowerCase();
+        String target = r.attributes().getOrDefault("typeName", r.toId()).toLowerCase(Locale.ROOT);
         List<Entity> byKey = modulesByKey.get(target);
         if (byKey != null) {
             return byKey;
@@ -194,7 +201,7 @@ public final class Linker {
      * guess at an external schema.
      */
     private List<Entity> resolveTable(Relationship r, Map<String, List<Entity>> tablesByName) {
-        String target = r.attributes().getOrDefault("typeName", r.toId()).toLowerCase();
+        String target = r.attributes().getOrDefault("typeName", r.toId()).toLowerCase(Locale.ROOT);
         List<Entity> tables = tablesByName.get(target);
         return tables != null ? tables : List.of();
     }
@@ -210,7 +217,7 @@ public final class Linker {
             }
         }
         String typeName = r.attributes().getOrDefault("typeName", r.toId());
-        String key = typeName.toLowerCase();
+        String key = typeName.toLowerCase(Locale.ROOT);
         List<Entity> byQn = byQualifiedName.get(key);
         if (byQn != null) {
             List<Entity> onlyTypes = byQn.stream().filter(e -> TYPES.contains(e.kind())).toList();
@@ -238,12 +245,12 @@ public final class Linker {
         if (dot < 0) {
             return List.of(); // a whole module, not something declared in one
         }
-        List<Entity> exact = byQualifiedName.getOrDefault(symbol.toLowerCase(), List.of()).stream()
+        List<Entity> exact = byQualifiedName.getOrDefault(symbol.toLowerCase(Locale.ROOT), List.of()).stream()
                 .filter(e -> e.qualifiedName().equals(symbol) && isSymbolTarget(e, kind)).toList();
         if (!exact.isEmpty()) {
             return exact;
         }
-        String simple = symbol.substring(dot + 1).toLowerCase();
+        String simple = symbol.substring(dot + 1).toLowerCase(Locale.ROOT);
         String underSrc = "src." + symbol;
         return Stream.concat(typesByName.getOrDefault(simple, List.of()).stream(),
                         callablesByName.getOrDefault(simple, List.of()).stream())

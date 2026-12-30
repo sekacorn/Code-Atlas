@@ -306,7 +306,7 @@ report renders the same as a "Data lineage (Java)" section.
 
 Lineage facts follow the persistent-scan architecture: parser-extracted evidence
 is cached per file and reused when content and parser version are unchanged
-(verified byte-identical); lineage rules re-run on every scan over the merged
+(a test compares the facts with a new scan); lineage rules re-run on every scan over the merged
 model; changed files replace stale facts; deleted files remove their paths; a
 failed scan never replaces the last completed lineage graph; results are
 queryable after restart without rescanning.

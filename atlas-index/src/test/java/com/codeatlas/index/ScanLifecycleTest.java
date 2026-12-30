@@ -1,5 +1,7 @@
 package com.codeatlas.index;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.Relationship;
@@ -62,6 +64,25 @@ class ScanLifecycleTest {
             assertTrue(loaded.entity("java:type:com.x.Keep").isPresent(),
                     "previous completed model must remain readable");
             assertEquals(ScanRecord.FAILED, store.scanHistory().get(0).status());
+        }
+    }
+
+    @Test
+    void aTimeLimitWhileSavingKeepsThePreviousScan() {
+        try (AtlasStore store = AtlasStore.inMemory()) {
+            store.persistCompletedScan(store.beginScan("scan-good", "/repo", 1), modelWith("Keep"),
+                    Map.of("Keep.java", "h1"), List.of(), Set.of("Keep.java"), Map.of());
+            SoftwareModel large = new SoftwareModel();
+            for (int i = 0; i < 5000; i++) {
+                large.addEntities(modelWith("New" + i).entities());
+            }
+            long slow = store.beginScan("scan-slow", "/repo", 1);
+            IllegalStateException e = assertThrows(IllegalStateException.class, () -> store.persistCompletedScan(slow,
+                    large, Map.of(), List.of(), Set.of(), Map.of(), Deadline.afterChecks(3)));
+            assertEquals("Scan duration limit exceeded while saving the scan", e.getMessage());
+            store.markScanFailed(slow);
+            assertEquals(1, store.loadModel().entityCount(), "nothing of the new scan is saved");
+            assertEquals("scan-good", store.latestCompletedScan().orElseThrow().scanKey());
         }
     }
 

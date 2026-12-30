@@ -30,7 +30,6 @@ final class EntityPage {
 
     private static final int SHOWN = 8;
     private static final int SHOWN_USES = 4;
-    private static final Set<String> LINKED_LANGUAGES = Set.of("python", "java", "ada");
     private static final Set<String> TYPES = Set.of("CLASS", "INTERFACE", "ENUM", "RECORD", "TYPE", "ANNOTATION",
             "PROTECTED_TYPE");
     private static final Set<String> WHOLE_FILES = Set.of("FILE", "NAMESPACE");
@@ -93,7 +92,7 @@ final class EntityPage {
                     .forEach(n -> b.append(", also <code>").append(esc(n)).append("</code>"));
             b.append("</p>");
         }
-        return b.append(LINKED_LANGUAGES.contains(entity.language()) && !file.isEmpty() ? "<p>"
+        return b.append(MapPage.shows(api.getFileResults().value(), file) ? "<p>"
                 + Html.link(MapPage.fileUrl(file), "Show its file on the map") + "</p>" : "").toString();
     }
 

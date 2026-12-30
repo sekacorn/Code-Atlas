@@ -216,8 +216,8 @@ public final class ExplorerServer implements AutoCloseable {
      */
     static String safeNext(String raw) {
         if (raw == null || raw.isEmpty() || !raw.startsWith("/")
-                || raw.startsWith("//") || raw.contains("\\") || raw.contains("\n")
-                || raw.contains("\r")) {
+                || raw.startsWith("//") || raw.contains("\\")
+                || raw.chars().anyMatch(Character::isISOControl)) { // a browser leaves some of them out
             return "/";
         }
         return raw;
