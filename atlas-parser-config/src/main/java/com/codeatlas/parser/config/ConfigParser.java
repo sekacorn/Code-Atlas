@@ -45,8 +45,8 @@ import java.util.Set;
 public final class ConfigParser implements RepositoryParser {
 
     static final String LANGUAGE = "config";
-    /** 1.1.0: no values of secret XML elements and properties, and an XML file with an error gives no facts. */
-    static final String VERSION = "1.1.0";
+    /** 1.2.0: more names of secret keys, and no names from the user and password of an address. */
+    static final String VERSION = "1.2.0";
 
     @Override
     public String languageId() {
@@ -153,7 +153,7 @@ public final class ConfigParser implements RepositoryParser {
 
         /** Emits a CONFIGURES reference when {@code value} names a class. */
         void configureIfClass(String key, String value, int line) {
-            String className = ClassNames.firstClassName(value);
+            String className = ClassNames.firstClassName(ConfigSecrets.withoutLogins(value));
             if (className == null) {
                 return;
             }
@@ -434,7 +434,7 @@ public final class ConfigParser implements RepositoryParser {
             } else if (c == '"' || c == '\'') {
                 inQuote = true;
                 quote = c;
-            } else if (c == '#') {
+            } else if (c == '#' && (i == 0 || Character.isWhitespace(line.charAt(i - 1)))) {
                 return line.substring(0, i);
             }
         }

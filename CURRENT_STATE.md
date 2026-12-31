@@ -188,8 +188,8 @@ Linker resolves cross-refs -> persist to H2 -> AnalysisEngine -> assemble Report
 ## Current build health
 
 - **Build:** `mvn clean verify` -> **BUILD SUCCESS** (18 modules).
-- **Test:** `mvn clean verify` -> **729 tests, 0 failures, 0 errors** and
-  `mvn -Ptreesitter clean verify` -> **789 tests, 0 failures, 0 errors** across model, scanner,
+- **Test:** `mvn clean verify` -> **731 tests, 0 failures, 0 errors** and
+  `mvn -Ptreesitter clean verify` -> **791 tests, 0 failures, 0 errors** across model, scanner,
   parsers (Java, Ada, configuration, build, SQL), index, analysis, core, graph,
   tools, agents, onboarding and the explorer UI.
 - **Static analysis:** SpotBugs completed with 0 findings at medium confidence or

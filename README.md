@@ -175,7 +175,7 @@ It directly answers the platform's core questions on a real repository:
 risky, how large the system is, where data comes from and who consumes it, and -
 for a developer arriving cold - where to start.**
 
-**18 Maven modules | 729 tests with 0 failures or errors | `mvn clean verify` green |
+**18 Maven modules | 731 tests with 0 failures or errors | `mvn clean verify` green |
 no AI, no network, no writes into the analyzed repository.**
 
 ### What works today
@@ -184,7 +184,7 @@ no AI, no network, no writes into the analyzed repository.**
 |---|---|
 | **Repository scanner** | Recursive walk, default exclusions (`.git`, `node_modules`, ..., and output folders such as `target` and `build` outside a source tree), language/type detection, SHA-256 hashing, parallel processing |
 | **Java parser** | Packages, classes, interfaces, enums, records, methods, constructors, fields, imports, inheritance/implements, method calls, instantiations, type references, cyclomatic complexity, exposure heuristics (annotations, `main`, visibility) - built on [JavaParser] |
-| **Configuration parser** | XML (Spring/JEE beans, XXE-safe), `.properties` and YAML -> `CONFIGURATION` entities and `CONFIGURES` references to the classes they wire up; framework-wired classes are no longer flagged as dead code; values with a key that sounds secret, such as `password`, are not stored |
+| **Configuration parser** | XML (Spring/JEE beans, XXE-safe), `.properties` and YAML -> `CONFIGURATION` entities and `CONFIGURES` references to the classes they wire up; framework-wired classes are no longer flagged as dead code; values with a key that sounds secret, such as `password`, and the user and password in an address are not stored |
 | **Build-file parser** | Maven `pom.xml` (XXE-safe), Gradle `build.gradle[.kts]`/`settings.gradle[.kts]` and GNAT `.gpr` -> **modules** with coordinates, declared **dependencies** (linked module->module inside the repo; third-party coordinates stay honestly unresolved, never fabricated as nodes) and **declared main units**. Every file is assigned to the module that owns it, so `get_build_membership` answers and a **GNAT-declared main is an entry point, not dead code**. Read literally - nothing is resolved, fetched or executed |
 | **SQL / DDL parser** | `.sql`/`.ddl` -> the schema the repository **declares**: `CREATE TABLE`/`VIEW` with columns, primary keys and foreign keys, plus `ALTER TABLE ... FOREIGN KEY`. A table's stable id is its name, so a **declared table and the table a JPA entity maps to are one entity** - the mapping is confirmed against a real schema, while a table with no declaration is visibly inferred from naming. Foreign keys to undeclared tables stay honestly unresolved |
 | **Ada / SPARK parser** | `.ads`/`.adb`: packages & child packages, procedures, functions, types (record/enum/access/derived), tasks, protected types, exceptions, `with` and `use` dependencies, renamings, generic instantiations, **SPARK Pre/Post contracts**, cyclomatic complexity - deterministic scanner, no native toolchain required |

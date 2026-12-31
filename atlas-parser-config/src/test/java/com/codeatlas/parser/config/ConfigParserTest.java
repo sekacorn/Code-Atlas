@@ -197,4 +197,53 @@ class ConfigParserTest {
             assertTrue(configures(r).isEmpty());
         }
     }
+
+    /** The same key and value in each format, and the class names that the parser finds. */
+    private void assertClasses(List<String> expected, String key, String value) {
+        String xml = value.replace("&", "&amp;");
+        String[][] files = {
+                {"a.xml", "<c><Parameter name=\"" + key + "\" value=\"" + xml + "\"/></c>"},
+                {"a.xml", "<c><p><name>" + key + "</name><value>" + xml + "</value></p></c>"},
+                {"a.xml", "<c><" + key + ">" + xml + "</" + key + "></c>"},
+                {"a.properties", key + "=" + value + "\n"},
+                {"a.yml", key + ": " + value + "\n"},
+                {"a.yml", "a:\n  " + key + ": \"" + value + "\"\n"}};
+        for (String[] file : files) {
+            assertEquals(expected, configures(parse(file[0], file[1])).stream().map(Relationship::toId).toList(), file[1]);
+        }
+    }
+
+    @Test
+    void otherNamesOfAPasswordAreSecretToo() {
+        for (String key : List.of("passphrase", "keyPassphrase", "pass-phrase", "PASS_PHRASE", "passcode", "pass_code",
+                "passkey", "pass", "Pass", "PASS", "db.pass", "db-pass", "DB_PASS", "dbPass", "DBPass", "dbpass", "userpass",
+                "keystorepass", "pass2", "db.pw")) {
+            assertClasses(List.of(), key, "demo.Marker");
+        }
+        for (String key : List.of("bypass", "byPass", "by-pass", "compass", "compass.type", "trespass", "overpass", "bypassCode",
+                "bypass-code", "passThrough", "pass-through", "passenger", "passive", "passage",
+                "first-pass", "multiPass", "encompass")) {
+            assertClasses(List.of("demo.Wired"), key, "demo.Wired");
+        }
+    }
+
+    @Test
+    void theUserAndThePasswordInAnAddressAreNoClassNames() {
+        for (String address : List.of("jdbc:h://u:demo.Marker@host", "https://demo.Marker@host/x", "https://demo.Marker:x@host",
+                "//u:demo.Marker@host", "u:demo.Marker@host", "demo.Marker@host", "https://u:a@demo.Marker@host",
+                "https://u:a/demo.Marker?b#c@host", "https://u:a;demo.Marker,@host", "jdbc:oracle:thin:u/demo.Marker@//host:1/x",
+                "a://h, b://u:demo.Marker@host", "jdbc:x://host/db?user=demo.Marker&password=demo.Marker",
+                "jdbc:x://host;pass=demo.Marker;a=b", "jdbc:x://host/db?a=b&passphrase=x,demo.Marker")) {
+            assertClasses(List.of(), "url", address);
+        }
+        for (String value : List.of("demo.Wired", "demo.Wired,@other", "a://u:demo.Marker@host demo.Wired",
+                "demo.Wired a://u:demo.Marker@host", "driver=demo.Wired;url=a://u:demo.Marker@host",
+                "a://h?password=demo.Marker&handler=demo.Wired", "http://host/demo.Wired")) {
+            assertClasses(List.of("demo.Wired"), "url", value);
+        }
+        for (String part : List.of("@", "a:", "a.b@", "://", "a", "pass=", "a ", "pass= ")) {
+            String longValue = part.repeat(2_000_000 / part.length());
+            assertTimeoutPreemptively(Duration.ofSeconds(5), () -> parse("a.properties", "url=" + longValue), part);
+        }
+    }
 }

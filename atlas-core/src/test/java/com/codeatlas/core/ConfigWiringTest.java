@@ -75,11 +75,16 @@ class ConfigWiringTest {
                 <beans>
                   <property name="password" value="demo.SecretMarker42"/>
                   <password>demo.SecretMarker43</password>
+                  <passphrase>demo.SecretMarker49</passphrase>
+                  <Parameter name="url" value="jdbc:h://u:demo.SecretMarker50@host"/>
+                  <bean class="demo.Wired"/>
                 </beans>
                 """);
         Files.writeString(repo.resolve("broken.xml"), "<beans><password>&demo.SecretMarker44;</password></beans>");
-        Files.writeString(repo.resolve("a.properties"), "password=demo.SecretMarker45\napi.key=a\\\n x=demo.SecretMarker46\n");
-        Files.writeString(repo.resolve("a.yml"), "password: demo.SecretMarker47\nsecret:\n  x: demo.SecretMarker48\n");
+        Files.writeString(repo.resolve("a.properties"), "password=demo.SecretMarker45\napi.key=a\\\n x=demo.SecretMarker46\n"
+                + "passphrase=demo.SecretMarker51\nurl=jdbc:h://u:demo.SecretMarker52@host\n");
+        Files.writeString(repo.resolve("a.yml"), "password: demo.SecretMarker47\nsecret:\n  x: demo.SecretMarker48\n"
+                + "passphrase: demo.SecretMarker53\nurl: jdbc:h://u:demo.SecretMarker54@host\n");
         Path index = work.resolve("atlas");
         PipelineConfig config = PipelineConfig.builder().indexPath(index).build();
         for (int scan = 0; scan < 2; scan++) {
@@ -107,7 +112,7 @@ class ConfigWiringTest {
                         for (int i = 1; i <= rows.getMetaData().getColumnCount(); i++) {
                             String value = String.valueOf(rows.getString(i));
                             assertFalse(value.contains("SecretMarker"), table + ": " + value);
-                            found |= value.contains("beans.xml");
+                            found |= value.contains("demo.Wired");
                         }
                     }
                 }

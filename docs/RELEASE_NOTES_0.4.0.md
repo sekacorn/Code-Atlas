@@ -45,7 +45,8 @@ You need Java 21 or newer. The download does not contain Java.
 - **Hardened mode for all commands.** Set `ATLAS_HARDENED` to `1`, or use the option `--hardened`.
   One of the two is enough. The start scripts obey it too.
 - **Fewer wrong results from configuration files.** A value with a key that sounds secret, such as
-  `password`, is not stored. An XML file with an error gives no facts, and the scan is `PARTIAL`.
+  `password`, is not stored. The user and password in an address are also not stored. An XML file
+  with an error gives no facts, and the scan is `PARTIAL`.
 
 ## Fixed in the start scripts
 

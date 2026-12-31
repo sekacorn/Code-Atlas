@@ -109,8 +109,8 @@ expectations. It is updated as limitations are addressed.
 - **Configuration** (Spring/JEE XML, `.properties`, YAML) is parsed for code
   references, which sharpen dead-code (wired classes are not dead). Limits: JSON
   config is not parsed; a value is not stored when its key, its element or an element around it
-  has a name that sounds secret, such as `password`. A secret with another name cannot be
-  recognized; only dotted class-name *values* become references (SpEL,
+  has a name that sounds secret, such as `password` or `passphrase`. The user and the password
+  in an address are not stored. A secret with another name cannot be recognized; only dotted class-name *values* become references (SpEL,
   placeholder-indirected and annotation-scanned beans are not followed); the YAML
   reader is minimal (no anchors/flow collections); config values are not yet lineage
   data sources.
