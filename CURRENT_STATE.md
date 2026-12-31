@@ -27,7 +27,7 @@ be falsifiable - every claim here is checkable against the code or the test suit
 - **Configuration parser** (`atlas-parser-config`): XML (Spring beans, XXE-hardened
   SAX), `.properties` and YAML -> `CONFIGURATION` entities + `CONFIGURES` code
   references (config key + location evidence); feeds dead-code (wired classes are not
-  dead) and `get_configuration_references`; secrets masked, never stored.
+  dead) and `get_configuration_references`; values with a key that sounds secret are not stored.
 - **Build-file parser** (`atlas-parser-build`): Maven `pom.xml` (XXE-hardened SAX),
   Gradle `build.gradle[.kts]`/`settings.gradle[.kts]` and GNAT `.gpr` -> `MODULE`
   entities with coordinates, declared dependencies (`DEPENDS_ON`, resolved to a local
@@ -188,12 +188,12 @@ Linker resolves cross-refs -> persist to H2 -> AnalysisEngine -> assemble Report
 ## Current build health
 
 - **Build:** `mvn clean verify` -> **BUILD SUCCESS** (18 modules).
-- **Test:** `mvn clean verify` -> **220 tests, 0 failures, 0 errors, 1 intentional
-  skip** across model, scanner,
+- **Test:** `mvn clean verify` -> **731 tests, 0 failures, 0 errors** and
+  `mvn -Ptreesitter clean verify` -> **791 tests, 0 failures, 0 errors** across model, scanner,
   parsers (Java, Ada, configuration, build, SQL), index, analysis, core, graph,
   tools, agents, onboarding and the explorer UI.
 - **Static analysis:** SpotBugs completed with 0 findings at medium confidence or
-  higher. CycloneDX 1.6 generation produced a 32-component runtime SBOM.
+  higher. CycloneDX 1.6 generation produced a 33-component runtime SBOM.
 - **Warnings:** benign SLF4J "no providers" notices during test runs (no logging
   binding on the test classpath); the CLI ships `slf4j-simple` at runtime.
 - **Determinism:** verified - two scans of the same repo produce byte-identical

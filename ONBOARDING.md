@@ -203,9 +203,9 @@ more Python files than Ada files. In all other cases, the report for Java and Ad
 the same. If Python files were analyzed but the report does not show them, `atlas onboard`
 prints a note.
 
-You need a build with the optional Python parser: `mvn -Ptreesitter clean verify`. The
-default build still shows the project file, but it does not analyze Python code. Its report
-then has the health `FAILED` and tells you to use `-Ptreesitter`.
+You need the edition with Python: the download with `with-python` in its name, or a build with
+`mvn -Ptreesitter clean verify`. The other edition still shows the project file, but it does not analyze Python code. Its report
+then has the health `FAILED` and tells you which download to use.
 
 **Project file.** Code Atlas reads the `pyproject.toml` in the root folder. The report shows
 the name, description, build backend, dependencies and console scripts. The description is
@@ -288,7 +288,7 @@ The onboarding stages are constructed from a **database-level read-only** index 
 never learn where the repository lives, so they cannot touch its files. Onboarding
 **may** scan, query, rank and write reports outside the repository; it **may not**
 modify source, generate patches, delete code, commit, execute repository code or build
-scripts, upload data, or call any cloud API. Likely secrets are masked by the
+scripts, upload data, or call any cloud API. Values with a key that sounds secret are masked by the
 underlying reporting, and reports cite source ranges rather than embedding whole files.
 
 ## Known limitations

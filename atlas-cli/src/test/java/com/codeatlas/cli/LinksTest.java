@@ -45,9 +45,13 @@ class LinksTest {
         }
     }
 
-    /** Links to a folder. A junction needs no special rights on Windows, but a symbolic link does. */
     private void linkFolder(Path link, Path target) throws IOException, InterruptedException {
         links.add(link);
+        linkToFolder(link, target);
+    }
+
+    /** Links to a folder. A junction needs no special rights on Windows, but a symbolic link does. */
+    static void linkToFolder(Path link, Path target) throws IOException, InterruptedException {
         if (WINDOWS) {
             Process p = new ProcessBuilder("cmd", "/c", "mklink", "/J", link.toString(), target.toString())
                     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
@@ -223,5 +227,22 @@ class LinksTest {
                 "--output", temp.resolve("onboarding"));
         assertEquals(0, run.exit(), run.output());
         assertFalse(Files.readString(temp.resolve("onboarding/onboarding-report.json")).contains("private-branch"));
+    }
+
+    /** Git writes one short line. Anything else is no branch name, and a large file must not fill the memory. */
+    @Test
+    void anUnusualBranchFileIsIgnored() throws Exception {
+        Path head = Files.createDirectories(repo.resolve(".git")).resolve("HEAD");
+        String line = "ref: refs/heads/main-branch";
+        for (String content : List.of(line, line + "\n", line + "x".repeat(5_000_000), line + "\nsecond line\n",
+                line + "\u0007", "ref: refs/heads/\n", "")) {
+            Files.writeString(head, content);
+            CliRun run = CliRun.atlas("onboard", repo, "--index", temp.resolve("index/atlas"),
+                    "--output", temp.resolve("onboarding"));
+            assertEquals(0, run.exit(), run.output());
+            assertEquals(content.strip().equals(line),
+                    Files.readString(temp.resolve("onboarding/onboarding-report.json")).contains("main-branch"),
+                    "length " + content.length());
+        }
     }
 }

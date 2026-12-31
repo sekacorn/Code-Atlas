@@ -6,6 +6,7 @@ import com.codeatlas.tools.Views;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -144,11 +145,11 @@ public final class EntitySummarizer {
         var dependencies = api.getDependencies(c.stableId(), 20).value();
         var consumers = api.getDependents(c.stableId(), 20).value();
         dependencies.stream().limit(8).forEach(d ->
-                confirmed.add("depends on " + d.entity().qualifiedName() + " (" + d.edge().kind().toLowerCase() + ")"));
+                confirmed.add("depends on " + d.entity().qualifiedName() + " (" + d.edge().kind().toLowerCase(Locale.ROOT) + ")"));
         consumers.stream().limit(8).forEach(d ->
-                confirmed.add("used by " + d.entity().qualifiedName() + " (" + d.edge().kind().toLowerCase() + ")"));
+                confirmed.add("used by " + d.entity().qualifiedName() + " (" + d.edge().kind().toLowerCase(Locale.ROOT) + ")"));
         dependencies.stream().filter(d -> d.entity().kind().equals("DATABASE_OBJECT")).forEach(d -> {
-            confirmed.add("touches data store '" + d.entity().name() + "' (" + d.edge().kind().toLowerCase() + ")");
+            confirmed.add("touches data store '" + d.entity().name() + "' (" + d.edge().kind().toLowerCase(Locale.ROOT) + ")");
             evidence.add(new AgentAnswer.Citation(d.entity().stableId(), d.edge().evidence()));
         });
 

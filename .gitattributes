@@ -1,0 +1,2 @@
+# The Linux and macOS downloads need this file with Linux line ends, also when Windows packs them.
+*.sh text eol=lf

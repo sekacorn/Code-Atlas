@@ -1,5 +1,6 @@
 package com.codeatlas.index;
 
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.Relationship;
@@ -7,6 +8,7 @@ import com.codeatlas.model.RelationshipKind;
 import com.codeatlas.model.ResolutionStatus;
 import com.codeatlas.model.SoftwareModel;
 import com.codeatlas.model.SourceLocation;
+import org.h2.api.ErrorCode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Local, offline store for the software model, backed by embedded H2.
@@ -61,6 +64,10 @@ public final class AtlasStore implements AutoCloseable {
     private static final String SCAN_NOTE = "scan.";
     private static final String NOTES_OF_SCAN = "notes_of_scan";
 
+    private static final String SAVING = "saving the scan";
+    /** So many rows go to the database at once. A scan can only stop between two groups. */
+    private static final int ROWS_AT_ONCE = 1000;
+
     /** The index schema version this build reads/writes (for provenance reporting). */
     public static String schemaVersion() {
         return SCHEMA_VERSION;
@@ -82,6 +89,10 @@ public final class AtlasStore implements AutoCloseable {
                 initSchema();
             }
         } catch (SQLException e) {
+            if (e.getErrorCode() == ErrorCode.DATABASE_ALREADY_OPEN_1) {
+                throw new IndexException("Another program uses the index, for example the explorer or another scan."
+                        + " Stop it and try again.", e);
+            }
             throw new IndexException("Cannot open index at " + url, e);
         }
     }
@@ -437,14 +448,23 @@ public final class AtlasStore implements AutoCloseable {
     public void persistCompletedScan(long scanId, SoftwareModel model, Map<String, String> pathToHash,
                                      Collection<CacheEntry> newCache, Set<String> livePaths,
                                      Map<String, String> notes) {
+        persistCompletedScan(scanId, model, pathToHash, newCache, livePaths, notes, Deadline.NONE);
+    }
+
+    /** As above, but nothing is saved when the deadline passes first. */
+    public void persistCompletedScan(long scanId, SoftwareModel model, Map<String, String> pathToHash,
+                                     Collection<CacheEntry> newCache, Set<String> livePaths,
+                                     Map<String, String> notes, Deadline deadline) {
         try {
+            limitStatements(deadline);
             clearModelTables();
-            insertModel(model);
+            insertModel(model, deadline);
             replaceHashes(pathToHash);
             for (CacheEntry entry : newCache) {
-                upsertCacheEntry(entry);
+                deadline.check(SAVING);
+                upsertCacheEntry(entry, deadline);
             }
-            pruneCache(livePaths);
+            pruneCache(livePaths, deadline);
             replaceNotes(scanId, notes);
             try (PreparedStatement ps = connection.prepareStatement(
                     "UPDATE scan SET status = ?, completed = ? WHERE id = ?")) {
@@ -453,12 +473,30 @@ public final class AtlasStore implements AutoCloseable {
                 ps.setLong(3, scanId);
                 ps.executeUpdate();
             }
+            deadline.check(SAVING);
             connection.commit();
             log.info("Persisted scan {}: {} entities, {} relationships, {} cache updates",
                     scanId, model.entityCount(), model.relationshipCount(), newCache.size());
         } catch (SQLException e) {
             rollbackQuietly();
+            deadline.check(SAVING); // the database stops a statement that runs too long
             throw new IndexException("Cannot persist scan " + scanId + " (previous scan preserved)", e);
+        } catch (RuntimeException e) {
+            rollbackQuietly();
+            throw e;
+        } finally {
+            limitStatements(Deadline.NONE);
+        }
+    }
+
+    /** One statement, such as the one that deletes the old model, also stops at the deadline. */
+    private void limitStatements(Deadline deadline) {
+        try (Statement st = connection.createStatement()) {
+            // For this database the limit is a property of the connection, in whole seconds. 0 is no limit.
+            long seconds = deadline.isLimited() ? TimeUnit.NANOSECONDS.toSeconds(deadline.remainingNanos()) + 1 : 0;
+            st.setQueryTimeout((int) Math.min(Integer.MAX_VALUE / 1000, seconds));
+        } catch (SQLException e) {
+            log.warn("Cannot set the time limit of the index: {}", e.getMessage());
         }
     }
 
@@ -617,7 +655,7 @@ public final class AtlasStore implements AutoCloseable {
         return new CacheEntry(meta, entities, relationships);
     }
 
-    private void upsertCacheEntry(CacheEntry entry) throws SQLException {
+    private void upsertCacheEntry(CacheEntry entry, Deadline deadline) throws SQLException {
         CachedFileMeta meta = entry.meta();
         try (PreparedStatement del = connection.prepareStatement("DELETE FROM cache_file WHERE path = ?")) {
             del.setString(1, meta.path());
@@ -670,7 +708,9 @@ public final class AtlasStore implements AutoCloseable {
                     attr.setString(4, a.getValue());
                     attr.addBatch();
                 }
-                ord++;
+                if (++ord % ROWS_AT_ONCE == 0) {
+                    send(deadline, ent, attr);
+                }
             }
             ent.executeBatch();
             attr.executeBatch();
@@ -701,14 +741,23 @@ public final class AtlasStore implements AutoCloseable {
                     attr.setString(4, a.getValue());
                     attr.addBatch();
                 }
-                ord++;
+                if (++ord % ROWS_AT_ONCE == 0) {
+                    send(deadline, rel, attr);
+                }
             }
             rel.executeBatch();
             attr.executeBatch();
         }
     }
 
-    private void pruneCache(Set<String> livePaths) throws SQLException {
+    private static void send(Deadline deadline, PreparedStatement rows, PreparedStatement attributes)
+            throws SQLException {
+        deadline.check(SAVING);
+        rows.executeBatch();
+        attributes.executeBatch();
+    }
+
+    private void pruneCache(Set<String> livePaths, Deadline deadline) throws SQLException {
         List<String> stale = new ArrayList<>();
         try (Statement st = connection.createStatement();
              ResultSet rs = st.executeQuery("SELECT path FROM cache_file")) {
@@ -720,6 +769,7 @@ public final class AtlasStore implements AutoCloseable {
             }
         }
         for (String path : stale) {
+            deadline.check(SAVING);
             for (String table : List.of("cache_file", "cache_entity", "cache_entity_attr",
                     "cache_rel", "cache_rel_attr")) {
                 try (PreparedStatement del = connection.prepareStatement(
@@ -741,7 +791,7 @@ public final class AtlasStore implements AutoCloseable {
     public void saveModel(SoftwareModel model) {
         try {
             clearModelTables();
-            insertModel(model);
+            insertModel(model, Deadline.NONE);
             connection.commit();
         } catch (SQLException e) {
             rollbackQuietly();
@@ -785,12 +835,13 @@ public final class AtlasStore implements AutoCloseable {
         }
     }
 
-    private void insertModel(SoftwareModel model) throws SQLException {
+    private void insertModel(SoftwareModel model, Deadline deadline) throws SQLException {
         try (PreparedStatement ent = connection.prepareStatement(
                      "INSERT INTO entity(id, kind, name, qualified_name, language, file_path, start_line, end_line) "
                              + "VALUES (?,?,?,?,?,?,?,?)");
              PreparedStatement attr = connection.prepareStatement(
                      "INSERT INTO entity_attr(entity_id, attr_key, attr_val) VALUES (?,?,?)")) {
+            int rows = 0;
             for (Entity e : model.entities()) {
                 ent.setString(1, e.id());
                 ent.setString(2, e.kind().name());
@@ -807,6 +858,9 @@ public final class AtlasStore implements AutoCloseable {
                     attr.setString(2, a.getKey());
                     attr.setString(3, a.getValue());
                     attr.addBatch();
+                }
+                if (++rows % ROWS_AT_ONCE == 0) {
+                    send(deadline, ent, attr);
                 }
             }
             ent.executeBatch();
@@ -836,7 +890,9 @@ public final class AtlasStore implements AutoCloseable {
                     attr.setString(3, a.getValue());
                     attr.addBatch();
                 }
-                relId++;
+                if (relId++ % ROWS_AT_ONCE == 0) {
+                    send(deadline, rel, attr);
+                }
             }
             rel.executeBatch();
             attr.executeBatch();

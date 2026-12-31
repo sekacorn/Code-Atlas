@@ -1,5 +1,6 @@
 package com.codeatlas.analysis;
 
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.Relationship;
@@ -12,6 +13,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -63,12 +65,19 @@ public final class DeadCodeDetector {
     }
 
     public List<DeadCodeCandidate> detect(SoftwareModel model) {
+        return detect(model, Deadline.NONE);
+    }
+
+    public List<DeadCodeCandidate> detect(SoftwareModel model, Deadline deadline) {
         Set<String> unresolvedCallNames = collectUnresolvedTargetNames(model);
         Set<String> exposedQualifiedNames = collectExposedQualifiedNames(model);
         List<DeadCodeCandidate> findings = new ArrayList<>();
 
         for (Entity e : model.entities()) {
-            if (!CANDIDATES.contains(e.kind())) {
+            deadline.check("looking for dead code");
+            if (!CANDIDATES.contains(e.kind())
+                    // The Java parser does not record where a field is read, so nobody can say that it is unused.
+                    || e.kind() == EntityKind.FIELD && e.language().equals("java")) {
                 continue;
             }
             if (e.boolAttribute(Entity.Attributes.EXTERNALLY_EXPOSED, false)) {
@@ -93,7 +102,7 @@ public final class DeadCodeDetector {
             int confidence = baseConfidence(e);
 
             // Ambiguity penalty: an unresolved call could actually reach this entity.
-            boolean maybeReachable = unresolvedCallNames.contains(e.name().toLowerCase());
+            boolean maybeReachable = unresolvedCallNames.contains(e.name().toLowerCase(Locale.ROOT));
             if (maybeReachable) {
                 confidence -= 30;
                 evidence.add("Caution: an unresolved call shares this name");
@@ -156,7 +165,7 @@ public final class DeadCodeDetector {
                 String name = r.attributes().getOrDefault("callName",
                         r.attributes().getOrDefault("typeName", r.toId()));
                 int dot = name.lastIndexOf('.');
-                names.add((dot >= 0 ? name.substring(dot + 1) : name).toLowerCase());
+                names.add((dot >= 0 ? name.substring(dot + 1) : name).toLowerCase(Locale.ROOT));
             }
         }
         return names;

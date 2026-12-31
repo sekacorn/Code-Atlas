@@ -494,6 +494,9 @@ class ExplorerServerTest {
         assertEquals("/", ExplorerServer.safeNext("https://evil.example/x"), "absolute URL refused");
         assertEquals("/", ExplorerServer.safeNext("//evil.example/x"), "protocol-relative refused");
         assertEquals("/", ExplorerServer.safeNext("/x\r\nSet-Cookie: a=b"), "header injection refused");
+        // A browser leaves out a tab or a line end in an address, so this is "//evil.example".
+        assertEquals("/", ExplorerServer.safeNext("/\t/evil.example"), "control character refused");
+        assertEquals("/", ExplorerServer.safeNext("/\u0000/evil.example"), "control character refused");
         assertEquals("/", ExplorerServer.safeNext(null));
         assertEquals("/search?q=a", ExplorerServer.safeNext("/search?q=a"), "a local path is allowed");
     }

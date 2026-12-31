@@ -1,5 +1,6 @@
 package com.codeatlas.analysis.lineage;
 
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.EvidenceKeys;
@@ -20,7 +21,7 @@ public final class LineageSummarizer {
 
     private final LineageService service = new LineageService();
 
-    public LineageSummary summarize(SoftwareModel model) {
+    public LineageSummary summarize(SoftwareModel model, Deadline deadline) {
         List<Entity> endpoints = model.entitiesOfKind(EntityKind.ENDPOINT).stream()
                 .sorted(Comparator.comparing(Entity::id)).toList();
         List<Entity> tables = model.entitiesOfKind(EntityKind.DATABASE_OBJECT).stream()
@@ -59,6 +60,7 @@ public final class LineageSummarizer {
         int completePaths = 0;
         int partialPaths = 0;
         for (Entity e : endpoints) {
+            deadline.check("summarizing data lineage");
             LineageResult result = service.trace(model, LineageQuery.downstream(e.id()));
             LineageResult.Path best = pickRepresentativePath(model, result);
             boolean reachesStore = best != null && pathReachesStore(model, best);
@@ -116,7 +118,7 @@ public final class LineageSummarizer {
         }
 
         return new LineageSummary(endpointViews, storeViews, ioViews, traces,
-                sourceTraces(model, ioSources),
+                sourceTraces(model, ioSources, deadline),
                 new LineageSummary.Coverage(endpoints.size(), endpointsWithStorePath,
                         repositories, repositoriesMapped, countMappedEntities(model),
                         resolvedEdges, inferredEdges, unresolvedEdges, completePaths, partialPaths));
@@ -135,13 +137,15 @@ public final class LineageSummarizer {
      * into each reader, then follows the reader's downstream lineage (toward
      * package state, stores or output sinks).
      */
-    private List<LineageSummary.EndpointTrace> sourceTraces(SoftwareModel model, List<Entity> ioSources) {
+    private List<LineageSummary.EndpointTrace> sourceTraces(SoftwareModel model, List<Entity> ioSources,
+                                                            Deadline deadline) {
         List<LineageSummary.EndpointTrace> out = new ArrayList<>();
         for (Entity source : ioSources) {
             List<String> readerIds = model.incoming(source.id()).stream()
                     .filter(r -> r.kind() == RelationshipKind.READS_FROM)
                     .map(Relationship::fromId).distinct().sorted().toList();
             for (String readerId : readerIds) {
+                deadline.check("summarizing data lineage");
                 LineageResult result = service.trace(model, LineageQuery.downstream(readerId));
                 LineageResult.Path best = pickTerminalPath(model, result);
                 List<String> steps = new ArrayList<>();

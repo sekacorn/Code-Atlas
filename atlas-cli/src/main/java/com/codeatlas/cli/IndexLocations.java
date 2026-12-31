@@ -39,6 +39,11 @@ final class IndexLocations {
                 repositoryKey(repositoryRoot));
     }
 
+    /** Where the reports of a scan go when {@code ./atlas-report} would be inside the repository. */
+    static Path defaultReportFor(Path repositoryRoot) {
+        return Path.of(System.getProperty("user.home"), ".code-atlas", "reports", repositoryKey(repositoryRoot));
+    }
+
     /**
      * A deterministic, location-derived key that distinguishes same-named
      * repositories without exposing the full path (name + 8-hex path hash).

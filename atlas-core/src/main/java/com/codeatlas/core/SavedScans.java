@@ -24,7 +24,7 @@ public final class SavedScans {
      * Raise this when a change outside the parsers can change the saved facts of a scan. The test
      * {@code ParserVersionsTest} fails when that code changes and this number does not.
      */
-    public static final String SHARED_VERSION = "1";
+    public static final String SHARED_VERSION = "4";
 
     private static final String SHARED = "shared_version";
     private static final String REFERENCES = "references";
@@ -44,7 +44,8 @@ public final class SavedScans {
     private static boolean isCurrent(CachedFileMeta file, ParserRegistry parsers) {
         return CachedFileMeta.UNREADABLE.equals(file.parseStatus()) // no parser read it
                 || isFromParser(file, parsers.parserFor(
-                        new ParseRequest(file.path(), Path.of(file.path()), "", file.contentHash(), "unknown")));
+                        // No Path: another system can have saved a name that this one does not allow.
+                        new ParseRequest(file.path(), null, "", file.contentHash(), "unknown")));
     }
 
     /** Whether the facts of the file come from this version of this parser, or from no parser if it is empty. */

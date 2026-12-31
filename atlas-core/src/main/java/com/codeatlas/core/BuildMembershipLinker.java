@@ -1,5 +1,6 @@
 package com.codeatlas.core;
 
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.Relationship;
@@ -26,7 +27,7 @@ import java.util.List;
 final class BuildMembershipLinker {
 
     /** Adds module→file CONTAINS edges; returns how many files were assigned. */
-    int apply(SoftwareModel model) {
+    int apply(SoftwareModel model, Deadline deadline) {
         List<Module> modules = new ArrayList<>();
         for (Entity m : model.entitiesOfKind(EntityKind.MODULE)) {
             m.attribute("moduleDir").ifPresent(dir -> modules.add(new Module(m.id(), normalize(dir))));
@@ -40,6 +41,7 @@ final class BuildMembershipLinker {
 
         List<Relationship> edges = new ArrayList<>();
         for (Entity file : model.entitiesOfKind(EntityKind.FILE)) {
+            deadline.check("assigning build membership");
             String path = normalize(file.qualifiedName());
             for (Module m : modules) {
                 if (contains(m.dir, path)) {

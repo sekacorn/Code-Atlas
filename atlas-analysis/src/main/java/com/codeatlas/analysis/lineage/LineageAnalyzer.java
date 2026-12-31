@@ -1,5 +1,6 @@
 package com.codeatlas.analysis.lineage;
 
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.EvidenceKeys;
@@ -44,7 +45,10 @@ public final class LineageAnalyzer {
     private static final Set<EntityKind> PROJECT_TYPES =
             Set.of(EntityKind.CLASS, EntityKind.INTERFACE, EntityKind.ENUM, EntityKind.RECORD);
 
+    private static final String WORK = "analyzing data lineage";
+
     private SoftwareModel model;
+    private Deadline deadline;
     private final Map<String, List<Entity>> typesBySimpleName = new HashMap<>();
     private final Map<String, Entity> typesByQn = new HashMap<>();
     private final Map<String, List<Entity>> methodsByOwnerQn = new HashMap<>();
@@ -56,7 +60,13 @@ public final class LineageAnalyzer {
 
     /** Applies every lineage rule to the model, adding edges and role tags in place. */
     public void apply(SoftwareModel model) {
+        apply(model, Deadline.NONE);
+    }
+
+    public void apply(SoftwareModel model, Deadline deadline) {
         this.model = model;
+        this.deadline = deadline;
+        deadline.check(WORK);
         buildIndexes();
         Map<String, TableRef> tablesByEntityQn = ruleJpaTables();
         Map<String, TableRef> tablesByRepositoryQn = ruleRepositories(tablesByEntityQn);
@@ -204,6 +214,7 @@ public final class LineageAnalyzer {
                         .thenComparing(r -> r.location().map(SourceLocation::toString).orElse("")))
                 .toList();
         for (Relationship call : calls) {
+            deadline.check(WORK);
             Entity caller = model.entity(call.fromId()).orElse(null);
             if (caller == null || caller.kind() == EntityKind.FILE) {
                 continue;
@@ -277,6 +288,7 @@ public final class LineageAnalyzer {
                     }
                 } else if (impls.size() > 1) {
                     for (Entity impl : impls) {
+                        deadline.check(WORK);
                         Entity target = methodIn(impl.qualifiedName(), callName, argCount);
                         if (target != null) {
                             emitAmbiguous(caller.id(), target.id(), loc);
@@ -304,6 +316,7 @@ public final class LineageAnalyzer {
     /** Type-flow (param + return + instantiation) or naming marks a method a transformation. */
     private void ruleTransformations() {
         for (Entity method : sortedMethods()) {
+            deadline.check(WORK);
             String paramTypes = method.attribute(Entity.Attributes.PARAM_TYPES).orElse(null);
             String returnType = method.attribute(Entity.Attributes.RETURN_TYPE_NORMALIZED).orElse(null);
             if (paramTypes == null || returnType == null || paramTypes.contains(",")) {
@@ -342,6 +355,7 @@ public final class LineageAnalyzer {
                 .sorted(java.util.Comparator.comparing(Relationship::toId).thenComparing(Relationship::fromId))
                 .toList();
         for (Relationship edge : invokes) {
+            deadline.check(WORK);
             Entity target = model.entity(edge.toId()).orElse(null);
             if (target == null || !target.name().toLowerCase(Locale.ROOT).startsWith("validate")) {
                 continue;
@@ -382,6 +396,7 @@ public final class LineageAnalyzer {
                 .toList();
 
         for (Entity caller : callers) {
+            deadline.check(WORK);
             boolean dynamic = caller.boolAttribute(Entity.Attributes.SQL_DYNAMIC, false);
             SourceLocation loc = caller.location().orElse(null);
             String rule = dynamic ? LineageRules.SQL_DYNAMIC : LineageRules.SQL_LITERAL;

@@ -129,6 +129,16 @@ class OldScansTest {
         assertTrue(serve.output().contains("scan \"<folder of the repository>\" --index"), serve.output());
     }
 
+    /** Nobody knows what the path was relative to, and the old scan is replaced in any case. */
+    @Test
+    void onboardScansAgainWhenAnOlderVersionSavedARelativePath() throws SQLException {
+        sql(NO_NOTES);
+        sql("UPDATE scan SET root = '.'");
+        CliRun run = onboard();
+        assertEquals(0, run.exit(), run.output());
+        assertTrue(run.output().contains("scanned again"), run.output());
+    }
+
     @Test
     void theOtherCommandsWarnAndGoOn() throws SQLException {
         for (boolean old : List.of(false, true)) {

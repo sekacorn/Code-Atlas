@@ -17,6 +17,7 @@ import com.codeatlas.tools.FileRole;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Stage 12: the compact final summary. It answers the onboarding questions in
@@ -68,7 +69,7 @@ final class FinalSummarizer {
         entryPoints.stream().filter(e -> e.resolutionStatus().equals("DISCOVERED"))
                 .forEach(e -> confirmed.add(e.type() + ": " + e.displayName()));
         inventory.categories().stream().filter(c -> c.count() > 0)
-                .forEach(c -> confirmed.add(c.count() + " " + c.name().toLowerCase()));
+                .forEach(c -> confirmed.add(c.count() + " " + c.name().toLowerCase(Locale.ROOT)));
 
         List<String> resolved = new ArrayList<>();
         boundaries.stream().filter(b -> b.resolutionStatus().equals("DISCOVERED"))
@@ -147,7 +148,7 @@ final class FinalSummarizer {
         inventory.categories().stream()
                 .filter(c -> (c.name().contains("Database tables") || c.name().contains("package state"))
                         && c.count() > 0)
-                .forEach(c -> stores.add(c.count() + " " + c.name().toLowerCase()));
+                .forEach(c -> stores.add(c.count() + " " + c.name().toLowerCase(Locale.ROOT)));
         return stores.isEmpty() ? "no modeled data store" : String.join(", ", stores);
     }
 

@@ -1,10 +1,11 @@
 package com.codeatlas.onboarding;
 
+import com.codeatlas.reporting.OutputFiles;
+
 import com.codeatlas.onboarding.model.OnboardingResult;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -21,9 +22,7 @@ public final class OnboardingReportWriter {
 
     /** True when {@code outputDir} is the analyzed repository or lies inside it. */
     public static boolean isInsideRepository(Path outputDir, Path repository) {
-        Path out = outputDir.toAbsolutePath().normalize();
-        Path repo = repository.toAbsolutePath().normalize();
-        return out.equals(repo) || out.startsWith(repo);
+        return OutputFiles.isInside(outputDir, repository);
     }
 
     /** Guards against writing report files into the analyzed repository. */
@@ -39,18 +38,13 @@ public final class OnboardingReportWriter {
         try {
             Files.createDirectories(outputDir);
             List<Path> written = new ArrayList<>();
-            written.add(write(outputDir.resolve("onboarding-report.json"), OnboardingReport.toJson(result)));
-            written.add(write(outputDir.resolve("onboarding-report.html"),
+            written.add(OutputFiles.write(outputDir.resolve("onboarding-report.json"), OnboardingReport.toJson(result)));
+            written.add(OutputFiles.write(outputDir.resolve("onboarding-report.html"),
                     OnboardingReport.toHtml(result, generatedAtLabel)));
-            written.add(write(outputDir.resolve("onboarding-report.txt"), OnboardingReport.toText(result)));
+            written.add(OutputFiles.write(outputDir.resolve("onboarding-report.txt"), OnboardingReport.toText(result)));
             return written;
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to write onboarding reports to " + outputDir, e);
         }
-    }
-
-    private static Path write(Path path, String content) throws IOException {
-        Files.writeString(path, content, StandardCharsets.UTF_8);
-        return path;
     }
 }

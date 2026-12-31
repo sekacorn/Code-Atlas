@@ -5,7 +5,7 @@
 - Java Development Kit 21
 - Apache Maven 3.9 or later
 - Git
-- PowerShell 7 for release packaging and manifest scripts
+- PowerShell 7, or Windows PowerShell 5.1, for release packaging and manifest scripts
 - GPG only when creating or verifying optional detached signatures
 
 Run verification from a clean checkout of the exact tag under review. Record the
@@ -25,10 +25,13 @@ mvn -B -ntp clean verify
 A successful build produces unit and integration test reports, SpotBugs output,
 JaCoCo coverage reports, and `target/bom.json`.
 
-The 0.3.0 release baseline completed 220 tests with 0 failures, 0 errors, and 1
-intentional platform-dependent skip. SpotBugs reported 0 findings at medium
-confidence or higher, and the generated CycloneDX 1.6 runtime SBOM contained 32
-components.
+Run the same command with `-Ptreesitter` for the edition with Python.
+
+For 0.4.0, the default build completed 731 tests and the build with Python completed
+791 tests, both with 0 failures and 0 errors. On Windows, 8 tests are skipped in each
+build because they need a right or a file system that the computer does not have. SpotBugs
+reported 0 findings at medium confidence or higher. The CycloneDX 1.6 runtime SBOM has
+33 components without Python and 36 components with Python.
 
 ## Parser fuzz campaign
 
@@ -49,8 +52,9 @@ pwsh ./scripts/verify-release.ps1 -DistPath ./dist
 ```
 
 The verifier checks every artifact listed in `dist/release-manifest.json`, validates
-SHA-256 sidecar files, and confirms that required evidence files are present in each
-archive.
+SHA-256 sidecar files, and unpacks each archive. It confirms that the program, the SBOM
+and the license notices belong to the edition, and that the edition for Java and Ada
+contains no native code.
 
 ## Reproducible JAR check
 
@@ -63,9 +67,11 @@ the SHA-256 hash of the shaded `atlas.jar`.
 
 ## Software bill of materials
 
-Review `target/bom.json` or the versioned `.cdx.json` file in the release directory.
+Review `target/bom.json` or the versioned `.cdx.json` file of the edition in the release
+directory.
 Confirm that its root component version matches the release and that runtime
-dependencies match `THIRD_PARTY_NOTICES.txt`.
+dependencies match `THIRD_PARTY_NOTICES.txt`. For the edition with Python, also use
+`third-party-licenses/python-parser/NOTICE.txt`.
 
 ## Static and dependency analysis
 

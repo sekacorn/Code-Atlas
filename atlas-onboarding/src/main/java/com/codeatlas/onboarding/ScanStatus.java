@@ -119,8 +119,8 @@ public record ScanStatus(boolean needsAttention, String files, String links,
     }
 
     private static String whatToDo(LanguageProfile language) {
-        return "The build of Code Atlas that made this scan cannot read " + language.displayName()
-                + ". Build Code Atlas with -Ptreesitter, then scan the repository again.";
+        return "The edition of Code Atlas that made this scan cannot read " + language.displayName()
+                + ". Use the download with 'with-python' in its name, then scan the repository again.";
     }
 
     private static String number(long n) {

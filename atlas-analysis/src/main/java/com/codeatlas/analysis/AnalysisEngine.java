@@ -1,6 +1,7 @@
 package com.codeatlas.analysis;
 
 import com.codeatlas.analysis.lineage.LineageSummarizer;
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.SoftwareModel;
 
 /**
@@ -27,11 +28,15 @@ public final class AnalysisEngine {
     }
 
     public AnalysisResult analyze(SoftwareModel model) {
+        return analyze(model, Deadline.NONE);
+    }
+
+    public AnalysisResult analyze(SoftwareModel model, Deadline deadline) {
         return new AnalysisResult(
                 metrics.compute(model),
                 complexity.analyze(model),
-                deadCode.detect(model),
-                dependencies.analyze(model),
-                lineage.summarize(model));
+                deadCode.detect(model, deadline),
+                dependencies.analyze(model, deadline),
+                lineage.summarize(model, deadline));
     }
 }

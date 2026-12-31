@@ -19,6 +19,7 @@ import picocli.CommandLine.Parameters;
 import picocli.CommandLine.ParentCommand;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,6 +27,8 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * {@code atlas onboard <repository>} - the guided, deterministic repository
@@ -86,12 +89,13 @@ public final class OnboardCommand implements Callable<Integer> {
             System.err.println("Not a directory: " + repository);
             return 2;
         }
-        Path index = indexPath != null ? indexPath : IndexLocations.defaultIndexFor(repository);
+        Path index;
         Path reportDir;
         try {
-            AtlasStore.requireUsablePath(index);
-            reportDir = resolveOutputDir(repository);
-        } catch (IllegalArgumentException | com.codeatlas.index.IndexException e) {
+            index = OutputPlaces.index(indexPath, repository);
+            reportDir = OutputPlaces.reports(outputDir, "--output", "atlas-onboarding-report",
+                    IndexLocations.defaultOnboardingOutputFor(repository), repository);
+        } catch (OutputPlaces.RefusedPlaceException | com.codeatlas.index.IndexException e) {
             System.err.println(e.getMessage());
             return 2;
         }
@@ -102,6 +106,11 @@ public final class OnboardCommand implements Callable<Integer> {
                 deleteIndexFiles(index);
             }
             boolean exists = completedScanExists(index);
+            String wrong = exists && !scan ? OldScans.otherRepository(repository, index) : null;
+            if (wrong != null) {
+                System.err.println(wrong + " Use another --index, or add --scan to replace the saved scan.");
+                return 4;
+            }
             boolean outdated = exists && !SavedScans.isCurrent(index);
             if (scan || !exists || outdated) {
                 if (outdated) {
@@ -163,27 +172,6 @@ public final class OnboardCommand implements Callable<Integer> {
                 "file-backed", ToolVersion.TEXT, maxComponents, maxPaths, includeInferred, minConfidence);
     }
 
-    /**
-     * Reports must never land inside the analyzed repository. An explicit
-     * {@code --output} inside it is refused outright; the <em>default</em> instead
-     * falls back to {@code ~/.code-atlas/onboarding/<repo>} so the natural
-     * {@code atlas onboard .} (run from the repository root) still works.
-     */
-    private Path resolveOutputDir(Path repository) {
-        if (outputDir != null) {
-            OnboardingReportWriter.ensureOutsideRepository(outputDir, repository);
-            return outputDir;
-        }
-        Path local = Path.of("atlas-onboarding-report").toAbsolutePath().normalize();
-        if (!OnboardingReportWriter.isInsideRepository(local, repository)) {
-            return local;
-        }
-        Path safe = IndexLocations.defaultOnboardingOutputFor(repository);
-        System.out.println("Note: ./atlas-onboarding-report would fall inside the analyzed repository; "
-                + "writing reports to " + safe + " instead.");
-        return safe;
-    }
-
     // ---- scan-or-reuse ----
 
     private boolean completedScanExists(Path index) {
@@ -213,6 +201,10 @@ public final class OnboardCommand implements Callable<Integer> {
         }
     }
 
+    /** Git writes "ref: refs/heads/" and the name in one line. Longer content is no file of Git. */
+    private static final int MAX_BRANCH_FILE_BYTES = 4096;
+    private static final Pattern BRANCH = Pattern.compile("ref: refs/heads/([^\\s\\p{Cntrl}]+)\\R?");
+
     /** Best-effort current branch from {@code .git/HEAD}; empty when unavailable. */
     private static String branchOf(Path repository) {
         try {
@@ -220,9 +212,12 @@ public final class OnboardCommand implements Callable<Integer> {
             if (!Files.isRegularFile(head) || !head.toRealPath().startsWith(repository.toRealPath())) {
                 return "";
             }
-            String content = Files.readString(head, StandardCharsets.UTF_8).trim();
-            return content.startsWith("ref: refs/heads/")
-                    ? content.substring("ref: refs/heads/".length()) : "";
+            byte[] start;
+            try (InputStream in = Files.newInputStream(head)) {
+                start = in.readNBytes(MAX_BRANCH_FILE_BYTES + 1);
+            }
+            Matcher branch = BRANCH.matcher(new String(start, StandardCharsets.UTF_8));
+            return start.length <= MAX_BRANCH_FILE_BYTES && branch.matches() ? branch.group(1) : "";
         } catch (IOException | RuntimeException e) {
             return "";
         }

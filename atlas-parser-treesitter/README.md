@@ -1,7 +1,8 @@
 # Atlas Parser: Tree-sitter
 
 This module adds Python to Code Atlas with the tree-sitter grammar. The module contains
-native code, so the default build does not include it.
+native code, so the default build does not include it. The download with `with-python` in its name
+includes it. The commands below build the same edition from the source.
 
 ## Build
 
@@ -64,4 +65,5 @@ plugin names in text. The evidence of each Python dead-code result has a line th
 
 ## Licenses
 
-[THIRD_PARTY_NOTICES.txt](../THIRD_PARTY_NOTICES.txt) lists the licenses of the native libraries.
+The file `third-party-licenses/python-parser/NOTICE.txt` lists the licenses of the native libraries.
+Only the edition with Python has this file.

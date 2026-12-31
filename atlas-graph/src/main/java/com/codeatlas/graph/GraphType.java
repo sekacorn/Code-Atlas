@@ -1,5 +1,7 @@
 package com.codeatlas.graph;
 
+import java.util.Locale;
+
 /** The graph views Code Atlas can export. */
 public enum GraphType {
     /** Package-to-package coupling, coloured by risk. */
@@ -12,7 +14,7 @@ public enum GraphType {
     ARCHITECTURE;
 
     public static GraphType from(String s) {
-        return switch (s.toLowerCase().replace('-', '_')) {
+        return switch (s.toLowerCase(Locale.ROOT).replace('-', '_')) {
             case "dependency", "deps", "dependencies" -> DEPENDENCY;
             case "call", "calls", "callgraph" -> CALL;
             case "dead_code", "deadcode", "dead" -> DEAD_CODE;

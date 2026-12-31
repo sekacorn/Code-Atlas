@@ -203,9 +203,8 @@ final class JavaProfile implements LanguageProfile {
 
     static void mains(AtlasToolApi api, List<EntryPointSummary> out) {
         for (Views.EntityView m : api.searchEntities("main", "METHOD", "java", CANDIDATE_CAP).value()) {
-            String sig = m.attributes().getOrDefault(Entity.Attributes.SIGNATURE, "");
-            // Structural marker: the JVM entry signature, not merely the name "main".
-            if (m.name().equals("main") && sig.startsWith("main(") && sig.contains("String")) {
+            // The parser checks all that the JVM requires, not only the name.
+            if (Boolean.parseBoolean(m.attributes().get(Entity.Attributes.MAIN_METHOD))) {
                 out.add(new EntryPointSummary(m.stableId(), m.qualifiedName(), "java",
                         EntryPointCategory.MAIN, "Java main method", m.location(), List.of(ref(m)),
                         "High - JVM main(String[]) signature", "DISCOVERED"));

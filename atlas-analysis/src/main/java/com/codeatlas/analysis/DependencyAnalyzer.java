@@ -1,5 +1,6 @@
 package com.codeatlas.analysis;
 
+import com.codeatlas.model.Deadline;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.Relationship;
@@ -33,8 +34,10 @@ public final class DependencyAnalyzer {
             RelationshipKind.IMPLEMENTS, RelationshipKind.INSTANTIATES, RelationshipKind.USES,
             RelationshipKind.DEPENDS_ON, RelationshipKind.INVOKES);
 
-    public DependencyAnalysis analyze(SoftwareModel model) {
-        Map<String, String> entityToPackage = mapEntitiesToPackages(model);
+    private static final String WORK = "analyzing dependencies";
+
+    public DependencyAnalysis analyze(SoftwareModel model, Deadline deadline) {
+        Map<String, String> entityToPackage = mapEntitiesToPackages(model, deadline);
 
         // packageQn -> set of packageQn it depends on
         Map<String, Set<String>> deps = new HashMap<>();
@@ -68,17 +71,18 @@ public final class DependencyAnalyzer {
         components.sort(Comparator.comparingInt((ComponentDependency c) -> c.dependencies() + c.dependents())
                 .reversed().thenComparing(ComponentDependency::name));
 
-        return new DependencyAnalysis(components, findCycles(deps));
+        return new DependencyAnalysis(components, findCycles(deps, deadline));
     }
 
     /** Attributes every entity to its enclosing package via CONTAINS reachability. */
-    private Map<String, String> mapEntitiesToPackages(SoftwareModel model) {
+    private Map<String, String> mapEntitiesToPackages(SoftwareModel model, Deadline deadline) {
         Map<String, String> result = new HashMap<>();
         for (Entity pkg : model.entitiesOfKind(EntityKind.PACKAGE)) {
             Deque<String> stack = new ArrayDeque<>();
             stack.push(pkg.id());
             Set<String> seen = new HashSet<>();
             while (!stack.isEmpty()) {
+                deadline.check(WORK);
                 String id = stack.pop();
                 if (!seen.add(id)) {
                     continue;
@@ -101,21 +105,22 @@ public final class DependencyAnalyzer {
     }
 
     /** Depth-first cycle detection over the package dependency graph. */
-    private List<List<String>> findCycles(Map<String, Set<String>> deps) {
+    private List<List<String>> findCycles(Map<String, Set<String>> deps, Deadline deadline) {
         List<List<String>> cycles = new ArrayList<>();
         Set<String> visited = new HashSet<>();
         Set<String> onStack = new HashSet<>();
         Deque<String> path = new ArrayDeque<>();
         Set<String> reported = new HashSet<>();
         for (String node : deps.keySet()) {
-            dfs(node, deps, visited, onStack, path, cycles, reported);
+            dfs(node, deps, visited, onStack, path, cycles, reported, deadline);
         }
         return cycles;
     }
 
     private void dfs(String node, Map<String, Set<String>> deps, Set<String> visited,
                      Set<String> onStack, Deque<String> path, List<List<String>> cycles,
-                     Set<String> reported) {
+                     Set<String> reported, Deadline deadline) {
+        deadline.check(WORK);
         if (onStack.contains(node)) {
             List<String> cycle = new ArrayList<>();
             boolean collecting = false;
@@ -141,7 +146,7 @@ public final class DependencyAnalyzer {
         onStack.add(node);
         path.addLast(node);
         for (String next : deps.getOrDefault(node, Set.of())) {
-            dfs(next, deps, visited, onStack, path, cycles, reported);
+            dfs(next, deps, visited, onStack, path, cycles, reported, deadline);
         }
         path.removeLast();
         onStack.remove(node);

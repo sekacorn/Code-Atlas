@@ -1,44 +1,84 @@
 # Code Atlas
 
-**Offline-first software intelligence and static analysis platform.**
+Code Atlas reads a repository on your computer and shows what is in it, how the parts connect, and
+where to start to read. It works offline, does not change your code, and does not use AI.
 
-Code Atlas scans large, mixed-language repositories and builds a queryable
-structural model of the software - so engineers can understand legacy
-systems, map architecture, find dead code, measure complexity, and see how
-components depend on each other. It runs **entirely locally**, needs **no
-administrator privileges**, and requires **no cloud and no AI** for any core
-function. AI, if ever enabled, is an optional explanation layer only.
+![The first page of the explorer, with a reading path for the project Click](docs/images/screenshot-explorer-start-here.jpg)
 
-> Static analysis is the source of truth. Every finding is evidence-based and
-> traceable to the source file and rule that produced it.
+## Install
+
+**1. Get Java 21 or newer.** On Windows, this command installs it:
+
+```powershell
+winget install Microsoft.OpenJDK.21
+```
+
+For Linux and macOS, get it from your package manager or from
+[Microsoft](https://learn.microsoft.com/java/openjdk/download).
+
+**2. Get Code Atlas** from the [releases page](https://github.com/sekacorn/Code-Atlas/releases):
+
+| Download | Reads | For |
+|---|---|---|
+| `code-atlas-0.4.0-with-python` | Java, Ada and Python | most users |
+| `code-atlas-0.4.0` | Java and Ada | computers where native code is not permitted |
+
+Take the `.zip` file for Windows, or the `.tar.gz` file for Linux and macOS.
+
+**3. Unpack it** into an empty folder. There is no installer, and you do not need administrator
+rights.
+
+## Try it
+
+Open a **new** terminal in the unpacked folder, the one that contains `atlas.ps1` and `atlas.sh`. Use
+the path of your own project in the first command.
+
+**Windows (PowerShell).** The first line lets this window run the script. It changes nothing else.
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+.\atlas.ps1 scan "C:\path\to\your project"
+.\atlas.ps1 onboard
+.\atlas.ps1 explore
+```
+
+If your company does not permit scripts, you do not need them. The `java -jar` command is in
+[The start script](#the-start-script).
+
+**Linux and macOS:**
+
+```bash
+./atlas.sh scan "/path/to/your project"
+./atlas.sh onboard
+./atlas.sh explore
+```
+
+| Command | What you get |
+|---|---|
+| `scan` | reads the project and writes a report, `atlas-report/report.html` |
+| `onboard` | writes a guide for a new developer, `atlas-onboarding-report/onboarding-report.html` |
+| `explore` | opens the explorer from the picture in your browser |
+
+To stop the explorer, use `explore-stop` in place of `explore`. The scan status `PARTIAL` is normal. It
+means that Code Atlas did not analyze some files, for example text files.
+
+The results help you to read code. They are not a proof: links can be missing, and dead code is a list
+of candidates that you must check. See [Known limitations](KNOWN_LIMITATIONS.md) and
+[what is new in 0.4.0](docs/RELEASE_NOTES_0.4.0.md).
 
 ---
 
-## Quick start
+# Details
 
-A menu launcher wraps the whole workflow - build, scan, view the report, and the
-common queries - so you don't have to remember the `java -jar` invocations. It
-serves the HTML report from a **loopback-only** local web server (the JDK's
-built-in `jwebserver`, falling back to Python) and can start and stop that server
-for you.
+## The start script
 
-**Windows (PowerShell):**
+`atlas.ps1` and `atlas.sh` look for Java 21 or newer in `JAVA_HOME` first, and then on `PATH`. If they
+find only an older Java, they say what to install.
 
-```powershell
-.\atlas.ps1
-```
-
-**macOS / Linux (bash):**
-
-```bash
-./atlas.sh
-```
-
-Either opens the same interactive menu:
+Without a command, the script shows a menu:
 
 ```
 ==================  Code Atlas  ==================
-  1) Build            compile the runnable jar
   2) Scan a repository
   3) Start report server   (view the HTML report)
   4) Stop report server
@@ -52,33 +92,25 @@ Either opens the same interactive menu:
   0) Quit
 ```
 
-A typical first run is **1** (build) -> **2** (scan - point it at any repository)
--> **3** (start the server, which opens `http://127.0.0.1:8137/report.html` in
-your browser) -> **4** (stop the server when you're done).
+In a copy of the source, the menu also has `1) Build`.
 
-Every option is also a direct sub-command, so you can drive it from scripts:
+- All commands after `scan` use the last repository that you scanned with the script. If the
+  explorer runs already, use `explore-stop` first to see another repository.
+- The script keeps its state in `.atlas-run/`. It writes reports to `atlas-report/` and
+  `atlas-onboarding-report/`, all in the folder of Code Atlas. This folder must not be in the
+  repository that you scan, because Code Atlas never writes into a repository.
+- The explorer uses port `8138` and the report server uses port `8137`. To change them, set
+  `ATLAS_UI_PORT` and `ATLAS_PORT`. Both listen only on `127.0.0.1`. To open no browser, set
+  `ATLAS_NO_BROWSER` to `1`.
+- If the first argument starts with `--`, the script gives all arguments to `atlas.jar`. Example:
+  `.\atlas.ps1 --hardened scan C:\path\to\repo`.
+- To use hardened mode for all commands, set `ATLAS_HARDENED` to `1` or `true`. The scripts then
+  start no explorer and no report server.
+- If a policy of your organization does not permit scripts, use `atlas.jar` directly:
+  `java -jar atlas.jar scan C:\path\to\repo`. This `java` must be version 21 or newer.
 
-```powershell
-.\atlas.ps1 build                 # mvn clean install
-.\atlas.ps1 scan C:\path\to\repo  # scan and write the report
-.\atlas.ps1 start                 # serve the report on 127.0.0.1:8137
-.\atlas.ps1 stop                  # stop the server
-.\atlas.ps1 status                # build / last-scan / server status
-```
-
-```bash
-./atlas.sh build
-./atlas.sh scan /path/to/repo
-./atlas.sh start                  # -> http://127.0.0.1:8137/report.html
-./atlas.sh stop
-```
-
-The port defaults to `8137`; override it with the `ATLAS_PORT` environment
-variable. The launcher keeps its runtime state (server PID, last-scanned repo)
-under `.atlas-run/` and writes reports to `atlas-report/` - both git-ignored.
-Nothing binds beyond `127.0.0.1` and no network access is required.
-
-For the underlying commands and every option, see [Build](#build) and [Run](#run).
+For all commands and options, see [Run](#run). To check a download, see
+[the release guide](docs/RELEASE.md#verify-a-download).
 
 ---
 
@@ -87,9 +119,7 @@ For the underlying commands and every option, see [Build](#build) and [Run](#run
 The local explorer shows a saved scan in the browser. It is read-only. The pictures show
 scans of two public projects, Click and spring-petclinic.
 
-| Start here | Page of a file |
-|---|---|
-| ![Explorer first page with the reading path](docs/images/screenshot-explorer-start-here.jpg) | ![Explorer page of one file](docs/images/screenshot-explorer-file.jpg) |
+![Explorer page of one file](docs/images/screenshot-explorer-file.jpg)
 
 ![Explorer map of the source code](docs/images/screenshot-explorer-map.jpg)
 
@@ -145,7 +175,7 @@ It directly answers the platform's core questions on a real repository:
 risky, how large the system is, where data comes from and who consumes it, and -
 for a developer arriving cold - where to start.**
 
-**18 Maven modules | 536 tests with 0 failures or errors | `mvn clean verify` green |
+**18 Maven modules | 731 tests with 0 failures or errors | `mvn clean verify` green |
 no AI, no network, no writes into the analyzed repository.**
 
 ### What works today
@@ -154,23 +184,23 @@ no AI, no network, no writes into the analyzed repository.**
 |---|---|
 | **Repository scanner** | Recursive walk, default exclusions (`.git`, `node_modules`, ..., and output folders such as `target` and `build` outside a source tree), language/type detection, SHA-256 hashing, parallel processing |
 | **Java parser** | Packages, classes, interfaces, enums, records, methods, constructors, fields, imports, inheritance/implements, method calls, instantiations, type references, cyclomatic complexity, exposure heuristics (annotations, `main`, visibility) - built on [JavaParser] |
-| **Configuration parser** | XML (Spring/JEE beans, XXE-safe), `.properties` and YAML -> `CONFIGURATION` entities and `CONFIGURES` references to the classes they wire up; framework-wired classes are no longer flagged as dead code; likely secrets are masked and never stored |
+| **Configuration parser** | XML (Spring/JEE beans, XXE-safe), `.properties` and YAML -> `CONFIGURATION` entities and `CONFIGURES` references to the classes they wire up; framework-wired classes are no longer flagged as dead code; values with a key that sounds secret, such as `password`, and the user and password in an address are not stored |
 | **Build-file parser** | Maven `pom.xml` (XXE-safe), Gradle `build.gradle[.kts]`/`settings.gradle[.kts]` and GNAT `.gpr` -> **modules** with coordinates, declared **dependencies** (linked module->module inside the repo; third-party coordinates stay honestly unresolved, never fabricated as nodes) and **declared main units**. Every file is assigned to the module that owns it, so `get_build_membership` answers and a **GNAT-declared main is an entry point, not dead code**. Read literally - nothing is resolved, fetched or executed |
 | **SQL / DDL parser** | `.sql`/`.ddl` -> the schema the repository **declares**: `CREATE TABLE`/`VIEW` with columns, primary keys and foreign keys, plus `ALTER TABLE ... FOREIGN KEY`. A table's stable id is its name, so a **declared table and the table a JPA entity maps to are one entity** - the mapping is confirmed against a real schema, while a table with no declaration is visibly inferred from naming. Foreign keys to undeclared tables stay honestly unresolved |
 | **Ada / SPARK parser** | `.ads`/`.adb`: packages & child packages, procedures, functions, types (record/enum/access/derived), tasks, protected types, exceptions, `with` and `use` dependencies, renamings, generic instantiations, **SPARK Pre/Post contracts**, cyclomatic complexity - deterministic scanner, no native toolchain required |
-| **Python parser** (optional) | `.py` files: modules, classes, functions, methods, imports, base classes, call names, cyclomatic complexity. The parser uses tree-sitter, which is native code. The default build does not contain it. Build it with `-Ptreesitter`. Python **dead-code results are experimental** - see [the module README](atlas-parser-treesitter/README.md) |
+| **Python parser** (optional) | `.py` files: modules, classes, functions, methods, imports, base classes, call names, cyclomatic complexity. The parser uses tree-sitter, which is native code. Only the download with `with-python` in its name contains it, or a build with `-Ptreesitter`. Python **dead-code results are experimental** - see [the module README](atlas-parser-treesitter/README.md) |
 | **Python project file** | `pyproject.toml`: name, description, dependencies, console scripts and build backend. Both builds read this file. Code Atlas does not run the project or its build |
 | **Unified model** | Language-neutral entities & relationships with **deterministic, location-independent stable ids** (`java:type:...`, `ada:function:...(Integer)`), Ada spec/body merged into one identity, and source locations kept as evidence - see [STABLE_IDENTIFIERS.md](STABLE_IDENTIFIERS.md) |
 | **Cross-reference linker** | Resolves symbolic call/type targets across files; conservative on ambiguity so dead-code is never overstated |
 | **Analysis** | Repository metrics (files, LOC, comments, language distribution, entity counts), complexity hotspots with risk bands, **dead-code detection with an evidence + confidence model**, package coupling & circular-dependency detection |
 | **Local index** | **File-backed H2 by default** (`~/.code-atlas/index/...`, never inside the analyzed repo) with scan versioning, atomic snapshot replacement (a failed scan never clobbers the last good one), and full relationship metadata - see [PERSISTENCE.md](PERSISTENCE.md) |
-| **Incremental scanning** | Per-file SHA-256 change detection plus **conservative reuse of unchanged parser results** (same content + same parser version), verified byte-identical to re-parsing - see [INCREMENTAL_ANALYSIS.md](INCREMENTAL_ANALYSIS.md) |
+| **Incremental scanning** | Per-file SHA-256 change detection plus **conservative reuse of unchanged parser results** (same content + same parser version). Tests compare the saved facts with those of a new scan - see [INCREMENTAL_ANALYSIS.md](INCREMENTAL_ANALYSIS.md) |
 | **Data lineage (Java + Ada)** | Deterministic tracing with a rule id, confidence and source evidence on every edge - Java: endpoint->controller->service->transformation->repository->**table**; Ada: **console input->procedure->transformation->package state->output**; ambiguity and unresolvable calls surface as explicit gaps; `atlas lineage` queries the persisted index up- or downstream - see [DATA_LINEAGE.md](DATA_LINEAGE.md) |
-| **Analysis coverage** | Every scan reports files analyzed/skipped/failed/not scanned and reference resolution rate, and is labelled **PARTIAL** when coverage is incomplete - incomplete analysis is never presented as complete |
+| **Analysis coverage** | Every scan reports files analyzed/skipped/failed/not scanned and reference resolution rate, and is labelled **PARTIAL** when it knows that coverage is incomplete |
 | **Resolution status** | Relationships expose `DISCOVERED` / `RESOLVED` / `INFERRED` / `UNRESOLVED` so uncertainty is explicit (see [EVIDENCE_MODEL.md](EVIDENCE_MODEL.md)) |
 | **Reports** | Self-contained **HTML** dashboard (offline, no CDN/scripts), plus **JSON** and **CSV** |
 | **Graph exports** | `atlas graph --type <dependency\|call\|dead-code\|architecture> --format <dot\|svg>` - deterministic Graphviz DOT and self-contained SVG views over the persisted model (risk-coloured coupling, call graph, active-vs-dead, role layers). Colour-vision-deficiency safe by default: an Okabe-Ito palette verified against simulated protanopia, deuteranopia and tritanopia in the build, with dead and high-risk nodes also marked by border treatment so the graphs read in greyscale ([limits](KNOWN_LIMITATIONS.md#graph-colour-and-colour-vision-deficiency)) |
-| **Agent tool API** | `atlas tool <operation>` / `AtlasToolApi`: a controlled, **database-level read-only** query boundary over the persisted index (callers, dependents, members, lineage, impact, dead code, complexity, build membership, configuration references, summary) with stable ids and evidence on every result. **Every operation is implemented**; a question this repository has no facts for returns supported-but-empty *with the reason*, never a silent empty list |
+| **Agent tool API** | `atlas tool <operation>` / `AtlasToolApi`: a controlled, **database-level read-only** query boundary over the persisted index (callers, dependents, members, lineage, impact, dead code, complexity, build membership, configuration references, summary) with stable ids and evidence on every result. **Every operation is implemented**; most empty answers say why they are empty |
 | **Deterministic agents** | `atlas orient` (where do I start / what's central / what couldn't be analyzed), `atlas summarize <id>` (method/component summaries) and `atlas investigate <id>` (where data originates, what transforms it, where it's stored, who consumes it, what's unresolved - with the numbered confirmed path) - **templates over the tool API, no LLM**, confirmed facts separated from labelled inferences, every statement citing stable ids and file:line evidence |
 | **Guided onboarding** | `atlas onboard <repo>` - one command runs a twelve-stage, deterministic investigation and writes an evidence-backed onboarding package (JSON + self-contained HTML): scan health, inventory, **Java & Ada entry points**, architecture orientation, **Java<->Ada boundary discovery** (JNI/native, process, message, shared-data - never name-similarity alone), representative lineage paths, central components, risks & gaps, a suggested reading order that shows early the code that tests and examples use most, and grounded questions for subject-matter experts. A repository that is mainly **Python** gets Python entry points and a Python reading order. Read-only; reuses the existing agents; no AI - see [ONBOARDING.md](ONBOARDING.md) |
 | **Explorer UI** | `atlas serve` - a local **read-only** explorer. The first page, **Start here**, shows what the scan read, what failed, and the same reading path as `atlas onboard`. Each step opens the **page of the file**: what is in it, what it uses, and what uses it. The **map** shows which part of the source code uses which other part. The file page and the map show only links that Code Atlas can prove, so some real links can be missing. Type in the search box, open any entity, click through its callers, dependencies, build module and data lineage, and inspect dependency/call/dead-code/architecture graphs with an interactive pan/zoom/reset viewer. Light/dark/auto **theme switcher**, dyslexia-friendly text spacing, live list filtering and `/` to focus search. Bound to **loopback only**, `GET`-only, single-user (no login, because there is no boundary to authenticate across). The CSS and script are **inline - nothing is fetched from any host**, so it runs fully offline; the script is **progressive enhancement**, so everything works with scripting disabled, and it is authorised by a per-response CSP **nonce** rather than `unsafe-inline` |
@@ -191,6 +221,8 @@ Python result says this. Check each result by hand before you remove code.
 
 ## Build
 
+You need this only to change Code Atlas. A download is ready to use.
+
 Requires **JDK 21** and **Maven 3.9+**.
 
 ```bash
@@ -199,7 +231,7 @@ mvn clean install
 
 This produces a self-contained runnable jar at `atlas-cli/target/atlas.jar`.
 
-To add the optional Python parser, use the `treesitter` profile:
+To make the edition with Python, use the `treesitter` profile:
 
 ```bash
 mvn -Ptreesitter clean verify
@@ -209,6 +241,8 @@ This jar contains native libraries for Windows x64, Linux x64 and ARM64, and mac
 and ARM64. Without the profile, Code Atlas counts Python files but does not analyze them.
 
 ## Run
+
+In a download, the file is `atlas.jar`. In a copy of the source, it is `atlas-cli/target/atlas.jar`.
 
 ```bash
 java -jar atlas-cli/target/atlas.jar scan /path/to/repo --out ./atlas-report
@@ -244,8 +278,8 @@ tables, Ada package state or console input, see
 
 | Option | Default | Description |
 |---|---|---|
-| `--out <dir>` | `atlas-report` | Report output directory |
-| `--index <path>` | in-memory | Persistent H2 index (enables incremental runs) |
+| `--out <dir>` | `atlas-report` | Report folder. It must be outside the repository. If the default is inside, the reports go to `~/.code-atlas/reports/` |
+| `--index <path>` | `~/.code-atlas/index/...` | Path of the saved scan |
 | `--complexity-threshold <n>` | `10` | Cyclomatic complexity flag threshold |
 | `--min-confidence <0-100>` | `60` | Minimum dead-code confidence to report |
 | `--threads <n>` | CPU count | Parallel workers |

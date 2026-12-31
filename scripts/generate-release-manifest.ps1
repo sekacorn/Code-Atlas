@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$DistPath,
     [Parameter(Mandatory = $true)][string]$SourceCommit,
     [Parameter(Mandatory = $true)][string]$SourceTimestamp,
+    [Parameter(Mandatory = $true)][object[]]$Editions,
     [switch]$SourceDirty
 )
 
@@ -42,12 +43,13 @@ $Artifacts = Get-ChildItem -LiteralPath $DistPath -File |
         }
     }
 
-if ($Artifacts.Count -lt 5) {
-    throw "Expected four platform archives and one CycloneDX SBOM in $DistPath"
+$Expected = @($Editions | ForEach-Object { $_.sbom; $_.archives }) | Sort-Object
+if (Compare-Object $Expected @($Artifacts | ForEach-Object { $_.file } | Sort-Object)) {
+    throw "Expected exactly these files in ${DistPath}: $($Expected -join ', ')"
 }
 
 $Manifest = [ordered]@{
-    schemaVersion = 1
+    schemaVersion = 2
     product = "Code Atlas"
     version = $Version
     source = [ordered]@{
@@ -61,6 +63,7 @@ $Manifest = [ordered]@{
         maven = Get-NativeFirstLine "mvn" @("-version")
         operatingSystem = [System.Environment]::OSVersion.VersionString
     }
+    editions = @($Editions)
     artifacts = @($Artifacts)
 }
 

@@ -14,7 +14,8 @@ server, no administrator privileges, fully offline.
   semicolon, because the database reads the text after a semicolon as options.
 - `--in-memory` runs an explicit temporary session (nothing persists).
 - The index is **never written inside the analyzed repository** - analysis leaves
-  the analyzed tree untouched (verified by characterization tests).
+  the analyzed tree untouched. A path inside it is refused, also when a link or junction leads
+  there. An index file that is a link is refused too.
 - Unit and integration tests use in-memory or temp-directory stores.
 
 ## What is stored (schema v3)

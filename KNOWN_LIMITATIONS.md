@@ -25,6 +25,10 @@ expectations. It is updated as limitations are addressed.
   label, not a cross-machine-stable identity). Duplicate qualified names across
   files are reported as `STABLE_ID_COLLISION` diagnostics rather than resolved.
   See [STABLE_IDENTIFIERS.md](STABLE_IDENTIFIERS.md).
+- **Java:** a method with one parameter, such as `String`, and a method with the same name and a
+  variable number of them, such as `String...`, get the same id. The model keeps only one of them.
+- **Ada:** a private type that is declared first and completed later in the same package can be
+  reported as `STABLE_ID_COLLISION`. The code has no error. Only the first place is in the model.
 
 ## Files that fail
 
@@ -42,6 +46,14 @@ expectations. It is updated as limitations are addressed.
 - The estimate is higher than the real need, by a factor of about 2.5 for usual code. A file can
   therefore fail although it would just fit. Large Java files are parsed one at a time, after the
   other files.
+
+- An XML configuration file with an error fails, and none of its facts are used. An XML file with a
+  `DOCTYPE` fails too, because Code Atlas does not read it for safety.
+- The summary of `atlas scan` does not name a file that has no readable text. The scan is
+  `PARTIAL`, and `report.json` has the reason.
+- `PARTIAL` can also mean only that some references have no link, although each file was read.
+- On a computer that has no native file for the Python parser, the reason is a technical message
+  from Java.
 
 ## Files that are not scanned
 
@@ -85,11 +97,20 @@ expectations. It is updated as limitations are addressed.
     than one of them.
 - Calls without a package name, such as `Put (X);`, are still matched by name alone and can be
   wrong. Data lineage does not follow renamed packages in calls yet.
+- The complexity of Ada code counts each `when` of a `case`, also the first one. Many other tools
+  do not count the first one. So the Ada value of code with `case` can be higher than in these tools.
+- The file page shows a name after `private` in an Ada specification as public.
+- An Ada type has no list of the variables and parameters that use it. An empty list does not mean
+  that nobody uses the type.
+- A file with thousands of Ada package variables can need a long time. The time limit of the scan
+  also applies there.
 - When a body has a version for each operating system, or test programs have the same name,
   they have one id. The report shows the highest complexity of them.
 - **Configuration** (Spring/JEE XML, `.properties`, YAML) is parsed for code
   references, which sharpen dead-code (wired classes are not dead). Limits: JSON
-  config is not parsed; only dotted class-name *values* become references (SpEL,
+  config is not parsed; a value is not stored when its key, its element or an element around it
+  has a name that sounds secret, such as `password` or `passphrase`. The user and the password
+  in an address are not stored. A secret with another name cannot be recognized; only dotted class-name *values* become references (SpEL,
   placeholder-indirected and annotation-scanned beans are not followed); the YAML
   reader is minimal (no anchors/flow collections); config values are not yet lineage
   data sources.
@@ -122,8 +143,8 @@ expectations. It is updated as limitations are addressed.
 
 ## Python
 
-- The Python parser is optional. Only a build with `-Ptreesitter` contains it. The default
-  build counts Python files as skipped.
+- Only the edition with Python contains the Python parser: the download with `with-python` in its
+  name, or a build with `-Ptreesitter`. The other edition counts Python files as skipped.
 - **Python dead-code results are experimental.** Do not remove code because of such a result
   alone. Code Atlas cannot see these uses: names that code builds at run time (`getattr`,
   `globals()`, plugin names in text), uses in templates and in configuration, and a call that
@@ -135,6 +156,12 @@ expectations. It is updated as limitations are addressed.
   same name can get the same link, and many calls stay unresolved.
 - A function inside a function is not a separate entity. Its calls belong to the outer
   function.
+- A base class with a type in brackets, such as `Base[int]`, has no inheritance link.
+- The parser reads each file as UTF-8, also when the file says that it has another encoding. Names
+  with letters outside ASCII can then be wrong. Bytes that are not UTF-8 are not reported.
+- Files that end each line only with a carriage return, as very old Mac programs did, are read as
+  one line. The classes and functions in them can be missing. For all languages, the number of
+  lines of such a file is wrong.
 - The parser reads `.py` files. It does not read `.pyi` files or notebooks.
 - There is no data lineage for Python.
 - A file with a syntax error counts as failed, and the scan is `PARTIAL`. The parser keeps
@@ -149,6 +176,10 @@ expectations. It is updated as limitations are addressed.
   not certainty. Reflection, DI, external invocation, and dynamic configuration are
   known blind spots and should be assumed possible. For Python, the results are
   experimental ([see above](#python)).
+- **Java fields are not reported as dead code.** Code Atlas does not record where a field is read.
+- In Java, a use in a local class or in an anonymous class belongs to the named class around it. A
+  use in a lambda belongs to the method. The types in the head of a method (parameters and result)
+  belong to the class of the method, not to the method.
 - **Data lineage covers two vertical slices: Java/Spring and Ada.** Java:
   endpoint -> ... -> table; Ada: console input -> procedure -> transformation -> package
   state -> output, each with per-edge evidence (see [DATA_LINEAGE.md](DATA_LINEAGE.md)).
@@ -162,7 +193,8 @@ expectations. It is updated as limitations are addressed.
   external configuration remain blind spots that can add paths Code Atlas cannot see.
 - Unused-package/namespace detection is disabled (it needs import-graph resolution)
   to avoid false positives.
-- Complexity is standard cyclomatic complexity; it does not model cognitive
+- Complexity is cyclomatic complexity. For Ada `case`, see
+  [Language coverage](#language-coverage). It does not model cognitive
   complexity or data-flow complexity.
 
 ## Storage & performance
@@ -175,6 +207,11 @@ expectations. It is updated as limitations are addressed.
   possible); the model is re-merged in memory each scan (reuse avoids re-parsing,
   not re-merging); and entity locations persisted in the model snapshot drop
   column numbers (the parse cache keeps them).
+
+- `atlas scan` saves the scan before it writes the reports. If the reports cannot be written, the
+  saved scan is newer than the old reports.
+- Reports and the index cannot be in the repository. If you scan your home folder, choose a place
+  outside it for both.
 
 ## Graph colour and colour-vision deficiency
 
@@ -220,6 +257,7 @@ What is **not**:
 - An entity in a file that no module directory covers is reported **unowned**, not
   unknown; membership is by directory nesting, so a file outside every module's
   directory has no owner.
+- An empty answer does not always say why it is empty.
 - Dead-code/complexity served through the tool API use the default analysis
   thresholds; a scan run with custom thresholds may report different counts.
 - Change impact states its blind spots explicitly (no build/config membership;
@@ -252,6 +290,15 @@ What is **not**:
   time after the start, which takes some seconds for a large repository. All other pages
   work during that time. A repository as large as Django (about 7,100 files) needs a Java
   heap of 1 GB (`-Xmx1g`).
+- One local program that opens a connection and does not finish its request can block the explorer
+  for other pages. Close that program, or start the explorer again. Only programs on the same
+  computer can connect.
+- A page for a name that does not exist says so, but its HTTP status is 200.
+- The start scripts keep a running explorer. If you scan another repository, run `explore-stop`
+  and then `explore`. A scan that starts with `--hardened` does not change the repository that
+  the other commands of the script use.
+- Some terminals wait when the output of `explore` goes to another program, because the explorer
+  still runs.
 - The label "test" and the lists of examples and tests come only from the path of a file.
 - The file page and the map show only links that Code Atlas can prove from exact names. Some
   real links are missing:
@@ -301,6 +348,7 @@ What is **not**:
   in a test, an example or a benchmark says so in its type. If a Java project has another kind of
   start, the report says that no start was found and that the project is probably a library.
   Schedulers, message listeners and build-configured mains are **not** detected.
+- **Build files come first in the reading order**, also a build file of an example.
 - **Front doors in the reading order come from tests and examples.** A project without them has
   no front doors. Python calls are matched by name, so the number of files that use a front
   door can be too high. See [ONBOARDING.md](ONBOARDING.md#suggested-reading-order).
@@ -319,6 +367,12 @@ What is **not**:
   functions. Onboarding writes reports **outside** the
   analyzed repository and never modifies, patches, deletes, commits, executes or
   uploads anything. See [ONBOARDING.md](ONBOARDING.md).
+
+## Release checks
+
+- The program that checks a release compares the files in the release list. It does not report an
+  extra file in the same folder. The person who publishes must compare the names of the files.
+- No test runs that program with a wrong release.
 
 ## What Code Atlas does **not** claim
 

@@ -1,6 +1,7 @@
 package com.codeatlas.parser.api;
 
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -12,7 +13,8 @@ import java.util.Objects;
  * and avoids double I/O over large repositories.
  *
  * @param relativePath repository-relative path with forward slashes (used in the model)
- * @param absolutePath absolute path on disk (for parsers that need a real file handle)
+ * @param absolutePath absolute path on disk (for parsers that need a real file handle),
+ *                     or null when the request only asks which parser reads the file
  * @param content      full decoded text content of the file
  * @param contentHash  stable content hash from the scanner (for incremental caching)
  * @param languageId   language id the scanner detected, or {@code "unknown"}
@@ -33,6 +35,6 @@ public record ParseRequest(String relativePath,
         int slash = Math.max(relativePath.lastIndexOf('/'), relativePath.lastIndexOf('\\'));
         String name = slash >= 0 ? relativePath.substring(slash + 1) : relativePath;
         int dot = name.lastIndexOf('.');
-        return dot > 0 ? name.substring(dot + 1).toLowerCase() : "";
+        return dot > 0 ? name.substring(dot + 1).toLowerCase(Locale.ROOT) : "";
     }
 }

@@ -20,6 +20,7 @@ import com.codeatlas.onboarding.model.SystemInventory;
 import com.codeatlas.reporting.Json;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.StringJoiner;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -78,7 +79,7 @@ public final class OnboardingReport {
         if (r.entryPoints().isEmpty()) {
             sb.append("  (none detected within analyzed evidence)\n");
         }
-        r.entryPoints().forEach(e -> sb.append("  - ").append(e.language().toUpperCase())
+        r.entryPoints().forEach(e -> sb.append("  - ").append(e.language().toUpperCase(Locale.ROOT))
                 .append(": ").append(SafeText.line(e.displayName())).append(" [").append(SafeText.line(e.type())).append("]\n"));
 
         if (hasJavaAdaSection(r)) {
@@ -401,7 +402,7 @@ public final class OnboardingReport {
             ep.append("<p>(none detected within analyzed evidence)</p>");
         } else {
             ep.append("<ul>");
-            r.entryPoints().forEach(e -> ep.append("<li><b>").append(esc(e.language().toUpperCase()))
+            r.entryPoints().forEach(e -> ep.append("<li><b>").append(esc(e.language().toUpperCase(Locale.ROOT)))
                     .append("</b> ").append(esc(e.displayName())).append(" - <i>").append(esc(e.type()))
                     .append("</i> <span class=\"loc\">").append(esc(e.location())).append("</span></li>"));
             ep.append("</ul>");

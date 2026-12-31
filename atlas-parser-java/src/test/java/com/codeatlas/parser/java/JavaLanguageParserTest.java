@@ -109,4 +109,92 @@ class JavaLanguageParserTest {
         assertTrue(!ordinary.boolAttribute(Entity.Attributes.NATIVE_METHOD, false),
                 "a non-native method has no marker");
     }
+
+    private int complexityOf(String source, String method) {
+        return parse(source).entities().stream().filter(e -> e.name().equals(method)).findFirst().orElseThrow()
+                .intAttribute(Entity.Attributes.CYCLOMATIC_COMPLEXITY, -1);
+    }
+
+    /** Each use as "kind from -> name", without the parts of the ids that all have. */
+    private List<String> uses(String source, RelationshipKind... kinds) {
+        return parse(source).relationships().stream().filter(r -> List.of(kinds).contains(r.kind()))
+                .map(r -> r.kind() + " " + r.fromId().replace("java:", "") + " -> " + r.toId()).toList();
+    }
+
+    @Test
+    void aDefaultOfASwitchIsNoDecision() {
+        String cases = "case 1: case 2: return 1; case 3: return 2;";
+        assertEquals(4, complexityOf("class A { int f(int i) { switch (i) { " + cases + " } return 0; } }", "f"));
+        assertEquals(4, complexityOf("class A { int f(int i) { switch (i) { " + cases + " default: return 0; } } }", "f"));
+        assertEquals(3, complexityOf("class A { int f(int i) { return switch (i) { case 1, 2 -> 1; default -> 0; }; } }", "f"));
+    }
+
+    @Test
+    void aMethodDoesNotHaveTheDecisionsOfAClassInsideIt() {
+        String source = """
+                class A {
+                    Object outer(boolean b) {
+                        class Local { int l(int i) { if (i > 0) { return 1; } return 0; } }
+                        Object o = new Object() {
+                            int x = b ? 1 : 2;
+                            public String toString() { return b && x > 1 ? "a" : "b"; }
+                        };
+                        Runnable r = () -> { if (b) { o.notify(); } };
+                        return b ? o : r;
+                    }
+                }
+                """;
+        assertEquals(3, complexityOf(source, "outer"), "the last line and the lambda, which is no method of its own");
+    }
+
+    @Test
+    void aUseInAFieldOrAnInitializerIsNotLost() {
+        assertEquals(List.of("CALLS field:A#value -> init", "CALLS field:A#later -> init", "CALLS type:A -> init",
+                "CALLS type:A -> init", "CALLS method:A#run() -> init", "INSTANTIATES field:A#none -> None"), uses("""
+                class A {
+                    static final int value = init();
+                    Runnable later = () -> init();
+                    Object none = new None();
+                    static { init(); }
+                    { init(); }
+                    void run() { init(); }
+                    static int init() { return 5; }
+                    static class None { }
+                }
+                """, RelationshipKind.CALLS, RelationshipKind.INSTANTIATES));
+    }
+
+    /** The methods of an anonymous class are not in the model. Its uses belong to the type around it. */
+    @Test
+    void aUseInAnAnonymousClassIsNotAUseByTheMethodAroundIt() {
+        assertEquals(List.of("CALLS type:A -> inside", "CALLS method:A#outer() -> argument", "CALLS type:A -> inside"), uses("""
+                class A {
+                    Object field = new Object() { void m() { inside(); } };
+                    Object outer() {
+                        return new Thread(argument()) { public void run() { inside(); } };
+                    }
+                }
+                """, RelationshipKind.CALLS));
+    }
+
+    @Test
+    void onlyTheMethodThatTheJvmStartsIsAMainMethod() {
+        for (String main : List.of("public static void main(String[] a) { }", "public static void main(String... a) { }",
+                "static public final void main(final String a[]) { }", "public static void main(java.lang.String[] a) { }")) {
+            assertEquals("true", mainFlag("public class A { " + main + " }"), main);
+        }
+        assertEquals("true", mainFlag("interface A { static void main(String[] a) { } }"));
+        for (String other : List.of("private int main(String s) { return 1; }", "private static void main(String[] a) { }",
+                "static void main(String[] a) { }", "public void main(String[] a) { }", "public static int main(String[] a) { return 1; }",
+                "public static void main(String a) { }", "public static void main(String[][] a) { }",
+                "public static void main(String[] a, int b) { }", "public static void main() { }",
+                "public static void main(StringBuilder[] a) { }")) {
+            assertEquals("", mainFlag("public class A { " + other + " }"), other);
+        }
+    }
+
+    private String mainFlag(String source) {
+        return parse(source).entities().stream().filter(e -> e.name().equals("main")).findFirst().orElseThrow()
+                .attribute(Entity.Attributes.MAIN_METHOD).orElse("");
+    }
 }

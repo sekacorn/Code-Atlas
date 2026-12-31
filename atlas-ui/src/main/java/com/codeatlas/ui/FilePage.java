@@ -155,8 +155,8 @@ final class FilePage {
             case "FAILED" -> "Code Atlas could not read this file completely. The answers below can be wrong or incomplete.";
             case "UNREADABLE" -> "This file is not text, so Code Atlas did not read it.";
             case "SKIPPED" -> file.language().equals("python")
-                    ? "The build of Code Atlas that made this scan cannot read Python. "
-                            + "Build Code Atlas with -Ptreesitter, then scan the repository again."
+                    ? "The edition of Code Atlas that made this scan cannot read Python. "
+                            + "Use the download with 'with-python' in its name, then scan the repository again."
                     : "Code Atlas has no parser for this type of file, so it did not read the content.";
             default -> "";
         };

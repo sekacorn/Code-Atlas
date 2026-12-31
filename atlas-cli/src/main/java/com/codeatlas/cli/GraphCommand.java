@@ -5,11 +5,12 @@ import com.codeatlas.graph.GraphExporter;
 import com.codeatlas.graph.GraphType;
 import com.codeatlas.index.AtlasStore;
 import com.codeatlas.model.SoftwareModel;
+import com.codeatlas.reporting.OutputFiles;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.Callable;
 
 /**
@@ -62,17 +63,28 @@ public final class GraphCommand implements Callable<Integer> {
                 System.err.println("The index has no completed scan — run 'atlas scan' first.");
                 return 4;
             }
+            if (out != null) {
+                Path scanned = OldScans.scannedFolder(index);
+                for (Path repo : scanned == null ? List.of(repository) : List.of(repository, scanned)) {
+                    if (indexPath == null || repo.equals(scanned)) { // without --repo, it is any folder
+                        OutputPlaces.outside(out, repo, "The graph file", "Choose another file with --out");
+                    }
+                }
+            }
             SoftwareModel model = store.loadModel();
             String rendered = new GraphExporter().export(model,
                     new AnalysisEngine().analyze(model), graphType, graphFormat);
             if (out != null) {
-                Files.writeString(out, rendered);
+                OutputFiles.write(out.toAbsolutePath().normalize(), rendered);
                 System.out.println("Wrote " + graphType + " graph (" + graphFormat + ") to "
                         + out.toAbsolutePath());
             } else {
                 System.out.print(rendered);
             }
             return 0;
+        } catch (OutputPlaces.RefusedPlaceException e) {
+            System.err.println(e.getMessage());
+            return 2;
         } catch (com.codeatlas.index.IndexException e) {
             System.err.println(e.getMessage());
             return 4;

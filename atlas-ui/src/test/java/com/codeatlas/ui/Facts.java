@@ -1,6 +1,8 @@
 package com.codeatlas.ui;
 
 import com.codeatlas.index.AtlasStore;
+import com.codeatlas.index.CacheEntry;
+import com.codeatlas.index.CachedFileMeta;
 import com.codeatlas.model.Entity;
 import com.codeatlas.model.EntityKind;
 import com.codeatlas.model.Relationship;
@@ -16,7 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Loads facts of real projects, so the default build can test pages without the Python parser.
@@ -43,10 +45,17 @@ final class Facts {
     static AtlasToolApi index(Path dir, SoftwareModel model) {
         Path index = dir.resolve("atlas");
         try (AtlasStore store = AtlasStore.atPath(index)) {
-            store.persistCompletedScan(store.beginScan("scan-facts", "facts", 1), model, Map.of(), List.of(), Set.of(),
+            store.persistCompletedScan(store.beginScan("scan-facts", "facts", 1), model, Map.of(), files(model),
+                    files(model).stream().map(f -> f.meta().path()).collect(Collectors.toSet()),
                     Map.of());
         }
         return AtlasToolApi.open(index);
+    }
+
+    /** A scan also saves a result for each file. */
+    private static List<CacheEntry> files(SoftwareModel model) {
+        return model.entitiesOfKind(EntityKind.FILE).stream().map(f -> new CacheEntry(new CachedFileMeta(
+                f.qualifiedName(), "hash", null, null, CachedFileMeta.ANALYZED, 1, 0, 0), List.of(), List.of())).toList();
     }
 
     private static void add(SoftwareModel model, String[] f) {
