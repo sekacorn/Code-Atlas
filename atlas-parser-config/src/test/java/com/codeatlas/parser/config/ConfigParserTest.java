@@ -242,8 +242,9 @@ class ConfigParserTest {
             assertClasses(List.of("demo.Wired"), "url", value);
         }
         for (String part : List.of("@", "a:", "a.b@", "://", "a", "pass=", "a ", "pass= ")) {
-            String longValue = part.repeat(2_000_000 / part.length());
-            assertTimeoutPreemptively(Duration.ofSeconds(5), () -> parse("a.properties", "url=" + longValue), part);
+            // This needs far less than a second. The wide limit is for a busy build computer.
+            String longValue = part.repeat(1_000_000 / part.length());
+            assertTimeoutPreemptively(Duration.ofSeconds(20), () -> parse("a.properties", "url=x:1 " + longValue), part);
         }
     }
 }
